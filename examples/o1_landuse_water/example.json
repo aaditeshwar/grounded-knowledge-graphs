@@ -1,0 +1,27 @@
+{
+ "id": "o1_landuse_water",
+ "queries": ["O1"],
+ "tier": "Tier 4 — Open-ended",
+ "title": "Land use change and water availability in peninsular India",
+ "query": "I'm a researcher studying the impact of land use change on water availability in peninsular India. What can the CoreStack data tell me about this relationship? Give me a thorough exploratory analysis.",
+ "research_area": "Helper problem H4 (testing edges on the CoRE panel), feeding A",
+ "why_kg": "'Thorough' has no limit without a model of how land use could affect water. The KG lists every causal path from land-use concepts to water concepts, so the analysis tests each edge on those paths in the context where it applies and reports which paths the data supports, contradicts or cannot test.",
+ "steps": [
+  {"id": "S1", "kind": "map", "title": "Map both phrases to concepts", "text": "Land use: clearing of tree cover, tree cover, conversion to built-up, cropping intensity. Water availability: groundwater storage and surface water storage.", "kg": ["deforestation", "tree_cover", "urban_conversion", "cropping_intensity", "groundwater_storage", "surface_water_storage"]},
+  {"id": "S2", "kind": "retrieve", "title": "Enumerate the paths", "text": "All causal paths of up to four edges from a land-use concept to a water concept, with the product of their signs. The tree-cover paths have unclear sign because e027 does.", "kg": ["e025", "e027", "e088", "e013", "e032", "e006", "e007", "e008", "e009"]},
+  {"id": "S3", "kind": "retrieve", "title": "How each concept is observed", "text": "Pick an observation edge for each concept on the paths. Concepts without one (recharge) make their edges untestable. An accumulation edge links a flow to the change in a stock, so the stock is read through its trend indicator.", "kg": ["o024", "o042", "o044", "o027", "o020", "o031", "o035", "o040"]},
+  {"id": "S4", "kind": "compute", "title": "Test each edge in its context", "text": "Rank correlation across micro-watersheds between the two ends' indicators, turned back to concept orientation using the observation edges' signs, computed within each class of the context the edge applies in (canal for e006 and e009) and compared with the edge's sign.", "kg": ["e006", "e009", "e032", "e025"]},
+  {"id": "S5", "kind": "answer", "title": "Read the paths", "text": "A path is supported only if every edge on it agrees in the context where it applies. Paths through recharge are untestable with CoRE Stack data, which is itself a finding for the researcher.", "kg": ["groundwater_recharge", "e027", "e088"]}
+ ],
+ "baseline_differences": [
+  {"text": "Correlates every land-use trend with every water trend, without saying which links are plausible; spurious and real associations look the same.", "kg": ["e006", "e032"]},
+  {"text": "Pools canal commands with rainfed areas, although the extraction and evapotranspiration paths hold only where there is no canal.", "kg": ["e006", "e009"]},
+  {"text": "Reads raw indicator correlations without the observation edges' signs, so an indicator that falls when its concept rises reverses the conclusion.", "kg": ["o034"]},
+  {"text": "Cannot say which relationships the data could not test, so absence of evidence reads as absence of effect.", "kg": ["groundwater_recharge"]}
+ ],
+ "gaps": [
+  {"text": "Recharge has no indicator, so every path through it (all tree-cover paths) is untestable with CoRE Stack data alone.", "kg": ["groundwater_recharge", "e027", "e088"]},
+  {"text": "Cross-sectional association is weak evidence for a causal edge; panel designs (change on change, invariance across contexts) are the next step, as in research area A.", "kg": ["e025"]}
+ ],
+ "reading": "A table with one row per edge and context: its expected sign, the observed rank correlation in concept orientation, and the verdict; then each path marked supported, not supported or untestable."
+}

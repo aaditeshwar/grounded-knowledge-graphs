@@ -1,0 +1,24 @@
+{
+ "id": "o3_krishna_godavari_health",
+ "queries": ["O3"],
+ "tier": "Tier 4 — Open-ended",
+ "title": "Hydrological health of the Krishna and Godavari basins",
+ "query": "Compare the hydrological health of the Krishna and Godavari basins over the last decade. Which basin is under more stress and why?",
+ "research_area": "B (conditions) and D (explaining a difference through mechanisms)",
+ "why_kg": "'Hydrological health' becomes the share of micro-watersheds in which each water condition holds, instead of an ad-hoc index. 'Why' is answered by comparing the signals behind the conditions that differ most and the contexts the KG says those mechanisms depend on.",
+ "steps": [
+  {"id": "S1", "kind": "map", "title": "Health as water conditions", "text": "Over-extraction, water balance deficit, rabi water shortfall, waterbody shrinkage, kharif drought and drinking water scarcity.", "kg": ["groundwater.over_extraction", "groundwater.water_balance_deficit", "irrigation.rabi_water_shortfall", "waterbody_shrinkage", "drought.kharif_drought", "drinking_water.scarcity"]},
+  {"id": "S2", "kind": "compute", "title": "Same rules, two basins, two periods", "text": "Compute the indicators for 2014-18 and 2019-23 in each basin and evaluate the rules.", "kg": []},
+  {"id": "S3", "kind": "answer", "title": "Health table", "text": "Share of micro-watersheds in which each condition holds, by basin and period; the basin with more stress summed over conditions in 2019-23.", "kg": []},
+  {"id": "S4", "kind": "answer", "title": "Why, through mechanisms", "text": "For the two conditions that differ most, compare how often each signal fires in each basin and give the KG path behind it; then compare the contexts the relevant edges depend on (hard rock, no canal, semi-arid).", "kg": ["e003", "e006", "e009", "e089"]},
+  {"id": "S5", "kind": "answer", "title": "Over the decade", "text": "Change in each condition's share between the two periods, per basin.", "kg": []}
+ ],
+ "baseline_differences": [
+  {"text": "Compares basin means of rainfall, ET, storage change and surface water; averages hide whether stress is widespread or concentrated.", "kg": []},
+  {"text": "Its 'why' is the list of means; it cannot point to a mechanism or a context.", "kg": ["e003", "e089"]}
+ ],
+ "gaps": [
+  {"text": "Waterbody shrinkage relies on a terrain context (sloping) that is not in the KG.", "kg": ["waterbody_shrinkage"]}
+ ],
+ "reading": "A health table by basin and period, the basin under more stress, the signals and KG paths behind the largest differences, the context shares, and the change over the decade."
+}

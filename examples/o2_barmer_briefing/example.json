@@ -1,0 +1,25 @@
+{
+ "id": "o2_barmer_briefing",
+ "queries": ["O2"],
+ "tier": "Tier 4 — Open-ended",
+ "title": "Water briefing for Barmer's district water officer",
+ "query": "Prepare a briefing for the district water officer of Barmer on the groundwater situation, seasonal water stress patterns, and priority areas for intervention.",
+ "research_area": "B (derived rules) and helper problem H8 (explanations for stewards)",
+ "why_kg": "A briefing has to say what is happening and why, and how sure we are. Each section is a set of KG conditions; every claim carries its rule's grounding and an explanation generated from the rule's derivation.",
+ "steps": [
+  {"id": "S1", "kind": "map", "title": "Sections as conditions", "text": "Groundwater situation: over-extraction, water balance deficit, irrigation expanding on a depleting aquifer. Seasonal stress: kharif drought, rabi water shortfall, livestock and drinking water scarcity. Where intervention can work: recharge opportunity.", "kg": ["groundwater.over_extraction", "groundwater.water_balance_deficit", "groundwater.irrigation_expansion", "drought.kharif_drought", "irrigation.rabi_water_shortfall", "livestock_water_scarcity", "drinking_water.scarcity", "groundwater.recharge_opportunity"]},
+  {"id": "S2", "kind": "retrieve", "title": "Inputs", "text": "Indicators and contexts from the derived signals, with the caveats on block-level and modelled inputs.", "kg": ["o018", "o031"]},
+  {"id": "S3", "kind": "compute", "title": "Evaluate the rules", "text": "SEFT's triggers and intensities, unchanged.", "kg": []},
+  {"id": "S4", "kind": "decide", "title": "Priority", "text": "Rank by the strongest stress intensity that holds.", "kg": []},
+  {"id": "S5", "kind": "answer", "title": "Write the briefing", "text": "For each condition: the share of micro-watersheds where it holds, its grounding, and up to four sentences from its derivation; a priority table; the data caveats; and what the briefing cannot say (the rules' gaps).", "kg": ["e042", "e046", "e094"]}
+ ],
+ "baseline_differences": [
+  {"text": "Reports a groundwater trend, a rainfall mean and a surface-water mean, but no conditions, so the officer gets numbers without a diagnosis.", "kg": ["groundwater.over_extraction"]},
+  {"text": "Has no seasonal structure beyond what the columns happen to be called.", "kg": ["drought.kharif_drought", "irrigation.rabi_water_shortfall"]},
+  {"text": "Gives no basis for confidence; every statement looks equally certain.", "kg": []}
+ ],
+ "gaps": [
+  {"text": "The briefing's last section lists each rule's gaps; for Barmer the recharge-opportunity rule is ungrounded.", "kg": ["groundwater.recharge_opportunity"]}
+ ],
+ "reading": "A Markdown briefing (briefing_barmer.md) in which each statement is marked grounded, partly grounded or ungrounded and explained from the KG."
+}

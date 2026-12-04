@@ -1,0 +1,34 @@
+{
+ "id": "o5_krishna_wells_2022",
+ "queries": ["O5"],
+ "tier": "Tier 4 — Open-ended",
+ "title": "Wells dried early in 2022 despite normal rainfall",
+ "query": "Several farmers in the Krishna basin have reported that their wells dried up unusually early in 2022 despite normal rainfall. Can the CoreStack data help explain what happened?",
+ "research_area": "D (abductive inference) and C (what-if reasoning over the graph)",
+ "why_kg": "The question names an outcome, not a dataset. The KG turns 'wells dried up' into a concept, lists its causes, says which of them a normal rainfall total rules out and which it does not, and says in which aquifers and canal settings each cause operates. Without it, 'rainfall was normal' tends to end the search for natural causes.",
+ "steps": [
+  {"id": "S1", "kind": "map", "title": "Map the phrase to a concept", "text": "'Wells dried up early' is a well-failure event. The KG has no indicator for well failure, so it cannot be measured directly; the explanation must go through its causes.", "kg": ["well_failure", "e010", "e054"]},
+  {"id": "S2", "kind": "retrieve", "title": "Walk back from the stock", "text": "Well failure follows from low groundwater storage (in hard rock) or over-extraction. Storage is a stock: recharge fills it, extraction and evapotranspiration drain it. These are the candidate causes.", "kg": ["groundwater_storage", "e088", "e007", "e009"]},
+  {"id": "S3", "kind": "retrieve", "title": "One level further back", "text": "Recharge depends on rainfall amount, on how variable the monsoon was (in hard rock), on canal seepage and, with unclear sign, on tree cover. Extraction rises with cropping intensity where no canal supplies water, and with market pull, which has no indicator.", "kg": ["e002", "e003", "e015", "e027", "e006", "e005"]},
+  {"id": "S4", "kind": "decide", "title": "Fix the timing and what 'normal rainfall' rules out", "text": "Wells that fail early in 2022 fail before the 2022 monsoon, at the end of agricultural year 2021-22. Storage then reflects the 2021 monsoon's recharge and rabi and summer pumping, so 2021-22 is compared with each micro-watershed's own 2015-20 baseline. A normal rainfall total rules out e002 only; e003 (how the rain fell), extraction and antecedent storage remain open.", "kg": ["e002", "e003"]},
+  {"id": "S5", "kind": "compute", "title": "Compute the KG's indicators for each cause", "text": "Each cause's concept is observed through indicators from the registry, computed from their registry expressions for the baseline years and for 2021: rainfall (o001), dry spells (o004), cropping intensity (o020), irrigated share (o017), groundwater storage change (o031). Context classes (aquifer, canal) come from the context registry.", "kg": ["o001", "o004", "o020", "o017", "o031", "precip_mean", "dry_spell_mean", "ci_mean", "irr_share", "dg_mean"]},
+  {"id": "S6", "kind": "check", "title": "Respect the known biases", "text": "Modelled storage change leans negative, so it is compared within each micro-watershed against its own baseline rather than in absolute terms. The stage of extraction is a block-level figure and is not used to rank micro-watersheds.", "kg": ["o031", "o018"]},
+  {"id": "S7", "kind": "decide", "title": "Keep the case the farmers describe", "text": "Restrict to micro-watersheds whose 2021 rainfall total is within 15% of their baseline.", "kg": ["e002"]},
+  {"id": "S8", "kind": "compute", "title": "One test per cause, in its context", "text": "H1 rain fell badly (more dry spells) in hard rock, where e003 applies; H2 more pumping where there is no canal (e006); H3 storage already run down in most baseline years (o034); H4 higher evapotranspiration where there is no canal (e009). The KG's variability indicator is inter-annual, so dry spells stand in for it: dry spell -> recharge is not a KG edge, and the code says so.", "kg": ["e003", "e006", "e009", "o034"]},
+  {"id": "S9", "kind": "check", "title": "Check the KG's signs on the data", "text": "Across micro-watersheds with normal rain, a rise in cropping intensity should go with a fall in storage (e006 then e007: + then -), and so should a rise in evapotranspiration (e009). A disagreement is evidence against the edge in this basin, or a sign the indicator is not measuring what the concept means.", "kg": ["e006", "e007", "e009"]},
+  {"id": "S10", "kind": "answer", "title": "Answer with causes per place", "text": "Report how many micro-watersheds with normal rainfall lost storage, which causes hold in each, and which are unexplained. Unexplained places are candidates for field checks and for edges the KG lacks.", "kg": ["well_failure"]}
+ ],
+ "baseline_differences": [
+  {"text": "Uses calendar 2022 rainfall. The wells failed before the 2022 monsoon, so the rainfall that mattered was 2021's (the KG's lag from recharge to storage within the agricultural year).", "kg": ["e088"]},
+  {"text": "Treats 'normal rainfall' as ruling out natural causes. The KG keeps the variability path (e003) open in hard rock.", "kg": ["e003"]},
+  {"text": "Ranks micro-watersheds by the absolute change in modelled storage, which leans negative; the KG says to compare within each place or in pooled percentiles.", "kg": ["o031"]},
+  {"text": "Correlates cropping intensity with storage everywhere. The KG says the extraction path holds where there is no canal; canal commands are recharged by seepage instead.", "kg": ["e006", "e015"]},
+  {"text": "Concludes 'over-pumping' without testing it, and never asks whether storage was already depleted before 2021.", "kg": ["o034", "e054"]}
+ ],
+ "gaps": [
+  {"text": "Well failure has no indicator: CoRE Stack has no well-level data, so community reports like these are the only observation.", "kg": ["well_failure"]},
+  {"text": "There is no edge from dry spells to recharge; the KG's monsoon-variability indicator is inter-annual, not within-season.", "kg": ["dry_spell", "rainfall_variability", "o003"]},
+  {"text": "Market and policy pull toward water-intensive crops has no indicator.", "kg": ["e005", "market_policy_pull"]}
+ ],
+ "reading": "Each micro-watershed gets the list of causes that hold there. Several can hold at once; none is proven, but each is backed by a KG edge whose context matches the place. Micro-watersheds where none holds are where the graph is incomplete or the indicators miss what happened."
+}

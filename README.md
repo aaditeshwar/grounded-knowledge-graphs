@@ -15,7 +15,8 @@ The repository keeps data apart from code, and the graph apart from what is deri
 | [`entity-data/`](entity-data/) | **Instance records** about named CoRE Stack entities and time periods: SEFT's ground-truth labels, and format examples for community answers and statements. Linked to the graph by id. |
 | [`code/seft_to_grounded_kg/`](code/seft_to_grounded_kg/) | SEFT causal graph → grounded KG: `transform_seft.py` and its hand-authored spec `mapping.json`. |
 | [`code/seft_rules_to_derived/`](code/seft_rules_to_derived/) | SEFT signals and rules → derived artefacts linked to the grounded KG: `derive_rules.py`. |
-| [`browser/`](browser/) | The KG browser: graph views, rules and signals traced into the KG, indicators, instance records, JSON files, changelog. |
+| [`examples/`](examples/) | **CoRE Lens code generation guided by the KG.** Nine queries from the CoRE query list that need the KG, each with KG-guided code, a no-KG baseline, and the step-by-step reasoning with every KG element it cites. `kglens.py` is the helper that reads the KG and compiles SEFT's rules to Polars. Column names in `columns.json` are not yet confirmed against CoRE Lens. |
+| [`browser/`](browser/) | The KG browser: graph views, rules and signals traced into the KG, code generation examples, indicators, instance records, JSON files, changelog. |
 | [`docs/`](docs/) | The research-area document (v1.1) and the schema (v0.1), as PDF and Markdown. The diagrams are in the PDFs. |
 
 ## Rebuild

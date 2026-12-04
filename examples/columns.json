@@ -1,0 +1,2041 @@
+{
+ "_about": "Maps each CoRE Stack field named in the KG indicator registry (grounded-kg/indicators.json) to candidate CoRE Lens column names, tried in order. NOT CONFIRMED against the CoRE Lens build: check every field an example uses against your data and put the right name first.",
+ "status": "unconfirmed",
+ "scope": {
+  "district": "district",
+  "basin": "basin_name",
+  "state": "state",
+  "tehsil": "tehsil"
+ },
+ "fields": {
+  "anty": {
+   "candidates": [
+    "anty"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "cov_anty",
+    "fpo_access",
+    "kuccha_share",
+    "mfp_dependence",
+    "piped_water_coverage",
+    "shg_coverage"
+   ]
+  },
+  "anty.area_covered": {
+   "candidates": [
+    "area_covered",
+    "anty_area_covered",
+    "anty.area_covered"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "cov_anty"
+   ]
+  },
+  "anty.fpo_available": {
+   "candidates": [
+    "fpo_available",
+    "anty_fpo_available",
+    "anty.fpo_available"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "fpo_access"
+   ]
+  },
+  "anty.fpo_known": {
+   "candidates": [
+    "fpo_known",
+    "anty_fpo_known",
+    "anty.fpo_known"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "fpo_access"
+   ]
+  },
+  "anty.total_hhd": {
+   "candidates": [
+    "total_hhd",
+    "anty_total_hhd",
+    "anty.total_hhd"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "kuccha_share",
+    "mfp_dependence",
+    "piped_water_coverage",
+    "shg_coverage"
+   ]
+  },
+  "anty.total_hhd_having_piped_water_connection": {
+   "candidates": [
+    "total_hhd_having_piped_water_connection",
+    "anty_total_hhd_having_piped_water_connection",
+    "anty.total_hhd_having_piped_water_connection"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "piped_water_coverage"
+   ]
+  },
+  "anty.total_hhd_mobilized_into_shg": {
+   "candidates": [
+    "total_hhd_mobilized_into_shg",
+    "anty_total_hhd_mobilized_into_shg",
+    "anty.total_hhd_mobilized_into_shg"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "shg_coverage"
+   ]
+  },
+  "anty.total_hhd_source_of_minor_forest_production": {
+   "candidates": [
+    "total_hhd_source_of_minor_forest_production",
+    "anty_total_hhd_source_of_minor_forest_production",
+    "anty.total_hhd_source_of_minor_forest_production"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "mfp_dependence"
+   ]
+  },
+  "anty.total_hhd_with_kuccha_wall_kuccha_roof": {
+   "candidates": [
+    "total_hhd_with_kuccha_wall_kuccha_roof",
+    "anty_total_hhd_with_kuccha_wall_kuccha_roof",
+    "anty.total_hhd_with_kuccha_wall_kuccha_roof"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "kuccha_share"
+   ]
+  },
+  "aquifer": {
+   "candidates": [
+    "aquifer"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "aquifer_alluvium_pct",
+    "aquifer_basalt_pct",
+    "aquifer_class"
+   ]
+  },
+  "aquifer.aquifer_class": {
+   "candidates": [
+    "aquifer_class",
+    "aquifer_aquifer_class",
+    "aquifer.aquifer_class"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "aquifer_class"
+   ]
+  },
+  "aquifer.pa_alluvium": {
+   "candidates": [
+    "pa_alluvium",
+    "aquifer_pa_alluvium",
+    "aquifer.pa_alluvium"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "aquifer_alluvium_pct"
+   ]
+  },
+  "aquifer.pa_basalt": {
+   "candidates": [
+    "pa_basalt",
+    "aquifer_pa_basalt",
+    "aquifer.pa_basalt"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "aquifer_basalt_pct"
+   ]
+  },
+  "area": {
+   "candidates": [
+    "area_ha",
+    "area_in_ha",
+    "area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "built_slope_pp",
+    "cov_anty",
+    "cov_fac",
+    "cov_livestock",
+    "cov_social",
+    "crop_slope_pp",
+    "degr_frac",
+    "double_slope_pp",
+    "f_barren",
+    "f_built",
+    "f_built_last",
+    "f_crop",
+    "f_forest",
+    "f_shrub",
+    "f_water_any",
+    "f_water_kharif_only",
+    "f_water_perennial",
+    "farm_to_barren_scrub_frac",
+    "farm_to_built_frac",
+    "fire_per_100km2",
+    "forest_area_ha",
+    "forest_to_farm_frac",
+    "kharif_sown_share",
+    "nrega_plantation_per_1000ha",
+    "nrega_swc_per_1000ha",
+    "nrega_water_per_1000ha",
+    "nrega_works_per_1000ha",
+    "rest_mosaic_frac",
+    "rest_protect_frac",
+    "rest_wide_frac",
+    "shrub_slope_pp",
+    "swb_frac",
+    "tcd_frac",
+    "tci_frac",
+    "tree_slope_pp",
+    "urb_frac"
+   ]
+  },
+  "canal": {
+   "candidates": [
+    "canal"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "n_canals"
+   ]
+  },
+  "canal.n": {
+   "candidates": [
+    "n",
+    "canal_n",
+    "canal.n"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "n_canals"
+   ]
+  },
+  "ci": {
+   "candidates": [
+    "ci"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "ci_cv",
+    "ci_endpoint_change",
+    "ci_mean",
+    "ci_slope",
+    "crop_ts",
+    "dbl_ts",
+    "irr_ts",
+    "rabi_only_share",
+    "rainfed_share",
+    "single_kharif_ha",
+    "triple_ha"
+   ]
+  },
+  "ci.cropping_intensity": {
+   "candidates": [
+    "cropping_intensity",
+    "ci_cropping_intensity",
+    "ci.cropping_intensity"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "ci_cv",
+    "ci_endpoint_change",
+    "ci_mean",
+    "ci_slope"
+   ]
+  },
+  "ci.doubly_cropped_area": {
+   "candidates": [
+    "doubly_cropped_area",
+    "ci_doubly_cropped_area",
+    "ci.doubly_cropped_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "crop_ts",
+    "dbl_ts",
+    "irr_ts"
+   ]
+  },
+  "ci.single_cropped_area": {
+   "candidates": [
+    "single_cropped_area",
+    "ci_single_cropped_area",
+    "ci.single_cropped_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "crop_ts"
+   ]
+  },
+  "ci.single_kharif_cropped_area": {
+   "candidates": [
+    "single_kharif_cropped_area",
+    "ci_single_kharif_cropped_area",
+    "ci.single_kharif_cropped_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "rainfed_share",
+    "single_kharif_ha"
+   ]
+  },
+  "ci.single_non_kharif_cropped_area": {
+   "candidates": [
+    "single_non_kharif_cropped_area",
+    "ci_single_non_kharif_cropped_area",
+    "ci.single_non_kharif_cropped_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "irr_ts",
+    "rabi_only_share"
+   ]
+  },
+  "ci.triply_cropped_area": {
+   "candidates": [
+    "triply_cropped_area",
+    "ci_triply_cropped_area",
+    "ci.triply_cropped_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "crop_ts",
+    "dbl_ts",
+    "irr_ts",
+    "triple_ha"
+   ]
+  },
+  "conn": {
+   "candidates": [
+    "conn"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "n_upstream"
+   ]
+  },
+  "conn.n_upstream": {
+   "candidates": [
+    "n_upstream",
+    "conn_n_upstream",
+    "conn.n_upstream"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "n_upstream"
+   ]
+  },
+  "degr": {
+   "candidates": [
+    "degr"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "degr_frac",
+    "farm_to_barren_scrub_frac"
+   ]
+  },
+  "degr.farm_to_barren_area": {
+   "candidates": [
+    "farm_to_barren_area",
+    "degr_farm_to_barren_area",
+    "degr.farm_to_barren_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "farm_to_barren_scrub_frac"
+   ]
+  },
+  "degr.farm_to_scrub_land_area": {
+   "candidates": [
+    "farm_to_scrub_land_area",
+    "degr_farm_to_scrub_land_area",
+    "degr.farm_to_scrub_land_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "farm_to_barren_scrub_frac"
+   ]
+  },
+  "degr.total_degradation_area": {
+   "candidates": [
+    "total_degradation_area",
+    "degr_total_degradation_area",
+    "degr.total_degradation_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "degr_frac"
+   ]
+  },
+  "drought": {
+   "candidates": [
+    "drought"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "dr_modsev_max",
+    "dr_modsev_mean",
+    "dr_severe_mean",
+    "dr_years_modsev4",
+    "dry_spell_mean",
+    "dry_spell_years3",
+    "kharif_cv",
+    "kharif_min_ratio",
+    "kharif_sown_mean",
+    "kharif_sown_share",
+    "onset_sd_days"
+   ]
+  },
+  "drought.dry_spell": {
+   "candidates": [
+    "dry_spell",
+    "drought_dry_spell",
+    "drought.dry_spell"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "dry_spell_mean",
+    "dry_spell_years3"
+   ]
+  },
+  "drought.kharif_cropped": {
+   "candidates": [
+    "kharif_cropped",
+    "drought_kharif_cropped",
+    "drought.kharif_cropped"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "kharif_cv",
+    "kharif_min_ratio",
+    "kharif_sown_share"
+   ]
+  },
+  "drought.kharif_cropped_area": {
+   "candidates": [
+    "kharif_cropped_area",
+    "drought_kharif_cropped_area",
+    "drought.kharif_cropped_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "kharif_sown_mean"
+   ]
+  },
+  "drought.moderate": {
+   "candidates": [
+    "moderate",
+    "drought_moderate",
+    "drought.moderate"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "dr_modsev_max",
+    "dr_modsev_mean",
+    "dr_years_modsev4"
+   ]
+  },
+  "drought.monsoon_onset": {
+   "candidates": [
+    "monsoon_onset",
+    "drought_monsoon_onset",
+    "drought.monsoon_onset"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "onset_sd_days"
+   ]
+  },
+  "drought.severe": {
+   "candidates": [
+    "severe",
+    "drought_severe",
+    "drought.severe"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "dr_modsev_max",
+    "dr_modsev_mean",
+    "dr_severe_mean",
+    "dr_years_modsev4"
+   ]
+  },
+  "fac": {
+   "candidates": [
+    "fac"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "bank_distance_km",
+    "cooperative_distance_km",
+    "cov_fac",
+    "financial_access_km"
+   ]
+  },
+  "fac.area_covered": {
+   "candidates": [
+    "area_covered",
+    "fac_area_covered",
+    "fac.area_covered"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "cov_fac"
+   ]
+  },
+  "fac.bank_branch_distance_in_km": {
+   "candidates": [
+    "bank_branch_distance_in_km",
+    "fac_bank_branch_distance_in_km",
+    "fac.bank_branch_distance_in_km"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "bank_distance_km"
+   ]
+  },
+  "fac.cooperative_cat_distance_in_km": {
+   "candidates": [
+    "cooperative_cat_distance_in_km",
+    "fac_cooperative_cat_distance_in_km",
+    "fac.cooperative_cat_distance_in_km"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "cooperative_distance_km"
+   ]
+  },
+  "fac.financial_inclusion_cat_distance_in_km": {
+   "candidates": [
+    "financial_inclusion_cat_distance_in_km",
+    "fac_financial_inclusion_cat_distance_in_km",
+    "fac.financial_inclusion_cat_distance_in_km"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "financial_access_km"
+   ]
+  },
+  "fire": {
+   "candidates": [
+    "fire"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "fire_per_100km2"
+   ]
+  },
+  "fire.fire_count_per_year": {
+   "candidates": [
+    "fire_count_per_year",
+    "fire_fire_count_per_year",
+    "fire.fire_count_per_year"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "fire_per_100km2"
+   ]
+  },
+  "fringe": {
+   "candidates": [
+    "fringe"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "fringe_loss_frac"
+   ]
+  },
+  "fringe.forest_fringe_area_in_ha": {
+   "candidates": [
+    "forest_fringe_area_in_ha",
+    "fringe_forest_fringe_area_in_ha",
+    "fringe.forest_fringe_area_in_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "fringe_loss_frac"
+   ]
+  },
+  "fringe.tree_deforestation_fringe_area_in_ha": {
+   "candidates": [
+    "tree_deforestation_fringe_area_in_ha",
+    "fringe_tree_deforestation_fringe_area_in_ha",
+    "fringe.tree_deforestation_fringe_area_in_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "fringe_loss_frac"
+   ]
+  },
+  "fringe.tree_degradation_fringe_area_in_ha": {
+   "candidates": [
+    "tree_degradation_fringe_area_in_ha",
+    "fringe_tree_degradation_fringe_area_in_ha",
+    "fringe.tree_degradation_fringe_area_in_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "fringe_loss_frac"
+   ]
+  },
+  "gc": {
+   "candidates": [
+    "gc"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "gc_projects"
+   ]
+  },
+  "gc.n": {
+   "candidates": [
+    "n",
+    "gc_n",
+    "gc.n"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "gc_projects"
+   ]
+  },
+  "hseas": {
+   "candidates": [
+    "hseas"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "kharif_rain_share"
+   ]
+  },
+  "hseas.precipitation_kharif": {
+   "candidates": [
+    "precipitation_kharif",
+    "hseas_precipitation_kharif",
+    "hseas.precipitation_kharif"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "kharif_rain_share"
+   ]
+  },
+  "hydro": {
+   "candidates": [
+    "hydro"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "dg_late_mean",
+    "dg_mean",
+    "dg_neg_frac",
+    "dg_share",
+    "dg_sum",
+    "dg_trend",
+    "et_mean",
+    "et_p_ratio",
+    "et_slope",
+    "kharif_rain_share",
+    "precip_cv",
+    "precip_mean",
+    "precip_min",
+    "rain_trend",
+    "runoff_ratio",
+    "wl_cum",
+    "wl_trend"
+   ]
+  },
+  "hydro.delta_g": {
+   "candidates": [
+    "delta_g",
+    "hydro_delta_g",
+    "hydro.delta_g"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "dg_late_mean",
+    "dg_mean",
+    "dg_neg_frac",
+    "dg_share",
+    "dg_sum",
+    "dg_trend"
+   ]
+  },
+  "hydro.et": {
+   "candidates": [
+    "et",
+    "hydro_et",
+    "hydro.et"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "et_mean",
+    "et_p_ratio",
+    "et_slope"
+   ]
+  },
+  "hydro.precipitation": {
+   "candidates": [
+    "precipitation",
+    "hydro_precipitation",
+    "hydro.precipitation"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "dg_share",
+    "et_p_ratio",
+    "kharif_rain_share",
+    "precip_cv",
+    "precip_mean",
+    "precip_min",
+    "rain_trend",
+    "runoff_ratio"
+   ]
+  },
+  "hydro.runoff": {
+   "candidates": [
+    "runoff",
+    "hydro_runoff",
+    "hydro.runoff"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "runoff_ratio"
+   ]
+  },
+  "hydro.welldepth": {
+   "candidates": [
+    "welldepth",
+    "hydro_welldepth",
+    "hydro.welldepth"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "wl_cum",
+    "wl_trend"
+   ]
+  },
+  "lulc": {
+   "candidates": [
+    "lulc"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "built_slope_pp",
+    "f_barren",
+    "f_built",
+    "f_built_last",
+    "f_forest",
+    "f_shrub",
+    "f_water_any",
+    "f_water_kharif_only",
+    "f_water_perennial",
+    "forest_loss_rel",
+    "shrub_slope_pp",
+    "tree_slope_pp"
+   ]
+  },
+  "lulc.barrenlands_area": {
+   "candidates": [
+    "barrenlands_area",
+    "lulc_barrenlands_area",
+    "lulc.barrenlands_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "f_barren",
+    "shrub_slope_pp"
+   ]
+  },
+  "lulc.built_up_area": {
+   "candidates": [
+    "built_up_area",
+    "lulc_built_up_area",
+    "lulc.built_up_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "built_slope_pp",
+    "f_built",
+    "f_built_last"
+   ]
+  },
+  "lulc.k_water_area": {
+   "candidates": [
+    "k_water_area",
+    "lulc_k_water_area",
+    "lulc.k_water_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "f_water_any",
+    "f_water_kharif_only"
+   ]
+  },
+  "lulc.kr_water_area": {
+   "candidates": [
+    "kr_water_area",
+    "lulc_kr_water_area",
+    "lulc.kr_water_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "f_water_any"
+   ]
+  },
+  "lulc.krz_water_area": {
+   "candidates": [
+    "krz_water_area",
+    "lulc_krz_water_area",
+    "lulc.krz_water_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "f_water_any",
+    "f_water_perennial"
+   ]
+  },
+  "lulc.shrub_scrub_area": {
+   "candidates": [
+    "shrub_scrub_area",
+    "lulc_shrub_scrub_area",
+    "lulc.shrub_scrub_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "f_shrub",
+    "shrub_slope_pp"
+   ]
+  },
+  "lulc.tree_forest_area": {
+   "candidates": [
+    "tree_forest_area",
+    "lulc_tree_forest_area",
+    "lulc.tree_forest_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "f_forest",
+    "forest_loss_rel",
+    "tree_slope_pp"
+   ]
+  },
+  "mine": {
+   "candidates": [
+    "mine"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "mining_projects"
+   ]
+  },
+  "mine.n": {
+   "candidates": [
+    "n",
+    "mine_n",
+    "mine.n"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "mining_projects"
+   ]
+  },
+  "ndvi": {
+   "candidates": [
+    "ndvi"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "shrub_ndvi_decreasing",
+    "shrub_ndvi_slope"
+   ]
+  },
+  "ndvi.shrub_slope": {
+   "candidates": [
+    "shrub_slope",
+    "ndvi_shrub_slope",
+    "ndvi.shrub_slope"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "shrub_ndvi_slope"
+   ]
+  },
+  "ndvi.shrub_trend": {
+   "candidates": [
+    "shrub_trend",
+    "ndvi_shrub_trend",
+    "ndvi.shrub_trend"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "shrub_ndvi_decreasing"
+   ]
+  },
+  "nrega": {
+   "candidates": [
+    "nrega"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "nrega_plantation_per_1000ha",
+    "nrega_present",
+    "nrega_swc_per_1000ha",
+    "nrega_water_per_1000ha",
+    "nrega_works"
+   ]
+  },
+  "nrega.community_assets": {
+   "candidates": [
+    "community_assets",
+    "nrega_community_assets",
+    "nrega.community_assets"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_works"
+   ]
+  },
+  "nrega.irrigation_on_farms": {
+   "candidates": [
+    "irrigation_on_farms",
+    "nrega_irrigation_on_farms",
+    "nrega.irrigation_on_farms"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_water_per_1000ha",
+    "nrega_works"
+   ]
+  },
+  "nrega.land_restoration": {
+   "candidates": [
+    "land_restoration",
+    "nrega_land_restoration",
+    "nrega.land_restoration"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_swc_per_1000ha",
+    "nrega_works"
+   ]
+  },
+  "nrega.n": {
+   "candidates": [
+    "n",
+    "nrega_n",
+    "nrega.n"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_present"
+   ]
+  },
+  "nrega.off_farm_livelihood_assets": {
+   "candidates": [
+    "off_farm_livelihood_assets",
+    "nrega_off_farm_livelihood_assets",
+    "nrega.off_farm_livelihood_assets"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_works"
+   ]
+  },
+  "nrega.other_farm_works": {
+   "candidates": [
+    "other_farm_works",
+    "nrega_other_farm_works",
+    "nrega.other_farm_works"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_works"
+   ]
+  },
+  "nrega.plantations": {
+   "candidates": [
+    "plantations",
+    "nrega_plantations",
+    "nrega.plantations"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_plantation_per_1000ha",
+    "nrega_works"
+   ]
+  },
+  "nrega.soil_and_water_conservation": {
+   "candidates": [
+    "soil_and_water_conservation",
+    "nrega_soil_and_water_conservation",
+    "nrega.soil_and_water_conservation"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "nrega_swc_per_1000ha",
+    "nrega_water_per_1000ha",
+    "nrega_works"
+   ]
+  },
+  "rain_factor": {
+   "candidates": [
+    "rain_factor"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "precip_min",
+    "rain_norm"
+   ],
+   "note": "SEFT rescales CoRE precipitation to the district normal; add a column of 1.0 to leave it unscaled"
+  },
+  "rest": {
+   "candidates": [
+    "rest"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "rest_mosaic_frac",
+    "rest_protect_frac",
+    "rest_wide_frac"
+   ]
+  },
+  "rest.mosaic_restoration_area": {
+   "candidates": [
+    "mosaic_restoration_area",
+    "rest_mosaic_restoration_area",
+    "rest.mosaic_restoration_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "rest_mosaic_frac"
+   ]
+  },
+  "rest.protection_area": {
+   "candidates": [
+    "protection_area",
+    "rest_protection_area",
+    "rest.protection_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "rest_protect_frac"
+   ]
+  },
+  "rest.wide_scale_restoration_area": {
+   "candidates": [
+    "wide_scale_restoration_area",
+    "rest_wide_scale_restoration_area",
+    "rest.wide_scale_restoration_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "rest_wide_frac"
+   ]
+  },
+  "river": {
+   "candidates": [
+    "river"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "river_present"
+   ]
+  },
+  "river.n": {
+   "candidates": [
+    "n",
+    "river_n",
+    "river.n"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "river_present"
+   ]
+  },
+  "soge": {
+   "candidates": [
+    "soge"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soge_class",
+    "soge_stage"
+   ]
+  },
+  "soge.class_name": {
+   "candidates": [
+    "class_name",
+    "soge_class_name",
+    "soge.class_name"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soge_class"
+   ]
+  },
+  "soge.soge_dev": {
+   "candidates": [
+    "soge_dev",
+    "soge_soge_dev",
+    "soge.soge_dev"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soge_stage"
+   ]
+  },
+  "soil": {
+   "candidates": [
+    "soil"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac",
+    "soil_n_low_frac",
+    "soil_n_median",
+    "soil_n_very_low_frac",
+    "soil_oc_low_frac",
+    "soil_oc_median",
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.k_p05_in_kg_per_ha": {
+   "candidates": [
+    "k_p05_in_kg_per_ha",
+    "soil_k_p05_in_kg_per_ha",
+    "soil.k_p05_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p10_in_kg_per_ha": {
+   "candidates": [
+    "k_p10_in_kg_per_ha",
+    "soil_k_p10_in_kg_per_ha",
+    "soil.k_p10_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p20_in_kg_per_ha": {
+   "candidates": [
+    "k_p20_in_kg_per_ha",
+    "soil_k_p20_in_kg_per_ha",
+    "soil.k_p20_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p30_in_kg_per_ha": {
+   "candidates": [
+    "k_p30_in_kg_per_ha",
+    "soil_k_p30_in_kg_per_ha",
+    "soil.k_p30_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p40_in_kg_per_ha": {
+   "candidates": [
+    "k_p40_in_kg_per_ha",
+    "soil_k_p40_in_kg_per_ha",
+    "soil.k_p40_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p50_in_kg_per_ha": {
+   "candidates": [
+    "k_p50_in_kg_per_ha",
+    "soil_k_p50_in_kg_per_ha",
+    "soil.k_p50_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p60_in_kg_per_ha": {
+   "candidates": [
+    "k_p60_in_kg_per_ha",
+    "soil_k_p60_in_kg_per_ha",
+    "soil.k_p60_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p70_in_kg_per_ha": {
+   "candidates": [
+    "k_p70_in_kg_per_ha",
+    "soil_k_p70_in_kg_per_ha",
+    "soil.k_p70_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p80_in_kg_per_ha": {
+   "candidates": [
+    "k_p80_in_kg_per_ha",
+    "soil_k_p80_in_kg_per_ha",
+    "soil.k_p80_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p90_in_kg_per_ha": {
+   "candidates": [
+    "k_p90_in_kg_per_ha",
+    "soil_k_p90_in_kg_per_ha",
+    "soil.k_p90_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.k_p95_in_kg_per_ha": {
+   "candidates": [
+    "k_p95_in_kg_per_ha",
+    "soil_k_p95_in_kg_per_ha",
+    "soil.k_p95_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_k_below_high_frac",
+    "soil_k_low_frac"
+   ]
+  },
+  "soil.n_p05_in_kg_per_ha": {
+   "candidates": [
+    "n_p05_in_kg_per_ha",
+    "soil_n_p05_in_kg_per_ha",
+    "soil.n_p05_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p10_in_kg_per_ha": {
+   "candidates": [
+    "n_p10_in_kg_per_ha",
+    "soil_n_p10_in_kg_per_ha",
+    "soil.n_p10_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p20_in_kg_per_ha": {
+   "candidates": [
+    "n_p20_in_kg_per_ha",
+    "soil_n_p20_in_kg_per_ha",
+    "soil.n_p20_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p30_in_kg_per_ha": {
+   "candidates": [
+    "n_p30_in_kg_per_ha",
+    "soil_n_p30_in_kg_per_ha",
+    "soil.n_p30_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p40_in_kg_per_ha": {
+   "candidates": [
+    "n_p40_in_kg_per_ha",
+    "soil_n_p40_in_kg_per_ha",
+    "soil.n_p40_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p50_in_kg_per_ha": {
+   "candidates": [
+    "n_p50_in_kg_per_ha",
+    "soil_n_p50_in_kg_per_ha",
+    "soil.n_p50_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_median",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p60_in_kg_per_ha": {
+   "candidates": [
+    "n_p60_in_kg_per_ha",
+    "soil_n_p60_in_kg_per_ha",
+    "soil.n_p60_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p70_in_kg_per_ha": {
+   "candidates": [
+    "n_p70_in_kg_per_ha",
+    "soil_n_p70_in_kg_per_ha",
+    "soil.n_p70_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p80_in_kg_per_ha": {
+   "candidates": [
+    "n_p80_in_kg_per_ha",
+    "soil_n_p80_in_kg_per_ha",
+    "soil.n_p80_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p90_in_kg_per_ha": {
+   "candidates": [
+    "n_p90_in_kg_per_ha",
+    "soil_n_p90_in_kg_per_ha",
+    "soil.n_p90_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.n_p95_in_kg_per_ha": {
+   "candidates": [
+    "n_p95_in_kg_per_ha",
+    "soil_n_p95_in_kg_per_ha",
+    "soil.n_p95_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_n_low_frac",
+    "soil_n_very_low_frac"
+   ]
+  },
+  "soil.oc_p05_in_percent": {
+   "candidates": [
+    "oc_p05_in_percent",
+    "soil_oc_p05_in_percent",
+    "soil.oc_p05_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p10_in_percent": {
+   "candidates": [
+    "oc_p10_in_percent",
+    "soil_oc_p10_in_percent",
+    "soil.oc_p10_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p20_in_percent": {
+   "candidates": [
+    "oc_p20_in_percent",
+    "soil_oc_p20_in_percent",
+    "soil.oc_p20_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p30_in_percent": {
+   "candidates": [
+    "oc_p30_in_percent",
+    "soil_oc_p30_in_percent",
+    "soil.oc_p30_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p40_in_percent": {
+   "candidates": [
+    "oc_p40_in_percent",
+    "soil_oc_p40_in_percent",
+    "soil.oc_p40_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p50_in_percent": {
+   "candidates": [
+    "oc_p50_in_percent",
+    "soil_oc_p50_in_percent",
+    "soil.oc_p50_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac",
+    "soil_oc_median"
+   ]
+  },
+  "soil.oc_p60_in_percent": {
+   "candidates": [
+    "oc_p60_in_percent",
+    "soil_oc_p60_in_percent",
+    "soil.oc_p60_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p70_in_percent": {
+   "candidates": [
+    "oc_p70_in_percent",
+    "soil_oc_p70_in_percent",
+    "soil.oc_p70_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p80_in_percent": {
+   "candidates": [
+    "oc_p80_in_percent",
+    "soil_oc_p80_in_percent",
+    "soil.oc_p80_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p90_in_percent": {
+   "candidates": [
+    "oc_p90_in_percent",
+    "soil_oc_p90_in_percent",
+    "soil.oc_p90_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.oc_p95_in_percent": {
+   "candidates": [
+    "oc_p95_in_percent",
+    "soil_oc_p95_in_percent",
+    "soil.oc_p95_in_percent"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_oc_low_frac"
+   ]
+  },
+  "soil.p_p05_in_kg_per_ha": {
+   "candidates": [
+    "p_p05_in_kg_per_ha",
+    "soil_p_p05_in_kg_per_ha",
+    "soil.p_p05_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p10_in_kg_per_ha": {
+   "candidates": [
+    "p_p10_in_kg_per_ha",
+    "soil_p_p10_in_kg_per_ha",
+    "soil.p_p10_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p20_in_kg_per_ha": {
+   "candidates": [
+    "p_p20_in_kg_per_ha",
+    "soil_p_p20_in_kg_per_ha",
+    "soil.p_p20_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p30_in_kg_per_ha": {
+   "candidates": [
+    "p_p30_in_kg_per_ha",
+    "soil_p_p30_in_kg_per_ha",
+    "soil.p_p30_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p40_in_kg_per_ha": {
+   "candidates": [
+    "p_p40_in_kg_per_ha",
+    "soil_p_p40_in_kg_per_ha",
+    "soil.p_p40_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p50_in_kg_per_ha": {
+   "candidates": [
+    "p_p50_in_kg_per_ha",
+    "soil_p_p50_in_kg_per_ha",
+    "soil.p_p50_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p60_in_kg_per_ha": {
+   "candidates": [
+    "p_p60_in_kg_per_ha",
+    "soil_p_p60_in_kg_per_ha",
+    "soil.p_p60_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p70_in_kg_per_ha": {
+   "candidates": [
+    "p_p70_in_kg_per_ha",
+    "soil_p_p70_in_kg_per_ha",
+    "soil.p_p70_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p80_in_kg_per_ha": {
+   "candidates": [
+    "p_p80_in_kg_per_ha",
+    "soil_p_p80_in_kg_per_ha",
+    "soil.p_p80_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p90_in_kg_per_ha": {
+   "candidates": [
+    "p_p90_in_kg_per_ha",
+    "soil_p_p90_in_kg_per_ha",
+    "soil.p_p90_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "soil.p_p95_in_kg_per_ha": {
+   "candidates": [
+    "p_p95_in_kg_per_ha",
+    "soil_p_p95_in_kg_per_ha",
+    "soil.p_p95_in_kg_per_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "soil_p_below_high_frac",
+    "soil_p_low_frac"
+   ]
+  },
+  "swb": {
+   "candidates": [
+    "swb"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "rabi_kharif_water",
+    "swb_frac",
+    "swb_rabi_persist",
+    "swb_rabi_slope_pct",
+    "swb_slope_pct",
+    "swb_zaid_persist",
+    "swb_zaid_persist0"
+   ]
+  },
+  "swb.kharif_area": {
+   "candidates": [
+    "kharif_area",
+    "swb_kharif_area",
+    "swb.kharif_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "rabi_kharif_water"
+   ]
+  },
+  "swb.rabi_area": {
+   "candidates": [
+    "rabi_area",
+    "swb_rabi_area",
+    "swb.rabi_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "rabi_kharif_water",
+    "swb_rabi_persist",
+    "swb_rabi_slope_pct"
+   ]
+  },
+  "swb.total_area": {
+   "candidates": [
+    "total_area",
+    "swb_total_area",
+    "swb.total_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "swb_frac",
+    "swb_rabi_persist",
+    "swb_slope_pct",
+    "swb_zaid_persist",
+    "swb_zaid_persist0"
+   ]
+  },
+  "swb.zaid_area": {
+   "candidates": [
+    "zaid_area",
+    "swb_zaid_area",
+    "swb.zaid_area"
+   ],
+   "resolution": "annual",
+   "used_by": [
+    "swb_zaid_persist",
+    "swb_zaid_persist0"
+   ]
+  },
+  "tcd": {
+   "candidates": [
+    "tcd"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "forest_loss_rel",
+    "forest_to_farm_frac",
+    "tcd_frac",
+    "tree_gain_loss_ratio"
+   ]
+  },
+  "tcd.forest_to_farm_area": {
+   "candidates": [
+    "forest_to_farm_area",
+    "tcd_forest_to_farm_area",
+    "tcd.forest_to_farm_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "forest_to_farm_frac"
+   ]
+  },
+  "tcd.total_tree_cover_decrease_area": {
+   "candidates": [
+    "total_tree_cover_decrease_area",
+    "tcd_total_tree_cover_decrease_area",
+    "tcd.total_tree_cover_decrease_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "forest_loss_rel",
+    "tcd_frac",
+    "tree_gain_loss_ratio"
+   ]
+  },
+  "tci": {
+   "candidates": [
+    "tci"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "tci_frac",
+    "tree_gain_loss_ratio"
+   ]
+  },
+  "tci.total_tree_cover_increase_area": {
+   "candidates": [
+    "total_tree_cover_increase_area",
+    "tci_total_tree_cover_increase_area",
+    "tci.total_tree_cover_increase_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "tci_frac",
+    "tree_gain_loss_ratio"
+   ]
+  },
+  "terrain": {
+   "candidates": [
+    "terrain"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "f_hill",
+    "f_plain",
+    "f_slopy",
+    "terrain_class"
+   ]
+  },
+  "terrain.hill_slope_area": {
+   "candidates": [
+    "hill_slope_area",
+    "terrain_hill_slope_area",
+    "terrain.hill_slope_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "f_hill"
+   ]
+  },
+  "terrain.plain_area": {
+   "candidates": [
+    "plain_area",
+    "terrain_plain_area",
+    "terrain.plain_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "f_plain"
+   ]
+  },
+  "terrain.ridge_area": {
+   "candidates": [
+    "ridge_area",
+    "terrain_ridge_area",
+    "terrain.ridge_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "f_hill"
+   ]
+  },
+  "terrain.slopy_area": {
+   "candidates": [
+    "slopy_area",
+    "terrain_slopy_area",
+    "terrain.slopy_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "f_slopy"
+   ]
+  },
+  "terrain.terrain_description": {
+   "candidates": [
+    "terrain_description",
+    "terrain_terrain_description",
+    "terrain.terrain_description"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "terrain_class"
+   ]
+  },
+  "tig": {
+   "candidates": [
+    "tig"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "grass_tree_loss_frac",
+    "grass_tree_loss_ha"
+   ]
+  },
+  "tig.shrubs_trees_area_in_ha": {
+   "candidates": [
+    "shrubs_trees_area_in_ha",
+    "tig_shrubs_trees_area_in_ha",
+    "tig.shrubs_trees_area_in_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "grass_tree_loss_frac"
+   ]
+  },
+  "tig.tree_loss_in_tree_in_shrub_area_in_ha": {
+   "candidates": [
+    "tree_loss_in_tree_in_shrub_area_in_ha",
+    "tig_tree_loss_in_tree_in_shrub_area_in_ha",
+    "tig.tree_loss_in_tree_in_shrub_area_in_ha"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "grass_tree_loss_frac",
+    "grass_tree_loss_ha"
+   ]
+  },
+  "urb": {
+   "candidates": [
+    "urb"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "farm_to_built_frac",
+    "urb_frac"
+   ]
+  },
+  "urb.total_urbanization_area": {
+   "candidates": [
+    "total_urbanization_area",
+    "urb_total_urbanization_area",
+    "urb.total_urbanization_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "urb_frac"
+   ]
+  },
+  "urb.tree_farm_to_built_up_area": {
+   "candidates": [
+    "tree_farm_to_built_up_area",
+    "urb_tree_farm_to_built_up_area",
+    "urb.tree_farm_to_built_up_area"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "farm_to_built_frac"
+   ]
+  },
+  "vill": {
+   "candidates": [
+    "vill"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "cov_livestock",
+    "cov_social",
+    "literacy",
+    "pop",
+    "pop_density",
+    "sc_share",
+    "small_rum_share",
+    "st_share",
+    "tlu",
+    "tlu_per_capita",
+    "tlu_per_ha"
+   ]
+  },
+  "vill.area_livestock": {
+   "candidates": [
+    "area_livestock",
+    "vill_area_livestock",
+    "vill.area_livestock"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "cov_livestock",
+    "tlu_per_ha"
+   ]
+  },
+  "vill.area_social": {
+   "candidates": [
+    "area_social",
+    "vill_area_social",
+    "vill.area_social"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "cov_social",
+    "pop_density"
+   ]
+  },
+  "vill.buffalo": {
+   "candidates": [
+    "buffalo",
+    "vill_buffalo",
+    "vill.buffalo"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "tlu"
+   ]
+  },
+  "vill.cattle": {
+   "candidates": [
+    "cattle",
+    "vill_cattle",
+    "vill.cattle"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "tlu"
+   ]
+  },
+  "vill.goat": {
+   "candidates": [
+    "goat",
+    "vill_goat",
+    "vill.goat"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "small_rum_share",
+    "tlu"
+   ]
+  },
+  "vill.literacy": {
+   "candidates": [
+    "literacy",
+    "vill_literacy",
+    "vill.literacy"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "literacy"
+   ]
+  },
+  "vill.pig": {
+   "candidates": [
+    "pig",
+    "vill_pig",
+    "vill.pig"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "tlu"
+   ]
+  },
+  "vill.pop": {
+   "candidates": [
+    "pop",
+    "vill_pop",
+    "vill.pop"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "pop",
+    "pop_density",
+    "sc_share",
+    "st_share",
+    "tlu_per_capita"
+   ]
+  },
+  "vill.sc": {
+   "candidates": [
+    "sc",
+    "vill_sc",
+    "vill.sc"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "sc_share"
+   ]
+  },
+  "vill.sheep": {
+   "candidates": [
+    "sheep",
+    "vill_sheep",
+    "vill.sheep"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "small_rum_share",
+    "tlu"
+   ]
+  },
+  "vill.st": {
+   "candidates": [
+    "st",
+    "vill_st",
+    "vill.st"
+   ],
+   "resolution": "static",
+   "used_by": [
+    "st_share"
+   ]
+  }
+ }
+}

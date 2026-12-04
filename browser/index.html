@@ -108,6 +108,33 @@ div.ex{background:var(--bg);border:1px solid var(--line);border-radius:5px;paddi
 .pt{color:var(--g-part);font-weight:600}
 .gapli{border-left:3px solid var(--g-bad);padding-left:8px!important}
 .cov td{font-size:13px}.cov .rid{font-size:11px;color:var(--muted)}.cov td .sc{margin-right:3px}
+.cgwrap{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.15fr);height:calc(100dvh - var(--hh,118px));min-height:560px}
+.cglist{border-right:1px solid var(--line)}
+.cgmid{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.cghead{padding:12px 14px 0}.cghead h2{font-size:18px;margin:6px 0 4px}.cghead blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--accent);background:var(--panel);font-size:14px}.cghead p{font-size:13.5px;margin:6px 0}
+.cgcy{position:relative;height:300px;flex:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cgsteps{overflow:auto;padding:4px 14px 20px;flex:1}.cgsteps h3{font-size:12px;color:var(--muted);margin:10px 0 2px}
+.cgstep{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;cursor:pointer;background:var(--bg)}
+.cgstep:hover{background:var(--hi)}.cgstep.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.cgstep p{margin:4px 0;font-size:13.5px}.cgstep .sid{color:var(--accent);font-weight:600}
+.cgright{display:flex;flex-direction:column;min-height:0;padding:10px 12px 0;background:var(--panel)}
+.cgtabs{flex:none}.cgref{flex:none}.cgref .note{margin:6px 0}
+.cgcode{overflow:auto;flex:1;min-height:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
+.codebox{font-size:12px;line-height:1.55;padding:6px 0}
+.codebox .cl{display:grid;grid-template-columns:38px minmax(0,1fr);white-space:pre-wrap;overflow-wrap:anywhere}
+.codebox .cl .no{color:var(--muted);text-align:right;padding-right:10px;user-select:none}
+.codebox .cl.cm .tx{color:var(--muted)}
+.codebox .cl.on{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.codebox .smark{color:var(--accent);cursor:pointer}
+.kgc{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;padding:0 6px;border-radius:5px;border:1px solid;line-height:1.7;cursor:pointer;background:var(--bg);margin:1px 0;color:var(--ink)}
+button.kgc:focus-visible{outline:2px solid var(--accent)}
+.kgid{border-bottom:2px solid;cursor:pointer;font-weight:600}
+.kgc-concept{border-color:var(--stock)}.kgc-edge{border-color:var(--mechanism)}.kgc-obs{border-color:var(--observation);border-style:dashed}.kgc-rule{border-color:var(--condition)}.kgc-signal{border-color:var(--signal)}.kgc-indicator{border-color:var(--indicator)}
+span.kgid.kgc-concept{border-bottom-color:var(--stock)}span.kgid.kgc-edge{border-bottom-color:var(--mechanism)}span.kgid.kgc-obs{border-bottom-color:var(--observation)}span.kgid.kgc-rule{border-bottom-color:var(--condition)}span.kgid.kgc-signal{border-bottom-color:var(--signal)}span.kgid.kgc-indicator{border-bottom-color:var(--indicator)}
+.cglegend{display:flex;flex-wrap:wrap;gap:4px}.cglegend .kgc{cursor:default}
+.cgdiff{padding:8px 12px}.cgdiff h3{font-size:12px;color:var(--muted);margin:12px 0 4px}.cgdiff .lnk{border-bottom:0;padding:4px 0 4px 10px;border-left:3px solid var(--line);margin:6px 0;font-size:13.5px}
+@media(max-width:1100px){.cgwrap{grid-template-columns:200px minmax(0,1fr);height:auto}.cgright{grid-column:1/-1;max-height:none}.cgcode{max-height:70vh}.cgmid{min-height:80vh}}
+@media(max-width:640px){.cgwrap{grid-template-columns:minmax(0,1fr)}.cglist{border-right:0;border-bottom:1px solid var(--line)}}
 .illus{background:var(--hi);padding:2px 8px;border-radius:5px;font-size:12.5px}
 @media(max-width:1000px){.gwrap{grid-template-columns:220px minmax(0,1fr);height:auto}.detail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:none}.main{height:70vh}}
 @media(max-width:640px){.gwrap{grid-template-columns:minmax(0,1fr)}.filters{border-right:0;border-bottom:1px solid var(--line)}.main{height:65vh}
@@ -125,6 +152,7 @@ div.ex{background:var(--bg);border:1px solid var(--line);border-radius:5px;paddi
   <a href="#mws" data-v="mws">MWS graph</a>
   <a href="#waterbody" data-v="waterbody">Waterbody graph</a>
   <a href="#rules" data-v="rules">Rules and signals</a>
+  <a href="#codegen" data-v="codegen">Code generation</a>
   <a href="#indicators" data-v="indicators">Indicators</a>
   <a href="#instances" data-v="instances">Instance records</a>
   <a href="#spec" data-v="spec">JSON files</a>
@@ -135,6 +163,7 @@ div.ex{background:var(--bg);border:1px solid var(--line);border-radius:5px;paddi
 <section class="view" id="v-mws"></section>
 <section class="view" id="v-waterbody"></section>
 <section class="view" id="v-rules"></section>
+<section class="view" id="v-codegen"></section>
 <section class="view" id="v-indicators"><div class="page">
  <div class="bar"><input type="search" id="ind-q" placeholder="Search indicators" aria-label="Search indicators"><select id="ind-ent" aria-label="Entity type"><option value="">All entity types</option><option>mws</option><option>waterbody</option></select><label class="chk" style="flex:none"><input type="checkbox" id="ind-used"> Only indicators that observe a concept</label><span class="count" id="ind-n"></span></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Indicator</th><th>Entity</th><th>Label</th><th>Unit</th><th>Expression</th><th>Observes</th></tr></thead><tbody id="ind-body"></tbody></table></div>
@@ -185,6 +214,7 @@ const FILES = [
  ['derived/signals.json','Derived MWS signals: SEFT thresholds with the indicators, concepts, contexts and archetypes they rest on.'],
  ['derived/waterbody/rules.json','Derived waterbody rules.'],
  ['derived/waterbody/signals.json','Derived waterbody signals.'],
+ ['examples/index.json','Code generation examples: queries, reasoning steps with KG references, KG-guided and baseline CoRE Lens code.'],
  ['instances/labels_seft_groundtruth.json','SEFT ground truth as label records.'],
  ['instances/community_answers.example.json','Format example for community answers (illustrative).'],
  ['instances/community_statements.example.json','Format example for community statements (illustrative).']
@@ -581,6 +611,136 @@ function DerivedView(root, o) {
 }
 
 
+/* ---------- code generation examples ---------- */
+function CodegenView(root, o) {
+ const ex = o.examples, st = {sel: null, step: null, tab: 'kg', cy: null, ref: null};
+ const cById = new Map(o.concepts.map(c => [c.id, c])), eById = new Map(o.edges.map(e => [e.id, e]));
+ const rById = new Map(o.rules.map(r => [r.id, r])), sById = new Map(o.signals.map(s => [s.id, s])), iById = new Map(o.indicators.map(i => [i.id, i]));
+ const KIND = {map: 'Map the words', retrieve: 'Retrieve from the KG', decide: 'Decide', compute: 'Compute', check: 'Check', answer: 'Answer'};
+ const kindOf = r => rById.has(r) ? 'rule' : eById.has(r) ? (eById.get(r).kind === 'observation' ? 'obs' : 'edge') : cById.has(r) ? 'concept' : sById.has(r) ? 'signal' : iById.has(r) ? 'indicator' : 'unknown';
+ const clab = id => cById.get(id)?.label || id;
+ const sgn = s => s === '+' ? '+' : s === '-' ? '−' : '?';
+ function summary(r) {
+  const k = kindOf(r);
+  if (k === 'rule') { const x = rById.get(r); return `${x.label}: derived rule asserting “${clab(x.asserts)}”; grounding ${x.grounding}; ${x.gaps.length} gaps`; }
+  if (k === 'edge') { const e = eById.get(r); const c = [e.applies_in, ...(e.context_effects || []).map(z => z.effect + ' where ' + z.context)].filter(Boolean); return `${clab(e.from)} ${sgn(e.sign)}→ ${clab(e.to)} (${e.kind})${c.length ? '; ' + c.join('; ') : ''}${e.mechanism ? '. ' + e.mechanism : ''}`; }
+  if (k === 'obs') { const e = eById.get(r); return `${clab(e.from)} is observed by indicator ${e.to} (sign ${sgn(e.sign)}${e.scale && e.scale !== 'native' ? ', scale ' + e.scale : ''})${e.note ? '. ' + e.note : ''}`; }
+  if (k === 'concept') { const c = cById.get(r); return `${c.label}: ${c.kind.replace('_', ' ')} concept on ${c.entity_type}${c.description ? '. ' + c.description : ''}`; }
+  if (k === 'signal') { const s = sById.get(r); return `${s.label || r}: ${s.kind} signal, ${s.link_status}`; }
+  if (k === 'indicator') { const i = iById.get(r); return `${i.label || r}: indicator = ${i.expr || '(no expression)'}`; }
+  return r;
+ }
+ const chip = r => `<button class="kgc kgc-${kindOf(r)}" data-ref="${esc(r)}" title="${esc(summary(r))}">${esc(r)}</button>`;
+
+ root.innerHTML = `<div class="cgwrap"><aside class="filters cglist"><h3>Queries that need the KG</h3><div class="rlist"></div>
+  <h3>Chip colours</h3><div class="cglegend">${['concept', 'edge', 'obs', 'rule', 'signal', 'indicator'].map(k => `<span class="kgc kgc-${k}">${({concept: 'concept', edge: 'causal edge', obs: 'observation edge', rule: 'derived rule', signal: 'signal', indicator: 'indicator'})[k]}</span>`).join(' ')}</div>
+  <p class="sub" style="margin-top:12px">${esc(o.meta.about)} Column names: ${esc(o.meta.columns_status)}.</p></aside>
+  <section class="cgmid"><div class="cghead"></div><div class="cy cgcy"></div><div class="cgsteps"></div></section>
+  <section class="cgright"><div class="seg cgtabs"><button data-t="kg" class="on">KG-guided code</button><button data-t="baseline">Baseline, no KG</button><button data-t="diff">What the KG changes</button></div>
+  <div class="cgref"></div><div class="cgcode"></div></section></div>`;
+ const list = root.querySelector('.rlist'), head = root.querySelector('.cghead'), steps = root.querySelector('.cgsteps'), code = root.querySelector('.cgcode'), refBox = root.querySelector('.cgref'), cyBox = root.querySelector('.cgcy');
+ root.querySelectorAll('.cgtabs button').forEach(b => b.onclick = () => { st.tab = b.dataset.t; root.querySelectorAll('.cgtabs button').forEach(x => x.classList.toggle('on', x === b)); renderCode(); });
+ list.innerHTML = ex.map(e => `<button data-id="${esc(e.id)}"><span>${esc(e.title)}</span><span class="flag">${esc(e.queries.join(', '))}</span><span class="rid">${esc(e.tier)}</span></button>`).join('');
+ list.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.id));
+
+ function showRef(r) {
+  st.ref = r;
+  refBox.innerHTML = `<div class="note"><b class="mono">${esc(r)}</b> <span class="kgc kgc-${kindOf(r)}" style="cursor:default">${esc(kindOf(r))}</span><div style="margin-top:4px">${esc(summary(r))}</div></div>`;
+  if (st.cy) { st.cy.elements().removeClass('hl'); st.cy.getElementById(r).addClass('hl'); const x = rById.get(r)?.asserts; if (x) st.cy.getElementById(x).addClass('hl'); }
+ }
+ function wireChips(scope) { scope.querySelectorAll('[data-ref]').forEach(b => b.onclick = ev => { ev.stopPropagation(); showRef(b.dataset.ref); }); }
+
+ function graph(e) {
+  if (typeof cytoscape === 'undefined') return;
+  const N = new Map(), E = new Map(), add = (id, d) => { if (!N.has(id)) N.set(id, {id, ...d}); };
+  const node = id => { const c = cById.get(id); add(id, {label: c?.label || id, kind: c?.kind || 'indicator'}); };
+  for (const [r, k] of Object.entries(e.kg_refs)) {
+   if (k === 'concept') node(r);
+   else if (k === 'rule') { node(rById.get(r).asserts); }
+   else if (k === 'edge') { const x = eById.get(r); if (!x) continue; node(x.from); if (x.kind === 'observation') add(x.to, {label: x.to.replace(/^waterbody:/, ''), kind: 'indicator'}); else node(x.to); E.set(r, {id: r, source: x.from, target: x.to, kind: x.kind, sign: x.kind === 'observation' ? '' : sgn(x.sign)}); }
+   else if (k === 'indicator') add(r, {label: r, kind: 'indicator'});
+   else if (k === 'signal') { add(r, {label: r, kind: 'signal'}); const v = sById.get(r)?.var; if (v) { add(v, {label: v, kind: 'indicator'}); E.set('u' + r, {id: 'u:' + r, source: r, target: v, kind: 'uses', sign: ''}); } }
+  }
+  // connect indicators that observe a concept in the picture, so they do not float
+  for (const x of o.edges) if (x.kind === 'observation' && N.has(x.from) && N.has(x.to) && !E.has(x.id)) E.set(x.id, {id: x.id, source: x.from, target: x.to, kind: 'observation', sign: ''});
+  const ink = css('ink'), bg = css('bg'), muted = css('muted');
+  const style = [
+   {selector: 'node', style: {'background-color': n => css(n.data('kind')) || muted, label: 'data(label)', 'font-size': 10, 'font-family': 'Figtree, sans-serif', color: ink, 'text-valign': 'bottom', 'text-margin-y': 3, 'text-wrap': 'wrap', 'text-max-width': 110, width: 20, height: 20, 'text-outline-color': bg, 'text-outline-width': 2}},
+   {selector: 'node[kind="stock"]', style: {shape: 'round-rectangle', width: 24, height: 18}}, {selector: 'node[kind="ratio"]', style: {shape: 'diamond'}},
+   {selector: 'node[kind="event"]', style: {shape: 'triangle'}}, {selector: 'node[kind="static_context"]', style: {shape: 'hexagon'}}, {selector: 'node[kind="condition"]', style: {shape: 'octagon'}},
+   {selector: 'node[kind="indicator"]', style: {width: 8, height: 8, 'font-size': 8, color: muted}},
+   {selector: 'node[kind="signal"]', style: {shape: 'round-rectangle', width: 12, height: 12, 'background-color': css('signal'), 'font-size': 8}},
+   {selector: 'edge', style: {width: 1.4, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8, 'line-color': css('mechanism'), 'target-arrow-color': css('mechanism'), label: 'data(sign)', 'font-size': 10, color: muted, 'text-background-color': bg, 'text-background-opacity': 1}},
+   {selector: 'edge[kind="accumulation"]', style: {width: 3, 'line-color': css('accumulation'), 'target-arrow-color': css('accumulation')}},
+   {selector: 'edge[kind="definitional"]', style: {'line-style': 'dotted', width: 2, 'line-color': css('definitional'), 'target-arrow-color': css('definitional')}},
+   {selector: 'edge[kind="observation"]', style: {'line-style': 'dashed', width: 1, 'line-color': css('observation'), 'target-arrow-color': css('observation')}},
+   {selector: 'edge[kind="uses"]', style: {'line-style': 'dashed', width: 1, 'line-color': css('signal'), 'target-arrow-shape': 'none'}},
+   {selector: '.dim', style: {opacity: 0.13}},
+   {selector: '.hl', style: {'border-width': 3, 'border-color': css('accent'), 'line-color': css('accent'), 'target-arrow-color': css('accent'), width: 3, opacity: 1}}
+  ];
+  if (!st.cy) { st.cy = cytoscape({container: cyBox, style, minZoom: 0.2, maxZoom: 2.5}); st.cy.on('tap', 'node, edge', ev => showRef(ev.target.id().replace(/^u:/, ''))); }
+  st.cy.style(style); st.cy.elements().remove();
+  st.cy.add([...N.values()].map(d => ({data: d})).concat([...E.values()].filter(d => N.has(d.source) && N.has(d.target)).map(d => ({data: d}))));
+  st.cy.layout({name: 'cose', animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 60, gravity: 0.5, numIter: 1500, padding: 20, randomize: true}).run();
+  if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); }
+ }
+ function lightStep(s) {
+  st.step = s ? s.id : null;
+  steps.querySelectorAll('.cgstep').forEach(d => d.classList.toggle('on', d.dataset.s === st.step));
+  if (st.cy) {
+   st.cy.elements().removeClass('dim hl');
+   if (s && s.kg.length) {
+    const keep = new Set();
+    s.kg.forEach(r => { keep.add(r); const x = eById.get(r); if (x) { keep.add(x.from); keep.add(x.to); } const ru = rById.get(r); if (ru) keep.add(ru.asserts); const sv = sById.get(r)?.var; if (sv) keep.add(sv); });
+    st.cy.elements().forEach(el => { if (!keep.has(el.id())) el.addClass('dim'); else el.addClass('hl'); });
+   }
+  }
+  if (st.tab !== 'kg') { st.tab = 'kg'; root.querySelectorAll('.cgtabs button').forEach(x => x.classList.toggle('on', x.dataset.t === 'kg')); }
+  renderCode();
+  const first = code.querySelector('.cl.on');
+  if (first) first.scrollIntoView({block: 'center', behavior: 'smooth'});
+ }
+ function codeHtml(src, e, range) {
+  const known = new Set(Object.keys(e.kg_refs));
+  return src.split('\n').map((line, i) => {
+   const wrap = m => `<span class="kgid kgc-${kindOf(m)}" data-ref="${m}">${m}</span>`;
+   let h = esc(line).replace(/(&quot;|&#39;)([a-z][a-z0-9_.]*)(&quot;|&#39;)|\b([eow]\d{3})\b/g, (all, q1, m, q2, b) => {
+     if (b) return known.has(b) ? wrap(b) : all;
+     return known.has(m) ? q1 + wrap(m) + q2 : all; });
+   h = h.replace(/(#\s*\[(S\d+)\])/, '<b class="smark" data-step="$2">$1</b>');
+   const on = range && i + 1 >= range[0] && i + 1 <= range[1];
+   return `<div class="cl${on ? ' on' : ''}${/^\s*#/.test(line) || /^\s*("""|''')/.test(line) ? ' cm' : ''}"><span class="no">${i + 1}</span><span class="tx">${h || ' '}</span></div>`;
+  }).join('');
+ }
+ function renderCode() {
+  const e = ex.find(x => x.id === st.sel); if (!e) return;
+  if (st.tab === 'diff') {
+   code.innerHTML = `<div class="cgdiff"><h3>What the baseline does that the KG prevents</h3>${e.baseline_differences.map(b => `<div class="lnk lk-bad">${esc(b.text)}<div>${b.kg.map(chip).join(' ')}</div></div>`).join('')}
+    <h3>Gaps in the KG this example exposes</h3>${e.gaps.map(g => `<div class="lnk lk-part">${esc(g.text)}<div>${g.kg.map(chip).join(' ')}</div></div>`).join('')}
+    <h3>How to read the output</h3><p>${esc(e.reading)}</p><p class="sub">The baseline is a comparison point, not a reference answer. Judging either version needs reference answers written by people who know these places.</p></div>`;
+   wireChips(code); return;
+  }
+  const s = e.steps.find(x => x.id === st.step);
+  code.innerHTML = `<div class="codebox mono">${codeHtml(st.tab === 'kg' ? e.code_kg : e.code_baseline, e, st.tab === 'kg' && s ? s.lines : null)}</div><p class="sub" style="padding:6px 10px">File: ${esc(e.folder)}/${st.tab === 'kg' ? 'kg_guided.py' : 'baseline.py'}</p>`;
+  wireChips(code);
+  code.querySelectorAll('.smark').forEach(b => b.onclick = () => lightStep(e.steps.find(x => x.id === b.dataset.step)));
+ }
+ function show(id) {
+  const e = ex.find(x => x.id === id); if (!e) return;
+  st.sel = id; st.step = null;
+  list.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  head.innerHTML = `<div class="cgq"><span class="flag">${esc(e.queries.join(', '))}</span> <span class="flag">${esc(e.tier)}</span> <span class="flag">research area ${esc(e.research_area)}</span>
+   <h2>${esc(e.title)}</h2><blockquote>${esc(e.query)}</blockquote><p><b>Why the KG is needed.</b> ${esc(e.why_kg)}</p></div>`;
+  steps.innerHTML = `<h3>Reasoning with the KG, step by step</h3><p class="sub">Click a step to light up its KG elements in the graph above and its lines in the code.</p>` +
+   e.steps.map(s => `<div class="cgstep" data-s="${esc(s.id)}" tabindex="0"><div><span class="sid mono">${esc(s.id)}</span> <span class="flag">${esc(KIND[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b>${s.lines ? ` <span class="sub">lines ${s.lines[0]}–${s.lines[1]}</span>` : ''}</div><p>${esc(s.text)}</p>${s.kg.length ? `<div>${s.kg.map(chip).join(' ')}</div>` : ''}</div>`).join('');
+  steps.querySelectorAll('.cgstep').forEach(d => { const s = e.steps.find(x => x.id === d.dataset.s); d.onclick = () => lightStep(s); d.onkeydown = ev => { if (ev.key === 'Enter') lightStep(s); }; });
+  wireChips(steps);
+  refBox.innerHTML = '<p class="sub" style="margin:6px 2px">Click any KG id, in the steps, the graph or the code, to see what it is.</p>';
+  graph(e); renderCode();
+ }
+ return {render() { if (!st.sel && ex.length) show(ex[0].id); }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }};
+}
+
 /* ---------- JSON tree ---------- */
 function jnode(key, val, open) {
  const k = key === null ? '' : `<span class="k">${esc(key)}</span>: `;
@@ -635,7 +795,7 @@ function md(src) {
 const views = {};
 function route() {
  const v = (location.hash || '#mws').slice(1);
- const name = ['mws','waterbody','rules','indicators','instances','spec','changelog'].includes(v) ? v : 'mws';
+ const name = ['mws','waterbody','rules','codegen','indicators','instances','spec','changelog'].includes(v) ? v : 'mws';
  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === name));
  if (views[name]) { views[name].render(); requestAnimationFrame(() => views[name].resize()); }
@@ -647,7 +807,7 @@ async function load() {
  // Two layouts: the published artifact serves everything under data/; the GitHub repository keeps the
  // grounded KG, derived artefacts, entity data and the mapping spec in their own folders beside browser/.
  let repo = false; try { repo = !(await fetch('data/concepts.json', {method: 'HEAD'})).ok; } catch (e) { repo = true; }
- const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') ? '../' + p : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
+ const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') || p.startsWith('examples/') ? '../' + p : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
  const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p); return p.endsWith('.md') ? r.text() : r.json(); };
  D.files = {};
  await Promise.all(FILES.map(async ([p]) => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p); } }));
@@ -668,6 +828,8 @@ async function load() {
  views.waterbody = GraphView($('#v-waterbody'), {nodes: [...wbc, ...[...foreignIds].map(id => ({...cById.get(id), foreign: true})), ...wbInd], edges: [...wbe, ...linkEdges], legend: 'Dashed outline: an MWS concept. Click a concept or an edge for its details'});
  // Rules and signals
  if (F['derived/rules.json']) views.rules = DerivedView($('#v-rules'), {rules: F['derived/rules.json'].rules, wrules: F['derived/waterbody/rules.json']?.rules || [], signals: F['derived/signals.json'].signals, wsignals: F['derived/waterbody/signals.json']?.signals || [], concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], overlay: h => { views.mws.highlight(h); location.hash = '#mws'; route(); }});
+ // Code generation examples
+ if (F['examples/index.json']) views.codegen = CodegenView($('#v-codegen'), {examples: F['examples/index.json'].examples, meta: F['examples/index.json']._meta, concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], rules: F['derived/rules.json']?.rules || [], signals: F['derived/signals.json']?.signals || [], indicators: inds});
  // Indicators
  const obsBy = new Map();
  [...edges, ...wbe].filter(e => e.kind === 'observation').forEach(e => { if (!obsBy.has(e.to)) obsBy.set(e.to, []); obsBy.get(e.to).push(e); });

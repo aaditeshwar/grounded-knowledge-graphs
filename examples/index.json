@@ -1,0 +1,1664 @@
+{
+ "_meta": {
+  "about": "CoRE Lens code generated with and without the grounded KG for queries that need the KG to decide what to compute. The no-KG versions are comparison baselines, not reference answers.",
+  "columns_status": "unconfirmed"
+ },
+ "examples": [
+  {
+   "id": "o5_krishna_wells_2022",
+   "queries": [
+    "O5"
+   ],
+   "tier": "Tier 4 — Open-ended",
+   "title": "Wells dried early in 2022 despite normal rainfall",
+   "query": "Several farmers in the Krishna basin have reported that their wells dried up unusually early in 2022 despite normal rainfall. Can the CoreStack data help explain what happened?",
+   "research_area": "D (abductive inference) and C (what-if reasoning over the graph)",
+   "why_kg": "The question names an outcome, not a dataset. The KG turns 'wells dried up' into a concept, lists its causes, says which of them a normal rainfall total rules out and which it does not, and says in which aquifers and canal settings each cause operates. Without it, 'rainfall was normal' tends to end the search for natural causes.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "Map the phrase to a concept",
+     "text": "'Wells dried up early' is a well-failure event. The KG has no indicator for well failure, so it cannot be measured directly; the explanation must go through its causes.",
+     "kg": [
+      "well_failure",
+      "e010",
+      "e054"
+     ],
+     "lines": [
+      28,
+      33
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "Walk back from the stock",
+     "text": "Well failure follows from low groundwater storage (in hard rock) or over-extraction. Storage is a stock: recharge fills it, extraction and evapotranspiration drain it. These are the candidate causes.",
+     "kg": [
+      "groundwater_storage",
+      "e088",
+      "e007",
+      "e009"
+     ],
+     "lines": [
+      34,
+      36
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "retrieve",
+     "title": "One level further back",
+     "text": "Recharge depends on rainfall amount, on how variable the monsoon was (in hard rock), on canal seepage and, with unclear sign, on tree cover. Extraction rises with cropping intensity where no canal supplies water, and with market pull, which has no indicator.",
+     "kg": [
+      "e002",
+      "e003",
+      "e015",
+      "e027",
+      "e006",
+      "e005"
+     ],
+     "lines": [
+      37,
+      40
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "decide",
+     "title": "Fix the timing and what 'normal rainfall' rules out",
+     "text": "Wells that fail early in 2022 fail before the 2022 monsoon, at the end of agricultural year 2021-22. Storage then reflects the 2021 monsoon's recharge and rabi and summer pumping, so 2021-22 is compared with each micro-watershed's own 2015-20 baseline. A normal rainfall total rules out e002 only; e003 (how the rain fell), extraction and antecedent storage remain open.",
+     "kg": [
+      "e002",
+      "e003"
+     ],
+     "lines": [
+      41,
+      51
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "compute",
+     "title": "Compute the KG's indicators for each cause",
+     "text": "Each cause's concept is observed through indicators from the registry, computed from their registry expressions for the baseline years and for 2021: rainfall (o001), dry spells (o004), cropping intensity (o020), irrigated share (o017), groundwater storage change (o031). Context classes (aquifer, canal) come from the context registry.",
+     "kg": [
+      "o001",
+      "o004",
+      "o020",
+      "o017",
+      "o031",
+      "precip_mean",
+      "dry_spell_mean",
+      "ci_mean",
+      "irr_share",
+      "dg_mean"
+     ],
+     "lines": [
+      52,
+      61
+     ]
+    },
+    {
+     "id": "S6",
+     "kind": "check",
+     "title": "Respect the known biases",
+     "text": "Modelled storage change leans negative, so it is compared within each micro-watershed against its own baseline rather than in absolute terms. The stage of extraction is a block-level figure and is not used to rank micro-watersheds.",
+     "kg": [
+      "o031",
+      "o018"
+     ],
+     "lines": [
+      62,
+      73
+     ]
+    },
+    {
+     "id": "S7",
+     "kind": "decide",
+     "title": "Keep the case the farmers describe",
+     "text": "Restrict to micro-watersheds whose 2021 rainfall total is within 15% of their baseline.",
+     "kg": [
+      "e002"
+     ],
+     "lines": [
+      74,
+      77
+     ]
+    },
+    {
+     "id": "S8",
+     "kind": "compute",
+     "title": "One test per cause, in its context",
+     "text": "H1 rain fell badly (more dry spells) in hard rock, where e003 applies; H2 more pumping where there is no canal (e006); H3 storage already run down in most baseline years (o034); H4 higher evapotranspiration where there is no canal (e009). The KG's variability indicator is inter-annual, so dry spells stand in for it: dry spell -> recharge is not a KG edge, and the code says so.",
+     "kg": [
+      "e003",
+      "e006",
+      "e009",
+      "o034"
+     ],
+     "lines": [
+      78,
+      92
+     ]
+    },
+    {
+     "id": "S9",
+     "kind": "check",
+     "title": "Check the KG's signs on the data",
+     "text": "Across micro-watersheds with normal rain, a rise in cropping intensity should go with a fall in storage (e006 then e007: + then -), and so should a rise in evapotranspiration (e009). A disagreement is evidence against the edge in this basin, or a sign the indicator is not measuring what the concept means.",
+     "kg": [
+      "e006",
+      "e007",
+      "e009"
+     ],
+     "lines": [
+      93,
+      99
+     ]
+    },
+    {
+     "id": "S10",
+     "kind": "answer",
+     "title": "Answer with causes per place",
+     "text": "Report how many micro-watersheds with normal rainfall lost storage, which causes hold in each, and which are unexplained. Unexplained places are candidates for field checks and for edges the KG lacks.",
+     "kg": [
+      "well_failure"
+     ],
+     "lines": [
+      100,
+      111
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Uses calendar 2022 rainfall. The wells failed before the 2022 monsoon, so the rainfall that mattered was 2021's (the KG's lag from recharge to storage within the agricultural year).",
+     "kg": [
+      "e088"
+     ]
+    },
+    {
+     "text": "Treats 'normal rainfall' as ruling out natural causes. The KG keeps the variability path (e003) open in hard rock.",
+     "kg": [
+      "e003"
+     ]
+    },
+    {
+     "text": "Ranks micro-watersheds by the absolute change in modelled storage, which leans negative; the KG says to compare within each place or in pooled percentiles.",
+     "kg": [
+      "o031"
+     ]
+    },
+    {
+     "text": "Correlates cropping intensity with storage everywhere. The KG says the extraction path holds where there is no canal; canal commands are recharged by seepage instead.",
+     "kg": [
+      "e006",
+      "e015"
+     ]
+    },
+    {
+     "text": "Concludes 'over-pumping' without testing it, and never asks whether storage was already depleted before 2021.",
+     "kg": [
+      "o034",
+      "e054"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "Well failure has no indicator: CoRE Stack has no well-level data, so community reports like these are the only observation.",
+     "kg": [
+      "well_failure"
+     ]
+    },
+    {
+     "text": "There is no edge from dry spells to recharge; the KG's monsoon-variability indicator is inter-annual, not within-season.",
+     "kg": [
+      "dry_spell",
+      "rainfall_variability",
+      "o003"
+     ]
+    },
+    {
+     "text": "Market and policy pull toward water-intensive crops has no indicator.",
+     "kg": [
+      "e005",
+      "market_policy_pull"
+     ]
+    }
+   ],
+   "reading": "Each micro-watershed gets the list of causes that hold there. Several can hold at once; none is proven, but each is backed by a KG edge whose context matches the place. Micro-watersheds where none holds are where the graph is incomplete or the indicators miss what happened.",
+   "kg_refs": {
+    "aquifer_class": "indicator",
+    "ci_mean": "indicator",
+    "dg_mean": "indicator",
+    "dg_neg_frac": "indicator",
+    "dry_spell": "concept",
+    "dry_spell_mean": "indicator",
+    "e002": "edge",
+    "e003": "edge",
+    "e005": "edge",
+    "e006": "edge",
+    "e007": "edge",
+    "e009": "edge",
+    "e010": "edge",
+    "e015": "edge",
+    "e027": "edge",
+    "e054": "edge",
+    "e088": "edge",
+    "et_mean": "indicator",
+    "f_hill": "indicator",
+    "f_plain": "indicator",
+    "groundwater_extraction": "concept",
+    "groundwater_recharge": "concept",
+    "groundwater_storage": "concept",
+    "irr_share": "indicator",
+    "market_policy_pull": "concept",
+    "n_canals": "indicator",
+    "o001": "edge",
+    "o003": "edge",
+    "o004": "edge",
+    "o017": "edge",
+    "o018": "edge",
+    "o020": "edge",
+    "o031": "edge",
+    "o034": "edge",
+    "precip_mean": "indicator",
+    "rain_norm": "indicator",
+    "rainfall": "concept",
+    "rainfall_variability": "concept",
+    "soge_class": "indicator",
+    "terrain": "concept",
+    "well_failure": "concept"
+   },
+   "code_kg": "\"\"\"O5 (KG-guided). Several farmers in the Krishna basin have reported that their wells dried up\nunusually early in 2022 despite normal rainfall. Can the CoreStack data help explain what happened?\n\nThe KG turns \"wells dried up\" into a concept with known causes, says which of them a normal\nrainfall total does and does not rule out, and says in which aquifers and canal settings each\ncause operates. Each cause becomes one test against the micro-watershed's own baseline.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--basin\", default=\"Krishna\")\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] \"Wells dried up\" is a well-failure event. The KG has no indicator for it, so the\n#      explanation has to go through its causes.\nkg.concept(\"well_failure\", why=\"'wells dried up early' is a well-failure event\")\nkg.observed_by(\"well_failure\")\nkg.into(\"well_failure\")            # e010 storage (-, in hard rock), e054 over-extraction (+)\n\n# [S2] Groundwater storage is a stock: what fills it and what drains it are the candidate causes.\nkg.into(\"groundwater_storage\")     # e088 recharge (+), e007 extraction (-), e009 ET (-, where no canal)\n\n# [S3] One level further back.\nkg.into(\"groundwater_recharge\")    # e002 rainfall (+), e003 rainfall variability (-, hard rock), e015 canal seepage, e027 tree cover (?)\nkg.into(\"groundwater_extraction\")  # e006 cropping intensity (+, where no canal), e005 market pull (no indicator)\n\n# [S4] Timing. Wells that fail \"early in 2022\" fail before the 2022 monsoon, at the end of\n#      agricultural year 2021-22: storage then reflects the 2021 monsoon's recharge and rabi and\n#      summer pumping. CoRE's agricultural year runs July to June; YEAR below is the year label\n#      your build uses for 2021-22 (check it). A normal rainfall total rules out e002 but not\n#      e003 (how the rain fell) or the extraction and storage paths.\nYEAR, BASE = 2021, (2015, 2020)\n\naoi = AoI(args.data, **kg.scope_kwargs(basin=args.basin))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.between(f\"{BASE[0]}-01-01\", f\"{YEAR}-12-31\").annual.df()\n\n# [S5] Indicators named by the KG, each computed from its registry expression, once for the\n#      baseline years and once for the year in question.\nIND = [\"precip_mean\", \"dry_spell_mean\", \"ci_mean\", \"irr_share\", \"et_mean\", \"dg_mean\",\n       \"aquifer_class\", \"soge_class\", \"n_canals\", \"rain_norm\", \"f_hill\", \"f_plain\"]\nfor oid in (\"o001\", \"o004\", \"o020\", \"o017\", \"o031\"):\n    kg.edge(oid, why=\"indicator used for this cause\")\nbase = kg.indicator_table(annual.filter(pl.col(\"year\").is_between(*BASE)), static, IND + [\"dg_neg_frac\"])\nnow = kg.indicator_table(annual.filter(pl.col(\"year\") == YEAR), static, [\"precip_mean\", \"dry_spell_mean\", \"ci_mean\", \"irr_share\", \"et_mean\", \"dg_mean\"])\nbase = kg.add_contexts(base, dims=(\"aquifer\", \"canal\", \"rainfall\", \"terrain\"))\n\n# [S6] Known biases decide how storage is compared: modelled delta G leans negative and the\n#      stage of extraction is a block figure, so storage is compared within each micro-watershed\n#      against its own baseline, and the block figure is not used to rank micro-watersheds.\nkg.caveats(\"o031\", \"o018\")\n\nt = now.join(base, on=\"mws_id\", suffix=\"_base\")\nrel = lambda c: (pl.col(c) - pl.col(f\"{c}_base\")) / pl.col(f\"{c}_base\").abs()\nt = t.with_columns(\n    rel(\"precip_mean\").alias(\"rain_dev\"), rel(\"dry_spell_mean\").alias(\"dry_spell_dev\"),\n    rel(\"ci_mean\").alias(\"ci_dev\"), rel(\"irr_share\").alias(\"irr_dev\"), rel(\"et_mean\").alias(\"et_dev\"),\n    (pl.col(\"dg_mean\") - pl.col(\"dg_mean_base\")).alias(\"dg_anom\"))\n\n# [S7] Did the rain total look normal? Keep the micro-watersheds where it did, which is the case\n#      the farmers describe.\nt = t.with_columns((pl.col(\"rain_dev\").abs() <= 0.15).alias(\"rain_normal\"))\n\n# [S8] One test per cause, each applied only in the context where the KG says it operates.\ne003, e006, e009 = kg.edge(\"e003\"), kg.edge(\"e006\"), kg.edge(\"e009\")\nt = t.with_columns(\n    # H1 rain fell badly although the total was normal. The KG's variability indicator (precip_cv)\n    #    is inter-annual, so dry spells stand in for it; dry_spell -> recharge is not a KG edge.\n    ((pl.col(\"dry_spell_dev\") > 0.25) & (pl.col(\"ctx_aquifer\") == \"hard_rock\")).alias(\"H1_rain_distribution\"),\n    # H2 more pumping: cropping intensity or irrigated share up, where no canal supplies water (e006).\n    (((pl.col(\"ci_dev\") > 0.10) | (pl.col(\"irr_dev\") > 0.10)) & (pl.col(\"ctx_canal\") == \"no_canal\")).alias(\"H2_more_extraction\"),\n    # H3 storage already run down before 2021: deficits in most baseline years (o034).\n    (pl.col(\"dg_neg_frac\") >= 0.6).alias(\"H3_antecedent_depletion\"),\n    # H4 higher evapotranspiration drawing on groundwater, where no canal (e009).\n    ((pl.col(\"et_dev\") > 0.10) & (pl.col(\"ctx_canal\") == \"no_canal\")).alias(\"H4_higher_et\"),\n)\nkg.edge(\"o034\", why=\"H3 uses the share of years with falling storage\")\n\n# [S9] Check the KG's expected signs on the data: across micro-watersheds with normal rain,\n#      the 2021 storage anomaly should fall as extraction rises (e006 then e007: + then -).\nsub = t.filter(pl.col(\"rain_normal\"))\nfor col, path in ((\"ci_dev\", [e006, kg.edges[\"e007\"]]), (\"et_dev\", [e009])):\n    r = sub.select(pl.corr(col, \"dg_anom\", method=\"spearman\")).item() if sub.height > 5 else None\n    kg.check_sign(r, path, label=f\"{col} vs 2021 storage anomaly\")\n\n# [S10] Answer: which causes hold where, among micro-watersheds whose storage fell in 2021-22\n#       while their rain total was normal.\nhit = sub.filter(pl.col(\"dg_anom\") < 0)\nH = [\"H1_rain_distribution\", \"H2_more_extraction\", \"H3_antecedent_depletion\", \"H4_higher_et\"]\nprint(f\"\\n{hit.height} of {sub.height} micro-watersheds with normal rainfall lost storage in {YEAR}.\")\nprint(hit.select([pl.col(h).sum() for h in H]))\nprint(hit.select(\"mws_id\", \"ctx_aquifer\", \"ctx_canal\", \"rain_dev\", \"dry_spell_dev\", \"ci_dev\", \"dg_anom\", *H)\n      .sort(\"dg_anom\").head(25))\nprint(\"\\nUnexplained (no hypothesis holds): candidates for field checks and for new KG edges.\")\nprint(hit.filter(~pl.any_horizontal(H)).select(\"mws_id\", \"ctx_aquifer\", \"ctx_canal\", \"dg_anom\").head(20))\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"O5 (baseline, no KG). Wells dried up unusually early in 2022 despite normal rainfall, Krishna basin.\n\nWhat an agent that knows CoRE Lens and the CoRE Stack columns, but not the knowledge graph,\nwould plausibly write. It is a comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.base.namespaces.stats import ChangeMethod, CorrelateMethod\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\naoi = AoI(args.data, basin_name=\"Krishna\")\nannual = aoi.mws.between(\"2015-01-01\", \"2022-12-31\").annual\ndf = annual.df()\nrain, gw, ci = find(df, \"precip\"), find(df, \"delta_g\"), find(df, \"cropping_intensity\")\n\n# Was 2022 rainfall normal? Compare the calendar year 2022 with the 2015-2021 mean.\nclim = df.filter(pl.col(\"year\") < 2022).group_by(\"mws_id\").agg(pl.col(rain).mean().alias(\"rain_clim\"))\nr22 = df.filter(pl.col(\"year\") == 2022).select(\"mws_id\", pl.col(rain).alias(\"rain_2022\"))\nrain_check = r22.join(clim, on=\"mws_id\").with_columns((pl.col(\"rain_2022\") / pl.col(\"rain_clim\") - 1).alias(\"rain_dev\"))\nprint(\"Median 2022 rainfall deviation:\", rain_check[\"rain_dev\"].median())\n\n# How much did groundwater change from 2021 to 2022?\ngw_change = annual.stats.change(column=gw, from_period=2021, to_period=2022, method=ChangeMethod.ABSOLUTE).df()\nworst = gw_change.sort(\"change\").head(25)\nprint(\"Largest groundwater declines 2021 -> 2022:\\n\", worst)\n\n# Is the decline related to cropping intensity?\ncorr = annual.stats.correlate(columns=[gw, ci], method=CorrelateMethod.SPEARMAN, across=\"entity\")\nprint(\"Correlation of groundwater change and cropping intensity:\", corr.metadata)\n\nprint(\"\\nConclusion: rainfall in 2022 was close to normal, so the early drying is likely due to \"\n      \"over-pumping in the micro-watersheds with the largest groundwater declines.\")\n",
+   "folder": "examples/o5_krishna_wells_2022"
+  },
+  {
+   "id": "e3_godavari_forest_recharge",
+   "queries": [
+    "E3"
+   ],
+   "tier": "Tier 3 — Expert",
+   "title": "Forest cover and groundwater recharge in the Godavari basin",
+   "query": "In the Godavari basin, do microwatersheds with more forest cover show better groundwater recharge? Has this relationship changed over the past decade?",
+   "research_area": "A (testing and splitting an edge by context) and helper problem H4",
+   "why_kg": "The question is an edge already in the KG (e027, tree cover to recharge) whose sign is unclear. The KG says how each end is observed, what else changes storage and must be controlled, and which contexts change how recharge works. The answer is evidence about e027 in each context, not one correlation.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "The question is an edge",
+     "text": "Tree cover to groundwater recharge is e027, with sign unclear: forests help infiltration, but plantations also transpire more.",
+     "kg": [
+      "e027",
+      "tree_cover",
+      "groundwater_recharge"
+     ],
+     "lines": [
+      31,
+      33
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "How each end is observed",
+     "text": "Tree cover is observed by forest share (o042) and its trend (o044). Recharge has no indicator; it shows in the storage it fills (e088), observed as storage change divided by rainfall (o033), which also removes rainfall's direct effect (e002).",
+     "kg": [
+      "o042",
+      "o043",
+      "o044",
+      "e088",
+      "o033",
+      "e002"
+     ],
+     "lines": [
+      34,
+      40
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "retrieve",
+     "title": "What else changes storage",
+     "text": "Extraction (e007), driven by cropping intensity where there is no canal (e006); evapotranspiration (e009); monsoon variability in hard rock (e003); canal seepage (e015). Terrain also matters for recharge and forests sit on hills, but that edge is not in the KG, so hill share is added as a control and flagged.",
+     "kg": [
+      "e007",
+      "e006",
+      "e009",
+      "e003",
+      "e015"
+     ],
+     "lines": [
+      41,
+      46
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "decide",
+     "title": "Contexts become strata",
+     "text": "The contexts named on those edges (aquifer on e003, e010 and e089; canal on e006, e009 and e015) define the strata in which e027 is estimated.",
+     "kg": [
+      "e003",
+      "e089",
+      "e006",
+      "e015"
+     ],
+     "lines": [
+      47,
+      53
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "compute",
+     "title": "Same indicators, two periods",
+     "text": "Compute forest share, storage change per unit rainfall, cropping intensity and the context indicators from their registry expressions for 2013-17 and 2018-22.",
+     "kg": [
+      "f_forest",
+      "dg_share",
+      "ci_mean",
+      "f_hill",
+      "o033"
+     ],
+     "lines": [
+      54,
+      73
+     ]
+    },
+    {
+     "id": "S6",
+     "kind": "compute",
+     "title": "Estimate e027 in each stratum",
+     "text": "Partial rank correlation of forest share with storage change per unit rainfall, controlling for cropping intensity (extraction) and hill share, separately for each aquifer and canal combination and each period.",
+     "kg": [
+      "e027",
+      "e006"
+     ],
+     "lines": [
+      74,
+      83
+     ]
+    },
+    {
+     "id": "S7",
+     "kind": "compute",
+     "title": "Has it changed?",
+     "text": "Compare the strata across the two periods, and relate the change in forest share to the change in storage within each micro-watershed, controlling for the change in cropping intensity.",
+     "kg": [
+      "o044",
+      "o033"
+     ],
+     "lines": [
+      84,
+      93
+     ]
+    },
+    {
+     "id": "S8",
+     "kind": "answer",
+     "title": "Read as evidence about e027",
+     "text": "The KG sign is unclear, so the result is evidence, not a check. A consistent sign within an aquifer or canal setting, in both periods, is what would justify splitting e027 by that context.",
+     "kg": [
+      "e027"
+     ],
+     "lines": [
+      94,
+      99
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Correlates forest share with raw storage change, which also moves with rainfall; the KG's indicator divides by rainfall.",
+     "kg": [
+      "o033",
+      "e002"
+     ]
+    },
+    {
+     "text": "Pools hard rock with alluvium and canal commands with rainfed areas, where the KG says storage responds differently.",
+     "kg": [
+      "e003",
+      "e015",
+      "e089"
+     ]
+    },
+    {
+     "text": "Does not control for extraction, the largest outflow in most places.",
+     "kg": [
+      "e007",
+      "e006"
+     ]
+    },
+    {
+     "text": "Reads a higher correlation as 'forests now support recharge more', although the KG records the sign as unknown and a pooled correlation cannot separate natural forest from plantations.",
+     "kg": [
+      "e027"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "Recharge has no indicator of its own.",
+     "kg": [
+      "groundwater_recharge"
+     ]
+    },
+    {
+     "text": "Terrain to recharge is not a KG edge, although terrain shapes infiltration and runoff.",
+     "kg": [
+      "terrain"
+     ]
+    },
+    {
+     "text": "Natural forest and plantations are one concept (tree cover); the unclear sign of e027 may come from mixing them.",
+     "kg": [
+      "tree_cover",
+      "e027"
+     ]
+    }
+   ],
+   "reading": "A table of partial correlations by aquifer, canal setting and period. Read the sign and its stability, not the size: e027 should be split only where a sign holds in both periods with enough micro-watersheds.",
+   "kg_refs": {
+    "aquifer_class": "indicator",
+    "ci_mean": "indicator",
+    "dg_share": "indicator",
+    "e002": "edge",
+    "e003": "edge",
+    "e006": "edge",
+    "e007": "edge",
+    "e009": "edge",
+    "e010": "edge",
+    "e015": "edge",
+    "e027": "edge",
+    "e088": "edge",
+    "e089": "edge",
+    "f_forest": "indicator",
+    "f_hill": "indicator",
+    "f_plain": "indicator",
+    "groundwater_recharge": "concept",
+    "groundwater_storage": "concept",
+    "irr_share": "indicator",
+    "n_canals": "indicator",
+    "o033": "edge",
+    "o042": "edge",
+    "o043": "edge",
+    "o044": "edge",
+    "rain_norm": "indicator",
+    "rainfall": "concept",
+    "soge_class": "indicator",
+    "terrain": "concept",
+    "tree_cover": "concept"
+   },
+   "code_kg": "\"\"\"E3 (KG-guided). In the Godavari basin, do microwatersheds with more forest cover show better\ngroundwater recharge? Has this relationship changed over the past decade?\n\nThe KG already holds this claim as edge e027 (tree cover -> groundwater recharge) with sign\nUNCLEAR: plantations transpire, natural forest helps infiltration. So the code does not run one\ncorrelation; it estimates the edge's sign separately in each context the KG says changes how\nrecharge works, controls for the other inflows and outflows of storage, and does so for two\nperiods. The output is evidence about e027, by context.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport numpy as np\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--basin\", default=\"Godavari\")\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] The question is an edge already in the KG, with unknown sign.\ne027 = kg.edge(\"e027\", why=\"'does more forest mean better recharge' is this edge\")\n\n# [S2] How each end is observed. Recharge has no indicator of its own; it reaches the data\n#      through the storage it fills (e088), observed as storage change per unit rainfall (o033).\nkg.observed_by(\"tree_cover\")             # o042 f_forest, o043 net_tree_frac, o044 tree_slope_pp\nkg.observed_by(\"groundwater_recharge\")   # none: a gap\nkg.edge(\"e088\", why=\"recharge is seen through the storage it fills\")\nkg.edge(\"o033\", why=\"storage change divided by rainfall removes rainfall's direct effect (e002)\")\n\n# [S3] Everything else that changes storage is a confounder to control or stratify on.\nfor e in kg.into(\"groundwater_storage\") + kg.into(\"groundwater_recharge\"):\n    pass  # e007 extraction, e009 ET, e002 rainfall, e003 variability (hard rock), e015 canal seepage\nkg.edge(\"e006\", why=\"extraction is observed through cropping intensity, where no canal\")\nprint(\"[not in KG] terrain -> recharge: forests sit on hills, so hill share is added as a control and flagged\")\n\n# [S4] Contexts named on those edges become strata: aquifer (e003, e010, e089) and canal (e006, e009, e015).\naoi = AoI(args.data, **kg.scope_kwargs(basin=args.basin))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.between(\"2013-01-01\", \"2022-12-31\").annual.df()\nWINDOWS = {\"2013-17\": (2013, 2017), \"2018-22\": (2018, 2022)}\nIND = [\"f_forest\", \"dg_share\", \"ci_mean\", \"irr_share\", \"f_hill\", \"f_plain\", \"aquifer_class\", \"soge_class\", \"n_canals\", \"rain_norm\"]\n\n# [S5] The same KG indicators for each period.\ntabs = {}\nfor w, (a, b) in WINDOWS.items():\n    t = kg.indicator_table(annual.filter(pl.col(\"year\").is_between(a, b)), static, IND, why=f\"period {w}\")\n    tabs[w] = kg.add_contexts(t, dims=(\"aquifer\", \"canal\", \"rainfall\", \"terrain\"))\nkg.caveats(\"o033\")\n\n\ndef partial_spearman(df: pl.DataFrame, x: str, y: str, controls: list[str]) -> tuple[float | None, int]:\n    \"\"\"Spearman correlation of x and y after removing a linear effect of the controls (on ranks).\"\"\"\n    d = df.select([x, y, *controls]).drop_nulls().drop_nans()\n    if d.height < 8:\n        return None, d.height\n    r = {c: d[c].rank().to_numpy().astype(float) for c in d.columns}\n    Z = np.column_stack([np.ones(d.height)] + [r[c] for c in controls])\n    res = lambda v: v - Z @ np.linalg.lstsq(Z, v, rcond=None)[0]\n    rx, ry = res(r[x]), res(r[y])\n    return float(np.corrcoef(rx, ry)[0, 1]), d.height\n\n\n# [S6] Estimate e027 in each stratum: forest share vs rainfall-normalised storage change,\n#      controlling for cropping intensity (extraction, e006) and hill share (not in KG).\nrows = []\nfor w, t in tabs.items():\n    for (aq, cn), g in t.group_by([\"ctx_aquifer\", \"ctx_canal\"]):\n        r, n = partial_spearman(g, \"f_forest\", \"dg_share\", [\"ci_mean\", \"f_hill\"])\n        rows.append({\"period\": w, \"aquifer\": aq, \"canal\": cn, \"n\": n, \"partial_r\": r})\nest = pl.DataFrame(rows).sort(\"aquifer\", \"canal\", \"period\")\nprint(est)\n\n# [S7] Has it changed? Compare the two periods stratum by stratum, and relate the change in\n#      forest share to the change in storage within each micro-watershed.\nboth = tabs[\"2013-17\"].join(tabs[\"2018-22\"], on=\"mws_id\", suffix=\"_late\")\nboth = both.with_columns((pl.col(\"f_forest_late\") - pl.col(\"f_forest\")).alias(\"d_forest\"),\n                         (pl.col(\"dg_share_late\") - pl.col(\"dg_share\")).alias(\"d_dg_share\"),\n                         (pl.col(\"ci_mean_late\") - pl.col(\"ci_mean\")).alias(\"d_ci\"))\nfor (aq,), g in both.group_by([\"ctx_aquifer\"]):\n    r, n = partial_spearman(g, \"d_forest\", \"d_dg_share\", [\"d_ci\"])\n    print(f\"Within-place change, aquifer={aq}: partial r={r if r is None else round(r, 3)} (n={n})\")\n\n# [S8] Read as evidence about e027, by context. The KG sign is unclear, so this is not a check\n#      against the KG: a consistent sign within a context is what would let the edge be split.\nfor row in est.iter_rows(named=True):\n    kg.check_sign(row[\"partial_r\"], e027, label=f\"e027 in {row['aquifer']}, {row['canal']}, {row['period']}\")\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"E3 (baseline, no KG). Godavari basin: does more forest cover go with better groundwater recharge,\nand has this changed over the past decade? A comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\naoi = AoI(args.data, basin_name=\"Godavari\")\ndf = aoi.mws.between(\"2013-01-01\", \"2022-12-31\").annual.df()\nforest, gw, area = find(df, \"tree_forest\"), find(df, \"delta_g\"), None\nstatic = aoi.mws.static.df()\narea = find(static, \"area\")\ndf = df.join(static.select(\"mws_id\", area), on=\"mws_id\")\n\nfor label, (a, b) in {\"2013-17\": (2013, 2017), \"2018-22\": (2018, 2022)}.items():\n    per = (df.filter(pl.col(\"year\").is_between(a, b)).group_by(\"mws_id\")\n           .agg((pl.col(forest) / pl.col(area)).mean().alias(\"forest_share\"), pl.col(gw).mean().alias(\"gw_change\")))\n    r = per.select(pl.corr(\"forest_share\", \"gw_change\")).item()\n    print(f\"{label}: Pearson r(forest share, groundwater change) = {r:.3f} across {per.height} micro-watersheds\")\n\nprint(\"\\nConclusion: compare the two correlations; a higher r in the later period means forests now \"\n      \"support recharge more strongly.\")\n",
+   "folder": "examples/e3_godavari_forest_recharge"
+  },
+  {
+   "id": "o4_nashik_recharge_priority",
+   "queries": [
+    "O4",
+    "E4"
+   ],
+   "tier": "Tier 4 — Open-ended (with E4, Tier 3)",
+   "title": "Which 50 micro-watersheds in Nashik for recharge work",
+   "query": "The district government of Nashik has funding for groundwater recharge interventions in 50 microwatersheds. Which 50 would you recommend and why? (E4: identify the top 10 microwatersheds in Nashik that are most urgently in need of water conservation intervention, and justify the selection criteria.)",
+   "research_area": "B (rules compiled from the graph, with derivations) and helper problem H8 (explanations)",
+   "why_kg": "'Need recharge work' is not a column. The KG turns it into conditions defined by derived rules, traces each rule's signals to KG concepts, and says how far each criterion is grounded. The justification for each pick is generated from those derivations.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "What recharge work acts on",
+     "text": "Recharge structures add to the recharge flow that fills groundwater storage (e088). They are worth funding where storage is being run down and where they can work.",
+     "kg": [
+      "e088",
+      "groundwater_storage"
+     ],
+     "lines": [
+      31,
+      36
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "Criteria are derived rules",
+     "text": "Need: groundwater over-extraction (partly grounded) and water use exceeding rainfall (grounded). Opportunity: groundwater recharge opportunity (ungrounded). The grounding of each says how much weight it can bear.",
+     "kg": [
+      "groundwater.over_extraction",
+      "groundwater.water_balance_deficit",
+      "groundwater.recharge_opportunity"
+     ],
+     "lines": [
+      37,
+      41
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "retrieve",
+     "title": "Inputs from the derived signals",
+     "text": "Read from the rules' signals which indicators and contexts they need, and compute those indicators from their registry expressions.",
+     "kg": [
+      "s_soge_stage",
+      "s_gw_deficit",
+      "s_dg_neg_years",
+      "s_et_excess",
+      "s_runoff_available"
+     ],
+     "lines": [
+      42,
+      51
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "check",
+     "title": "Caveats on the inputs",
+     "text": "The stage of extraction is a block figure shared by every micro-watershed in the block; modelled storage change leans negative, which is why SEFT's storage signals use pooled percentiles.",
+     "kg": [
+      "o018",
+      "o031"
+     ],
+     "lines": [
+      52,
+      55
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "compute",
+     "title": "Evaluate the rules",
+     "text": "SEFT's triggers and intensities, unchanged, evaluated per micro-watershed. The system gate is skipped where the archetype shares are not available, and the run says so.",
+     "kg": [
+      "groundwater.over_extraction",
+      "groundwater.water_balance_deficit",
+      "groundwater.recharge_opportunity"
+     ],
+     "lines": [
+      56,
+      59
+     ]
+    },
+    {
+     "id": "S6",
+     "kind": "decide",
+     "title": "Combine by grounding",
+     "text": "Rank by need, the larger of the two need intensities. The opportunity rule is ungrounded (its runoff signal has no KG concept; the extraction-stage signal reaches it only through a shared cause), so it breaks ties rather than filtering.",
+     "kg": [
+      "groundwater.recharge_opportunity",
+      "s_runoff_available"
+     ],
+     "lines": [
+      60,
+      70
+     ]
+    },
+    {
+     "id": "S7",
+     "kind": "answer",
+     "title": "Justify from derivations",
+     "text": "For each of the top 10, list the signals that fired and, for each, the KG concept it observes and the path to the condition; signals the KG cannot account for are named as such.",
+     "kg": [
+      "e042",
+      "e090",
+      "e007"
+     ],
+     "lines": [
+      71,
+      81
+     ]
+    },
+    {
+     "id": "S8",
+     "kind": "check",
+     "title": "Say where the criteria are weak",
+     "text": "List the rules' gaps: contexts not in the KG (headwater, river) and signals with no KG link.",
+     "kg": [
+      "groundwater.over_extraction",
+      "groundwater.recharge_opportunity"
+     ],
+     "lines": [
+      82,
+      87
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Adds equally weighted z-scores of whatever columns look relevant; nothing says why those columns, or how they combine.",
+     "kg": [
+      "groundwater.over_extraction"
+     ]
+    },
+    {
+     "text": "Treats the block stage of extraction as a micro-watershed measurement.",
+     "kg": [
+      "o018"
+     ]
+    },
+    {
+     "text": "Uses modelled storage change in absolute terms.",
+     "kg": [
+      "o031"
+     ]
+    },
+    {
+     "text": "Counts low rainfall as need; the KG puts rainfall on the recharge side, where it also limits what recharge structures can capture.",
+     "kg": [
+      "e002"
+     ]
+    },
+    {
+     "text": "Its justification restates the formula; it cannot say which mechanism makes a place a priority.",
+     "kg": [
+      "e042"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "The opportunity rule is ungrounded: runoff available for recharge has no KG concept, and the stage-of-extraction signal has no direct path to the condition.",
+     "kg": [
+      "groundwater.recharge_opportunity",
+      "s_runoff_available"
+     ]
+    },
+    {
+     "text": "Headwater position and river presence are contexts SEFT uses but the KG does not hold.",
+     "kg": [
+      "groundwater.over_extraction"
+     ]
+    },
+    {
+     "text": "Archetype shares (which production systems a micro-watershed holds) are SEFT definitions not yet in the KG, so the rules' system gate cannot be applied from the KG alone.",
+     "kg": [
+      "sys_gw_users"
+     ]
+    }
+   ],
+   "reading": "A ranked list with, for each pick, the rules that hold, their grounding, and the KG path behind each signal that fired. Picks that rest mainly on the ungrounded opportunity rule or on block-level figures deserve a field check before funding.",
+   "kg_refs": {
+    "e002": "edge",
+    "e007": "edge",
+    "e042": "edge",
+    "e088": "edge",
+    "e090": "edge",
+    "groundwater.over_extraction": "rule",
+    "groundwater.recharge_opportunity": "rule",
+    "groundwater.water_balance_deficit": "rule",
+    "groundwater_storage": "concept",
+    "o018": "edge",
+    "o031": "edge",
+    "rainfall": "concept",
+    "s_dg_neg_years": "signal",
+    "s_et_excess": "signal",
+    "s_gw_deficit": "signal",
+    "s_runoff_available": "signal",
+    "s_soge_stage": "signal",
+    "sys_gw_users": "signal",
+    "terrain": "concept"
+   },
+   "code_kg": "\"\"\"O4 and E4 (KG-guided). The district government of Nashik has funding for groundwater recharge\ninterventions in 50 microwatersheds: which 50, and why? (E4 asks the same for the 10 most urgent\nwater-conservation cases, with the selection criteria justified.)\n\nThe KG supplies the criteria: three derived rules define the conditions that make recharge work\nworth funding, each signal in them is traced to a KG concept, and the rules' grounding says how\nfar each criterion can be trusted. The justification for every pick is generated from those\nderivations, not written after the fact.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--district\", default=\"Nashik\")\nap.add_argument(\"--n\", type=int, default=50)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] Recharge work adds to groundwater storage through recharge (e088). It is worth funding\n#      where storage is being run down (need) and where recharge structures can work (opportunity).\nkg.edge(\"e088\", why=\"recharge interventions act on this flow\")\nNEED = [\"groundwater.over_extraction\", \"groundwater.water_balance_deficit\"]\nOPP = \"groundwater.recharge_opportunity\"\n\n# [S2] The criteria are the derived rules; their grounding says how much weight each can bear.\nfor rid in NEED + [OPP]:\n    kg.rule(rid, why=\"criterion\")\n    print(f\"     grounding: {kg.rules[rid]['grounding']}; gaps: {len(kg.rules[rid]['gaps'])}\")\n\n# [S3] Indicators and contexts the rules' signals need, read from the derived signals.\ninds, dims = kg.inputs_for(*NEED, OPP)\nprint(\"indicators:\", inds, \"contexts:\", dims)\n\naoi = AoI(args.data, **kg.scope_kwargs(district=args.district))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.annual.df()\ntable = kg.indicator_table(annual, static, inds + kg.context_inputs())\ntable = kg.add_contexts(table, dims=(\"aquifer\", \"canal\", \"rainfall\", \"terrain\"))\n\n# [S4] Caveats on the inputs: the block stage of extraction is shared by every micro-watershed\n#      in a block, and modelled storage change leans negative (SEFT therefore pools percentiles).\nkg.caveats(\"o018\", \"o031\")\n\n# [S5] Evaluate the rules: SEFT's triggers and intensities, unchanged.\nfor rid in NEED + [OPP]:\n    table = kg.evaluate_rule(table, rid)\n\n# [S6] Combine. Need is the larger of the two need intensities. Opportunity rests on an\n#      UNGROUNDED rule (its runoff signal has no KG concept; the stage-of-extraction signal reaches\n#      it only through a shared cause), so it is a tie-breaker, not a filter.\ntable = table.with_columns(\n    pl.max_horizontal([pl.when(pl.col(f\"{r}__holds\")).then(pl.col(f\"{r}__intensity\")).otherwise(0) for r in NEED]).alias(\"need\"),\n    pl.col(f\"{OPP}__holds\").fill_null(False).alias(\"opportunity\"))\nranked = table.filter(pl.col(\"need\") > 0).sort([\"need\", \"opportunity\"], descending=True)\npick = ranked.head(args.n)\nprint(f\"\\n{ranked.height} micro-watersheds meet a need criterion; the top {pick.height} are recommended.\")\nprint(pick.select(\"mws_id\", \"need\", \"opportunity\", \"ctx_aquifer\", \"ctx_canal\", *[f\"{r}__holds\" for r in NEED]))\n\n# [S7] Justify the top 10 (E4) from the derivations of the signals that fired in each.\nsig_cols = [s for r in NEED + [OPP] for v in kg.rules[r][\"signals\"].values() for s in v if s in table.columns]\nfor row in pick.head(10).iter_rows(named=True):\n    print(f\"\\n{row['mws_id']}  need {row['need']:.0f}  aquifer {row['ctx_aquifer']}  canal {row['ctx_canal']}\")\n    for rid in NEED + [OPP]:\n        if row.get(f\"{rid}__holds\"):\n            on = [s for s in dict.fromkeys(sig_cols) if (row.get(s) or 0) >= 0.5 and any(s in v for v in kg.rules[rid][\"signals\"].values())]\n            print(f\"  {kg.rules[rid]['label']} ({kg.rules[rid]['grounding']}):\")\n            for line in kg.explain(rid, on):\n                print(\"   -\", line)\n\n# [S8] Where the criteria are weak: list what the KG cannot yet account for.\nfor rid in NEED + [OPP]:\n    for g in kg.rules[rid][\"gaps\"]:\n        print(f\"[KG gap] {rid}: {g}\")\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"O4 and E4 (baseline, no KG). Which 50 microwatersheds in Nashik should get groundwater recharge\ninterventions, and which 10 are most urgent? A comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\naoi = AoI(args.data, district=\"Nashik\")\nannual = aoi.mws.annual.df()\nstatic = aoi.mws.static.df()\ngw, rain, ci = find(annual, \"delta_g\"), find(annual, \"precip\"), find(annual, \"cropping_intensity\")\nsoge = find(static, \"soge_dev\")\n\nper = annual.group_by(\"mws_id\").agg(pl.col(gw).mean().alias(\"gw\"), pl.col(rain).mean().alias(\"rain\"), pl.col(ci).mean().alias(\"ci\"))\nper = per.join(static.select(\"mws_id\", pl.col(soge).alias(\"soge\")), on=\"mws_id\")\n\n# A composite score: z-scores of groundwater decline, extraction stage, cropping intensity and low rainfall.\nz = lambda c: (pl.col(c) - pl.col(c).mean()) / pl.col(c).std()\nper = per.with_columns((-z(\"gw\") + z(\"soge\") + z(\"ci\") - z(\"rain\")).alias(\"score\")).sort(\"score\", descending=True)\nprint(per.head(50))\nprint(\"\\nTop 10 justification: highest combined score of groundwater decline, stage of extraction, \"\n      \"cropping intensity and low rainfall, weighted equally.\")\n",
+   "folder": "examples/o4_nashik_recharge_priority"
+  },
+  {
+   "id": "o1_landuse_water",
+   "queries": [
+    "O1"
+   ],
+   "tier": "Tier 4 — Open-ended",
+   "title": "Land use change and water availability in peninsular India",
+   "query": "I'm a researcher studying the impact of land use change on water availability in peninsular India. What can the CoreStack data tell me about this relationship? Give me a thorough exploratory analysis.",
+   "research_area": "Helper problem H4 (testing edges on the CoRE panel), feeding A",
+   "why_kg": "'Thorough' has no limit without a model of how land use could affect water. The KG lists every causal path from land-use concepts to water concepts, so the analysis tests each edge on those paths in the context where it applies and reports which paths the data supports, contradicts or cannot test.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "Map both phrases to concepts",
+     "text": "Land use: clearing of tree cover, tree cover, conversion to built-up, cropping intensity. Water availability: groundwater storage and surface water storage.",
+     "kg": [
+      "deforestation",
+      "tree_cover",
+      "urban_conversion",
+      "cropping_intensity",
+      "groundwater_storage",
+      "surface_water_storage"
+     ],
+     "lines": [
+      30,
+      35
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "Enumerate the paths",
+     "text": "All causal paths of up to four edges from a land-use concept to a water concept, with the product of their signs. The tree-cover paths have unclear sign because e027 does.",
+     "kg": [
+      "e025",
+      "e027",
+      "e088",
+      "e013",
+      "e032",
+      "e006",
+      "e007",
+      "e008",
+      "e009"
+     ],
+     "lines": [
+      36,
+      43
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "retrieve",
+     "title": "How each concept is observed",
+     "text": "Pick an observation edge for each concept on the paths. Concepts without one (recharge) make their edges untestable. An accumulation edge links a flow to the change in a stock, so the stock is read through its trend indicator.",
+     "kg": [
+      "o024",
+      "o042",
+      "o044",
+      "o027",
+      "o020",
+      "o031",
+      "o035",
+      "o040"
+     ],
+     "lines": [
+      44,
+      57
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "compute",
+     "title": "Test each edge in its context",
+     "text": "Rank correlation across micro-watersheds between the two ends' indicators, turned back to concept orientation using the observation edges' signs, computed within each class of the context the edge applies in (canal for e006 and e009) and compared with the edge's sign.",
+     "kg": [
+      "e006",
+      "e009",
+      "e032",
+      "e025"
+     ],
+     "lines": [
+      58,
+      83
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "answer",
+     "title": "Read the paths",
+     "text": "A path is supported only if every edge on it agrees in the context where it applies. Paths through recharge are untestable with CoRE Stack data, which is itself a finding for the researcher.",
+     "kg": [
+      "groundwater_recharge",
+      "e027",
+      "e088"
+     ],
+     "lines": [
+      84,
+      92
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Correlates every land-use trend with every water trend, without saying which links are plausible; spurious and real associations look the same.",
+     "kg": [
+      "e006",
+      "e032"
+     ]
+    },
+    {
+     "text": "Pools canal commands with rainfed areas, although the extraction and evapotranspiration paths hold only where there is no canal.",
+     "kg": [
+      "e006",
+      "e009"
+     ]
+    },
+    {
+     "text": "Reads raw indicator correlations without the observation edges' signs, so an indicator that falls when its concept rises reverses the conclusion.",
+     "kg": [
+      "o034"
+     ]
+    },
+    {
+     "text": "Cannot say which relationships the data could not test, so absence of evidence reads as absence of effect.",
+     "kg": [
+      "groundwater_recharge"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "Recharge has no indicator, so every path through it (all tree-cover paths) is untestable with CoRE Stack data alone.",
+     "kg": [
+      "groundwater_recharge",
+      "e027",
+      "e088"
+     ]
+    },
+    {
+     "text": "Cross-sectional association is weak evidence for a causal edge; panel designs (change on change, invariance across contexts) are the next step, as in research area A.",
+     "kg": [
+      "e025"
+     ]
+    }
+   ],
+   "reading": "A table with one row per edge and context: its expected sign, the observed rank correlation in concept orientation, and the verdict; then each path marked supported, not supported or untestable.",
+   "kg_refs": {
+    "aquifer_class": "indicator",
+    "cropping_intensity": "concept",
+    "deforestation": "concept",
+    "e006": "edge",
+    "e007": "edge",
+    "e008": "edge",
+    "e009": "edge",
+    "e013": "edge",
+    "e025": "edge",
+    "e027": "edge",
+    "e032": "edge",
+    "e088": "edge",
+    "f_hill": "indicator",
+    "f_plain": "indicator",
+    "groundwater_recharge": "concept",
+    "groundwater_storage": "concept",
+    "n_canals": "indicator",
+    "o020": "edge",
+    "o024": "edge",
+    "o027": "edge",
+    "o031": "edge",
+    "o034": "edge",
+    "o035": "edge",
+    "o040": "edge",
+    "o042": "edge",
+    "o044": "edge",
+    "rain_norm": "indicator",
+    "rainfall": "concept",
+    "soge_class": "indicator",
+    "surface_water_storage": "concept",
+    "terrain": "concept",
+    "tree_cover": "concept",
+    "urban_conversion": "concept"
+   },
+   "code_kg": "\"\"\"O1 (KG-guided). I'm a researcher studying the impact of land use change on water availability in\npeninsular India. What can the CoreStack data tell me about this relationship? Give me a thorough\nexploratory analysis.\n\n\"Thorough\" is defined by the KG: every causal path from a land-use concept to a water concept is\nlisted, every edge on those paths is tested on the data in the context where it applies, and the\npaths the data cannot test are named. This is helper problem H4 (testing edges on the CoRE panel)\ndriven by a user's question.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--states\", default=\"Maharashtra,Karnataka,Telangana,Andhra Pradesh,Tamil Nadu,Kerala,Goa\")\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] Map the two phrases to KG concepts.\nLAND = [\"deforestation\", \"tree_cover\", \"urban_conversion\", \"cropping_intensity\"]\nWATER = [\"groundwater_storage\", \"surface_water_storage\"]\nfor c in LAND + WATER:\n    kg.concept(c, why=\"land use\" if c in LAND else \"water availability\")\n\n# [S2] Every causal path from land use to water, up to four edges.\npaths = [(s, d, p) for s in LAND for d in WATER for p in kg.paths(s, d, max_hops=4)]\nedges_on_paths = {e[\"id\"]: e for _, _, p in paths for e in p}\nfor s, d, p in paths:\n    print(f\"path {s} -> {d}: {', '.join(e['id'] for e in p)}  (sign {({1: '+', -1: '-', 0: 'unclear'})[kg.path_sign(p)]})\")\nfor eid in edges_on_paths:\n    kg.edge(eid, why=\"on a land-use to water path\")\n\n# [S3] How each concept on those paths is observed; concepts with no indicator make their edges untestable.\nconcepts = sorted({c for e in edges_on_paths.values() for c in (e[\"from\"], e[\"to\"])})\nobs = {c: kg.observed_by(c) for c in concepts}\npick = {c: (o[0][\"to\"] if o else None) for c, o in obs.items()}\n# An accumulation edge links a flow to the CHANGE in a stock, so its stock end is read through a\n# trend indicator where the KG has one (e.g. o044 tree_slope_pp for tree cover).\ntrend = {c: next((x[\"to\"] for x in o if \"slope\" in x[\"to\"] or \"trend\" in x[\"to\"]), None) for c, o in obs.items()}\n\naoi = AoI(args.data, **kg.scope_kwargs(state=args.states.split(\",\")))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.annual.df()\ninds = sorted({i for i in list(pick.values()) + list(trend.values()) if i} | {\"aquifer_class\", \"soge_class\", \"n_canals\", \"rain_norm\", \"f_hill\", \"f_plain\"})\ntable = kg.add_contexts(kg.indicator_table(annual, static, inds), dims=(\"aquifer\", \"canal\", \"rainfall\", \"terrain\"))\n\n# [S4] Test each edge where both ends are observed, within the context class it applies in\n#      (applies_in), or in every class of the dimension its context effects name.\nrows = []\nfor eid, e in edges_on_paths.items():\n    x = pick.get(e[\"from\"])\n    y = (trend.get(e[\"to\"]) or pick.get(e[\"to\"])) if e[\"kind\"] == \"accumulation\" else pick.get(e[\"to\"])\n    if not x or not y:\n        rows.append({\"edge\": eid, \"context\": \"-\", \"n\": 0, \"r\": None, \"verdict\": \"untestable: \" + (\"no indicator for \" + (e[\"from\"] if not x else e[\"to\"]))})\n        continue\n    sign_x = next(o for o in obs[e[\"from\"]] if o[\"to\"] == x)[\"sign\"]\n    sign_y = next(o for o in obs[e[\"to\"]] if o[\"to\"] == y)[\"sign\"]\n    flip = (1 if sign_x == \"+\" else -1) * (1 if sign_y == \"+\" else -1)\n    groups = [(\"all\", table)]\n    for ctx in kg.contexts_of(e):\n        dim = ctx.split(\".\")[1].split()[0] if ctx.startswith(\"ctx.\") else None\n        if dim and f\"ctx_{dim}\" in table.columns:\n            groups = [(f\"{dim}={k[0]}\", g) for k, g in table.group_by([f\"ctx_{dim}\"])]\n    for label, g in groups:\n        d = g.select(x, y).drop_nulls()\n        r = d.select(pl.corr(x, y, method=\"spearman\")).item() if d.height >= 10 else None\n        r_concept = None if r is None else r * flip   # undo the indicators' orientation\n        verdict = kg.check_sign(r_concept, e, label=f\"{eid} [{label}]\")\n        rows.append({\"edge\": eid, \"context\": label, \"n\": d.height, \"r\": r_concept, \"verdict\": verdict})\nres = pl.DataFrame(rows)\nprint(res)\n\n# [S5] Path-level reading: a path is supported only if every edge on it agrees in the context\n#      where it applies; untestable edges leave the path open.\nfor s, d, p in paths:\n    v = [res.filter(pl.col(\"edge\") == e[\"id\"])[\"verdict\"].to_list() for e in p]\n    status = (\"untestable\" if any(any(x.startswith(\"untestable\") for x in vs) for vs in v)\n              else \"supported\" if all(any(x.startswith(\"agrees\") for x in vs) for vs in v) else \"not supported\")\n    print(f\"{s} -> {d} via {[e['id'] for e in p]}: {status}\")\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"O1 (baseline, no KG). Land use change and water availability in peninsular India: an exploratory\nanalysis. A comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.base.namespaces.stats import ChangeMethod\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\naoi = AoI(args.data, state=[\"Maharashtra\", \"Karnataka\", \"Telangana\", \"Andhra Pradesh\", \"Tamil Nadu\", \"Kerala\", \"Goa\"])\nannual = aoi.mws.annual\ndf = annual.df()\nland = [find(df, \"tree_forest\"), find(df, \"built_up\"), find(df, \"cropping_intensity\")]\nwater = [find(df, \"delta_g\"), find(df, \"total_area\")]   # groundwater change, surface water bodies\n\n# Trend of every land-use and water column per micro-watershed, then correlate the trends.\ntrends = None\nfor c in land + water:\n    t = annual.stats.change(column=c, from_period=2017, to_period=2023, method=ChangeMethod.TREND).df()\n    t = t.select(\"mws_id\", pl.col(\"slope\").alias(f\"trend_{c}\"))\n    trends = t if trends is None else trends.join(t, on=\"mws_id\")\ncols = [c for c in trends.columns if c.startswith(\"trend_\")]\nprint(trends.select(cols).corr())\nprint(\"\\nConclusion: read the land-use rows of the correlation matrix against the water columns.\")\n",
+   "folder": "examples/o1_landuse_water"
+  },
+  {
+   "id": "p5_godavari_water_stress",
+   "queries": [
+    "P5"
+   ],
+   "tier": "Tier 2 — Practitioner",
+   "title": "Water stress by season in the Godavari basin",
+   "query": "Which microwatersheds in the Godavari basin are most water-stressed, and how does this vary by season?",
+   "research_area": "B (conditions as derived rules)",
+   "why_kg": "'Water-stressed' is not a column. The KG has several water-stress conditions, each a derived rule, and each concerns a season through the concept it rests on. The answer is stress by season with the condition behind each score, instead of one deficit number.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "Water stress as conditions, by season",
+     "text": "Kharif: recurrent drought and unstable sowing, both defined on kharif soil moisture. Rabi: irrigation water falling short (surface water) and over-extraction (which cuts rabi area). Summer: water for livestock and drinking (surface water left). Annual: water use exceeding rainfall (evapotranspiration).",
+     "kg": [
+      "drought.kharif_drought",
+      "drought.unstable_sowing",
+      "irrigation.rabi_water_shortfall",
+      "groundwater.over_extraction",
+      "livestock_water_scarcity",
+      "drinking_water.scarcity",
+      "groundwater.water_balance_deficit",
+      "e046",
+      "e047",
+      "e061",
+      "e055",
+      "e068",
+      "e083",
+      "e045"
+     ],
+     "lines": [
+      29,
+      41
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "Inputs from the derived signals",
+     "text": "Read the indicators and contexts the rules' signals need and compute them from their registry expressions; add the context classes.",
+     "kg": [
+      "o031",
+      "o018"
+     ],
+     "lines": [
+      42,
+      51
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "compute",
+     "title": "Evaluate the rules",
+     "text": "SEFT's triggers and intensities, unchanged, for each micro-watershed.",
+     "kg": [
+      "drought.kharif_drought",
+      "irrigation.rabi_water_shortfall",
+      "livestock_water_scarcity"
+     ],
+     "lines": [
+      52,
+      55
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "compute",
+     "title": "Stress per season",
+     "text": "A season's stress is the strongest condition that holds in it; the condition's name is kept as the reason.",
+     "kg": [],
+     "lines": [
+      56,
+      62
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "answer",
+     "title": "Most stressed overall",
+     "text": "Rank by the number of seasons under stress, then by summed intensity.",
+     "kg": [],
+     "lines": [
+      63,
+      69
+     ]
+    },
+    {
+     "id": "S6",
+     "kind": "answer",
+     "title": "Variation by season, with grounding",
+     "text": "Share of micro-watersheds stressed in each season, and the grounding of the conditions behind it: a season whose rules are weakly grounded is weakly known.",
+     "kg": [
+      "drought.kharif_drought",
+      "irrigation.rabi_water_shortfall"
+     ],
+     "lines": [
+      70,
+      77
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Equates water stress with ET minus rainfall in each calendar season. Kharif stress in the KG is about soil moisture during the crop, rabi stress about stored water, summer stress about water left for people and animals; one deficit measure cannot show these.",
+     "kg": [
+      "e046",
+      "e061",
+      "e083"
+     ]
+    },
+    {
+     "text": "Ignores groundwater, which carries most rabi and summer use in hard-rock areas.",
+     "kg": [
+      "groundwater.over_extraction",
+      "e055"
+     ]
+    },
+    {
+     "text": "Gives a ranking with no reason attached to each place.",
+     "kg": []
+    }
+   ],
+   "gaps": [
+    {
+     "text": "Several drought signals use indicators no KG concept observes (drought years, worst season, dry spells), so the kharif ranking leans on SEFT's rule more than on the KG.",
+     "kg": [
+      "drought.kharif_drought"
+     ]
+    },
+    {
+     "text": "Concepts carry no explicit season in the schema; the season is read from what each concept is about. A season attribute on concepts would make this mapping part of the KG.",
+     "kg": [
+      "soil_moisture",
+      "rabi_cropped_area"
+     ]
+    }
+   ],
+   "reading": "One row per micro-watershed with a stress score for each season and the condition behind it, then the share of micro-watersheds stressed in each season with the grounding of the conditions involved.",
+   "kg_refs": {
+    "drinking_water.scarcity": "rule",
+    "drought.kharif_drought": "rule",
+    "drought.unstable_sowing": "rule",
+    "e045": "edge",
+    "e046": "edge",
+    "e047": "edge",
+    "e055": "edge",
+    "e061": "edge",
+    "e068": "edge",
+    "e083": "edge",
+    "groundwater.over_extraction": "rule",
+    "groundwater.water_balance_deficit": "rule",
+    "irrigation.rabi_water_shortfall": "rule",
+    "livestock_water_scarcity": "rule",
+    "o018": "edge",
+    "o031": "edge",
+    "rabi_cropped_area": "concept",
+    "rainfall": "concept",
+    "soil_moisture": "concept",
+    "terrain": "concept"
+   },
+   "code_kg": "\"\"\"P5 (KG-guided). Which microwatersheds in the Godavari basin are most water-stressed, and how does\nthis vary by season?\n\n\"Water-stressed\" is not a column. The KG has several water-stress conditions, each a derived rule,\nand each concerns a season through the concept it rests on: kharif soil moisture, rabi irrigation\nwater, summer water for people and livestock, and the annual groundwater balance. The code\nevaluates those rules and reports stress by season, with the condition behind each score.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--basin\", default=\"Godavari\")\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] Water stress, by season, as KG conditions. The season comes from the concept each\n#      condition is defined on (its definitional or mechanism edge into the condition).\nSEASONS = {\n    \"kharif\": {\"drought.kharif_drought\": \"e046\", \"drought.unstable_sowing\": \"e047\"},     # soil moisture\n    \"rabi\": {\"irrigation.rabi_water_shortfall\": \"e061\", \"groundwater.over_extraction\": \"e055\"},  # surface water; pumping vs rabi area\n    \"summer\": {\"livestock_water_scarcity\": \"e068\", \"drinking_water.scarcity\": \"e083\"},  # surface water left for people and animals\n    \"annual\": {\"groundwater.water_balance_deficit\": \"e045\"},                             # evapotranspiration vs rainfall\n}\nfor season, rules in SEASONS.items():\n    for rid, eid in rules.items():\n        kg.rule(rid, why=f\"{season} water stress\")\n        kg.edge(eid, why=f\"ties {rid} to the {season} season\")\n\n# [S2] Inputs the rules' signals need, from the derived signals.\nall_rules = [r for rules in SEASONS.values() for r in rules]\ninds, dims = kg.inputs_for(*all_rules)\naoi = AoI(args.data, **kg.scope_kwargs(basin=args.basin))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.annual.df()\ntable = kg.indicator_table(annual, static, inds + kg.context_inputs((\"aquifer\", \"canal\", \"rainfall\", \"terrain\", \"cropping\")))\ntable = kg.add_contexts(table, dims=(\"aquifer\", \"canal\", \"rainfall\", \"terrain\", \"cropping\"))\nkg.caveats(\"o031\", \"o018\")\n\n# [S3] Evaluate every rule (SEFT's triggers and intensities, unchanged).\nfor rid in all_rules:\n    table = kg.evaluate_rule(table, rid)\n\n# [S4] Season stress = the strongest condition that holds in that season; keep which one it was.\nfor season, rules in SEASONS.items():\n    vals = [pl.when(pl.col(f\"{r}__holds\")).then(pl.col(f\"{r}__intensity\")).otherwise(0).fill_null(0) for r in rules]\n    names = list(rules)\n    table = table.with_columns(pl.max_horizontal(vals).alias(f\"stress_{season}\"),\n                               pl.concat_list([pl.when(pl.col(f\"{r}__holds\")).then(pl.lit(r)) for r in names]).list.drop_nulls().alias(f\"why_{season}\"))\n\n# [S5] Most stressed overall: the number of seasons under stress, then the summed intensity.\nS = [f\"stress_{s}\" for s in SEASONS]\ntable = table.with_columns(pl.sum_horizontal([(pl.col(c) > 0).cast(pl.Int8) for c in S]).alias(\"seasons_stressed\"),\n                           pl.sum_horizontal(S).alias(\"stress_total\"))\nprint(table.sort([\"seasons_stressed\", \"stress_total\"], descending=True)\n      .select(\"mws_id\", \"seasons_stressed\", *S, *[f\"why_{s}\" for s in SEASONS]).head(20))\n\n# [S6] How it varies by season: the share of micro-watersheds stressed in each, and the grounding\n#      of the conditions behind it (a season whose rules are weakly grounded is weakly known).\nfor season, rules in SEASONS.items():\n    share = table.select((pl.col(f\"stress_{season}\") > 0).mean()).item()\n    grounding = {r: kg.rules[r][\"grounding\"] for r in rules}\n    print(f\"{season:7s} stressed in {share:.0%} of micro-watersheds; conditions: {grounding}\")\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"P5 (baseline, no KG). Which microwatersheds in the Godavari basin are most water-stressed, and how\ndoes this vary by season? A comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\naoi = AoI(args.data, basin_name=\"Godavari\")\nsub = aoi.mws.sub_annual   # monthly series, tagged with kharif / rabi / zaid by CoRE Lens' default seasons\ndf = sub.df()\np, et = find(df, \"precip\"), find(df, \"et\")\nstress = (sub.derive(\"deficit\", pl.col(et) - pl.col(p))\n             .aggregate(pl.col(\"deficit\").mean().alias(\"mean_deficit\"), by=\"season\").df())\nprint(\"Mean (ET - P) by season, all micro-watersheds:\\n\", stress)\n\nper = df.with_columns((pl.col(et) - pl.col(p)).alias(\"deficit\")).group_by(\"mws_id\").agg(pl.col(\"deficit\").mean())\nprint(\"Most water-stressed micro-watersheds (largest mean ET - P):\\n\", per.sort(\"deficit\", descending=True).head(20))\n",
+   "folder": "examples/p5_godavari_water_stress"
+  },
+  {
+   "id": "e2_drought_prone_water_balance",
+   "queries": [
+    "E2"
+   ],
+   "tier": "Tier 3 — Expert",
+   "title": "Water balance in drought-prone regions",
+   "query": "Analyse the water balance situation in the drought-prone regions of India.",
+   "research_area": "B (conditions as derived rules) and C (stock-and-flow structure)",
+   "why_kg": "'Drought-prone' is a KG condition with a derived rule, so the regions are the micro-watersheds where it holds rather than a list of states. 'Water balance' is the accumulation structure around groundwater storage, which says which terms to compute and how they combine.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "'Drought-prone' is a condition",
+     "text": "Recurrent kharif drought, a partly grounded derived rule. Its gaps are printed: several of its signals' indicators are not yet observed by any KG concept.",
+     "kg": [
+      "drought.kharif_drought"
+     ],
+     "lines": [
+      29,
+      35
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "'Water balance' is a stock and its flows",
+     "text": "Groundwater storage is filled by recharge (from rainfall, modulated by variability in hard rock) and drained by extraction and evapotranspiration; evapotranspiration exceeding rainfall defines the water-balance-deficit condition.",
+     "kg": [
+      "groundwater_storage",
+      "e088",
+      "e007",
+      "e009",
+      "e002",
+      "e003",
+      "e045"
+     ],
+     "lines": [
+      36,
+      41
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "retrieve",
+     "title": "How each term is observed",
+     "text": "Rainfall (o001), evapotranspiration (o040), storage change (o031) and the irrigated share as an extraction proxy (o017). Runoff has an indicator in SEFT but no KG concept.",
+     "kg": [
+      "o001",
+      "o040",
+      "o031",
+      "o017"
+     ],
+     "lines": [
+      42,
+      57
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "compute",
+     "title": "Find the drought-prone micro-watersheds",
+     "text": "Evaluate the kharif drought rule and the water-balance-deficit rule.",
+     "kg": [
+      "drought.kharif_drought",
+      "groundwater.water_balance_deficit"
+     ],
+     "lines": [
+      58,
+      62
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "compute",
+     "title": "Close the balance",
+     "text": "Rainfall after runoff, minus evapotranspiration, minus storage change; the remainder is lateral flow and error, because modelled storage change is a vertical balance.",
+     "kg": [
+      "o031"
+     ],
+     "lines": [
+      63,
+      67
+     ]
+    },
+    {
+     "id": "S6",
+     "kind": "compute",
+     "title": "Compare within aquifer classes",
+     "text": "Drought-prone against other micro-watersheds, separately for hard rock and alluvium, because the same storage loss moves water levels far more in hard rock.",
+     "kg": [
+      "e089"
+     ],
+     "lines": [
+      68,
+      78
+     ]
+    },
+    {
+     "id": "S7",
+     "kind": "answer",
+     "title": "Where both hold",
+     "text": "Micro-watersheds that are drought-prone and also use more water than falls as rain.",
+     "kg": [
+      "groundwater.water_balance_deficit"
+     ],
+     "lines": [
+      79,
+      85
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Takes 'drought-prone' to mean a list of dry states, which includes wet districts and misses dry pockets elsewhere.",
+     "kg": [
+      "drought.kharif_drought"
+     ]
+    },
+    {
+     "text": "Reduces water balance to rainfall minus ET, leaving out storage change and runoff.",
+     "kg": [
+      "e088",
+      "e007"
+     ]
+    },
+    {
+     "text": "Averages hard rock and alluvium together.",
+     "kg": [
+      "e089"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "Runoff is not a KG concept, although SEFT has an indicator for it.",
+     "kg": []
+    },
+    {
+     "text": "Three of the drought rule's evidence signals use indicators no KG concept observes.",
+     "kg": [
+      "drought.kharif_drought"
+     ]
+    },
+    {
+     "text": "Lateral groundwater flow is in neither the data nor the KG; it ends up in the residual.",
+     "kg": [
+      "o031"
+     ]
+    }
+   ],
+   "reading": "A table by aquifer class comparing drought-prone and other micro-watersheds on the balance terms, then the micro-watersheds that are both drought-prone and in deficit.",
+   "kg_refs": {
+    "dg_mean": "indicator",
+    "dg_neg_frac": "indicator",
+    "dg_share": "indicator",
+    "drought.kharif_drought": "rule",
+    "e002": "edge",
+    "e003": "edge",
+    "e007": "edge",
+    "e009": "edge",
+    "e045": "edge",
+    "e088": "edge",
+    "e089": "edge",
+    "et_mean": "indicator",
+    "et_p_ratio": "indicator",
+    "evapotranspiration": "concept",
+    "groundwater.water_balance_deficit": "rule",
+    "groundwater_extraction": "concept",
+    "groundwater_recharge": "concept",
+    "groundwater_storage": "concept",
+    "irr_share": "indicator",
+    "o001": "edge",
+    "o017": "edge",
+    "o031": "edge",
+    "o040": "edge",
+    "precip_mean": "indicator",
+    "rainfall": "concept",
+    "runoff_ratio": "indicator"
+   },
+   "code_kg": "\"\"\"E2 (KG-guided). Analyse the water balance situation in the drought-prone regions of India.\n\nTwo phrases need the KG. \"Drought-prone\" is a condition with a derived rule (recurrent kharif\ndrought), so the regions are the micro-watersheds where that rule holds, not a list of state\nnames. \"Water balance\" is the accumulation structure around groundwater storage: what fills it\n(recharge from rainfall), what drains it (extraction, evapotranspiration), and its observed change.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--bbox\", default=\"68,6,98,37\", help=\"India by default\")\nap.add_argument(\"--states\", default=None, help=\"comma-separated states instead of the bounding box\")\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] \"Drought-prone\" is the condition 'recurrent kharif drought', defined by a derived rule.\nDROUGHT = \"drought.kharif_drought\"\nkg.rule(DROUGHT, why=\"'drought-prone' is this condition\")\nprint(f\"     grounding {kg.rules[DROUGHT]['grounding']}; gaps:\")\nfor g in kg.rules[DROUGHT][\"gaps\"]:\n    print(\"      -\", g)\n\n# [S2] \"Water balance\" is the stock-and-flow structure around groundwater storage.\nkg.concept(\"groundwater_storage\", why=\"the stock whose balance is asked about\")\ninflow_outflow = kg.into(\"groundwater_storage\", why=\"terms of the balance\")   # e088 recharge, e007 extraction, e009 ET\nkg.into(\"groundwater_recharge\", why=\"what sets the inflow\")                    # e002 rainfall, e003 variability (hard rock), ...\nkg.edge(\"e045\", why=\"ET exceeding rainfall defines the water-balance-deficit condition\")\n\n# [S3] How each term is observed, from the KG's observation edges.\nTERMS = {\"rainfall\": \"precip_mean\", \"evapotranspiration\": \"et_mean\", \"groundwater_storage\": \"dg_mean\",\n         \"groundwater_extraction\": \"irr_share\"}\nfor concept, ind in TERMS.items():\n    kg.observed_by(concept)\nprint(\"[not in KG] runoff: SEFT's runoff_ratio indicator has no concept; it is reported as the residual's partner\")\n\ninds, dims = kg.inputs_for(DROUGHT, \"groundwater.water_balance_deficit\")\naoi = (AoI(args.data, **kg.scope_kwargs(state=args.states.split(\",\"))) if args.states\n       else AoI(args.data, bbox=tuple(float(v) for v in args.bbox.split(\",\"))))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.annual.df()\ntable = kg.indicator_table(annual, static, inds + list(TERMS.values()) + [\"runoff_ratio\", \"et_p_ratio\", \"dg_share\", \"dg_neg_frac\"] + kg.context_inputs())\ntable = kg.add_contexts(table)\nkg.caveats(\"o031\")\n\n# [S4] Which micro-watersheds are drought-prone (SEFT's rule, unchanged).\ntable = kg.evaluate_rule(table, DROUGHT)\ntable = kg.evaluate_rule(table, \"groundwater.water_balance_deficit\")\nprone = pl.col(f\"{DROUGHT}__holds\").fill_null(False)\n\n# [S5] The balance per micro-watershed: P, ET, runoff and storage change, and what is left over\n#      (lateral flow and error; delta G is a vertical balance with no lateral term).\ntable = table.with_columns((pl.col(\"precip_mean\") * (1 - pl.col(\"runoff_ratio\"))).alias(\"p_after_runoff\"))\ntable = table.with_columns((pl.col(\"p_after_runoff\") - pl.col(\"et_mean\") - pl.col(\"dg_mean\")).alias(\"residual\"))\n\n# [S6] Compare drought-prone with other micro-watersheds, within each aquifer class: the KG says\n#      storage responds to the same deficit far more steeply in hard rock (e089 context effect).\nkg.edge(\"e089\", why=\"hard rock amplifies the response of water levels to storage loss\")\nsummary = (table.with_columns(prone.alias(\"drought_prone\"))\n           .group_by([\"ctx_aquifer\", \"drought_prone\"])\n           .agg(pl.len().alias(\"n\"), pl.col(\"precip_mean\").median(), pl.col(\"et_p_ratio\").median(),\n                pl.col(\"dg_share\").median(), pl.col(\"dg_neg_frac\").median(),\n                pl.col(\"groundwater.water_balance_deficit__holds\").mean().alias(\"share_deficit\"))\n           .sort(\"ctx_aquifer\", \"drought_prone\"))\nprint(summary)\n\n# [S7] Where drought-prone areas are also in deficit: the places the question is really about.\nboth = table.filter(prone & pl.col(\"groundwater.water_balance_deficit__holds\").fill_null(False))\nprint(f\"\\n{both.height} drought-prone micro-watersheds also use more water than falls as rain.\")\nprint(both.select(\"mws_id\", \"ctx_aquifer\", \"ctx_rainfall\", \"precip_mean\", \"et_p_ratio\", \"dg_share\", \"residual\")\n      .sort(\"et_p_ratio\", descending=True).head(20))\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"E2 (baseline, no KG). Analyse the water balance situation in the drought-prone regions of India.\nA comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\n# Drought-prone regions, taken as the commonly cited dry states.\nDRY_STATES = [\"Rajasthan\", \"Gujarat\", \"Maharashtra\", \"Karnataka\", \"Andhra Pradesh\", \"Telangana\"]\naoi = AoI(args.data, state=DRY_STATES)\nannual = aoi.mws.annual.df()\np, et, dg = find(annual, \"precip\"), find(annual, \"et\"), find(annual, \"delta_g\")\nstatic = aoi.mws.static.df().select(\"mws_id\", \"state\")\n\nbal = (annual.group_by(\"mws_id\").agg(pl.col(p).mean().alias(\"P\"), pl.col(et).mean().alias(\"ET\"), pl.col(dg).mean().alias(\"dG\"))\n       .with_columns((pl.col(\"P\") - pl.col(\"ET\")).alias(\"P_minus_ET\")).join(static, on=\"mws_id\"))\nprint(bal.group_by(\"state\").agg(pl.col(\"P\", \"ET\", \"dG\", \"P_minus_ET\").median()).sort(\"P_minus_ET\"))\nprint(\"\\nConclusion: states with the lowest P - ET have the worst water balance.\")\n",
+   "folder": "examples/e2_drought_prone_water_balance"
+  },
+  {
+   "id": "e5_luni_similar_recovery",
+   "queries": [
+    "E5"
+   ],
+   "tier": "Tier 3 — Expert",
+   "title": "Recovered micro-watersheds similar to the Luni basin",
+   "query": "We are planning a watershed restoration project in the Luni basin. Find microwatersheds in other basins that have similar terrain and hydrological characteristics but have shown recovery in groundwater levels, so we can learn from their interventions.",
+   "research_area": "C (contexts that change how the system responds)",
+   "why_kg": "'Similar' should mean similar in what changes how groundwater responds. The KG names those contexts on the edges into storage and recharge (aquifer and canal), which are categorical switches to match exactly, and the continuous drivers of those edges, on which distance is measured.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "retrieve",
+     "title": "Which contexts switch the edges",
+     "text": "Read the applies_in and context effects on the edges into storage and recharge: aquifer and canal. Aquifer also changes how steeply levels respond to storage loss.",
+     "kg": [
+      "e003",
+      "e006",
+      "e009",
+      "e015",
+      "e010",
+      "e089"
+     ],
+     "lines": [
+      31,
+      36
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "The continuous drivers",
+     "text": "Rainfall (e002), evapotranspiration relative to rainfall (e009) and cropping intensity as extraction pressure (e006), each through its indicator. Terrain is matched because the user asked, and flagged: terrain to recharge is not a KG edge.",
+     "kg": [
+      "e002",
+      "o002",
+      "o040",
+      "o020"
+     ],
+     "lines": [
+      37,
+      43
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "decide",
+     "title": "What 'recovery' means",
+     "text": "Storage that was falling early in the record and has risen over the last three years (o031, o032). Modelled storage change leans negative, so a positive late mean is a strong sign.",
+     "kg": [
+      "o031",
+      "o032"
+     ],
+     "lines": [
+      44,
+      59
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "compute",
+     "title": "Targets and candidates",
+     "text": "Targets are the Luni micro-watersheds; candidates are recovered micro-watersheds in other basins.",
+     "kg": [],
+     "lines": [
+      60,
+      64
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "compute",
+     "title": "Match, then measure distance",
+     "text": "Exact match on aquifer, canal and terrain class; distance on the standardised drivers; three nearest per target. Targets with no match are reported.",
+     "kg": [
+      "e003",
+      "e006"
+     ],
+     "lines": [
+      65,
+      79
+     ]
+    },
+    {
+     "id": "S6",
+     "kind": "answer",
+     "title": "What to look up next",
+     "text": "The interventions in the matched places are not in the KG or the micro-watershed data; the answer names where to look.",
+     "kg": [],
+     "lines": [
+      80,
+      84
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Measures similarity on rainfall and ET alone, so a canal-fed alluvial match can be offered for a hard-rock target; the KG says groundwater responds differently there.",
+     "kg": [
+      "e003",
+      "e015",
+      "e089"
+     ]
+    },
+    {
+     "text": "Uses one representative Luni micro-watershed as the target.",
+     "kg": []
+    },
+    {
+     "text": "Calls any positive trend 'recovery' without asking whether storage was falling before.",
+     "kg": [
+      "o032"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "Terrain to recharge is not a KG edge.",
+     "kg": [
+      "terrain"
+     ]
+    },
+    {
+     "text": "Interventions and their effects are not in the KG; works data (such as MGNREGA assets) has indicators in SEFT but no KG concept.",
+     "kg": []
+    }
+   ],
+   "reading": "For each Luni micro-watershed, up to three recovered micro-watersheds elsewhere with the same aquifer, canal and terrain context, ranked by distance on the drivers, with their early and late storage change.",
+   "kg_refs": {
+    "ci_mean": "indicator",
+    "cropping_intensity": "concept",
+    "dg_late_mean": "indicator",
+    "dg_mean": "indicator",
+    "dg_neg_frac": "indicator",
+    "e002": "edge",
+    "e003": "edge",
+    "e006": "edge",
+    "e009": "edge",
+    "e010": "edge",
+    "e015": "edge",
+    "e089": "edge",
+    "et_p_ratio": "indicator",
+    "evapotranspiration": "concept",
+    "groundwater_recharge": "concept",
+    "groundwater_storage": "concept",
+    "o002": "edge",
+    "o020": "edge",
+    "o031": "edge",
+    "o032": "edge",
+    "o040": "edge",
+    "rain_norm": "indicator",
+    "rainfall": "concept",
+    "terrain": "concept"
+   },
+   "code_kg": "\"\"\"E5 (KG-guided). We are planning a watershed restoration project in the Luni basin. Find\nmicrowatersheds in other basins that have similar terrain and hydrological characteristics but\nhave shown recovery in groundwater levels, so we can learn from their interventions.\n\n\"Similar\" is defined by the KG: the contexts that change how groundwater storage responds\n(the applies_in and context effects on the edges into storage and recharge) must match exactly,\nbecause they are categorical switches, and only then is distance measured on the continuous\ndrivers of those edges. \"Recovery\" is a change in the observed storage trend.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--target-basin\", default=\"Luni\")\nap.add_argument(\"--states\", default=\"Rajasthan,Gujarat,Maharashtra,Karnataka,Telangana,Andhra Pradesh,Madhya Pradesh,Tamil Nadu\")\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] Which contexts change how storage responds? Read them off the edges into storage and recharge.\nedges = kg.into(\"groundwater_storage\", why=\"what similarity must hold fixed\") + kg.into(\"groundwater_recharge\", why=\"what similarity must hold fixed\")\nswitch_dims = sorted({c.split(\".\")[1].split()[0] for e in edges for c in kg.contexts_of(e) if c.startswith(\"ctx.\")})\nprint(\"contexts that switch an edge on or off:\", switch_dims)            # aquifer, canal\nkg.edge(\"e089\", why=\"aquifer also changes how steeply levels respond to storage loss\")\n\n# [S2] The continuous drivers of those edges, through their indicators: rainfall (e002),\n#      evapotranspiration relative to rainfall (e009), extraction pressure via cropping (e006).\nDRIVERS = {\"rainfall\": \"rain_norm\", \"evapotranspiration\": \"et_p_ratio\", \"cropping_intensity\": \"ci_mean\"}\nfor c in DRIVERS:\n    kg.observed_by(c)\nprint(\"[not in KG] terrain -> recharge: terrain class is used as a third match key because the user asked for it, and flagged\")\n\n# [S3] Recovery = storage that was falling and is now rising: the early mean change was negative\n#      and the last three years' mean change is positive (o031, o032). Modelled delta G leans\n#      negative, so a positive late mean is a strong sign of recovery.\nkg.edge(\"o031\"); kg.edge(\"o032\", why=\"late mean storage change marks recovery\")\nkg.caveats(\"o031\")\n\naoi = AoI(args.data, **kg.scope_kwargs(state=args.states.split(\",\")))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.annual.df()\nIND = list(DRIVERS.values()) + [\"dg_mean\", \"dg_late_mean\", \"dg_neg_frac\"] + kg.context_inputs((\"aquifer\", \"canal\", \"rainfall\", \"terrain\"))\ntable = kg.indicator_table(annual, static, IND)\nearly = kg.indicator_table(annual.filter(pl.col(\"year\") <= annual[\"year\"].min() + 5), static, [\"dg_mean\"], why=\"early-period storage change\")\ntable = kg.add_contexts(table.join(early.rename({\"dg_mean\": \"dg_early\"}), on=\"mws_id\"))\nbasin = static.select(\"mws_id\", pl.col(kg.scope_keys.get(\"basin\", \"basin_name\")).alias(\"basin\"))\ntable = table.join(basin, on=\"mws_id\")\n\n# [S4] Targets: the Luni micro-watersheds. Candidates: other basins, recovered.\ntargets = table.filter(pl.col(\"basin\") == args.target_basin)\ncands = table.filter((pl.col(\"basin\") != args.target_basin) & (pl.col(\"dg_early\") < 0) & (pl.col(\"dg_late_mean\") > 0))\nprint(f\"{targets.height} target micro-watersheds; {cands.height} recovered candidates elsewhere\")\n\n# [S5] Match exactly on the switching contexts (and terrain), then rank by distance on the\n#      standardised drivers.\nkeys = [f\"ctx_{d}\" for d in switch_dims] + [\"ctx_terrain\"]\nz = {v: (table[v].mean(), table[v].std()) for v in DRIVERS.values()}\nzc = lambda df, s: df.with_columns([((pl.col(v) - z[v][0]) / z[v][1]).alias(f\"z_{v}{s}\") for v in DRIVERS.values()])\npairs = zc(targets, \"_t\").join(zc(cands, \"_c\"), on=keys, suffix=\"_c\")\ndist = sum((pl.col(f\"z_{v}_t\") - pl.col(f\"z_{v}_c\")) ** 2 for v in DRIVERS.values()) ** 0.5\npairs = pairs.with_columns(dist.alias(\"distance\"))\nbest = (pairs.sort(\"distance\").group_by(\"mws_id\", maintain_order=True).head(3)\n        .select(\"mws_id\", *keys, pl.col(\"mws_id_c\").alias(\"match\"), pl.col(\"basin_c\").alias(\"match_basin\"),\n                \"distance\", pl.col(\"dg_early_c\").alias(\"match_dg_early\"), pl.col(\"dg_late_mean_c\").alias(\"match_dg_late\")))\nprint(best.head(30))\nunmatched = targets.join(pairs.select(\"mws_id\").unique(), on=\"mws_id\", how=\"anti\")\nprint(f\"\\n{unmatched.height} Luni micro-watersheds have no recovered match with the same aquifer, canal and terrain context.\")\n\n# [S6] What the matches did is not in CoRE Stack's MWS data nor in the KG: interventions are SEFT\n#      definitions linked to rules, and works data (e.g. MGNREGA) has no KG concept yet.\nprint(\"[KG gap] interventions and their effects are not in the KG; look up works in the matched micro-watersheds next\")\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"E5 (baseline, no KG). Find microwatersheds in other basins with terrain and hydrology similar to\nthe Luni basin that have shown groundwater recovery. A comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.base.namespaces.stats import ChangeMethod, SimilarityMethod\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\naoi = AoI(args.data, state=[\"Rajasthan\", \"Gujarat\", \"Maharashtra\", \"Karnataka\", \"Telangana\", \"Andhra Pradesh\"])\nannual = aoi.mws.annual\ndf = annual.df()\np, et, gw = find(df, \"precip\"), find(df, \"et\"), find(df, \"delta_g\")\nstatic = aoi.mws.static.df()\n\n# Recovery: positive trend in groundwater change over the period.\ntrend = annual.stats.change(column=gw, from_period=2012, to_period=2023, method=ChangeMethod.TREND).df()\nrecovered = trend.filter(pl.col(\"slope\") > 0).select(\"mws_id\")\n\n# Similarity to a representative Luni micro-watershed on rainfall and ET.\nluni = static.filter(pl.col(\"basin_name\") == \"Luni\")[\"mws_id\"].to_list()\ntarget = luni[0]\nsim = annual.stats.similarity(target=target, columns={p: None, et: None}, method=SimilarityMethod.EUCLIDEAN, top_n=200).df()\nout = sim.join(recovered, on=\"mws_id\").join(static.select(\"mws_id\", \"basin_name\"), on=\"mws_id\").filter(pl.col(\"basin_name\") != \"Luni\")\nprint(out.head(20))\n",
+   "folder": "examples/e5_luni_similar_recovery"
+  },
+  {
+   "id": "o2_barmer_briefing",
+   "queries": [
+    "O2"
+   ],
+   "tier": "Tier 4 — Open-ended",
+   "title": "Water briefing for Barmer's district water officer",
+   "query": "Prepare a briefing for the district water officer of Barmer on the groundwater situation, seasonal water stress patterns, and priority areas for intervention.",
+   "research_area": "B (derived rules) and helper problem H8 (explanations for stewards)",
+   "why_kg": "A briefing has to say what is happening and why, and how sure we are. Each section is a set of KG conditions; every claim carries its rule's grounding and an explanation generated from the rule's derivation.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "Sections as conditions",
+     "text": "Groundwater situation: over-extraction, water balance deficit, irrigation expanding on a depleting aquifer. Seasonal stress: kharif drought, rabi water shortfall, livestock and drinking water scarcity. Where intervention can work: recharge opportunity.",
+     "kg": [
+      "groundwater.over_extraction",
+      "groundwater.water_balance_deficit",
+      "groundwater.irrigation_expansion",
+      "drought.kharif_drought",
+      "irrigation.rabi_water_shortfall",
+      "livestock_water_scarcity",
+      "drinking_water.scarcity",
+      "groundwater.recharge_opportunity"
+     ],
+     "lines": [
+      29,
+      38
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "retrieve",
+     "title": "Inputs",
+     "text": "Indicators and contexts from the derived signals, with the caveats on block-level and modelled inputs.",
+     "kg": [
+      "o018",
+      "o031"
+     ],
+     "lines": [
+      39,
+      47
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "compute",
+     "title": "Evaluate the rules",
+     "text": "SEFT's triggers and intensities, unchanged.",
+     "kg": [],
+     "lines": [
+      48,
+      51
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "decide",
+     "title": "Priority",
+     "text": "Rank by the strongest stress intensity that holds.",
+     "kg": [],
+     "lines": [
+      52,
+      58
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "answer",
+     "title": "Write the briefing",
+     "text": "For each condition: the share of micro-watersheds where it holds, its grounding, and up to four sentences from its derivation; a priority table; the data caveats; and what the briefing cannot say (the rules' gaps).",
+     "kg": [
+      "e042",
+      "e046",
+      "e094"
+     ],
+     "lines": [
+      59,
+      83
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Reports a groundwater trend, a rainfall mean and a surface-water mean, but no conditions, so the officer gets numbers without a diagnosis.",
+     "kg": [
+      "groundwater.over_extraction"
+     ]
+    },
+    {
+     "text": "Has no seasonal structure beyond what the columns happen to be called.",
+     "kg": [
+      "drought.kharif_drought",
+      "irrigation.rabi_water_shortfall"
+     ]
+    },
+    {
+     "text": "Gives no basis for confidence; every statement looks equally certain.",
+     "kg": []
+    }
+   ],
+   "gaps": [
+    {
+     "text": "The briefing's last section lists each rule's gaps; for Barmer the recharge-opportunity rule is ungrounded.",
+     "kg": [
+      "groundwater.recharge_opportunity"
+     ]
+    }
+   ],
+   "reading": "A Markdown briefing (briefing_barmer.md) in which each statement is marked grounded, partly grounded or ungrounded and explained from the KG.",
+   "kg_refs": {
+    "drinking_water.scarcity": "rule",
+    "drought.kharif_drought": "rule",
+    "e042": "edge",
+    "e046": "edge",
+    "e094": "edge",
+    "groundwater.irrigation_expansion": "rule",
+    "groundwater.over_extraction": "rule",
+    "groundwater.recharge_opportunity": "rule",
+    "groundwater.water_balance_deficit": "rule",
+    "irrigation.rabi_water_shortfall": "rule",
+    "livestock_water_scarcity": "rule",
+    "o018": "edge",
+    "o031": "edge",
+    "rainfall": "concept",
+    "terrain": "concept"
+   },
+   "code_kg": "\"\"\"O2 (KG-guided). Prepare a briefing for the district water officer of Barmer on the groundwater\nsituation, seasonal water stress patterns, and priority areas for intervention.\n\nEach section of the briefing is a set of derived rules; each claim in it carries the rule's\ngrounding and an explanation generated from the rule's derivation, so the officer can see which\nstatements rest on a KG mechanism and which rest only on SEFT's rule. Writes briefing_barmer.md.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nap.add_argument(\"--district\", default=\"Barmer\")\nap.add_argument(\"--out\", default=\"briefing_barmer.md\")\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] The briefing's three sections, each a set of KG conditions (derived rules).\nSECTIONS = {\n    \"Groundwater situation\": [\"groundwater.over_extraction\", \"groundwater.water_balance_deficit\", \"groundwater.irrigation_expansion\"],\n    \"Seasonal water stress\": [\"drought.kharif_drought\", \"irrigation.rabi_water_shortfall\", \"livestock_water_scarcity\", \"drinking_water.scarcity\"],\n    \"Where intervention can work\": [\"groundwater.recharge_opportunity\"],\n}\nrules = [r for rs in SECTIONS.values() for r in rs]\nfor r in rules:\n    kg.rule(r, why=\"briefing topic\")\n\n# [S2] Inputs from the derived signals, computed from the KG registry.\ninds, dims = kg.inputs_for(*rules)\naoi = AoI(args.data, **kg.scope_kwargs(district=args.district))\nstatic = aoi.mws.static.df()\nannual = aoi.mws.annual.df()\ntable = kg.add_contexts(kg.indicator_table(annual, static, inds + kg.context_inputs((\"aquifer\", \"canal\", \"rainfall\", \"terrain\", \"cropping\"))),\n                        dims=(\"aquifer\", \"canal\", \"rainfall\", \"terrain\", \"cropping\"))\ncaveats = kg.caveats(\"o018\", \"o031\")\n\n# [S3] Evaluate the rules.\nfor r in rules:\n    table = kg.evaluate_rule(table, r)\n\n# [S4] Priority: micro-watersheds where a groundwater or seasonal stress holds, ranked by the\n#      strongest such intensity; grounded rules first when intensities tie.\nG = {\"grounded\": 2, \"partly grounded\": 1}\nstress_rules = SECTIONS[\"Groundwater situation\"] + SECTIONS[\"Seasonal water stress\"]\ntable = table.with_columns(pl.max_horizontal([pl.when(pl.col(f\"{r}__holds\")).then(pl.col(f\"{r}__intensity\")).otherwise(0).fill_null(0) for r in stress_rules]).alias(\"priority\"))\ntop = table.filter(pl.col(\"priority\") > 0).sort(\"priority\", descending=True).head(15)\n\n# [S5] Write the briefing: every claim with its grounding and its KG explanation.\nn = table.height\nL = [f\"# Water briefing: {args.district} district\", \"\",\n     f\"Based on {n} micro-watersheds in CoRE Stack. Statements marked *grounded* rest on mechanisms in the knowledge graph; \"\n     \"*partly grounded* or *ungrounded* statements rest partly or only on SEFT's diagnostic rules and should be checked in the field.\", \"\"]\nfor sec, rs in SECTIONS.items():\n    L += [f\"## {sec}\", \"\"]\n    for r in rs:\n        rr = kg.rules[r]\n        share = table.select(pl.col(f\"{r}__holds\").fill_null(False).mean()).item()\n        L.append(f\"- **{rr['label']}** in {share:.0%} of micro-watersheds (*{rr['grounding']}*).\")\n        fired = [s for v in rr[\"signals\"].values() for s in v if s in table.columns and (table.select((pl.col(s) >= 0.5).mean()).item() or 0) > 0.25]\n        L += [f\"  - {line}\" for line in kg.explain(r, fired)[:4]]\n    L.append(\"\")\nL += [\"## Priority micro-watersheds\", \"\", \"| MWS | Priority | Aquifer | Canal | Conditions that hold |\", \"|---|---|---|---|---|\"]\nfor row in top.iter_rows(named=True):\n    holds = [kg.rules[r][\"label\"] for r in stress_rules if row.get(f\"{r}__holds\")]\n    L.append(f\"| {row['mws_id']} | {row['priority']:.0f} | {row.get('ctx_aquifer')} | {row.get('ctx_canal')} | {'; '.join(holds)} |\")\nL += [\"\", \"## Data caveats\", \"\"] + [f\"- {c}\" for c in caveats]\nL += [\"\", \"## What this briefing cannot say\", \"\"] + [f\"- {r}: {g}\" for r in rules for g in kg.rules[r][\"gaps\"][:3]]\npathlib.Path(args.out).write_text(\"\\n\".join(L) + \"\\n\", encoding=\"utf-8\")\nprint(\"\\n\".join(L[:40]))\nprint(f\"\\n... written to {args.out}\")\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"O2 (baseline, no KG). Briefing for the district water officer of Barmer on groundwater, seasonal\nwater stress and priority areas. A comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.base.namespaces.stats import ChangeMethod\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\naoi = AoI(args.data, district=\"Barmer\")\nannual = aoi.mws.annual\ndf = annual.df()\ngw, p, swb = find(df, \"delta_g\"), find(df, \"precip\"), find(df, \"rabi_area\")\n\ntrend = annual.stats.change(column=gw, from_period=2012, to_period=2023, method=ChangeMethod.TREND).df()\nprint(\"# Barmer water briefing\\n\")\nprint(f\"Groundwater: {trend.filter(pl.col('slope') < 0).height} of {trend.height} micro-watersheds show a declining trend.\")\nprint(f\"Rainfall: district mean {df[p].mean():.0f} mm per year.\")\nprint(f\"Surface water in rabi: mean {df[swb].mean():.1f} ha per micro-watershed.\")\nprint(\"\\nPriority areas (steepest groundwater decline):\")\nprint(trend.sort(\"slope\").head(15))\n",
+   "folder": "examples/o2_barmer_briefing"
+  },
+  {
+   "id": "o3_krishna_godavari_health",
+   "queries": [
+    "O3"
+   ],
+   "tier": "Tier 4 — Open-ended",
+   "title": "Hydrological health of the Krishna and Godavari basins",
+   "query": "Compare the hydrological health of the Krishna and Godavari basins over the last decade. Which basin is under more stress and why?",
+   "research_area": "B (conditions) and D (explaining a difference through mechanisms)",
+   "why_kg": "'Hydrological health' becomes the share of micro-watersheds in which each water condition holds, instead of an ad-hoc index. 'Why' is answered by comparing the signals behind the conditions that differ most and the contexts the KG says those mechanisms depend on.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "map",
+     "title": "Health as water conditions",
+     "text": "Over-extraction, water balance deficit, rabi water shortfall, waterbody shrinkage, kharif drought and drinking water scarcity.",
+     "kg": [
+      "groundwater.over_extraction",
+      "groundwater.water_balance_deficit",
+      "irrigation.rabi_water_shortfall",
+      "waterbody_shrinkage",
+      "drought.kharif_drought",
+      "drinking_water.scarcity"
+     ],
+     "lines": [
+      28,
+      35
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "compute",
+     "title": "Same rules, two basins, two periods",
+     "text": "Compute the indicators for 2014-18 and 2019-23 in each basin and evaluate the rules.",
+     "kg": [],
+     "lines": [
+      36,
+      50
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "answer",
+     "title": "Health table",
+     "text": "Share of micro-watersheds in which each condition holds, by basin and period; the basin with more stress summed over conditions in 2019-23.",
+     "kg": [],
+     "lines": [
+      51,
+      59
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "answer",
+     "title": "Why, through mechanisms",
+     "text": "For the two conditions that differ most, compare how often each signal fires in each basin and give the KG path behind it; then compare the contexts the relevant edges depend on (hard rock, no canal, semi-arid).",
+     "kg": [
+      "e003",
+      "e006",
+      "e009",
+      "e089"
+     ],
+     "lines": [
+      60,
+      79
+     ]
+    },
+    {
+     "id": "S5",
+     "kind": "answer",
+     "title": "Over the decade",
+     "text": "Change in each condition's share between the two periods, per basin.",
+     "kg": [],
+     "lines": [
+      80,
+      86
+     ]
+    }
+   ],
+   "baseline_differences": [
+    {
+     "text": "Compares basin means of rainfall, ET, storage change and surface water; averages hide whether stress is widespread or concentrated.",
+     "kg": []
+    },
+    {
+     "text": "Its 'why' is the list of means; it cannot point to a mechanism or a context.",
+     "kg": [
+      "e003",
+      "e089"
+     ]
+    }
+   ],
+   "gaps": [
+    {
+     "text": "Waterbody shrinkage relies on a terrain context (sloping) that is not in the KG.",
+     "kg": [
+      "waterbody_shrinkage"
+     ]
+    }
+   ],
+   "reading": "A health table by basin and period, the basin under more stress, the signals and KG paths behind the largest differences, the context shares, and the change over the decade.",
+   "kg_refs": {
+    "drinking_water.scarcity": "rule",
+    "drought.kharif_drought": "rule",
+    "e003": "edge",
+    "e006": "edge",
+    "e009": "edge",
+    "e010": "edge",
+    "e089": "edge",
+    "groundwater.over_extraction": "rule",
+    "groundwater.water_balance_deficit": "rule",
+    "irrigation.rabi_water_shortfall": "rule",
+    "o018": "edge",
+    "o031": "edge",
+    "rainfall": "concept",
+    "terrain": "concept",
+    "waterbody_shrinkage": "rule"
+   },
+   "code_kg": "\"\"\"O3 (KG-guided). Compare the hydrological health of the Krishna and Godavari basins over the last\ndecade. Which basin is under more stress and why?\n\n\"Hydrological health\" is read as the share of micro-watersheds in which each water condition in\nthe KG holds, and its intensity, for two halves of the decade. \"Why\" is answered from the KG:\nfor the conditions that differ most, the code compares the signals behind them and the contexts\nthe KG says they depend on (aquifer, canal, rainfall), so the difference is traced to mechanisms.\nRun:  python kg_guided.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom kglens import KG\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\nkg = KG()\n\n# [S1] Hydrological health as KG conditions on water.\nWATER = [\"groundwater.over_extraction\", \"groundwater.water_balance_deficit\", \"irrigation.rabi_water_shortfall\",\n         \"waterbody_shrinkage\", \"drought.kharif_drought\", \"drinking_water.scarcity\"]\nfor r in WATER:\n    kg.rule(r, why=\"part of 'hydrological health'\")\ninds, dims = kg.inputs_for(*WATER)\ninds += kg.context_inputs((\"aquifer\", \"canal\", \"rainfall\", \"terrain\", \"cropping\"))\n\n# [S2] The same rules for each basin and each half of the decade.\nWINDOWS = {\"2014-18\": (\"2014-01-01\", \"2018-12-31\"), \"2019-23\": (\"2019-01-01\", \"2023-12-31\")}\nframes = []\nfor basin in (\"Krishna\", \"Godavari\"):\n    aoi = AoI(args.data, **kg.scope_kwargs(basin=basin))\n    static = aoi.mws.static.df()\n    for w, (a, b) in WINDOWS.items():\n        annual = aoi.mws.between(a, b).annual.df()\n        t = kg.add_contexts(kg.indicator_table(annual, static, inds, why=f\"{basin} {w}\"), dims=(\"aquifer\", \"canal\", \"rainfall\", \"terrain\", \"cropping\"))\n        for r in WATER:\n            t = kg.evaluate_rule(t, r)\n        frames.append(t.with_columns(pl.lit(basin).alias(\"basin\"), pl.lit(w).alias(\"period\")))\nallt = pl.concat(frames, how=\"diagonal_relaxed\")\nkg.caveats(\"o031\", \"o018\")\n\n# [S3] Health table: share holding and mean intensity where it holds.\nhealth = allt.group_by(\"basin\", \"period\").agg(\n    *[pl.col(f\"{r}__holds\").fill_null(False).mean().alias(r) for r in WATER]).sort(\"basin\", \"period\")\nprint(health)\nlate = health.filter(pl.col(\"period\") == \"2019-23\")\ndiff = {r: late.filter(pl.col(\"basin\") == \"Krishna\")[r].item() - late.filter(pl.col(\"basin\") == \"Godavari\")[r].item() for r in WATER}\nstressed = \"Krishna\" if sum(diff.values()) > 0 else \"Godavari\"\nprint(f\"\\nMore micro-watersheds under stress, summed over conditions, in 2019-23: {stressed}\")\n\n# [S4] Why: for the two conditions that differ most, compare how often each signal fires in the\n#      two basins and give the KG mechanism behind it; then compare the contexts the KG edges depend on.\nfor r in sorted(WATER, key=lambda r: -abs(diff[r]))[:2]:\n    rr = kg.rules[r]\n    print(f\"\\n{rr['label']} ({rr['grounding']}): Krishna minus Godavari = {diff[r]:+.0%}\")\n    sigs = [s for v in rr[\"signals\"].values() for s in v if s in allt.columns]\n    rates = allt.filter(pl.col(\"period\") == \"2019-23\").group_by(\"basin\").agg([(pl.col(s) >= 0.5).mean().alias(s) for s in sigs])\n    for s in sigs:\n        k = rates.filter(pl.col(\"basin\") == \"Krishna\")[s].item() or 0\n        g = rates.filter(pl.col(\"basin\") == \"Godavari\")[s].item() or 0\n        if abs(k - g) >= 0.1:\n            why = kg.explain(r, [s])\n            print(f\"  {s}: fires in {k:.0%} (Krishna) vs {g:.0%} (Godavari). {why[0] if why else ''}\")\nctx = allt.filter(pl.col(\"period\") == \"2019-23\").group_by(\"basin\").agg(\n    (pl.col(\"ctx_aquifer\") == \"hard_rock\").mean().alias(\"hard_rock\"), (pl.col(\"ctx_canal\") == \"no_canal\").mean().alias(\"no_canal\"),\n    (pl.col(\"ctx_rainfall\") == \"semi_arid\").mean().alias(\"semi_arid\"))\nprint(\"\\nContexts the KG's edges depend on (e003, e006, e009, e010, e089):\\n\", ctx)\nfor e in (\"e003\", \"e006\", \"e009\", \"e089\"):\n    kg.edge(e, why=\"its context differs between basins\")\n\n# [S5] Over the decade: change in each condition's share, per basin.\nprint(\"\\nChange from 2014-18 to 2019-23:\")\nfor basin in (\"Krishna\", \"Godavari\"):\n    h = health.filter(pl.col(\"basin\") == basin)\n    print(basin, {r: round(h[r][1] - h[r][0], 3) for r in WATER})\nprint(\"\\nKG elements this answer relied on:\")\nprint(kg.report())\n",
+   "code_baseline": "\"\"\"O3 (baseline, no KG). Compare the hydrological health of the Krishna and Godavari basins over the\nlast decade. A comparison point, not a reference answer.\nRun:  python baseline.py --data /path/to/core-lens/data\n\"\"\"\nimport argparse\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nfrom core_lens import AoI\nfrom core_lens.entities import MWSEntity\n\nfrom baseline_helpers import find\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--data\", required=True)\nargs = ap.parse_args()\nAoI.register(MWSEntity)\n\nrows = []\nfor basin in (\"Krishna\", \"Godavari\"):\n    df = AoI(args.data, basin_name=basin).mws.between(\"2014-01-01\", \"2023-12-31\").annual.df()\n    p, et, gw, swb = find(df, \"precip\"), find(df, \"et\"), find(df, \"delta_g\"), find(df, \"total_area\")\n    for half, (a, b) in {\"2014-18\": (2014, 2018), \"2019-23\": (2019, 2023)}.items():\n        d = df.filter(pl.col(\"year\").is_between(a, b))\n        rows.append({\"basin\": basin, \"period\": half, \"rain\": d[p].mean(), \"et\": d[et].mean(),\n                     \"gw_change\": d[gw].mean(), \"surface_water\": d[swb].mean()})\nprint(pl.DataFrame(rows))\nprint(\"\\nConclusion: the basin with lower rainfall, higher ET and more negative groundwater change is under more stress.\")\n",
+   "folder": "examples/o3_krishna_godavari_health"
+  }
+ ]
+}
