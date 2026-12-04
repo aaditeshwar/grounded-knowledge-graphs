@@ -1,0 +1,20 @@
+{
+  "_meta": {"schema": "core-kg 0.1", "format": "kg/instances/README.md", "illustrative": true,
+            "note": "Format example only. The entity ids, dates and answers are invented to show the structure; they are not real data."},
+  "records": [
+    {
+      "id": "ans_0001",
+      "record_type": "community_answer",
+      "entity": {"type": "mws", "id": "12_313424", "state": null, "district": null, "tehsil": null},
+      "period": {"start": "2016-07", "end": "2025-06", "label": "2016-17 to 2024-25", "convention": "agricultural_year"},
+      "collected": {"date": "2026-11-20", "by": "steward", "channel": "commons_connect"},
+      "kg_refs": {"question": "gw_well_depth", "conditions": ["groundwater.over_extraction", "groundwater.irrigation_expansion"],
+                  "variables": ["groundwater_depth", "borewell_deepening", "well_failure"]},
+      "value": {"option": "deepening", "label": "Borewells have been deepened"},
+      "text": "Most farmers in the upper hamlet have deepened their borewells twice in the last ten years.",
+      "source": {"type": "community_question", "name": "SEFT questions.json gw_well_depth"},
+      "reliability": null,
+      "review_state": "raw"
+    }
+  ]
+}

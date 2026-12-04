@@ -1,0 +1,1068 @@
+{
+  "_meta": {
+    "schema": "core-kg 0.1",
+    "source": "SEFT",
+    "seft_version": "0.3",
+    "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+    "generated": "2026-12-04"
+  },
+  "concepts": [
+    {
+      "id": "rainfall",
+      "key": "rainfall",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Rainfall",
+      "seft": {
+        "node": "D_rain_amount",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "rainfall_variability",
+      "key": "variability(rainfall)",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Monsoon variability",
+      "description": "Year-to-year and within-season variability of monsoon rainfall, including late onset.",
+      "seft": {
+        "node": "D_rain_var",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "dry_spell",
+      "key": "dry_spell",
+      "entity_type": "mws",
+      "kind": "event",
+      "label": "Dry spell",
+      "description": "Four or more consecutive weeks below 50% of normal weekly rainfall.",
+      "seft": {
+        "node": "D_rain_var",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "drought",
+      "key": "drought{drought_type=agricultural}",
+      "entity_type": "mws",
+      "kind": "event",
+      "label": "Agricultural drought",
+      "description": "Moderate or severe drought weeks in the kharif season (2016 drought manual).",
+      "seft": {
+        "node": "D_rain_var",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "aquifer_type",
+      "key": "aquifer_type",
+      "entity_type": "mws",
+      "kind": "static_context",
+      "label": "Aquifer type and quality",
+      "seft": {
+        "node": "D_aquifer",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "terrain",
+      "key": "terrain",
+      "entity_type": "mws",
+      "kind": "static_context",
+      "label": "Slope and terrain",
+      "seft": {
+        "node": "D_terrain",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "canal_inflow",
+      "key": "canal_inflow",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Canal water import",
+      "seft": {
+        "node": "D_canal",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "river_flood",
+      "key": "flood{source=river}",
+      "entity_type": "mws",
+      "kind": "event",
+      "label": "River flood",
+      "seft": {
+        "node": "D_flood",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "market_policy_pull",
+      "key": "market_policy_pull",
+      "entity_type": "mws",
+      "kind": "condition",
+      "label": "Market and policy pull toward water-intensive and cash crops",
+      "polarity": "stress",
+      "role": "causal",
+      "description": "Remunerative water-intensive crops, flat-rate power and cash plantations. No indicator; community input or block-level data needed.",
+      "seft": {
+        "node": "D_market",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "population",
+      "key": "population",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Population",
+      "seft": {
+        "node": "D_pop",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "livestock_population",
+      "key": "livestock_population",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Livestock numbers",
+      "seft": {
+        "node": "D_livestock",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "mining_extent",
+      "key": "mining_extent",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Mining",
+      "seft": {
+        "node": "D_mining",
+        "role": "driver"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater_extraction",
+      "key": "extraction{source=groundwater}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Groundwater extraction",
+      "dimensions": [
+        "actor_group"
+      ],
+      "seft": {
+        "node": "P_wells",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "stage_of_extraction",
+      "key": "stage_of_extraction",
+      "entity_type": "mws",
+      "kind": "ratio",
+      "label": "Stage of groundwater extraction",
+      "seft": {
+        "node": "P_wells",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "cropping_intensity",
+      "key": "cropping_intensity",
+      "entity_type": "mws",
+      "kind": "ratio",
+      "label": "Cropping intensity",
+      "seft": {
+        "node": "P_dbl",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "canal_irrigation",
+      "key": "irrigation{water_source=canal}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Canal irrigation applied",
+      "seft": {
+        "node": "P_canal",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "canal_seepage",
+      "key": "seepage{water_source=canal}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Canal and field seepage",
+      "review_note": "Split from P_canal. No dataset measures seepage; it is usually modelled from canal presence, command area and lining. Its edges (to recharge and to a shallow water table) carry SEFT's canal reasoning.",
+      "seft": {
+        "node": "P_canal",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "deforestation",
+      "key": "deforestation",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Clearing of tree cover",
+      "seft": {
+        "node": "P_forest_conv",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "grazing_offtake",
+      "key": "grazing_offtake",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Grazing on commons",
+      "seft": {
+        "node": "P_grazing",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "urban_conversion",
+      "key": "land_conversion{to=built_up}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Conversion to built-up",
+      "seft": {
+        "node": "P_urban",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "tank_siltation",
+      "key": "siltation{waterbody=tank}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Tank siltation",
+      "review_note": "Split from P_tank_neglect. A proxy exists at waterbody level (falling fill relative to early years and to the tehsil); the link in links.json aggregates it to the MWS.",
+      "seft": {
+        "node": "P_tank_neglect",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "waterbody_encroachment",
+      "key": "encroachment{target=waterbody}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Encroachment of waterbodies",
+      "review_note": "Split from P_tank_neglect. Could be observed from change detection: waterbody area turning into built-up or farmland.",
+      "seft": {
+        "node": "P_tank_neglect",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "forest_fire",
+      "key": "fire{land_use=forest}",
+      "entity_type": "mws",
+      "kind": "event",
+      "label": "Forest fire",
+      "seft": {
+        "node": "P_fire",
+        "role": "pressure"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater_storage",
+      "key": "groundwater_storage",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Groundwater storage",
+      "seft": {
+        "node": "S_gw",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater_depth",
+      "key": "groundwater_depth",
+      "entity_type": "mws",
+      "kind": "ratio",
+      "label": "Depth to groundwater",
+      "description": "Auxiliary: storage divided by specific yield; rises as the water table falls. SEFT (from commit bd487f5) no longer observes depth: the modelled water-level series (wl_cum, wl_trend) divides storage change by specific yield, which magnifies it 30-50 times in low-yield aquifers, so it is kept for reference only.",
+      "review_note": "No indicator since SEFT commit bd487f5, which dropped the modelled water-level trend (wl_trend) because dividing storage change by specific yield magnifies it 30-50 times in low-yield aquifers. Depth can still be observed directly from CGWB or Atal Bhujal well records, or through SEFT's community question gw_well_depth.",
+      "seft": {
+        "node": "S_gw",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater_recharge",
+      "key": "recharge{source=groundwater}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Groundwater recharge",
+      "description": "Added: SEFT edges into S_gw from rainfall, canals and trees act on recharge, not on storage directly.",
+      "review_note": "Added; SEFT had no recharge node. CoRE's water balance gives the change in storage (P - Q - ET), not recharge on its own. Recharge could be estimated as that change plus extraction, which needs an extraction estimate, so this gap is tied to the extraction gap.",
+      "seft": {
+        "node": null,
+        "role": null
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "surface_water_storage",
+      "key": "surface_water_storage",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Surface water storage",
+      "description": "MWS aggregate of its waterbodies; linked to waterbody_water_storage.",
+      "seft": {
+        "node": "S_swb",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "soil_moisture",
+      "key": "soil_moisture{season=kharif}",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Kharif soil moisture",
+      "seft": {
+        "node": "S_soilm",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "evapotranspiration",
+      "key": "evapotranspiration",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Evapotranspiration",
+      "seft": {
+        "node": "S_et",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "tree_cover",
+      "key": "tree_cover",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Tree and forest cover",
+      "seft": {
+        "node": "S_tree",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "commons_area",
+      "key": "commons_area",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Area of commons",
+      "seft": {
+        "node": "S_commons",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "commons_vegetation",
+      "key": "vegetation_cover{land_use=commons}",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Vegetation on commons",
+      "seft": {
+        "node": "S_commons",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "soil_health",
+      "key": "soil_health",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Soil and land condition",
+      "seft": {
+        "node": "S_soil",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "shallow_water_table",
+      "key": "shallow_water_table",
+      "entity_type": "mws",
+      "kind": "condition",
+      "label": "Groundwater surplus (shallow or rising water table)",
+      "polarity": "stress",
+      "role": "causal",
+      "seft": {
+        "node": "S_wt_rise",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "soil_nutrients",
+      "key": "soil_nutrients",
+      "entity_type": "mws",
+      "kind": "stock",
+      "label": "Soil nutrient status",
+      "dimensions": [
+        "chemical_constituent"
+      ],
+      "seft": {
+        "node": "S_nutrients",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "socio_economic_deprivation",
+      "key": "socio_economic_deprivation",
+      "entity_type": "mws",
+      "kind": "condition",
+      "label": "Socio-economic deprivation",
+      "polarity": "stress",
+      "role": "causal",
+      "seft": {
+        "node": "M_social",
+        "role": "state"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "crop_yield",
+      "key": "crop_yield",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Crop output",
+      "review_note": "Split from O_yield. CoRE has no yield data at MWS level. Candidates: peak-season NDVI as a proxy, district crop statistics, or community input.",
+      "seft": {
+        "node": "O_yield",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "crop_failure",
+      "key": "crop_failure",
+      "entity_type": "mws",
+      "kind": "event",
+      "label": "Crop failure",
+      "review_note": "Split from O_yield. No MWS-level indicator. Candidates: a sharp drop in kharif sown area in drought years (kharif_min_ratio), district crop-loss reports, or a community question.",
+      "seft": {
+        "node": "O_yield",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "rabi_cropped_area",
+      "key": "cropped_area{season=rabi}",
+      "entity_type": "mws",
+      "kind": "ratio",
+      "label": "Rabi and summer cropped area",
+      "seft": {
+        "node": "O_rabi",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "well_failure",
+      "key": "well_failure",
+      "entity_type": "mws",
+      "kind": "event",
+      "label": "Well failure",
+      "review_note": "No dataset; observable through SEFT's community question gw_well_depth, whose option about dug wells going dry is close to a direct observation.",
+      "seft": {
+        "node": "O_wells",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "borewell_deepening",
+      "key": "borewell_deepening",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Deeper drilling",
+      "description": "Split from O_wells; no edges yet. Needed for the competitive-deepening loop.",
+      "dimensions": [
+        "actor_group"
+      ],
+      "review_note": "Split from SEFT's O_wells ('Well failure, deeper drilling and debt'). It has no edges yet; adding well_failure -> borewell_deepening (+) and borewell_deepening -> groundwater_extraction (+) would complete the competitive-deepening loop. No dataset observes it, but SEFT's community question gw_well_depth ('Has the depth of your borewell or dug well increased over the past 5-10 years?') answers it directly.",
+      "seft": {
+        "node": "O_wells",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "household_debt",
+      "key": "household_debt",
+      "entity_type": "mws",
+      "kind": "condition",
+      "label": "Household debt from well investment",
+      "polarity": "stress",
+      "role": "observed",
+      "description": "Split from O_wells; no edges yet.",
+      "review_note": "Split from O_wells ('debt'). No edges and no indicator. Candidate edges: borewell_deepening -> household_debt (+) and crop_failure -> household_debt (+). Observable only through community input.",
+      "seft": {
+        "node": "O_wells",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "drinking_water_insecurity",
+      "key": "drinking_water_insecurity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "label": "Drinking-water scarcity and quality risk",
+      "polarity": "stress",
+      "role": "observed",
+      "seft": {
+        "node": "O_drinking",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "forest_livelihood_loss",
+      "key": "forest_livelihood_loss",
+      "entity_type": "mws",
+      "kind": "condition",
+      "label": "Loss of forest-based livelihoods",
+      "polarity": "stress",
+      "role": "observed",
+      "seft": {
+        "node": "O_forest_liv",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "distress_migration",
+      "key": "migration{type=distress}",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Distress migration",
+      "review_note": "No CoRE indicator. Candidates: Census migration tables (old), MGNREGA demand patterns, or community input.",
+      "seft": {
+        "node": "O_migration",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "livestock_water_fodder_stress",
+      "key": "livestock_water_fodder_stress",
+      "entity_type": "mws",
+      "kind": "condition",
+      "label": "Livestock water and fodder stress",
+      "polarity": "stress",
+      "role": "observed",
+      "seft": {
+        "node": "O_livestock",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "fish_production",
+      "key": "fish_production",
+      "entity_type": "mws",
+      "kind": "flow",
+      "label": "Fishery output",
+      "seft": {
+        "node": "O_fishery",
+        "role": "outcome"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater.over_extraction",
+      "key": "groundwater.over_extraction",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Groundwater over-extraction",
+      "asserted_by": "groundwater.over_extraction",
+      "seft": {
+        "node": "groundwater.over_extraction",
+        "role": "rule",
+        "rule_node": "S_gw"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater.irrigation_expansion",
+      "key": "groundwater.irrigation_expansion",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Irrigation expanding on a depleting aquifer",
+      "asserted_by": "groundwater.irrigation_expansion",
+      "seft": {
+        "node": "groundwater.irrigation_expansion",
+        "role": "rule",
+        "rule_node": "P_dbl"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater.water_balance_deficit",
+      "key": "groundwater.water_balance_deficit",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Water use exceeds rainfall",
+      "asserted_by": "groundwater.water_balance_deficit",
+      "seft": {
+        "node": "groundwater.water_balance_deficit",
+        "role": "rule",
+        "rule_node": "S_et"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "groundwater.recharge_opportunity",
+      "key": "groundwater.recharge_opportunity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "opportunity",
+      "role": "causal",
+      "label": "Groundwater recharge opportunity",
+      "asserted_by": "groundwater.recharge_opportunity",
+      "seft": {
+        "node": "groundwater.recharge_opportunity",
+        "role": "rule",
+        "rule_node": "S_gw"
+      },
+      "review_state": "raw",
+      "review_note": "A SEFT opportunity rule with no causal-graph edge. It should be defined over groundwater storage or depth and the contexts where recharge structures help (terrain, aquifer), so its derivation can be traced."
+    },
+    {
+      "id": "drought.kharif_drought",
+      "key": "drought.kharif_drought",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Recurrent kharif drought",
+      "asserted_by": "drought.kharif_drought",
+      "seft": {
+        "node": "drought.kharif_drought",
+        "role": "rule",
+        "rule_node": "S_soilm"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "drought.unstable_sowing",
+      "key": "drought.unstable_sowing",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Unstable kharif sowing",
+      "asserted_by": "drought.unstable_sowing",
+      "seft": {
+        "node": "drought.unstable_sowing",
+        "role": "rule",
+        "rule_node": "S_soilm"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "irrigation.rabi_water_shortfall",
+      "key": "irrigation.rabi_water_shortfall",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Rabi irrigation water falling short",
+      "asserted_by": "irrigation.rabi_water_shortfall",
+      "seft": {
+        "node": "irrigation.rabi_water_shortfall",
+        "role": "rule",
+        "rule_node": "S_swb"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "irrigation.waterlogging",
+      "key": "irrigation.waterlogging",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Waterlogging and salinity risk in canal commands",
+      "asserted_by": "irrigation.waterlogging",
+      "seft": {
+        "node": "irrigation.waterlogging",
+        "role": "rule",
+        "rule_node": "S_wt_rise"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "waterbody_shrinkage",
+      "key": "waterbody_shrinkage",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Tanks and ponds shrinking or drying early",
+      "asserted_by": "waterbody_shrinkage",
+      "seft": {
+        "node": "waterbody_shrinkage",
+        "role": "rule",
+        "rule_node": "S_swb"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "soil.nutrient_deficiency",
+      "key": "soil.nutrient_deficiency",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Low soil nutrients",
+      "asserted_by": "soil.nutrient_deficiency",
+      "seft": {
+        "node": "soil.nutrient_deficiency",
+        "role": "rule",
+        "rule_node": "S_nutrients"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "soil.erosion",
+      "key": "soil.erosion",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Erosion risk on sloping farmland",
+      "asserted_by": "soil.erosion",
+      "seft": {
+        "node": "soil.erosion",
+        "role": "rule",
+        "rule_node": "S_soil"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "productivity.farmland_abandonment",
+      "key": "productivity.farmland_abandonment",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Farmland going out of use",
+      "asserted_by": "productivity.farmland_abandonment",
+      "seft": {
+        "node": "productivity.farmland_abandonment",
+        "role": "rule",
+        "rule_node": "S_soil"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "productivity.declining_intensity",
+      "key": "productivity.declining_intensity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Cropping intensity declining",
+      "asserted_by": "productivity.declining_intensity",
+      "seft": {
+        "node": "productivity.declining_intensity",
+        "role": "rule",
+        "rule_node": "O_yield"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "productivity.rice_fallow_opportunity",
+      "key": "productivity.rice_fallow_opportunity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "opportunity",
+      "role": "causal",
+      "label": "Unused rabi on residual moisture (rice fallows)",
+      "asserted_by": "productivity.rice_fallow_opportunity",
+      "seft": {
+        "node": "productivity.rice_fallow_opportunity",
+        "role": "rule",
+        "rule_node": "O_rabi"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "urban_encroachment",
+      "key": "urban_encroachment",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Farmland lost to built-up",
+      "asserted_by": "urban_encroachment",
+      "seft": {
+        "node": "urban_encroachment",
+        "role": "rule",
+        "rule_node": "P_urban"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "livestock_water_scarcity",
+      "key": "livestock_water_scarcity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Water scarcity for livestock",
+      "asserted_by": "livestock_water_scarcity",
+      "seft": {
+        "node": "livestock_water_scarcity",
+        "role": "rule",
+        "rule_node": "S_swb"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "fodder.grazing_pressure",
+      "key": "fodder.grazing_pressure",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Grazing pressure on commons",
+      "asserted_by": "fodder.grazing_pressure",
+      "seft": {
+        "node": "fodder.grazing_pressure",
+        "role": "rule",
+        "rule_node": "S_commons"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "fodder.commons_degradation",
+      "key": "fodder.commons_degradation",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Commons degrading",
+      "asserted_by": "fodder.commons_degradation",
+      "seft": {
+        "node": "fodder.commons_degradation",
+        "role": "rule",
+        "rule_node": "S_commons"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "fishery_potential",
+      "key": "fishery_potential",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "opportunity",
+      "role": "causal",
+      "label": "Water bodies suited to fish culture",
+      "asserted_by": "fishery_potential",
+      "seft": {
+        "node": "fishery_potential",
+        "role": "rule",
+        "rule_node": "S_swb"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "agroforestry_opportunity",
+      "key": "agroforestry_opportunity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "opportunity",
+      "role": "causal",
+      "label": "Tree-based restoration opportunity",
+      "asserted_by": "agroforestry_opportunity",
+      "seft": {
+        "node": "agroforestry_opportunity",
+        "role": "rule",
+        "rule_node": "S_tree"
+      },
+      "review_state": "raw",
+      "review_note": "A SEFT opportunity rule with no causal-graph edge: its rule reads tree and farm signals directly. It needs definitional edges from the variables its rule uses (tree cover on farmland, rainfall regime) so that the rule's pathway can be traced."
+    },
+    {
+      "id": "forest.tree_cover_loss",
+      "key": "forest.tree_cover_loss",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Net loss of tree cover",
+      "asserted_by": "forest.tree_cover_loss",
+      "seft": {
+        "node": "forest.tree_cover_loss",
+        "role": "rule",
+        "rule_node": "S_tree"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "forest.fringe_degradation",
+      "key": "forest.fringe_degradation",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Forest edges degrading",
+      "asserted_by": "forest.fringe_degradation",
+      "seft": {
+        "node": "forest.fringe_degradation",
+        "role": "rule",
+        "rule_node": "S_tree"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "forest.fire",
+      "key": "forest.fire",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Frequent forest fires",
+      "asserted_by": "forest.fire",
+      "seft": {
+        "node": "forest.fire",
+        "role": "rule",
+        "rule_node": "S_tree"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "multidimensional_vulnerability",
+      "key": "multidimensional_vulnerability",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Multi-sector vulnerability",
+      "asserted_by": "multidimensional_vulnerability",
+      "seft": {
+        "node": "multidimensional_vulnerability",
+        "role": "rule",
+        "rule_node": "M_social"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "drinking_water.scarcity",
+      "key": "drinking_water.scarcity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Drinking water scarcity",
+      "asserted_by": "drinking_water.scarcity",
+      "seft": {
+        "node": "drinking_water.scarcity",
+        "role": "rule",
+        "rule_node": "O_drinking"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "drinking_water.salinity",
+      "key": "drinking_water.salinity",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Saline groundwater",
+      "asserted_by": "drinking_water.salinity",
+      "seft": {
+        "node": "drinking_water.salinity",
+        "role": "rule",
+        "rule_node": "D_aquifer"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "drinking_water.mining",
+      "key": "drinking_water.mining",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Mining near water sources",
+      "asserted_by": "drinking_water.mining",
+      "seft": {
+        "node": "drinking_water.mining",
+        "role": "rule",
+        "rule_node": "D_mining"
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "flood_exposure",
+      "key": "flood_exposure",
+      "entity_type": "mws",
+      "kind": "condition",
+      "polarity": "stress",
+      "role": "causal",
+      "label": "Flood exposure",
+      "asserted_by": "flood_exposure",
+      "seft": {
+        "node": "flood_exposure",
+        "role": "rule",
+        "rule_node": "D_flood"
+      },
+      "review_state": "raw"
+    }
+  ]
+}

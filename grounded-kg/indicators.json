@@ -1,0 +1,1721 @@
+{
+  "_meta": {
+    "schema": "core-kg 0.1",
+    "source": "SEFT",
+    "seft_version": "0.3",
+    "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+    "generated": "2026-12-04"
+  },
+  "indicators": [
+    {
+      "id": "aquifer_alluvium_pct",
+      "entity_type": "mws",
+      "label": "Alluvium share of aquifer",
+      "unit": "%",
+      "expr": "aquifer.pa_alluvium",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "aquifer_basalt_pct",
+      "entity_type": "mws",
+      "label": "Basalt share of aquifer",
+      "unit": "%",
+      "expr": "aquifer.pa_basalt",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "aquifer_class",
+      "entity_type": "mws",
+      "label": "Aquifer class",
+      "unit": "class",
+      "expr": "aquifer.aquifer_class",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "bank_distance_km",
+      "entity_type": "mws",
+      "label": "Distance to the nearest bank branch",
+      "unit": "km",
+      "expr": "fac.bank_branch_distance_in_km",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "built_slope_pp",
+      "entity_type": "mws",
+      "label": "Built-up share trend",
+      "unit": "pp per yr",
+      "expr": "slope(div(lulc.built_up_area, area)) * 100",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "ci_cv",
+      "entity_type": "mws",
+      "label": "Cropping intensity CV",
+      "unit": "ratio",
+      "expr": "cv(ci.cropping_intensity)",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "ci_endpoint_change",
+      "entity_type": "mws",
+      "label": "Cropping intensity, last 2 years minus first 2",
+      "unit": "ratio",
+      "expr": "late(ci.cropping_intensity, 2) - early(ci.cropping_intensity, 2)",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "ci_mean",
+      "entity_type": "mws",
+      "label": "Cropping intensity (mean)",
+      "unit": "ratio",
+      "expr": "mean(ci.cropping_intensity)",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "ci_slope",
+      "entity_type": "mws",
+      "label": "Cropping intensity trend",
+      "unit": "per yr",
+      "expr": "slope(ci.cropping_intensity)",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "cooperative_distance_km",
+      "entity_type": "mws",
+      "label": "Distance to the nearest cooperative society",
+      "unit": "km",
+      "expr": "fac.cooperative_cat_distance_in_km",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "cov_anty",
+      "entity_type": "mws",
+      "label": "Share of MWS covered by villages in the Mission Antyodaya survey",
+      "unit": "share",
+      "expr": "div(anty.area_covered, area)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "cov_fac",
+      "entity_type": "mws",
+      "label": "Share of MWS covered by villages with facility distances",
+      "unit": "share",
+      "expr": "div(fac.area_covered, area)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "cov_livestock",
+      "entity_type": "mws",
+      "label": "Share of MWS covered by villages with livestock data",
+      "unit": "share",
+      "expr": "div(vill.area_livestock, area)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "cov_social",
+      "entity_type": "mws",
+      "label": "Share of MWS covered by villages with census data",
+      "unit": "share",
+      "expr": "div(vill.area_social, area)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "crop_slope_pp",
+      "entity_type": "mws",
+      "label": "Trend in net cropped area",
+      "unit": "pp of MWS per yr",
+      "expr": "slope(div(crop_ts, area)) * 100",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "crop_ts",
+      "entity_type": "mws",
+      "label": "Net cropped area (series)",
+      "unit": "ha",
+      "expr": "ci.single_cropped_area + ci.doubly_cropped_area + ci.triply_cropped_area",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dbl_ts",
+      "entity_type": "mws",
+      "label": "Double+triple cropped area (series)",
+      "unit": "ha",
+      "expr": "ci.doubly_cropped_area + ci.triply_cropped_area",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "degr_frac",
+      "entity_type": "mws",
+      "label": "Farmland degraded (to barren/scrub/built)",
+      "unit": "share",
+      "expr": "div(degr.total_degradation_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dg_late_mean",
+      "entity_type": "mws",
+      "label": "Groundwater change, last 3 years",
+      "unit": "mm/yr",
+      "expr": "late(hydro.delta_g, 3)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dg_mean",
+      "entity_type": "mws",
+      "label": "Groundwater storage change (mean)",
+      "unit": "mm/yr",
+      "expr": "mean(hydro.delta_g)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dg_neg_frac",
+      "entity_type": "mws",
+      "label": "Years with net groundwater loss",
+      "unit": "share of years",
+      "expr": "frac(hydro.delta_g < 0)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dg_share",
+      "entity_type": "mws",
+      "label": "Groundwater balance as a share of rainfall",
+      "unit": "share of rainfall",
+      "expr": "div(mean(hydro.delta_g), mean(hydro.precipitation))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dg_sum",
+      "entity_type": "mws",
+      "label": "Cumulative groundwater change 2017-24",
+      "unit": "mm",
+      "expr": "sum(hydro.delta_g)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dg_trend",
+      "entity_type": "mws",
+      "label": "Change in the yearly groundwater balance",
+      "unit": "mm/yr per yr",
+      "expr": "slope(hydro.delta_g)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "double_share",
+      "entity_type": "mws",
+      "label": "Double/triple cropped share of cropland",
+      "unit": "share",
+      "expr": "mean(div(dbl_ts, crop_ts))",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "double_slope_pp",
+      "entity_type": "mws",
+      "label": "Trend in double-cropped area",
+      "unit": "pp of MWS per yr",
+      "expr": "slope(div(dbl_ts, area)) * 100",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dr_modsev_max",
+      "entity_type": "mws",
+      "label": "Worst year moderate+severe weeks",
+      "unit": "weeks",
+      "expr": "max(drought.moderate + drought.severe)",
+      "group": "drought",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dr_modsev_mean",
+      "entity_type": "mws",
+      "label": "Moderate+severe drought weeks (mean)",
+      "unit": "weeks/yr",
+      "expr": "mean(drought.moderate + drought.severe)",
+      "group": "drought",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dr_severe_mean",
+      "entity_type": "mws",
+      "label": "Severe drought weeks (mean)",
+      "unit": "weeks/yr",
+      "expr": "mean(drought.severe)",
+      "group": "drought",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dr_years_modsev4",
+      "entity_type": "mws",
+      "label": "Years with >=4 moderate+severe weeks",
+      "unit": "years",
+      "expr": "count(drought.moderate + drought.severe >= 4)",
+      "group": "drought",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dry_spell_mean",
+      "entity_type": "mws",
+      "label": "Dry-spell weeks (mean)",
+      "unit": "weeks/yr",
+      "expr": "mean(drought.dry_spell)",
+      "group": "drought",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "dry_spell_years3",
+      "entity_type": "mws",
+      "label": "Years with >=3 dry-spell weeks",
+      "unit": "years",
+      "expr": "count(drought.dry_spell >= 3)",
+      "group": "drought",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "et_mean",
+      "entity_type": "mws",
+      "label": "Evapotranspiration (mean)",
+      "unit": "mm/yr",
+      "expr": "mean(hydro.et)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "et_p_ratio",
+      "entity_type": "mws",
+      "label": "ET / precipitation",
+      "unit": "ratio",
+      "expr": "div(sum(hydro.et), sum(hydro.precipitation))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "et_slope",
+      "entity_type": "mws",
+      "label": "ET trend",
+      "unit": "mm/yr per yr",
+      "expr": "slope(hydro.et)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_barren",
+      "entity_type": "mws",
+      "label": "Barren share",
+      "unit": "share",
+      "expr": "mean(div(lulc.barrenlands_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_built",
+      "entity_type": "mws",
+      "label": "Built-up share (mean)",
+      "unit": "share",
+      "expr": "mean(div(lulc.built_up_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_built_last",
+      "entity_type": "mws",
+      "label": "Built-up share (latest year)",
+      "unit": "share",
+      "expr": "last(div(lulc.built_up_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_commons",
+      "entity_type": "mws",
+      "label": "Open commons share (shrub+barren)",
+      "unit": "share",
+      "expr": "f_shrub + f_barren",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_crop",
+      "entity_type": "mws",
+      "label": "Cropland share of MWS",
+      "unit": "share",
+      "expr": "mean(div(crop_ts, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_forest",
+      "entity_type": "mws",
+      "label": "Tree/forest share",
+      "unit": "share",
+      "expr": "mean(div(lulc.tree_forest_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_hill",
+      "entity_type": "mws",
+      "label": "Hill-slope + ridge share",
+      "unit": "share",
+      "expr": "div(terrain.hill_slope_area + terrain.ridge_area, 100)",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_plain",
+      "entity_type": "mws",
+      "label": "Plain share",
+      "unit": "share",
+      "expr": "div(terrain.plain_area, 100)",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_shrub",
+      "entity_type": "mws",
+      "label": "Shrub/scrub share",
+      "unit": "share",
+      "expr": "mean(div(lulc.shrub_scrub_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_sloping",
+      "entity_type": "mws",
+      "label": "Sloping land share (hill slope + ridge + gentle slope)",
+      "unit": "share",
+      "expr": "f_hill + f_slopy",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_slopy",
+      "entity_type": "mws",
+      "label": "Gentle-slope share",
+      "unit": "share",
+      "expr": "div(terrain.slopy_area, 100)",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_water_any",
+      "entity_type": "mws",
+      "label": "Water share (any season)",
+      "unit": "share",
+      "expr": "mean(div(lulc.k_water_area + lulc.kr_water_area + lulc.krz_water_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_water_kharif_only",
+      "entity_type": "mws",
+      "label": "Kharif-only water share",
+      "unit": "share",
+      "expr": "mean(div(lulc.k_water_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "f_water_perennial",
+      "entity_type": "mws",
+      "label": "Perennial water share (kharif+rabi+zaid)",
+      "unit": "share",
+      "expr": "mean(div(lulc.krz_water_area, area))",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "farm_to_barren_scrub_frac",
+      "entity_type": "mws",
+      "label": "Farmland to barren or scrub",
+      "unit": "share",
+      "expr": "div(degr.farm_to_barren_area + degr.farm_to_scrub_land_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "farm_to_built_frac",
+      "entity_type": "mws",
+      "label": "Farm/tree to built-up",
+      "unit": "share",
+      "expr": "div(urb.tree_farm_to_built_up_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "financial_access_km",
+      "entity_type": "mws",
+      "label": "Distance to the farthest of bank branch, ATM, bank mitra and common service centre",
+      "unit": "km",
+      "expr": "fac.financial_inclusion_cat_distance_in_km",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "fire_per_100km2",
+      "entity_type": "mws",
+      "label": "Fire detections per 100 km² per year",
+      "unit": "per 100 km2 per yr",
+      "expr": "div(mean(fire.fire_count_per_year), area / 10000)",
+      "group": "forest",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "forest_area_ha",
+      "entity_type": "mws",
+      "label": "Tree/forest area (ha)",
+      "unit": "ha",
+      "expr": "f_forest * area",
+      "group": "landcover",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "forest_loss_rel",
+      "entity_type": "mws",
+      "label": "Tree cover lost relative to tree cover",
+      "unit": "share of tree cover",
+      "expr": "div(tcd.total_tree_cover_decrease_area, max(first(lulc.tree_forest_area), 1))",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "forest_to_farm_frac",
+      "entity_type": "mws",
+      "label": "Forest converted to farm",
+      "unit": "share",
+      "expr": "div(tcd.forest_to_farm_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "forest_to_farm_rel",
+      "entity_type": "mws",
+      "label": "Forest converted to farm, as a share of the forest area",
+      "unit": "share",
+      "expr": "div(forest_to_farm_frac, f_forest)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "fpo_access",
+      "entity_type": "mws",
+      "label": "Villages reporting a farmer producer organisation (FPO)",
+      "unit": "share",
+      "expr": "div(anty.fpo_available, anty.fpo_known)",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "fringe_loss_frac",
+      "entity_type": "mws",
+      "label": "Forest fringe deforested or degraded",
+      "unit": "share",
+      "expr": "div(fringe.tree_deforestation_fringe_area_in_ha + fringe.tree_degradation_fringe_area_in_ha, fringe.forest_fringe_area_in_ha)",
+      "group": "forest",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "gc_projects",
+      "entity_type": "mws",
+      "label": "Green Credit projects",
+      "unit": "count",
+      "expr": "gc.n",
+      "group": "programmes",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "grass_tree_loss_frac",
+      "entity_type": "mws",
+      "label": "Tree loss in shrub-tree commons",
+      "unit": "share",
+      "expr": "div(tig.tree_loss_in_tree_in_shrub_area_in_ha, tig.shrubs_trees_area_in_ha)",
+      "group": "forest",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "grass_tree_loss_ha",
+      "entity_type": "mws",
+      "label": "Tree loss in shrub-tree commons (ha)",
+      "unit": "ha",
+      "expr": "tig.tree_loss_in_tree_in_shrub_area_in_ha",
+      "group": "forest",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "irr_share",
+      "entity_type": "mws",
+      "label": "Non-kharif cropped share of cropland",
+      "unit": "share",
+      "expr": "mean(div(irr_ts, crop_ts))",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "irr_ts",
+      "entity_type": "mws",
+      "label": "Area cropped outside kharif (series)",
+      "unit": "ha",
+      "expr": "ci.single_non_kharif_cropped_area + ci.doubly_cropped_area + ci.triply_cropped_area",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "kharif_cv",
+      "entity_type": "mws",
+      "label": "Kharif cropped area CV",
+      "unit": "ratio",
+      "expr": "cv(drought.kharif_cropped)",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "kharif_min_ratio",
+      "entity_type": "mws",
+      "label": "Worst-year kharif area / best-year",
+      "unit": "ratio",
+      "expr": "div(min(drought.kharif_cropped), max(drought.kharif_cropped))",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "kharif_rain_share",
+      "entity_type": "mws",
+      "label": "Share of annual rainfall falling in kharif",
+      "unit": "share",
+      "expr": "div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))",
+      "group": "climate",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "kharif_sown_mean",
+      "entity_type": "mws",
+      "label": "Kharif area sown (mean, % of reference)",
+      "unit": "%",
+      "expr": "mean(drought.kharif_cropped_area)",
+      "group": "agriculture",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "kharif_sown_share",
+      "entity_type": "mws",
+      "label": "Kharif area sown (mean, % of cropland)",
+      "unit": "%",
+      "expr": "div(mean(drought.kharif_cropped) * 10000, f_crop * area)",
+      "group": "agriculture",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "kuccha_share",
+      "entity_type": "mws",
+      "label": "Households in kuccha (mud) houses",
+      "unit": "share",
+      "expr": "div(anty.total_hhd_with_kuccha_wall_kuccha_roof, anty.total_hhd)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "literacy",
+      "entity_type": "mws",
+      "label": "Literacy rate",
+      "unit": "%",
+      "expr": "vill.literacy",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "mfp_dependence",
+      "entity_type": "mws",
+      "label": "Households living only on minor forest produce",
+      "unit": "share",
+      "expr": "div(anty.total_hhd_source_of_minor_forest_production, anty.total_hhd)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "mining_projects",
+      "entity_type": "mws",
+      "label": "Mining sites or projects in the MWS",
+      "unit": "count",
+      "expr": "mine.n",
+      "group": "pressure",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "n_canals",
+      "entity_type": "mws",
+      "label": "Canals intersecting MWS",
+      "unit": "count",
+      "expr": "canal.n",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "n_upstream",
+      "entity_type": "mws",
+      "label": "Number of upstream micro-watersheds",
+      "unit": "count",
+      "expr": "conn.n_upstream",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "net_tree_frac",
+      "entity_type": "mws",
+      "label": "Net tree cover change",
+      "unit": "share",
+      "expr": "tci_frac - tcd_frac",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "nrega_plantation_per_1000ha",
+      "entity_type": "mws",
+      "label": "NREGA plantation works per 1000 ha, 2017–24",
+      "unit": "per 1000 ha",
+      "expr": "div(sum(nz(nrega.plantations)), area / 1000)",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "nrega_present",
+      "entity_type": "mws",
+      "label": "NREGA data available",
+      "unit": "flag",
+      "expr": "1.0 if known(nrega.n) else 0.0",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "nrega_swc_per_1000ha",
+      "entity_type": "mws",
+      "label": "NREGA soil and water conservation works per 1000 ha, 2017–24",
+      "unit": "per 1000 ha",
+      "expr": "div(sum(nz(nrega.soil_and_water_conservation)) + sum(nz(nrega.land_restoration)), area / 1000)",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "nrega_water_per_1000ha",
+      "entity_type": "mws",
+      "label": "NREGA irrigation and soil-water conservation works per 1000 ha, 2017–24",
+      "unit": "per 1000 ha",
+      "expr": "div(sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.soil_and_water_conservation)), area / 1000)",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "nrega_works",
+      "entity_type": "mws",
+      "label": "NREGA works 2017–24 (all categories)",
+      "unit": "count",
+      "expr": "sum(nz(nrega.community_assets)) + sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.land_restoration)) + sum(nz(nrega.off_farm_livelihood_assets)) + sum(nz(nrega.other_farm_works)) + sum(nz(nrega.plantations)) + sum(nz(nrega.soil_and_water_conservation))",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "nrega_works_per_1000ha",
+      "entity_type": "mws",
+      "label": "NREGA works per 1000 ha, 2017–24",
+      "unit": "per 1000 ha",
+      "expr": "div(nrega_works, area / 1000)",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "onset_sd_days",
+      "entity_type": "mws",
+      "label": "Monsoon onset variability (SD)",
+      "unit": "days",
+      "expr": "std(doy(drought.monsoon_onset))",
+      "group": "drought",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "piped_water_coverage",
+      "entity_type": "mws",
+      "label": "Households with a piped water connection",
+      "unit": "share",
+      "expr": "div(anty.total_hhd_having_piped_water_connection, anty.total_hhd)",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "pop",
+      "entity_type": "mws",
+      "label": "Population (apportioned)",
+      "unit": "persons",
+      "expr": "vill.pop",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "pop_density",
+      "entity_type": "mws",
+      "label": "Population density",
+      "unit": "persons/km2",
+      "expr": "div(vill.pop, vill.area_social / 100)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "precip_cv",
+      "entity_type": "mws",
+      "label": "Precipitation CV",
+      "unit": "ratio",
+      "expr": "cv(hydro.precipitation)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "precip_mean",
+      "entity_type": "mws",
+      "label": "Precipitation (mean)",
+      "unit": "mm/yr",
+      "expr": "mean(hydro.precipitation)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "precip_min",
+      "entity_type": "mws",
+      "label": "Driest year's rainfall (rescaled to district normal)",
+      "unit": "mm",
+      "expr": "min(hydro.precipitation) * rain_factor",
+      "group": "climate",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rabi_kharif_water",
+      "entity_type": "mws",
+      "label": "Rabi water-body area over kharif water-body area (mean of years)",
+      "unit": "ratio",
+      "expr": "mean(div(swb.rabi_area, swb.kharif_area))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rabi_only_share",
+      "entity_type": "mws",
+      "label": "Rabi-only share of cropland",
+      "unit": "share",
+      "expr": "mean(div(ci.single_non_kharif_cropped_area, crop_ts))",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rain_norm",
+      "entity_type": "mws",
+      "label": "Rainfall rescaled to district normal",
+      "unit": "mm/yr",
+      "expr": "precip_mean * rain_factor",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rain_trend",
+      "entity_type": "mws",
+      "label": "Rainfall trend",
+      "unit": "mm/yr per yr",
+      "expr": "slope(hydro.precipitation)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rainfed_share",
+      "entity_type": "mws",
+      "label": "Kharif-only share of cropland",
+      "unit": "share",
+      "expr": "mean(div(ci.single_kharif_cropped_area, crop_ts))",
+      "group": "cropping",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rest_mosaic_frac",
+      "entity_type": "mws",
+      "label": "Mosaic restoration opportunity",
+      "unit": "share",
+      "expr": "div(rest.mosaic_restoration_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rest_protect_frac",
+      "entity_type": "mws",
+      "label": "Protection area",
+      "unit": "share",
+      "expr": "div(rest.protection_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "rest_wide_frac",
+      "entity_type": "mws",
+      "label": "Wide-scale restoration opportunity",
+      "unit": "share",
+      "expr": "div(rest.wide_scale_restoration_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "river_present",
+      "entity_type": "mws",
+      "label": "A mapped river flows through the MWS",
+      "unit": "flag",
+      "expr": "(1.0 if river.n > 0 else 0.0) if known(river.n) else nan",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "runoff_ratio",
+      "entity_type": "mws",
+      "label": "Runoff coefficient",
+      "unit": "ratio",
+      "expr": "div(sum(hydro.runoff), sum(hydro.precipitation))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "sc_share",
+      "entity_type": "mws",
+      "label": "Scheduled Caste share",
+      "unit": "share",
+      "expr": "div(vill.sc, vill.pop)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "shg_coverage",
+      "entity_type": "mws",
+      "label": "Households in self-help groups",
+      "unit": "share",
+      "expr": "div(anty.total_hhd_mobilized_into_shg, anty.total_hhd)",
+      "group": "institutions",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "shrub_ndvi_decreasing",
+      "entity_type": "mws",
+      "label": "Shrub NDVI trend decreasing",
+      "unit": "flag",
+      "expr": "(1.0 if ndvi.shrub_trend == 'Decreasing' else 0.0) if is_text(ndvi.shrub_trend) else nan",
+      "group": "forest",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "shrub_ndvi_slope",
+      "entity_type": "mws",
+      "label": "Trend in shrubland greenness (NDVI)",
+      "unit": "NDVI per period",
+      "expr": "ndvi.shrub_slope",
+      "group": "forest",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "shrub_slope_pp",
+      "entity_type": "mws",
+      "label": "Trend in open commons (shrub+barren) share",
+      "unit": "pp per yr",
+      "expr": "slope(div(lulc.shrub_scrub_area + lulc.barrenlands_area, area)) * 100",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "single_kharif_ha",
+      "entity_type": "mws",
+      "label": "Kharif-only cropped area (mean)",
+      "unit": "ha",
+      "expr": "mean(ci.single_kharif_cropped_area)",
+      "group": "agriculture",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "small_rum_share",
+      "entity_type": "mws",
+      "label": "Sheep and goat share of livestock",
+      "unit": "share of TLU",
+      "expr": "div(0.1 * (vill.sheep + vill.goat), tlu)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soge_class",
+      "entity_type": "mws",
+      "label": "Groundwater assessment category (block)",
+      "unit": "class",
+      "expr": "soge.class_name",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soge_stage",
+      "entity_type": "mws",
+      "label": "Stage of groundwater extraction",
+      "unit": "%",
+      "expr": "soge.soge_dev",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_k_below_high_frac",
+      "entity_type": "mws",
+      "label": "Share of cropped area with potassium below the high class (< 280 kg/ha)",
+      "unit": "share",
+      "expr": "frac_below(280, [soil.k_p05_in_kg_per_ha, soil.k_p10_in_kg_per_ha, soil.k_p20_in_kg_per_ha, soil.k_p30_in_kg_per_ha, soil.k_p40_in_kg_per_ha, soil.k_p50_in_kg_per_ha, soil.k_p60_in_kg_per_ha, soil.k_p70_in_kg_per_ha, soil.k_p80_in_kg_per_ha, soil.k_p90_in_kg_per_ha, soil.k_p95_in_kg_per_ha])",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_k_low_frac",
+      "entity_type": "mws",
+      "label": "Share of cropped area with low available potassium (< 110 kg/ha)",
+      "unit": "share",
+      "expr": "frac_below(110, [soil.k_p05_in_kg_per_ha, soil.k_p10_in_kg_per_ha, soil.k_p20_in_kg_per_ha, soil.k_p30_in_kg_per_ha, soil.k_p40_in_kg_per_ha, soil.k_p50_in_kg_per_ha, soil.k_p60_in_kg_per_ha, soil.k_p70_in_kg_per_ha, soil.k_p80_in_kg_per_ha, soil.k_p90_in_kg_per_ha, soil.k_p95_in_kg_per_ha])",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_n_low_frac",
+      "entity_type": "mws",
+      "label": "Share of cropped area with low available nitrogen (< 280 kg/ha)",
+      "unit": "share",
+      "expr": "frac_below_nz(280, [soil.n_p05_in_kg_per_ha, soil.n_p10_in_kg_per_ha, soil.n_p20_in_kg_per_ha, soil.n_p30_in_kg_per_ha, soil.n_p40_in_kg_per_ha, soil.n_p50_in_kg_per_ha, soil.n_p60_in_kg_per_ha, soil.n_p70_in_kg_per_ha, soil.n_p80_in_kg_per_ha, soil.n_p90_in_kg_per_ha, soil.n_p95_in_kg_per_ha])",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_n_median",
+      "entity_type": "mws",
+      "label": "Median available nitrogen over cropped area",
+      "unit": "kg/ha",
+      "expr": "nan if soil.n_p50_in_kg_per_ha == 0 else soil.n_p50_in_kg_per_ha",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_n_very_low_frac",
+      "entity_type": "mws",
+      "label": "Share of cropped area with very low nitrogen (< 140 kg/ha)",
+      "unit": "share",
+      "expr": "frac_below_nz(140, [soil.n_p05_in_kg_per_ha, soil.n_p10_in_kg_per_ha, soil.n_p20_in_kg_per_ha, soil.n_p30_in_kg_per_ha, soil.n_p40_in_kg_per_ha, soil.n_p50_in_kg_per_ha, soil.n_p60_in_kg_per_ha, soil.n_p70_in_kg_per_ha, soil.n_p80_in_kg_per_ha, soil.n_p90_in_kg_per_ha, soil.n_p95_in_kg_per_ha])",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_oc_low_frac",
+      "entity_type": "mws",
+      "label": "Share of cropped area with low organic carbon (< 0.5%)",
+      "unit": "share",
+      "expr": "frac_below(0.5, [soil.oc_p05_in_percent, soil.oc_p10_in_percent, soil.oc_p20_in_percent, soil.oc_p30_in_percent, soil.oc_p40_in_percent, soil.oc_p50_in_percent, soil.oc_p60_in_percent, soil.oc_p70_in_percent, soil.oc_p80_in_percent, soil.oc_p90_in_percent, soil.oc_p95_in_percent])",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_oc_median",
+      "entity_type": "mws",
+      "label": "Median organic carbon over cropped area",
+      "unit": "%",
+      "expr": "soil.oc_p50_in_percent",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_p_below_high_frac",
+      "entity_type": "mws",
+      "label": "Share of cropped area with phosphorus below the high class (< 25 kg/ha)",
+      "unit": "share",
+      "expr": "frac_below(25, [soil.p_p05_in_kg_per_ha, soil.p_p10_in_kg_per_ha, soil.p_p20_in_kg_per_ha, soil.p_p30_in_kg_per_ha, soil.p_p40_in_kg_per_ha, soil.p_p50_in_kg_per_ha, soil.p_p60_in_kg_per_ha, soil.p_p70_in_kg_per_ha, soil.p_p80_in_kg_per_ha, soil.p_p90_in_kg_per_ha, soil.p_p95_in_kg_per_ha])",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "soil_p_low_frac",
+      "entity_type": "mws",
+      "label": "Share of cropped area with low available phosphorus (< 10 kg/ha)",
+      "unit": "share",
+      "expr": "frac_below(10, [soil.p_p05_in_kg_per_ha, soil.p_p10_in_kg_per_ha, soil.p_p20_in_kg_per_ha, soil.p_p30_in_kg_per_ha, soil.p_p40_in_kg_per_ha, soil.p_p50_in_kg_per_ha, soil.p_p60_in_kg_per_ha, soil.p_p70_in_kg_per_ha, soil.p_p80_in_kg_per_ha, soil.p_p90_in_kg_per_ha, soil.p_p95_in_kg_per_ha])",
+      "group": "soil",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "st_share",
+      "entity_type": "mws",
+      "label": "Scheduled Tribe share",
+      "unit": "share",
+      "expr": "div(vill.st, vill.pop)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "swb_frac",
+      "entity_type": "mws",
+      "label": "Surface water-body share (mean)",
+      "unit": "share",
+      "expr": "mean(div(swb.total_area, area))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "swb_rabi_persist",
+      "entity_type": "mws",
+      "label": "Water-body persistence into rabi",
+      "unit": "ratio",
+      "expr": "div(sum(swb.rabi_area), sum(swb.total_area))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "swb_rabi_slope_pct",
+      "entity_type": "mws",
+      "label": "Trend in rabi water-body area (relative)",
+      "unit": "% per yr",
+      "expr": "div(slope(swb.rabi_area), mean(swb.rabi_area)) * 100",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "swb_slope_pct",
+      "entity_type": "mws",
+      "label": "Trend in water-body area (relative)",
+      "unit": "% per yr",
+      "expr": "div(slope(swb.total_area), mean(swb.total_area)) * 100",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "swb_zaid_persist",
+      "entity_type": "mws",
+      "label": "Water-body persistence into summer",
+      "unit": "ratio",
+      "expr": "div(sum(swb.zaid_area), sum(swb.total_area))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "swb_zaid_persist0",
+      "entity_type": "mws",
+      "label": "Water spread surviving into summer (0 where no water body)",
+      "unit": "ratio",
+      "expr": "div(sum(swb.zaid_area), sum(swb.total_area), 0)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tcd_frac",
+      "entity_type": "mws",
+      "label": "Tree cover lost",
+      "unit": "share",
+      "expr": "div(tcd.total_tree_cover_decrease_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tci_frac",
+      "entity_type": "mws",
+      "label": "Tree cover gained",
+      "unit": "share",
+      "expr": "div(tci.total_tree_cover_increase_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "terrain_class",
+      "entity_type": "mws",
+      "label": "Terrain cluster",
+      "unit": "class",
+      "expr": "terrain.terrain_description",
+      "group": "context",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tlu",
+      "entity_type": "mws",
+      "label": "Tropical livestock units",
+      "unit": "TLU",
+      "expr": "0.5 * vill.cattle + 0.5 * vill.buffalo + 0.1 * vill.sheep + 0.1 * vill.goat + 0.2 * vill.pig",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tlu_per_capita",
+      "entity_type": "mws",
+      "label": "Livestock per person",
+      "unit": "TLU/person",
+      "expr": "div(tlu, vill.pop)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tlu_per_ha",
+      "entity_type": "mws",
+      "label": "Livestock density",
+      "unit": "TLU/ha",
+      "expr": "div(tlu, vill.area_livestock)",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tlu_per_ha_grazing",
+      "entity_type": "mws",
+      "label": "Livestock per ha of open commons",
+      "unit": "TLU/ha",
+      "expr": "div(tlu_per_ha, max(f_commons, 0.03))",
+      "group": "society",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tree_gain_loss_ratio",
+      "entity_type": "mws",
+      "label": "Tree-cover gain over tree-cover loss",
+      "unit": "ratio",
+      "expr": "div(tci.total_tree_cover_increase_area, tcd.total_tree_cover_decrease_area)",
+      "group": "forest",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "tree_slope_pp",
+      "entity_type": "mws",
+      "label": "Trend in tree cover share",
+      "unit": "pp per yr",
+      "expr": "slope(div(lulc.tree_forest_area, area)) * 100",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "triple_ha",
+      "entity_type": "mws",
+      "label": "Triple-cropped area (mean)",
+      "unit": "ha",
+      "expr": "mean(ci.triply_cropped_area)",
+      "group": "agriculture",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "urb_frac",
+      "entity_type": "mws",
+      "label": "New built-up area",
+      "unit": "share",
+      "expr": "div(urb.total_urbanization_area, area)",
+      "group": "change",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:area_ha",
+      "entity_type": "waterbody",
+      "label": "Area",
+      "unit": "ha",
+      "expr": null,
+      "group": "shape",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:catchment_ratio",
+      "entity_type": "waterbody",
+      "label": "Catchment ÷ waterbody area",
+      "unit": "ratio",
+      "expr": null,
+      "group": "shape",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:drought_fill_ratio",
+      "entity_type": "waterbody",
+      "label": "Fill in drought ÷ normal years",
+      "unit": "ratio",
+      "expr": null,
+      "group": "drought",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:first_wet_year",
+      "entity_type": "waterbody",
+      "label": "First year with water",
+      "unit": "year",
+      "expr": null,
+      "group": "status",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:fish_village_share",
+      "entity_type": "waterbody",
+      "label": "Villages with fishery",
+      "unit": "share",
+      "expr": null,
+      "group": "village",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:is_new",
+      "entity_type": "waterbody",
+      "label": "New since 2022",
+      "unit": "yes/no",
+      "expr": null,
+      "group": "status",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_drought",
+      "entity_type": "waterbody",
+      "label": "Kharif fill, drought years",
+      "unit": "%",
+      "expr": null,
+      "group": "drought",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_early",
+      "entity_type": "waterbody",
+      "label": "Kharif fill, first three years",
+      "unit": "%",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_fill",
+      "entity_type": "waterbody",
+      "label": "Kharif fill in normal years",
+      "unit": "%",
+      "expr": null,
+      "group": "fill",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_late",
+      "entity_type": "waterbody",
+      "label": "Kharif fill, last two years",
+      "unit": "%",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_late_max",
+      "entity_type": "waterbody",
+      "label": "Highest kharif fill, last two years",
+      "unit": "%",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_mean",
+      "entity_type": "waterbody",
+      "label": "Kharif fill (mean)",
+      "unit": "%",
+      "expr": null,
+      "group": "fill",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_normal",
+      "entity_type": "waterbody",
+      "label": "Kharif fill, normal years",
+      "unit": "%",
+      "expr": null,
+      "group": "drought",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:k_slope",
+      "entity_type": "waterbody",
+      "label": "Kharif fill trend",
+      "unit": "points/yr",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:kr_mean",
+      "entity_type": "waterbody",
+      "label": "Rabi water (mean)",
+      "unit": "%",
+      "expr": null,
+      "group": "fill",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:krz_mean",
+      "entity_type": "waterbody",
+      "label": "Summer water (mean)",
+      "unit": "%",
+      "expr": null,
+      "group": "fill",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:krz_slope",
+      "entity_type": "waterbody",
+      "label": "Summer water trend",
+      "unit": "points/yr",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:late_to_early",
+      "entity_type": "waterbody",
+      "label": "Recent ÷ early kharif fill",
+      "unit": "ratio",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:n_drought_years",
+      "entity_type": "waterbody",
+      "label": "Drought years",
+      "unit": "years",
+      "expr": null,
+      "group": "drought",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:n_normal_years",
+      "entity_type": "waterbody",
+      "label": "Normal years",
+      "unit": "years",
+      "expr": null,
+      "group": "drought",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:regular",
+      "entity_type": "waterbody",
+      "label": "Holds water regularly",
+      "unit": "yes/no",
+      "expr": null,
+      "group": "status",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:rel_early",
+      "entity_type": "waterbody",
+      "label": "Relative fill, first three years",
+      "unit": "ratio",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:rel_fill_mean",
+      "entity_type": "waterbody",
+      "label": "Fill relative to the tehsil",
+      "unit": "ratio",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:rel_late",
+      "entity_type": "waterbody",
+      "label": "Relative fill, last two years",
+      "unit": "ratio",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:rel_late_to_early",
+      "entity_type": "waterbody",
+      "label": "Recent ÷ early relative fill",
+      "unit": "ratio",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:rel_slope",
+      "entity_type": "waterbody",
+      "label": "Fill trend relative to the tehsil",
+      "unit": "per year",
+      "expr": null,
+      "group": "trend",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:retention_kr",
+      "entity_type": "waterbody",
+      "label": "Water kept into rabi",
+      "unit": "ratio",
+      "expr": null,
+      "group": "fill",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:retention_krz",
+      "entity_type": "waterbody",
+      "label": "Water kept into summer",
+      "unit": "ratio",
+      "expr": null,
+      "group": "fill",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:surface_irrigation_share",
+      "entity_type": "waterbody",
+      "label": "Villages irrigating from surface water",
+      "unit": "share",
+      "expr": null,
+      "group": "village",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:years_wet",
+      "entity_type": "waterbody",
+      "label": "Years with water",
+      "unit": "of 8",
+      "expr": null,
+      "group": "status",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:zoi_ci_mean",
+      "entity_type": "waterbody",
+      "label": "Cropping intensity in zone of influence",
+      "unit": "ratio",
+      "expr": null,
+      "group": "zoi",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:zoi_ci_slope",
+      "entity_type": "waterbody",
+      "label": "Cropping intensity trend in zone of influence",
+      "unit": "per year",
+      "expr": null,
+      "group": "zoi",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:zoi_matched",
+      "entity_type": "waterbody",
+      "label": "Zone of influence known",
+      "unit": "yes/no",
+      "expr": null,
+      "group": "zoi",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "waterbody:zoi_multi_crop_share",
+      "entity_type": "waterbody",
+      "label": "Double and triple cropped share of zone of influence",
+      "unit": "share",
+      "expr": null,
+      "group": "zoi",
+      "seft_file": "knowledge/waterbody/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "wl_cum",
+      "entity_type": "mws",
+      "label": "Cumulative water-level change 2017-24",
+      "unit": "m",
+      "expr": "sum(hydro.welldepth)",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    },
+    {
+      "id": "wl_trend",
+      "entity_type": "mws",
+      "label": "Water-level trend",
+      "unit": "m/yr",
+      "expr": "slope(cumsum(hydro.welldepth))",
+      "group": "water",
+      "seft_file": "knowledge/variables.json",
+      "found_in_seft": true
+    }
+  ]
+}

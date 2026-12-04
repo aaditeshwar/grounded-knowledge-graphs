@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "schema": "core-kg 0.1",
+    "source": "SEFT",
+    "seft_version": "0.3",
+    "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+    "generated": "2026-12-04"
+  },
+  "concepts": [
+    {
+      "id": "waterbody_water_storage",
+      "key": "water_storage",
+      "entity_type": "waterbody",
+      "kind": "stock",
+      "label": "Water held in the waterbody",
+      "description": "Seasonal fill and retention of one waterbody.",
+      "seft": {
+        "node": null,
+        "role": null
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "waterbody_siltation",
+      "key": "siltation",
+      "entity_type": "waterbody",
+      "kind": "flow",
+      "label": "Siltation of the waterbody",
+      "seft": {
+        "node": null,
+        "role": null
+      },
+      "review_state": "raw"
+    },
+    {
+      "id": "zoi_cropping_intensity",
+      "key": "cropping_intensity",
+      "entity_type": "zone_of_influence",
+      "kind": "ratio",
+      "label": "Cropping intensity in the zone of influence",
+      "seft": {
+        "node": null,
+        "role": null
+      },
+      "review_state": "raw"
+    }
+  ]
+}

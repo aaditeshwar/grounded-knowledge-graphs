@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoRE KG browser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working instrument for researchers; calm, exact, nothing decorative.
+   IDEA: a watershed field atlas's index — every concept a mapped feature, every edge a flow line.
+   PICTURE: the graph itself, filling the main pane, coloured by variable kind.
+   COLOUR and TYPE: white ground, ink, water blue lead; one colour per variable kind; Figtree + JetBrains Mono for ids.
+   LAYOUT: tabs across the top; filters left, graph centre, details right; stacks on narrow screens. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1418);--panel:light-dark(#f6f8f9,#161d22);--ink:light-dark(#141a1f,#e8edf0);--muted:light-dark(#5a6670,#9aa7b1);
+ --line:light-dark(#dde3e7,#2a343b);--accent:light-dark(#0a5cad,#5aa9f0);--hi:light-dark(#fff3c4,#3a3216);
+ --stock:light-dark(#1f5fa8,#5b9be0);--flow:light-dark(#0f8f8c,#3cc6c2);--ratio:light-dark(#b07800,#e0a92a);--event:light-dark(#c63b30,#f0776c);
+ --static_context:light-dark(#5f6b78,#a3afbb);--condition:light-dark(#7d3c98,#c08ad8);--indicator:light-dark(#98a2ab,#6d7881);
+ --mechanism:light-dark(#2b3640,#c9d3da);--accumulation:light-dark(#1f5fa8,#5b9be0);--observation:light-dark(#9aa4ad,#6f7b85);
+ --definitional:light-dark(#7d3c98,#c08ad8);--structural:light-dark(#b07800,#e0a92a);--link:light-dark(#0f8f8c,#3cc6c2);
+ --signal:light-dark(#c2410c,#f08a4b);--uses:light-dark(#c2410c,#f08a4b);--g-ok:light-dark(#1e7a3c,#6fd39a);--g-part:light-dark(#a36200,#e0a92a);--g-bad:light-dark(#b3261e,#f0776c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+header{padding:14px max(2vw,14px) 0;border-bottom:1px solid var(--line)}
+h1{font-size:22px;line-height:1.1;margin:0 0 2px;font-weight:800}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;padding:9px 14px;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;font-weight:600}
+nav a.on{color:var(--ink);border-color:var(--accent)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.gwrap{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;height:calc(100dvh - var(--hh,118px));min-height:520px}
+.filters,.detail{overflow:auto;padding:12px 14px;background:var(--panel)}
+.filters{border-right:1px solid var(--line)}.detail{border-left:1px solid var(--line)}
+.filters h3,.detail h3{font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.filters h3:first-child{margin-top:0}
+.chk{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;font-size:14px}
+.chk input{width:16px;height:16px;margin:0}
+.chk .n{margin-left:auto;color:var(--muted);font-size:12px}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.ln{width:20px;height:0;border-top:2px solid;flex:none}
+.flagnote{font-size:12px;color:var(--muted);margin:-2px 0 4px 24px}
+input[type=search],select{width:100%;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;font:inherit;font-size:13px;padding:7px 4px;border:0;background:var(--bg);color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.main{position:relative;overflow:hidden}
+.cy{position:absolute;inset:0}
+.tablewrap{position:absolute;inset:0;overflow:auto;padding:0 0 20px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--hi)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:9px;color:#fff;white-space:nowrap}
+.flag{display:inline-block;font-size:11.5px;padding:0 6px;border:1px solid var(--line);border-radius:9px;margin:1px 2px 1px 0;white-space:nowrap;color:var(--muted)}
+.detail .empty{color:var(--muted)}
+.detail h2{font-size:18px;margin:0 0 4px;line-height:1.2}
+.kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;font-size:13.5px;margin:8px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+.note{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--accent);padding:8px 10px;border-radius:5px;font-size:13.5px;margin:8px 0}
+.elist{list-style:none;padding:0;margin:0;font-size:13.5px}
+.elist li{padding:4px 0;border-bottom:1px solid var(--line)}
+.elist a,.lk{color:var(--accent);cursor:pointer;text-decoration:none}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:20px;text-align:center}
+.legend{position:absolute;left:10px;bottom:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
+.page{padding:16px max(2vw,14px) 40px;max-width:1240px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar>*{flex:0 1 260px}
+.count{color:var(--muted);font-size:13px;flex:none}
+.jtree{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;line-height:1.6}
+.jtree details{margin-left:16px}.jtree>details{margin-left:0}
+.jtree summary{cursor:pointer;list-style:none}.jtree summary::-webkit-details-marker{display:none}
+.jtree summary::before{content:"\25B8";display:inline-block;width:14px;color:var(--muted)}
+.jtree details[open]>summary::before{content:"\25BE"}
+.jtree .row{margin-left:30px;overflow-wrap:anywhere}
+.k{color:var(--accent)}.s{color:light-dark(#0f7a3a,#6fd39a)}.nu{color:light-dark(#b07800,#e0a92a)}.nl{color:var(--muted)}
+.md h1{font-size:22px}.md h2{font-size:18px;margin-top:26px}.md h3{font-size:15px;margin-top:18px}
+.md table{margin:8px 0 14px}.md td,.md th{font-size:13px}.md p,.md li{max-width:80ch}
+.md code{background:var(--panel);padding:0 3px;border-radius:3px}
+.rlist{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.rlist button{all:unset;cursor:pointer;padding:6px 8px;border-radius:6px;font-size:13.5px;line-height:1.3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.rlist button:hover{background:var(--hi)}.rlist button.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.rlist button:focus-visible{outline:2px solid var(--accent)}
+.rlist .rid{grid-column:1/-1;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--muted)}
+.gr{font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;white-space:nowrap;border:1px solid}
+.gr-grounded{color:var(--g-ok);border-color:var(--g-ok)}.gr-partly{color:var(--g-part);border-color:var(--g-part)}.gr-ungrounded{color:var(--g-bad);border-color:var(--g-bad)}.gr-none{color:var(--muted);border-color:var(--line)}
+.lnk{font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lnk .why{color:var(--muted);font-size:12.5px}
+.ok{color:var(--g-ok);font-weight:600}.bad{color:var(--g-bad);font-weight:600}.unk{color:var(--muted);font-weight:600}
+pre.ex{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;margin:4px 0 8px;font-size:12px}
+.sc{display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;padding:0 6px;border-radius:5px;border:1px solid;line-height:1.6;white-space:nowrap;margin:1px 0}
+.sc-ok{color:var(--g-ok);border-color:var(--g-ok);background:color-mix(in srgb,var(--g-ok) 10%,transparent)}
+.sc-part{color:var(--g-part);border-color:var(--g-part);background:color-mix(in srgb,var(--g-part) 10%,transparent)}
+.sc-bad{color:var(--g-bad);border-color:var(--g-bad);background:color-mix(in srgb,var(--g-bad) 12%,transparent);font-weight:600}
+.sc-na{color:var(--muted);border-color:var(--line)}
+button.chip{font:inherit;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;cursor:pointer}
+button.chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.filters .chk .sc{margin-right:2px}
+div.ex{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;margin:4px 0 8px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:1.9;overflow-wrap:anywhere}
+.sblock{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:6px 0;background:var(--bg)}
+.sblock.lit{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.sblock .lnk{border-bottom:0;padding:4px 0 2px 10px;border-left:3px solid var(--line);margin-top:4px}
+.lnk.lk-ok{border-left-color:var(--g-ok)}.lnk.lk-part{border-left-color:var(--g-part)}.lnk.lk-bad{border-left-color:var(--g-bad)}
+.detail>.lnk{border-bottom:0;padding:4px 0 4px 10px;border-left:3px solid var(--line);margin:4px 0}
+.pt{color:var(--g-part);font-weight:600}
+.gapli{border-left:3px solid var(--g-bad);padding-left:8px!important}
+.cov td{font-size:13px}.cov .rid{font-size:11px;color:var(--muted)}.cov td .sc{margin-right:3px}
+.illus{background:var(--hi);padding:2px 8px;border-radius:5px;font-size:12.5px}
+@media(max-width:1000px){.gwrap{grid-template-columns:220px minmax(0,1fr);height:auto}.detail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:none}.main{height:70vh}}
+@media(max-width:640px){.gwrap{grid-template-columns:minmax(0,1fr)}.filters{border-right:0;border-bottom:1px solid var(--line)}.main{height:65vh}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <h1>CoRE knowledge graph browser</h1>
+ <p class="sub" id="sub">Loading the graph files…</p>
+ <p class="sub" id="dl" style="margin-top:-6px">Downloads: <a class="lk" href="/_blob/b2eebe2fa2d12d7b74ec4c4d2e7e57ae" data-dl="seft-kg-v0.2.zip">seft-kg-v0.2.zip</a> (the kg/ folder: graph, transformation and derivation scripts, derived rules and signals) · <a class="lk" href="downloads/CHANGELOG.md" data-dl="CHANGELOG.md">CHANGELOG.md</a> · <a class="lk" href="/_blob/cda8caa46f2532e7de6ed7962fd116f3" data-dl="Grounded-KG-Research-Area-v1.1.pdf">Research area document v1.1 (PDF)</a></p>
+ <nav id="tabs">
+  <a href="#mws" data-v="mws">MWS graph</a>
+  <a href="#waterbody" data-v="waterbody">Waterbody graph</a>
+  <a href="#rules" data-v="rules">Rules and signals</a>
+  <a href="#indicators" data-v="indicators">Indicators</a>
+  <a href="#instances" data-v="instances">Instance records</a>
+  <a href="#spec" data-v="spec">JSON files</a>
+  <a href="#changelog" data-v="changelog">Changelog</a>
+ </nav>
+</header>
+
+<section class="view" id="v-mws"></section>
+<section class="view" id="v-waterbody"></section>
+<section class="view" id="v-rules"></section>
+<section class="view" id="v-indicators"><div class="page">
+ <div class="bar"><input type="search" id="ind-q" placeholder="Search indicators" aria-label="Search indicators"><select id="ind-ent" aria-label="Entity type"><option value="">All entity types</option><option>mws</option><option>waterbody</option></select><label class="chk" style="flex:none"><input type="checkbox" id="ind-used"> Only indicators that observe a concept</label><span class="count" id="ind-n"></span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Indicator</th><th>Entity</th><th>Label</th><th>Unit</th><th>Expression</th><th>Observes</th></tr></thead><tbody id="ind-body"></tbody></table></div>
+</div></section>
+<section class="view" id="v-instances"><div class="page">
+ <p style="max-width:80ch;margin-top:0">Instance records hold everything about named CoRE Stack entities and time periods; the graph holds only types of relationships. The labels below are SEFT's ground truth converted to the record format. The two example files show the format for community answers and statements and contain <span class="illus">illustrative, not real</span> data.</p>
+ <div class="bar"><select id="lab-pw" aria-label="Pathway"><option value="">All pathways</option></select><select id="lab-val" aria-label="Value"><option value="">Holds and does not hold</option><option value="holds">Holds (positive)</option><option value="does_not_hold">Does not hold (negative)</option></select><input type="search" id="lab-q" placeholder="Search MWS, tehsil, district" aria-label="Search labels"><span class="count" id="lab-n"></span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Record</th><th>MWS</th><th>Tehsil, district, state</th><th>Pathway</th><th>Value</th><th>Conditions</th></tr></thead><tbody id="lab-body"></tbody></table></div>
+ <h2 style="font-size:18px;margin-top:28px">Example records</h2>
+ <div id="examples"></div>
+</div></section>
+<section class="view" id="v-spec"><div class="page">
+ <div class="bar"><select id="spec-file" aria-label="File"></select><input type="search" id="spec-q" placeholder="Filter list items by text" aria-label="Filter"><span class="count" id="spec-n"></span></div>
+ <p class="sub" id="spec-about"></p>
+ <div class="jtree" id="spec-tree"></div>
+</div></section>
+<section class="view" id="v-changelog"><div class="page md" id="changelog"></div></section>
+
+<script src="lib/cytoscape.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = ''; probe.style.color = 'var(--' + n + ')'; const c = getComputedStyle(probe).color; return c && c !== 'rgba(0, 0, 0, 0)' ? c : ''; };
+const KINDS = ['stock','flow','ratio','event','static_context','condition','indicator'];
+const KLABEL = {stock:'Stock',flow:'Flow',ratio:'Ratio',event:'Event',static_context:'Static context',condition:'Condition',indicator:'Indicator'};
+const EKINDS = ['mechanism','accumulation','observation','definitional','structural','link'];
+const ELABEL = {mechanism:'Mechanism',accumulation:'Accumulation',observation:'Observation',definitional:'Definitional',structural:'Structural',link:'MWS–waterbody link'};
+const FLAGS = {
+ shortcut:'Points straight at a stock; the flow in between is not named.',
+ shortcut_expanded:'Was an edge into groundwater storage; now acts on recharge.',
+ resigned:'Sign changed from SEFT to fit the variable’s fixed orientation.',
+ added:'Added during the transformation; not in SEFT.',
+ context_effect:'Carries a context that amplifies or dampens it (was a SEFT modifier edge).',
+ applies_in:'Applies only where its context expression holds.',
+ sign_unclear:'Sign not known.'
+};
+const FILES = [
+ ['concepts.json','MWS concepts: variables and conditions, with kind, key, SEFT origin and review notes.'],
+ ['edges.json','MWS edges: mechanism, accumulation, definitional, structural and observation.'],
+ ['waterbody/concepts.json','Waterbody and zone-of-influence concepts.'],
+ ['waterbody/edges.json','Waterbody edges, including cross-entity edges to the MWS, and their observation edges.'],
+ ['links.json','Links between MWS and waterbody concepts: SEM relation and aggregation.'],
+ ['indicators.json','Indicator registry: SEFT variables.json entries for MWS and waterbody.'],
+ ['mapping.json','Hand-written transformation spec from SEFT causal_graph.json.'],
+ ['derived/rules.json','Derived MWS stress and opportunity rules: SEFT triggers and intensities with their derivation from the KG.'],
+ ['derived/signals.json','Derived MWS signals: SEFT thresholds with the indicators, concepts, contexts and archetypes they rest on.'],
+ ['derived/waterbody/rules.json','Derived waterbody rules.'],
+ ['derived/waterbody/signals.json','Derived waterbody signals.'],
+ ['instances/labels_seft_groundtruth.json','SEFT ground truth as label records.'],
+ ['instances/community_answers.example.json','Format example for community answers (illustrative).'],
+ ['instances/community_statements.example.json','Format example for community statements (illustrative).']
+];
+const D = {};
+const flagsOf = e => {
+ const f = [...(e.flags || [])];
+ if (e.seft_edge && e.kind !== 'observation') { const s = {'?':'unclear'}[e.seft_edge.sign] || e.seft_edge.sign; if (s !== e.sign) f.push('resigned'); }
+ if ((e.context_effects || []).length) f.push('context_effect');
+ if (e.applies_in) f.push('applies_in');
+ if (e.sign === 'unclear') f.push('sign_unclear');
+ return [...new Set(f)];
+};
+const badge = k => `<span class="badge" style="background:${css(k) || '#888'}">${esc(KLABEL[k] || ELABEL[k] || k)}</span>`;
+const signTxt = s => s === '+' ? '+' : s === '-' ? '−' : s == null ? '' : '?';
+
+/* ---------- graph view (shared by MWS and waterbody tabs) ---------- */
+function GraphView(root, opts) {
+ const st = {kinds: new Set(KINDS.filter(k => k !== 'indicator')), ekinds: new Set(EKINDS.filter(k => k !== 'observation')),
+  flags: new Set(), rules: true, isolated: false, q: '', mode: 'graph', sel: null, cy: null};
+ const nodes = opts.nodes, edges = opts.edges, byId = new Map(nodes.map(n => [n.id, n]));
+ const ecount = k => edges.filter(e => e.kind === k).length, ncount = k => nodes.filter(n => n.kind === k).length;
+ root.innerHTML = `<div class="gwrap"><aside class="filters">
+  <div class="seg" role="tablist"><button data-m="graph" class="on">Graph</button><button data-m="edges">Edges</button><button data-m="nodes">Concepts</button></div>
+  <input type="search" placeholder="Search id, label, note" aria-label="Search">
+  <h3>Edge kinds</h3>${EKINDS.filter(k => ecount(k)).map(k => `<label class="chk"><input type="checkbox" data-ek="${k}" ${st.ekinds.has(k) ? 'checked' : ''}><span class="ln" style="border-color:${css(k)};${k === 'observation' || k === 'link' ? 'border-top-style:dashed' : k === 'definitional' ? 'border-top-style:dotted' : ''}${k === 'accumulation' ? ';border-top-width:4px' : ''}"></span>${ELABEL[k]}<span class="n">${ecount(k)}</span></label>`).join('')}
+  <h3>Concept kinds</h3>${KINDS.filter(k => ncount(k)).map(k => `<label class="chk"><input type="checkbox" data-nk="${k}" ${st.kinds.has(k) ? 'checked' : ''}><span class="sw" style="background:${css(k)}"></span>${KLABEL[k]}<span class="n">${ncount(k)}</span></label>`).join('')}
+  <label class="chk"><input type="checkbox" data-rules checked>Include rule conditions</label>
+  <label class="chk"><input type="checkbox" data-iso>Show concepts with no visible edge</label>
+  <h3>Only edges flagged</h3>${Object.keys(FLAGS).filter(f => edges.some(e => flagsOf(e).includes(f))).map(f => `<label class="chk"><input type="checkbox" data-fl="${f}">${f.replace(/_/g, ' ')}<span class="n">${edges.filter(e => flagsOf(e).includes(f)).length}</span></label><div class="flagnote">${esc(FLAGS[f])}</div>`).join('')}
+  ${opts.extra || ''}
+ </aside><div class="main"><div class="cy"></div><div class="tablewrap" hidden></div><div class="legend">${esc(opts.legend || 'Click a concept or an edge for its details')}</div></div><aside class="detail"><p class="empty">Select a concept or an edge to read its full record.</p></aside></div>`;
+ const cyBox = root.querySelector('.cy'), tbl = root.querySelector('.tablewrap'), det = root.querySelector('.detail');
+ root.querySelectorAll('[data-ek]').forEach(i => i.onchange = () => { i.checked ? st.ekinds.add(i.dataset.ek) : st.ekinds.delete(i.dataset.ek); render(); });
+ root.querySelectorAll('[data-nk]').forEach(i => i.onchange = () => { i.checked ? st.kinds.add(i.dataset.nk) : st.kinds.delete(i.dataset.nk); render(); });
+ root.querySelectorAll('[data-fl]').forEach(i => i.onchange = () => { i.checked ? st.flags.add(i.dataset.fl) : st.flags.delete(i.dataset.fl); render(); });
+ root.querySelector('[data-rules]').onchange = e => { st.rules = e.target.checked; render(); };
+ root.querySelector('[data-iso]').onchange = e => { st.isolated = e.target.checked; render(); };
+ let qt; root.querySelector('input[type=search]').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim().toLowerCase(); render(); }, 200); };
+ root.querySelectorAll('.seg button').forEach(b => b.onclick = () => { st.mode = b.dataset.m; root.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+
+ const nodeOk = n => st.kinds.has(n.kind) && (st.rules || !n.asserted_by);
+ const matches = o => !st.q || JSON.stringify(o).toLowerCase().includes(st.q);
+ function visible() {
+  let es = edges.filter(e => st.ekinds.has(e.kind) && byId.has(e.from) && byId.has(e.to) && nodeOk(byId.get(e.from)) && nodeOk(byId.get(e.to)));
+  if (st.flags.size) es = es.filter(e => flagsOf(e).some(f => st.flags.has(f)));
+  const used = new Set(es.flatMap(e => [e.from, e.to]));
+  let ns = nodes.filter(n => nodeOk(n) && (st.isolated || used.has(n.id)));
+  return {ns, es};
+ }
+ function render() {
+  const {ns, es} = visible();
+  cyBox.hidden = st.mode !== 'graph'; tbl.hidden = st.mode === 'graph';
+  root.querySelector('.legend').hidden = st.mode !== 'graph';
+  if (st.mode === 'graph') drawGraph(ns, es);
+  else if (st.mode === 'edges') {
+   const rows = es.filter(matches);
+   tbl.innerHTML = `<table class="stack"><thead><tr><th>Edge</th><th>From</th><th>Sign</th><th>To</th><th>Kind</th><th>Applies in</th><th>Flags</th></tr></thead><tbody>${rows.map(e => `<tr data-e="${esc(e.id)}"><td class="mono">${esc(e.id)}</td><td>${esc(byId.get(e.from)?.label || e.from)}</td><td>${signTxt(e.sign)}</td><td>${esc(byId.get(e.to)?.label || e.to)}</td><td>${badge(e.kind)}</td><td class="mono">${esc(e.applies_in || '')}</td><td>${flagsOf(e).map(f => `<span class="flag">${esc(f.replace(/_/g, ' '))}</span>`).join('')}</td></tr>`).join('')}</tbody></table>${rows.length ? '' : '<p class="msg">No edges match these filters.</p>'}`;
+   tbl.querySelectorAll('tr[data-e]').forEach(r => r.onclick = () => showEdge(r.dataset.e));
+  } else {
+   const rows = ns.filter(matches);
+   tbl.innerHTML = `<table class="stack"><thead><tr><th>Concept</th><th>Kind</th><th>Label</th><th>Entity</th><th>SEFT origin</th><th>Edges in / out</th></tr></thead><tbody>${rows.map(n => `<tr data-n="${esc(n.id)}"><td class="mono">${esc(n.id)}</td><td>${badge(n.kind)}</td><td>${esc(n.label || '')}</td><td>${esc(n.entity_type || '')}</td><td class="mono">${esc(n.seft?.node || '')}</td><td>${es.filter(e => e.to === n.id).length} / ${es.filter(e => e.from === n.id).length}</td></tr>`).join('')}</tbody></table>`;
+   tbl.querySelectorAll('tr[data-n]').forEach(r => r.onclick = () => showNode(r.dataset.n));
+  }
+ }
+ function styles() {
+  const ink = css('ink'), bg = css('bg'), muted = css('muted');
+  return [
+   {selector: 'node', style: {'background-color': n => css(n.data('kind')) || muted, label: 'data(label)', 'font-size': 10, 'font-family': 'Figtree, sans-serif', color: ink, 'text-valign': 'bottom', 'text-margin-y': 3, 'text-wrap': 'wrap', 'text-max-width': 110, width: 22, height: 22, 'border-width': 0, 'text-outline-color': bg, 'text-outline-width': 2}},
+   {selector: 'node[kind="stock"]', style: {shape: 'round-rectangle', width: 26, height: 20}},
+   {selector: 'node[kind="ratio"]', style: {shape: 'diamond'}},
+   {selector: 'node[kind="event"]', style: {shape: 'triangle'}},
+   {selector: 'node[kind="static_context"]', style: {shape: 'hexagon'}},
+   {selector: 'node[kind="condition"]', style: {shape: 'octagon'}},
+   {selector: 'node[?rule]', style: {'border-width': 2, 'border-color': css('condition'), 'background-opacity': 0.35}},
+   {selector: 'node[kind="indicator"]', style: {width: 9, height: 9, 'font-size': 8, color: muted}},
+   {selector: 'node[?foreign]', style: {'border-width': 2, 'border-style': 'dashed', 'border-color': ink}},
+   {selector: 'edge', style: {width: 1.4, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8, 'line-color': css('mechanism'), 'target-arrow-color': css('mechanism'), opacity: 0.75, label: 'data(sign)', 'font-size': 10, color: muted, 'text-background-color': bg, 'text-background-opacity': 1, 'text-background-padding': 1}},
+   {selector: 'edge[kind="accumulation"]', style: {width: 3.5, 'line-color': css('accumulation'), 'target-arrow-color': css('accumulation')}},
+   {selector: 'edge[kind="observation"]', style: {'line-style': 'dashed', width: 1, 'line-color': css('observation'), 'target-arrow-color': css('observation'), label: ''}},
+   {selector: 'edge[kind="definitional"]', style: {'line-style': 'dotted', width: 1.8, 'line-color': css('definitional'), 'target-arrow-color': css('definitional')}},
+   {selector: 'edge[kind="structural"]', style: {width: 1, 'line-color': css('structural'), 'target-arrow-color': css('structural'), 'target-arrow-shape': 'vee'}},
+   {selector: 'edge[kind="link"]', style: {'line-style': 'dashed', width: 2, 'line-color': css('link'), 'target-arrow-shape': 'none', 'source-arrow-shape': 'none', label: ''}},
+   {selector: '.dim', style: {opacity: 0.12}},
+   {selector: ':selected', style: {'border-width': 3, 'border-color': css('accent'), 'line-color': css('accent'), 'target-arrow-color': css('accent'), opacity: 1}}
+  ];
+ }
+ let lastKey = '';
+ function drawGraph(ns, es) {
+  if (typeof cytoscape === 'undefined') { cyBox.innerHTML = '<div class="msg">The graph library did not load. The Edges and Concepts views still work.</div>'; return; }
+  const key = ns.map(n => n.id).join() + '|' + es.map(e => e.id).join();
+  if (!st.cy) {
+   st.cy = cytoscape({container: cyBox, style: styles(), minZoom: 0.15, maxZoom: 3});
+   st.cy.on('tap', 'node', ev => showNode(ev.target.id()));
+   st.cy.on('tap', 'edge', ev => showEdge(ev.target.id()));
+   new MutationObserver(() => st.cy.style(styles())).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+  }
+  if (key !== lastKey) {
+   lastKey = key;
+   st.cy.elements().remove();
+   st.cy.add([...ns.map(n => ({data: {id: n.id, label: n.label || n.id, kind: n.kind, rule: !!n.asserted_by, foreign: !!n.foreign}})),
+              ...es.map(e => ({data: {id: e.id, source: e.from, target: e.to, kind: e.kind, sign: e.kind === 'observation' || e.kind === 'link' || e.kind === 'structural' ? '' : signTxt(e.sign)}}))]);
+   st.cy.layout({name: 'cose', animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, gravity: 0.35, numIter: 1500, padding: 30, randomize: true}).run();
+  }
+  st.cy.elements().removeClass('dim');
+  if (st.q) {
+   const hit = st.cy.nodes().filter(n => matches(byId.get(n.id())));
+   const keep = hit.closedNeighborhood();
+   st.cy.elements().not(keep).addClass('dim');
+  }
+  if (st.hl) st.cy.elements().filter(el => !(st.hl.nodes.has(el.id()) || st.hl.edges.has(el.id()))).addClass('dim');
+  const lg = root.querySelector('.legend');
+  if (st.hl) { lg.innerHTML = `Showing the KG behind <b>${esc(st.hl.label)}</b> · <a class="lk" data-clearhl>clear</a>`; lg.querySelector('[data-clearhl]').onclick = () => { st.hl = null; lg.textContent = opts.legend || 'Click a concept or an edge for its details'; render(); }; }
+  if (!ns.length) cyBox.insertAdjacentHTML('beforeend', '<div class="msg">Nothing matches these filters.</div>');
+  else cyBox.querySelector('.msg')?.remove();
+ }
+ const elink = e => `<a class="lk" data-goe="${esc(e.id)}">${esc(e.id)}</a>`;
+ const nlink = id => `<a class="lk" data-gon="${esc(id)}">${esc(byId.get(id)?.label || id)}</a>`;
+ function wire() {
+  det.querySelectorAll('[data-goe]').forEach(a => a.onclick = () => showEdge(a.dataset.goe));
+  det.querySelectorAll('[data-gon]').forEach(a => a.onclick = () => showNode(a.dataset.gon));
+  det.scrollTop = 0;
+ }
+ function select(id) { if (st.cy && st.mode === 'graph') { st.cy.elements().unselect(); const el = st.cy.getElementById(id); if (el.length) { el.select(); } } }
+ function showNode(id) {
+  const n = byId.get(id); if (!n) return; select(id);
+  const ins = edges.filter(e => e.to === id), outs = edges.filter(e => e.from === id);
+  const li = (e, other) => `<li>${elink(e)} ${badge(e.kind)} ${signTxt(e.sign)} ${nlink(other)}</li>`;
+  det.innerHTML = `<h2>${esc(n.label || n.id)}</h2>${badge(n.kind)} ${n.polarity ? `<span class="flag">${esc(n.polarity)}</span>` : ''}${n.role ? `<span class="flag">${esc(n.role)}</span>` : ''}${n.foreign ? '<span class="flag">MWS concept</span>' : ''}
+   <dl class="kv"><dt>Id</dt><dd class="mono">${esc(n.id)}</dd><dt>Key</dt><dd class="mono">${esc(n.key || '')}</dd><dt>Entity</dt><dd>${esc(n.entity_type || '')}</dd>
+   ${n.dimensions ? `<dt>Dimensions</dt><dd>${esc(n.dimensions.join(', '))}</dd>` : ''}${n.unit ? `<dt>Unit</dt><dd>${esc(n.unit)}</dd>` : ''}${n.expr ? `<dt>Expression</dt><dd class="mono">${esc(n.expr)}</dd>` : ''}
+   ${n.seft ? `<dt>SEFT origin</dt><dd class="mono">${esc(n.seft.node || 'none (added)')}${n.seft.role ? ' (' + esc(n.seft.role) + ')' : ''}</dd>` : ''}${n.asserted_by ? `<dt>Asserted by</dt><dd class="mono">rule ${esc(n.asserted_by)}</dd>` : ''}
+   <dt>Review state</dt><dd>${esc(n.review_state || '')}</dd></dl>
+   ${n.description ? `<p>${esc(n.description)}</p>` : ''}${n.review_note ? `<div class="note"><b>For review.</b> ${esc(n.review_note)}</div>` : ''}
+   <h3>Incoming edges (${ins.length})</h3><ul class="elist">${ins.map(e => li(e, e.from)).join('') || '<li class="empty">None</li>'}</ul>
+   <h3>Outgoing edges (${outs.length})</h3><ul class="elist">${outs.map(e => li(e, e.to)).join('') || '<li class="empty">None</li>'}</ul>`;
+  wire();
+ }
+ function showEdge(id) {
+  const e = edges.find(x => x.id === id); if (!e) return; select(id);
+  const fl = flagsOf(e);
+  det.innerHTML = `<h2>${nlink(e.from)} → ${nlink(e.to)}</h2>${badge(e.kind)} <span class="flag">sign ${esc(signTxt(e.sign) || 'none')}</span>
+   <dl class="kv"><dt>Id</dt><dd class="mono">${esc(e.id)}</dd><dt>Relation</dt><dd class="mono">${esc(e.relation || '')}</dd>
+   ${e.applies_in ? `<dt>Applies in</dt><dd class="mono">${esc(e.applies_in)}</dd>` : ''}<dt>Spatial</dt><dd>${esc(e.spatial || e.scale || 'same entity')}${e.from_entity_type ? ` (${esc(e.from_entity_type)} → ${esc(e.to_entity_type)})` : ''}</dd>
+   ${e.claim_type ? `<dt>Claim type</dt><dd>${esc(e.claim_type)}</dd>` : ''}${e.confidence_seft ? `<dt>SEFT confidence</dt><dd>${esc(e.confidence_seft)}</dd>` : ''}
+   ${e.seft_edge ? `<dt>SEFT edge</dt><dd class="mono">${esc(e.seft_edge.from)} ${esc(e.seft_edge.sign)} ${esc(e.seft_edge.to)}</dd>` : ''}<dt>Review state</dt><dd>${esc(e.review_state || '')}</dd></dl>
+   ${e.mechanism ? `<p>${esc(e.mechanism)}</p>` : ''}${e.aggregate ? `<p>Aggregation: ${esc(e.aggregate)}</p>` : ''}
+   ${fl.length ? `<h3>Flags</h3>${fl.map(f => `<div><span class="flag">${esc(f.replace(/_/g, ' '))}</span> <span style="font-size:13px">${esc(FLAGS[f] || '')}</span></div>`).join('')}` : ''}
+   ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}
+   ${(e.context_effects || []).map(c => `<h3>Context effect</h3><div class="note"><b>${esc(c.effect)}</b> where <code>${esc(c.context)}</code>. ${esc(c.note)}<br><span class="sub">From SEFT edge ${esc(c.from_seft_edge?.from)} ${esc(c.from_seft_edge?.sign)} ${esc(c.from_seft_edge?.to)}</span></div>`).join('')}
+   ${(e.evidence || []).length ? `<h3>Evidence (${e.evidence.length})</h3><ul class="elist">${e.evidence.map(v => `<li><span class="mono">${esc(v.source)}</span> · ${esc(v.method_family)} · ${esc(v.stance)} · ${esc(v.review_state)}</li>`).join('')}</ul>` : ''}`;
+  wire();
+ }
+ return {render, resize: () => { if (st.cy) { st.cy.resize(); const h = st.hl ? st.cy.elements().not('.dim') : undefined; st.cy.fit(h && h.length ? h : undefined, 40); if (st.cy.zoom() > 1.6) { st.cy.zoom(1.6); st.cy.center(h); } } }, highlight: h => { st.hl = h; if (st.mode !== 'graph') root.querySelector('.seg button[data-m=graph]').click(); }};
+}
+
+
+/* ---------- derived rules and signals ---------- */
+function DerivedView(root, o) {
+ const GR = {grounded:'grounded','partly grounded':'partly',ungrounded:'ungrounded','no condition in KG':'none'};
+ const STX = {ok:'linked to the KG', part:'linked indirectly or partly', bad:'not linked, or disagrees with the KG', na:'not checked'};
+ const st = {mode:'coverage', ent:'mws', gr:new Set(Object.keys(GR)), q:'', sel:null, focus:null, cy:null};
+ const cById = new Map(o.concepts.map(c => [c.id, c])), eById = new Map(o.edges.map(e => [e.id, e]));
+ const sigs = {mws: new Map(o.signals.map(x => [x.id, x])), waterbody: new Map(o.wsignals.map(x => [x.id, x]))};
+ const rules = {mws: o.rules, waterbody: o.wrules};
+ const clab = id => cById.get(id)?.label || id;
+ const grb = g => `<span class="gr gr-${GR[g] || 'none'}">${esc(g)}</span>`;
+
+ /* status of one link, and of a signal within a rule (worst of its links) */
+ function linkStatus(l) {
+  if (l.consistency === 'consistent') return l.relation === 'shared cause' ? 'part' : 'ok';
+  if (l.consistency === 'unresolved') return 'part';
+  if (l.consistency) return 'bad';
+  if (l.relation === 'context on derivation path' || l.relation === 'context concept with a path to the condition') return 'ok';
+  if (l.relation === 'applies to systems') return (l.archetypes || []).length || (l.contexts || []).length ? 'ok' : 'bad';
+  if (l.relation === 'context elsewhere in KG') return 'part';
+  if (l.relation === 'observed concept; rule has no condition in KG') return 'part';
+  return 'bad';
+ }
+ const RANK = {ok:0, part:1, na:2, bad:3};
+ function sigStatus(r, s) {
+  const ls = r.derivation.links.filter(l => l.signal === s);
+  if (!ls.length) return sigs[st.ent].has(s) ? 'bad' : 'bad';
+  const ss = ls.map(linkStatus);
+  // a context or evidence signal with one good link and another weaker one counts as its best link for contexts, worst for evidence
+  const evidence = ls.some(l => l.consistency);
+  return ss.reduce((a, b) => evidence ? (RANK[b] > RANK[a] ? b : a) : (RANK[b] < RANK[a] ? b : a));
+ }
+ const roleOf = (r, s) => Object.entries(r.signals).find(([, v]) => v.includes(s))?.[0] || '';
+
+ root.innerHTML = `<div class="gwrap"><aside class="filters">
+  <div class="seg"><button data-m="coverage" class="on">Coverage</button><button data-m="rules">Rules</button><button data-m="signals">Signals</button></div>
+  <select data-ent aria-label="Entity type"><option value="mws">MWS</option><option value="waterbody">Waterbody</option></select>
+  <input type="search" placeholder="Search id, label, expression" aria-label="Search rules and signals" style="margin-top:8px">
+  <div data-grbox><h3>Grounding in the KG</h3>${Object.keys(GR).map(g => `<label class="chk"><input type="checkbox" data-gr="${g}" checked><span class="gr gr-${GR[g]}">${g}</span><span class="n" data-grn="${g}"></span></label>`).join('')}</div>
+  <h3>Colours</h3>${['ok','part','bad'].map(k => `<div class="chk" style="cursor:default"><span class="sc sc-${k}">id</span>${STX[k]}</div>`).join('')}
+  <div class="rlist"></div>
+ </aside><div class="main"><div class="cy"></div><div class="tablewrap cov" hidden></div><div class="legend" data-leg>Octagon: the condition the rule asserts. Squares: signals, coloured by how they link. Grey dots: indicators. Red dashed line: a link the KG lacks.</div></div>
+ <aside class="detail"><p class="empty">Choose a rule or a signal to see how it rests on the knowledge graph.</p><div class="note">Each derived rule keeps SEFT's thresholds, triggers and intensities unchanged and adds a derivation: which KG concepts and edges each signal rests on, whether the KG's signs agree with how the rule uses it, and where the KG cannot account for it. Green parts link back to the KG; amber link indirectly; red do not.</div></aside></div>`;
+ const list = root.querySelector('.rlist'), det = root.querySelector('.detail'), cyBox = root.querySelector('.cy'), cov = root.querySelector('.cov'), leg = root.querySelector('[data-leg]');
+ const setMode = m => { st.mode = m; root.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x.dataset.m === m)); root.querySelector('[data-grbox]').hidden = m === 'signals'; };
+ root.querySelectorAll('.seg button').forEach(b => b.onclick = () => { setMode(b.dataset.m); st.sel = null; render(); });
+ root.querySelector('[data-ent]').onchange = e => { st.ent = e.target.value; st.sel = null; render(); };
+ root.querySelectorAll('[data-gr]').forEach(i => i.onchange = () => { i.checked ? st.gr.add(i.dataset.gr) : st.gr.delete(i.dataset.gr); render(); });
+ let qt; root.querySelector('input[type=search]').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value.trim().toLowerCase(); render(); }, 200); };
+
+ const match = s => !st.q || JSON.stringify(s).toLowerCase().includes(st.q);
+ const shownRules = () => rules[st.ent].filter(r => st.gr.has(r.grounding) && match(r));
+ function render() {
+  Object.keys(GR).forEach(g => { const n = root.querySelector(`[data-grn="${g}"]`); if (n) n.textContent = rules[st.ent].filter(r => r.grounding === g).length; });
+  if (st.mode === 'signals') {
+   const ss = [...sigs[st.ent].values()].filter(match);
+   const sk = x => x.link_status === 'linked' ? 'ok' : 'bad';
+   list.innerHTML = ss.map(x => `<button data-id="${esc(x.id)}" class="${st.sel === x.id ? 'on' : ''}"><span>${esc(x.label || x.id)}</span><span class="sc sc-${sk(x)}">${esc(x.kind)}</span><span class="rid">${esc(x.id)} · ${esc(x.link_status)}</span></button>`).join('') || '<p class="sub">No signals match.</p>';
+   list.querySelectorAll('button').forEach(b => b.onclick = () => showSignal(b.dataset.id));
+  } else {
+   const rs = shownRules();
+   list.innerHTML = rs.map(r => `<button data-id="${esc(r.id)}" class="${st.sel === r.id ? 'on' : ''}"><span>${esc(r.label)}</span>${grb(r.grounding)}<span class="rid">${esc(r.id)} · ${esc(r.type)}</span></button>`).join('') || '<p class="sub">No rules match.</p>';
+   list.querySelectorAll('button').forEach(b => b.onclick = () => showRule(b.dataset.id));
+  }
+  const showCov = st.mode === 'coverage' && !st.sel;
+  cov.hidden = !showCov; cyBox.hidden = showCov; leg.hidden = showCov;
+  if (showCov) renderCoverage();
+ }
+
+ /* coverage: every rule with every signal it uses, coloured by how it links to the KG */
+ function renderCoverage() {
+  const rs = shownRules();
+  const roles = ['stress', 'context', 'system'];
+  const row = r => `<tr data-r="${esc(r.id)}"><td><b>${esc(r.label)}</b><div class="rid mono">${esc(r.id)}</div></td><td>${grb(r.grounding)}</td>${roles.map(role => `<td>${(r.signals[role] || []).map(s => `<span class="sc sc-${sigStatus(r, s)}" title="${esc(s)}: ${esc(STX[sigStatus(r, s)])}">${esc(s)}</span>`).join(' ') || '<span class="sub">—</span>'}</td>`).join('')}<td>${r.gaps.length || ''}</td></tr>`;
+  const all = rs.flatMap(r => Object.values(r.signals).flat().map(s => sigStatus(r, s)));
+  const n = k => all.filter(x => x === k).length;
+  cov.innerHTML = `<div style="padding:12px 14px 0"><p style="margin:0 0 6px;max-width:90ch">Each row is a derived rule; each chip is a signal the rule uses, coloured by how it links back to the KG. Of ${all.length} signal uses shown, <span class="sc sc-ok">${n('ok')}</span> link directly, <span class="sc sc-part">${n('part')}</span> link indirectly (a shared cause, a context recorded elsewhere, or an unresolved sign) and <span class="sc sc-bad">${n('bad')}</span> do not link or disagree with the KG. Click a row to see its derivation.</p></div>
+   <table class="stack"><thead><tr><th>Rule</th><th>Grounding</th><th>Evidence signals</th><th>Context signals</th><th>System signals</th><th>Gaps</th></tr></thead><tbody>${rs.map(row).join('')}</tbody></table>`;
+  cov.querySelectorAll('tr[data-r]').forEach(tr => tr.onclick = () => showRule(tr.dataset.r));
+ }
+
+ function draw(nodes, edges) {
+  if (typeof cytoscape === 'undefined') { cyBox.innerHTML = '<div class="msg">The graph library did not load.</div>'; return; }
+  const ink = css('ink'), bg = css('bg'), muted = css('muted'), ok = css('g-ok'), part = css('g-part'), bad = css('g-bad');
+  const style = [
+   {selector:'node', style:{'background-color': n => css(n.data('kind')) || muted, label:'data(label)', 'font-size':10, 'font-family':'Figtree, sans-serif', color:ink, 'text-valign':'bottom', 'text-margin-y':3, 'text-wrap':'wrap', 'text-max-width':120, width:22, height:22, 'text-outline-color':bg, 'text-outline-width':2}},
+   {selector:'node[kind="stock"]', style:{shape:'round-rectangle', width:26, height:20}},
+   {selector:'node[kind="ratio"]', style:{shape:'diamond'}}, {selector:'node[kind="event"]', style:{shape:'triangle'}},
+   {selector:'node[kind="static_context"]', style:{shape:'hexagon'}},
+   {selector:'node[kind="condition"]', style:{shape:'octagon'}},
+   {selector:'node[?focus]', style:{width:34, height:34, 'border-width':3, 'border-color':ink, 'font-weight':600}},
+   {selector:'node[kind="indicator"]', style:{width:9, height:9, 'font-size':8, color:muted}},
+   {selector:'node[kind="indicator"][?unobs]', style:{'background-color':bad, width:11, height:11, color:bad}},
+   {selector:'node[kind="signal"]', style:{shape:'round-rectangle', width:16, height:16, 'font-size':9, 'background-color': n => ({ok, part, bad})[n.data('st')] || muted}},
+   {selector:'node[kind="missing"]', style:{shape:'round-rectangle', width:14, height:14, 'background-color':bg, 'border-width':2, 'border-style':'dashed', 'border-color':bad, color:bad, 'font-size':9}},
+   {selector:'edge', style:{width:1.5, 'curve-style':'bezier', 'target-arrow-shape':'triangle', 'arrow-scale':0.8, 'line-color':css('mechanism'), 'target-arrow-color':css('mechanism'), label:'data(sign)', 'font-size':10, color:muted, 'text-background-color':bg, 'text-background-opacity':1}},
+   {selector:'edge[kind="definitional"]', style:{'line-style':'dotted', width:2, 'line-color':css('definitional'), 'target-arrow-color':css('definitional')}},
+   {selector:'edge[kind="accumulation"]', style:{width:3.5, 'line-color':css('accumulation'), 'target-arrow-color':css('accumulation')}},
+   {selector:'edge[kind="observation"]', style:{'line-style':'dashed', width:1, 'line-color':css('observation'), 'target-arrow-color':css('observation'), label:''}},
+   {selector:'edge[kind="uses"]', style:{'line-style':'dashed', width:1.2, 'line-color':css('signal'), 'target-arrow-shape':'none', label:'data(sign)', color:css('signal')}},
+   {selector:'edge[kind="gap"]', style:{'line-style':'dashed', width:2, 'line-color':bad, 'target-arrow-color':bad, label:'data(sign)', color:bad, 'font-size':9}},
+   {selector:'edge[?bad]', style:{'line-color':bad, 'target-arrow-color':bad, width:2.5}},
+   {selector:'.dim', style:{opacity:0.15}},
+   {selector:'.hl', style:{'border-width':3, 'border-color':css('accent'), 'line-color':css('accent'), 'target-arrow-color':css('accent'), opacity:1}}
+  ];
+  if (!st.cy) {
+   st.cy = cytoscape({container: cyBox, style, minZoom: 0.2, maxZoom: 3});
+   st.cy.on('tap', 'node[kind="signal"]', ev => focusSignal(ev.target.id().slice(4)));
+   st.cy.on('tap', ev => { if (ev.target === st.cy) focusSignal(null); });
+  }
+  st.cy.style(style); st.cy.elements().remove(); cyBox.querySelector('.msg')?.remove();
+  st.cy.add([...nodes.map(n => ({data: n})), ...edges.map(e => ({data: e}))]);
+  st.cy.layout({name:'cose', animate:false, nodeRepulsion:() => 12000, idealEdgeLength:() => 80, gravity:0.4, numIter:1500, padding:30, randomize:true}).run();
+  if (st.cy.zoom() > 1.4) { st.cy.zoom(1.4); st.cy.center(); }
+  if (!nodes.length) cyBox.insertAdjacentHTML('beforeend', '<div class="msg">Nothing in the KG to draw for this one.</div>');
+ }
+ new MutationObserver(() => { if (st.sel) (st.mode === 'signals' ? showSignal : showRule)(st.sel); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+ function nodeData(id) { const c = cById.get(id); return {id, label: c?.label || id.replace(/^waterbody:/, ''), kind: c?.kind || 'indicator'}; }
+ function addSignal(sid, N, E, status) {
+  const x = sigs[st.ent].get(sid);
+  N.set('sig:' + sid, {id: 'sig:' + sid, label: sid, kind: 'signal', st: status || (x?.link_status === 'linked' ? 'ok' : 'bad')});
+  if (!x) return;
+  const d = x.derivation || {};
+  const observed = new Set((d.concepts || []).map(c => eById.get(c.observation_edge)?.to));
+  (d.indicators || []).forEach(i => { N.set(i, {id: i, label: i.replace(/^waterbody:/, '') + (observed.has(i) ? '' : ' (unobserved)'), kind: 'indicator', unobs: !observed.has(i)}); E.set('u' + sid + i, {id: 'u:' + sid + ':' + i, source: 'sig:' + sid, target: i, kind: 'uses', sign: x.direction === 'high' ? '↑' : x.direction === 'low' ? '↓' : ''}); });
+  (d.unresolved || []).forEach(u => { const id = 'miss:' + u; N.set(id, {id, label: u + ' (not in registry)', kind: 'missing'}); E.set('m' + sid + u, {id: 'm:' + sid + ':' + u, source: 'sig:' + sid, target: id, kind: 'gap', sign: ''}); });
+  (d.concepts || []).forEach(c => { N.set(c.concept, N.get(c.concept) || nodeData(c.concept)); const oe = eById.get(c.observation_edge); if (oe) E.set(oe.id, {id: oe.id, source: oe.from, target: oe.to, kind: 'observation', sign: ''}); });
+ }
+
+ /* an expression with every signal id shown as a coloured chip */
+ function exprHtml(r, expr) {
+  if (!expr) return '';
+  return esc(expr).replace(/\b([A-Za-z_][A-Za-z_0-9]*)\b/g, m => {
+   if (!sigs[st.ent].has(m) && !Object.values(r.signals).flat().includes(m)) return m;
+   const k = sigStatus(r, m);
+   return `<button class="sc sc-${k} chip" data-sig="${m}" title="${m}: ${STX[k]}">${m}</button>`;
+  });
+ }
+ function focusSignal(s) {
+  st.focus = s;
+  if (st.cy) {
+   st.cy.elements().removeClass('dim hl');
+   if (s) {
+    const n = st.cy.getElementById('sig:' + s);
+    if (n.length) {
+     const r = rules[st.ent].find(x => x.id === st.sel);
+     const keep = new Set(['sig:' + s]);
+     n.successors().forEach(e => keep.add(e.id()));
+     r?.derivation.links.filter(l => l.signal === s).forEach(l => { (l.path || []).forEach(e => { keep.add(e); const ed = eById.get(e); if (ed) { keep.add(ed.from); keep.add(ed.to); } }); if (l.concept) keep.add(l.concept); if (l.via) keep.add(l.via); if (l.observation_edge) keep.add(l.observation_edge); keep.add('gap:' + s + ':' + (l.concept || '')); });
+     if (r?.asserts) keep.add(r.asserts);
+     st.cy.elements().forEach(el => { if (!keep.has(el.id())) el.addClass('dim'); });
+     n.addClass('hl');
+    }
+   }
+  }
+  det.querySelectorAll('[data-lnk]').forEach(d => d.classList.toggle('lit', d.dataset.lnk === s));
+  if (s) det.querySelector(`[data-lnk="${CSS.escape(s)}"]`)?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+ }
+
+ function showRule(id) {
+  const r = rules[st.ent].find(x => x.id === id); if (!r) return;
+  if (st.mode === 'signals') setMode('rules');
+  st.sel = id; st.focus = null; render();
+  cov.hidden = true; cyBox.hidden = false; leg.hidden = false;
+  const N = new Map(), E = new Map(), d = r.derivation;
+  d.concepts.forEach(c => N.set(c, nodeData(c)));
+  if (r.asserts) N.set(r.asserts, {...nodeData(r.asserts), focus: true});
+  const badEdges = new Set(d.links.filter(l => l.consistency === 'inconsistent').flatMap(l => l.path || []));
+  d.edges.forEach(eid => { const e = eById.get(eid); if (!e) return; N.set(e.from, N.get(e.from) || nodeData(e.from)); N.set(e.to, N.get(e.to) || nodeData(e.to)); E.set(eid, {id: eid, source: e.from, target: e.to, kind: e.kind, sign: signTxt(e.sign), bad: badEdges.has(eid)}); });
+  Object.values(r.signals).flat().forEach(s => addSignal(s, N, E, sigStatus(r, s)));
+  // links the KG lacks: observed concept with no path to the condition; context with no KG counterpart
+  d.links.forEach(l => {
+   if (l.consistency === 'no path' && l.concept && r.asserts) { N.set(l.concept, N.get(l.concept) || nodeData(l.concept)); E.set('gap' + l.signal + l.concept, {id: 'gap:' + l.signal + ':' + l.concept, source: l.concept, target: r.asserts, kind: 'gap', sign: 'no KG path'}); }
+   if (l.relation === 'context concept, no path to the condition' && r.asserts && sigStatus(r, l.signal) === 'bad') { N.set(l.concept, N.get(l.concept) || nodeData(l.concept)); E.set('gap' + l.signal + l.concept, {id: 'gap:' + l.signal + ':' + l.concept, source: l.concept, target: r.asserts, kind: 'gap', sign: 'no KG path'}); }
+   if (l.relation === 'context not in KG' && r.asserts) { E.set('gapc' + l.signal, {id: 'gap:' + l.signal + ':', source: 'sig:' + l.signal, target: r.asserts, kind: 'gap', sign: 'context not in KG'}); }
+   if (l.consistency === 'no concept' && r.asserts) { E.set('gapn' + l.signal, {id: 'gap:' + l.signal + ':', source: 'sig:' + l.signal, target: r.asserts, kind: 'gap', sign: 'indicator unobserved'}); }
+  });
+  draw([...N.values()], [...E.values()].filter(e => N.has(e.source) && N.has(e.target)));
+
+  const cons = l => ({ok: '<span class="ok">agrees with the KG</span>', part: '<span class="pt">indirect</span>', bad: '<span class="bad">' + (l.consistency === 'inconsistent' ? 'disagrees with the KG' : 'no link in the KG') + '</span>'})[linkStatus(l)] || '';
+  const pth = l => (l.path || []).map(eid => { const e = eById.get(eid); return e ? `<span class="mono">${esc(eid)}</span> ${esc(clab(e.from))} ${signTxt(e.sign)}→ ${esc(clab(e.to))}` : esc(eid); }).join('; ');
+  const linkLine = l => {
+   const k = linkStatus(l);
+   let body;
+   if (l.consistency) body = `${l.concept ? 'observes ' + esc(clab(l.concept)) + (l.observation_edge ? ` (<span class="mono">${esc(l.observation_edge)}</span>)` : '') : '<i>its indicator is not observed by any concept</i>'}${l.relation !== 'unlinked' ? ` · ${esc(l.relation)}${l.via ? ' via ' + esc(clab(l.via)) : ''}` : ''} · ${cons(l)}${l.path?.length ? `<div class="why">Path: ${pth(l)}. Overall sign ${esc(l.path_sign)}.</div>` : ''}${l.note ? `<div class="why">${esc(l.note)}</div>` : ''}`;
+   else if (l.relation === 'applies to systems') body = `applies to systems: ${esc((l.archetypes || []).join(', ') || 'none found')}`;
+   else body = `${esc(l.relation)}${l.context ? ` <code>${esc(l.context)}</code>` : ''}${l.concept ? ' ' + esc(clab(l.concept)) : ''}${l.edges ? `<div class="why">On ${esc(l.edges.join(', '))}</div>` : ''}${l.path?.length ? `<div class="why">Path: ${pth(l)}</div>` : ''}`;
+   return `<div class="lnk lk-${k}">${body}</div>`;
+  };
+  const bySig = new Map(); d.links.forEach(l => { if (!bySig.has(l.signal)) bySig.set(l.signal, []); bySig.get(l.signal).push(l); });
+  const sigBlock = s => { const k = sigStatus(r, s); return `<div class="sblock" data-lnk="${esc(s)}"><div><button class="sc sc-${k} chip" data-sig="${esc(s)}">${esc(s)}</button> <span class="sub">${esc(roleOf(r, s))} · ${esc(sigs[st.ent].get(s)?.label || '')}</span> <a class="lk" data-open="${esc(s)}">signal record</a></div>${(bySig.get(s) || [{signal: s, relation: 'not in the signal library'}]).map(linkLine).join('')}</div>`; };
+  const ex = (h, v) => v ? `<h3>${h}</h3><div class="ex">${exprHtml(r, v)}</div>` : '';
+  det.innerHTML = `<h2>${esc(r.label)}</h2>${grb(r.grounding)} <span class="flag">${esc(r.type)}</span> <span class="flag">${esc(r.entity_type)}</span>
+   <dl class="kv"><dt>Id</dt><dd class="mono">${esc(r.id)}</dd><dt>Asserts</dt><dd>${r.asserts ? `<span class="sc sc-ok">${esc(clab(r.asserts))}</span>` : '<span class="sc sc-bad">no condition concept in the KG yet</span>'}</dd>${r.about ? `<dt>About</dt><dd>${esc(clab(r.about))}</dd>` : ''}${r.confidence ? `<dt>Confidence</dt><dd>${esc(r.confidence)}</dd>` : ''}${r.applies_to ? `<dt>Applies to</dt><dd>${esc(r.applies_to.join(', '))}</dd>` : ''}</dl>
+   <p class="sub" style="margin:4px 0">Signal ids are coloured by how they link to the KG. Click one to trace it in the graph.</p>
+   ${ex('Trigger', r.trigger)}${ex('Intensity', r.intensity)}${ex('Checked where', r.systems)}${ex('Gate', r.gate)}
+   <h3>Each signal, traced into the KG</h3>${Object.values(r.signals).flat().map(sigBlock).join('')}
+   <h3>Gaps (${r.gaps.length})</h3>${r.gaps.length ? `<ul class="elist">${r.gaps.map(g => `<li class="gapli">${esc(g)}</li>`).join('')}</ul>` : '<p class="empty">None: every part of this rule links back to the KG.</p>'}
+   <p><a class="lk" data-overlay>Show this rule's concepts and edges in the full MWS graph</a></p>
+   ${r.interpretation ? `<h3>Interpretation (SEFT)</h3><p style="font-size:13.5px">${esc(r.interpretation)}</p>` : ''}
+   <h3>Derived artefact (JSON)</h3><div class="jtree" data-json></div>`;
+  det.querySelector('[data-json]').appendChild(jnode(r.id, r, false));
+  det.querySelectorAll('[data-sig]').forEach(b => b.onclick = () => focusSignal(st.focus === b.dataset.sig ? null : b.dataset.sig));
+  det.querySelectorAll('[data-open]').forEach(a => a.onclick = () => showSignal(a.dataset.open));
+  const ov = det.querySelector('[data-overlay]');
+  if (st.ent === 'mws' && o.overlay) ov.onclick = () => o.overlay({label: r.label, nodes: new Set([...d.concepts, ...d.edges.flatMap(e => [eById.get(e)?.from, eById.get(e)?.to])].filter(Boolean)), edges: new Set([...d.edges, ...d.observation_edges])});
+  else ov.closest('p').remove();
+  det.scrollTop = 0;
+ }
+
+ function showSignal(id) {
+  const x = sigs[st.ent].get(id); if (!x) return;
+  setMode('signals'); st.sel = id; render();
+  cov.hidden = true; cyBox.hidden = false; leg.hidden = false;
+  const N = new Map(), E = new Map(); addSignal(id, N, E);
+  draw([...N.values()], [...E.values()]);
+  const d = x.derivation || {};
+  const used = (x.used_by || []).map(rid => rules[st.ent].find(y => y.id === rid)).filter(Boolean);
+  det.innerHTML = `<h2>${esc(x.label || x.id)}</h2><span class="flag">${esc(x.kind)}</span> <span class="sc sc-${x.link_status === 'linked' ? 'ok' : 'bad'}">${esc(x.link_status)}</span>
+   <dl class="kv"><dt>Id</dt><dd class="mono">${esc(x.id)}</dd>${x.var ? `<dt>Indicator</dt><dd class="mono">${esc(x.var)}</dd><dt>Direction</dt><dd>${esc(x.direction || '')}</dd>` : ''}</dl>
+   ${x.expr ? `<h3>Expression (SEFT)</h3><pre class="ex">${esc(x.expr)}</pre>` : ''}
+   ${(x.thresholds || []).length ? `<h3>Thresholds (SEFT)</h3>${x.thresholds.map(t => `<div class="lnk">when <code>${esc(t.when)}</code>: ${esc(t.value)} (severe ${esc(t.severe)})${t.note ? `<div class="why">${esc(t.note)}</div>` : ''}</div>`).join('')}` : ''}
+   ${x.value !== undefined ? `<h3>Threshold (SEFT)</h3><p>${esc(x.value)} (severe ${esc(x.severe)})</p>` : ''}
+   <h3>Rests on</h3>
+   ${(d.indicators || []).map(i => { const c = (d.concepts || []).filter(c => eById.get(c.observation_edge)?.to === i); return c.length ? c.map(cc => `<div class="lnk lk-ok">indicator <span class="mono">${esc(i)}</span> → observed by ${esc(clab(cc.concept))} via <span class="mono">${esc(cc.observation_edge)}</span> (sign ${esc(cc.obs_sign)})${cc.signal_on_means ? `<div class="why">The signal is on when the concept is ${esc(cc.signal_on_means.replace('concept ', ''))}.</div>` : ''}</div>`).join('') : `<div class="lnk lk-bad">indicator <span class="mono">${esc(i)}</span> is in the registry but no KG concept observes it</div>`; }).join('')}
+   ${(d.contexts || []).map(c => `<div class="lnk lk-ok">context <code>${esc(c)}</code></div>`).join('')}
+   ${(d.archetypes || []).length ? `<div class="lnk lk-ok">archetypes: ${esc(d.archetypes.join(', '))}</div>` : ''}
+   ${(d.unresolved || []).map(u => `<div class="lnk lk-bad"><span class="mono">${esc(u)}</span> is not in the indicator registry</div>`).join('')}
+   ${(d.roles || []).length ? `<div class="lnk lk-part">waterbody roles: ${esc(d.roles.join(', '))} (defined in SEFT, not in the KG)</div>` : ''}
+   <h3>Used by (${used.length})</h3><ul class="elist">${used.map(r => `<li><span class="sc sc-${sigStatus(r, id)}">${esc(STX[sigStatus(r, id)])}</span> <a class="lk" data-rule="${esc(r.id)}">${esc(r.label)}</a></li>`).join('') || '<li class="empty">No rule.</li>'}</ul>
+   <h3>Derived artefact (JSON)</h3><div class="jtree" data-json></div>`;
+  det.querySelector('[data-json]').appendChild(jnode(x.id, x, false));
+  det.querySelectorAll('[data-rule]').forEach(a => a.onclick = () => showRule(a.dataset.rule));
+  det.scrollTop = 0;
+ }
+ return {render, resize: () => { if (st.cy && !cyBox.hidden) { st.cy.resize(); st.cy.fit(undefined, 30); if (st.cy.zoom() > 1.4) { st.cy.zoom(1.4); st.cy.center(); } } }};
+}
+
+
+/* ---------- JSON tree ---------- */
+function jnode(key, val, open) {
+ const k = key === null ? '' : `<span class="k">${esc(key)}</span>: `;
+ if (val === null || typeof val !== 'object') {
+  const cls = typeof val === 'string' ? 's' : val === null ? 'nl' : 'nu';
+  return `<div class="row">${k}<span class="${cls}">${esc(typeof val === 'string' ? JSON.stringify(val) : String(val))}</span></div>`;
+ }
+ const arr = Array.isArray(val), n = arr ? val.length : Object.keys(val).length;
+ const hint = arr ? `[${n}]` : (val.id ? `{ ${esc(val.id)} }` : `{${n}}`);
+ const d = document.createElement('details'); if (open) d.open = true;
+ d.innerHTML = `<summary>${k}<span class="nl">${hint}</span></summary>`;
+ let filled = false;
+ const fill = () => { if (filled) return; filled = true; d.insertAdjacentHTML('beforeend', ''); const frag = document.createElement('div');
+  (arr ? val.map((v, i) => [i, v]) : Object.entries(val)).forEach(([kk, vv]) => { const c = jnode(kk, vv, false); typeof c === 'string' ? frag.insertAdjacentHTML('beforeend', c) : frag.appendChild(c); });
+  d.appendChild(frag); };
+ d.addEventListener('toggle', () => d.open && fill()); if (open) fill();
+ return d;
+}
+function showSpec() {
+ const f = $('#spec-file').value, q = $('#spec-q').value.trim().toLowerCase();
+ const data = D.files[f]; $('#spec-about').textContent = FILES.find(x => x[0] === f)?.[1] || '';
+ const tree = $('#spec-tree'); tree.innerHTML = '';
+ if (data === undefined) { tree.textContent = 'Not loaded.'; return; }
+ let shown = data, note = '';
+ if (q && data && typeof data === 'object') {
+  const listKey = Object.keys(data).find(k => Array.isArray(data[k]));
+  if (listKey) { const items = data[listKey].filter(x => JSON.stringify(x).toLowerCase().includes(q)); shown = {...data, [listKey]: items}; note = `${items.length} of ${data[listKey].length} ${listKey} match`; }
+ }
+ $('#spec-n').textContent = note;
+ const top = jnode(null, shown, true);
+ tree.appendChild(top);
+ top.querySelectorAll(':scope > div > details').forEach(d => { if (q || /\[\d+\]/.test(d.querySelector('summary').textContent)) d.open = true; });
+}
+
+/* ---------- markdown (changelog) ---------- */
+function md(src) {
+ const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+ const lines = src.split('\n'); let out = '', i = 0;
+ while (i < lines.length) {
+  const l = lines[i];
+  if (/^#{1,3} /.test(l)) { const h = l.match(/^#+/)[0].length; out += `<h${h}>${inline(l.slice(h + 1))}</h${h}>`; i++; }
+  else if (l.startsWith('|')) { const rows = []; while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+   const cells = r => r.replace(/^\||\|$/g, '').split(' | ').map(c => c.trim());
+   out += `<div class="scroll"><table><thead><tr>${cells(rows[0]).map(c => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map(r => `<tr>${cells(r).map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+  else if (l.startsWith('- ')) { let items = ''; while (i < lines.length && lines[i].startsWith('- ')) items += `<li>${inline(lines[i++].slice(2))}</li>`; out += `<ul>${items}</ul>`; }
+  else if (l.trim()) { out += `<p>${inline(l)}</p>`; i++; } else i++;
+ }
+ return out;
+}
+
+/* ---------- tabs ---------- */
+const views = {};
+function route() {
+ const v = (location.hash || '#mws').slice(1);
+ const name = ['mws','waterbody','rules','indicators','instances','spec','changelog'].includes(v) ? v : 'mws';
+ document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
+ document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === name));
+ if (views[name]) { views[name].render(); requestAnimationFrame(() => views[name].resize()); }
+}
+addEventListener('hashchange', route);
+
+/* ---------- load ---------- */
+async function load() {
+ // Two layouts: the published artifact serves everything under data/; the GitHub repository keeps the
+ // grounded KG, derived artefacts, entity data and the mapping spec in their own folders beside browser/.
+ let repo = false; try { repo = !(await fetch('data/concepts.json', {method: 'HEAD'})).ok; } catch (e) { repo = true; }
+ const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') ? '../' + p : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
+ if (repo) document.getElementById('dl')?.remove();
+ const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p); return p.endsWith('.md') ? r.text() : r.json(); };
+ D.files = {};
+ await Promise.all(FILES.map(async ([p]) => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p); } }));
+ let cl = ''; try { cl = await get('CHANGELOG.md'); } catch (e) { cl = '# Changelog\n\nThe changelog file did not load.'; }
+ const F = D.files, meta = F['concepts.json']._meta;
+ const concepts = F['concepts.json'].concepts, edges = F['edges.json'].edges, inds = F['indicators.json'].indicators;
+ const indById = new Map(inds.map(i => [i.id, i]));
+ const indNode = id => { const i = indById.get(id) || {id}; return {id, kind: 'indicator', label: id.replace(/^waterbody:/, ''), entity_type: i.entity_type, unit: i.unit, expr: i.expr, key: id, description: i.label}; };
+ // MWS
+ const mwsInd = [...new Set(edges.filter(e => e.kind === 'observation').map(e => e.to))].map(indNode);
+ views.mws = GraphView($('#v-mws'), {nodes: [...concepts, ...mwsInd], edges});
+ // Waterbody
+ const wbc = F['waterbody/concepts.json'].concepts, wbe = F['waterbody/edges.json'].edges, links = F['links.json'].links;
+ const cById = new Map(concepts.map(c => [c.id, c]));
+ const foreignIds = new Set([...wbe.flatMap(e => [e.from, e.to]), ...links.map(l => l.mws)].filter(id => cById.has(id)));
+ const linkEdges = links.map((l, i) => ({id: 'l' + String(i + 1).padStart(3, '0'), from: l.mws, to: l.waterbody, kind: 'link', sign: null, spatial: l.relation, aggregate: l.aggregate, note: l.note}));
+ const wbInd = [...new Set(wbe.filter(e => e.kind === 'observation').map(e => e.to))].map(indNode);
+ views.waterbody = GraphView($('#v-waterbody'), {nodes: [...wbc, ...[...foreignIds].map(id => ({...cById.get(id), foreign: true})), ...wbInd], edges: [...wbe, ...linkEdges], legend: 'Dashed outline: an MWS concept. Click a concept or an edge for its details'});
+ // Rules and signals
+ if (F['derived/rules.json']) views.rules = DerivedView($('#v-rules'), {rules: F['derived/rules.json'].rules, wrules: F['derived/waterbody/rules.json']?.rules || [], signals: F['derived/signals.json'].signals, wsignals: F['derived/waterbody/signals.json']?.signals || [], concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], overlay: h => { views.mws.highlight(h); location.hash = '#mws'; route(); }});
+ // Indicators
+ const obsBy = new Map();
+ [...edges, ...wbe].filter(e => e.kind === 'observation').forEach(e => { if (!obsBy.has(e.to)) obsBy.set(e.to, []); obsBy.get(e.to).push(e); });
+ const labelOf = id => cById.get(id)?.label || wbc.find(c => c.id === id)?.label || id;
+ const renderInd = () => {
+  const q = $('#ind-q').value.trim().toLowerCase(), ent = $('#ind-ent').value, used = $('#ind-used').checked;
+  const rows = inds.filter(i => (!ent || i.entity_type === ent) && (!used || obsBy.has(i.id)) && (!q || JSON.stringify(i).toLowerCase().includes(q)));
+  $('#ind-n').textContent = `${rows.length} of ${inds.length}`;
+  $('#ind-body').innerHTML = rows.map(i => `<tr><td class="mono">${esc(i.id)}</td><td>${esc(i.entity_type)}</td><td>${esc(i.label || '')}</td><td>${esc(i.unit || '')}</td><td class="mono">${esc(i.expr || '')}</td><td>${(obsBy.get(i.id) || []).map(e => `${esc(labelOf(e.from))} (${signTxt(e.sign)})`).join(', ')}</td></tr>`).join('');
+ };
+ ['#ind-q', '#ind-ent', '#ind-used'].forEach(s => $(s).addEventListener('input', renderInd));
+ views.indicators = {render: renderInd, resize() {}};
+ // Instances
+ const labs = F['instances/labels_seft_groundtruth.json']?.records || [];
+ $('#lab-pw').insertAdjacentHTML('beforeend', [...new Set(labs.map(r => r.kg_refs.pathway))].sort().map(p => `<option>${esc(p)}</option>`).join(''));
+ const renderLab = () => {
+  const pw = $('#lab-pw').value, val = $('#lab-val').value, q = $('#lab-q').value.trim().toLowerCase();
+  const rows = labs.filter(r => (!pw || r.kg_refs.pathway === pw) && (!val || r.value === val) && (!q || JSON.stringify(r.entity).toLowerCase().includes(q)));
+  $('#lab-n').textContent = `${rows.length} of ${labs.length} labels`;
+  $('#lab-body').innerHTML = rows.map(r => `<tr><td class="mono">${esc(r.id)}</td><td class="mono">${esc(r.entity.id)}</td><td>${esc([r.entity.tehsil, r.entity.district, r.entity.state].filter(Boolean).join(', '))}</td><td>${esc(r.kg_refs.pathway)}</td><td style="white-space:nowrap">${r.value === 'holds' ? '<b>holds</b>' : 'does not hold'}</td><td class="mono">${esc((r.kg_refs.conditions || []).join(', '))}</td></tr>`).join('');
+ };
+ ['#lab-pw', '#lab-val', '#lab-q'].forEach(s => $(s).addEventListener('input', renderLab));
+ views.instances = {render: renderLab, resize() {}};
+ const ex = $('#examples');
+ ['instances/community_answers.example.json', 'instances/community_statements.example.json'].forEach(p => {
+  const d = F[p]; if (!d) return;
+  const box = document.createElement('div'); box.className = 'jtree';
+  box.insertAdjacentHTML('beforeend', `<p><b class="mono">${esc(p)}</b> <span class="illus">illustrative, not real</span></p>`);
+  d.records.forEach(r => box.appendChild(jnode(r.id, r, false)));
+  ex.appendChild(box);
+ });
+ // Spec
+ $('#spec-file').innerHTML = FILES.filter(([p]) => F[p] !== undefined).map(([p]) => `<option>${esc(p)}</option>`).join('');
+ $('#spec-file').onchange = showSpec; let st; $('#spec-q').oninput = () => { clearTimeout(st); st = setTimeout(showSpec, 250); };
+ views.spec = {render: showSpec, resize() {}};
+ // Changelog
+ $('#changelog').innerHTML = md(cl);
+ views.changelog = {render() {}, resize() {}};
+ $('#sub').textContent = `Schema ${meta.schema} · built from SEFT causal graph v${meta.seft_version}, commit ${String(meta.seft_commit).slice(0, 7)} · ${concepts.length} MWS concepts, ${edges.length} MWS edges, ${wbc.length} waterbody concepts, ${inds.length} indicators, ${labs.length} labels`;
+ route();
+}
+
+/* ---------- downloads (through the viewer's downloads capability) ---------- */
+document.querySelectorAll('a[data-dl]').forEach(a => a.addEventListener('click', async ev => {
+ ev.preventDefault();
+ const old = a.textContent;
+ try {
+  const dl = await window.claude?.use?.('downloads');
+  if (!dl) { a.textContent = old + ' (download not available in this view)'; return; }
+  const r = await fetch(a.getAttribute('href')); if (!r.ok) throw new Error('fetch ' + r.status);
+  await dl.save({filename: a.dataset.dl, data: await r.blob()});
+ } catch (e) { console.warn('download', e); }
+}));
+load().catch(e => { $('#sub').textContent = 'Could not load the graph files: ' + e.message; });
+const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); setHH();
+addEventListener('resize', () => { setHH(); const v = (location.hash || '#mws').slice(1); views[v]?.resize(); });
+}
+</script>
+</body>
+</html>

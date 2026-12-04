@@ -1,0 +1,35 @@
+{
+  "_meta": {"schema": "core-kg 0.1", "format": "kg/instances/README.md", "illustrative": true,
+            "note": "Format example only. The entity ids, dates and statements are invented to show the structure; they are not real data."},
+  "records": [
+    {
+      "id": "stm_0001",
+      "record_type": "community_statement",
+      "entity": {"type": "mws", "id": "12_313424", "state": null, "district": null, "tehsil": null},
+      "related_entity": {"type": "forest_stand", "description": "reserved forest on the ridge above the village", "relation": "uphill"},
+      "period": null,
+      "collected": {"date": "2026-11-20", "by": "gram_sabha", "channel": "meeting"},
+      "kg_refs": {"edges": ["e027"], "variables": ["tree_cover", "groundwater_recharge"]},
+      "value": {"claim": "e027", "sign": "+", "from_variable": "tree_cover", "to_variable": "groundwater_recharge"},
+      "text": "The forest on the hill keeps our wells full; after the ridge was cleared in the lower block, their wells dried up.",
+      "source": {"type": "community_statement", "name": "Gram Sabha resource-mapping meeting"},
+      "reliability": null,
+      "review_state": "raw",
+      "note": "Bears on the type-level edge tree_cover -> groundwater_recharge (SEFT sign '?'). A cross-entity statement: the forest is uphill of the MWS. Many such records, with the aquifer type of each MWS, would show where the edge's sign is positive."
+    },
+    {
+      "id": "stm_0002",
+      "record_type": "community_statement",
+      "entity": {"type": "waterbody", "id": "wb_example_001", "state": null, "district": null, "tehsil": null},
+      "related_entity": {"type": "mws", "id": "12_313424", "relation": "within"},
+      "period": {"start": "2023-07", "end": "2024-06", "label": "2023-24", "convention": "agricultural_year"},
+      "collected": {"date": "2026-11-20", "by": "steward", "channel": "field_visit"},
+      "kg_refs": {"edges": ["w001"], "variables": ["waterbody_siltation", "waterbody_water_storage"]},
+      "value": {"claim": "w001", "sign": "-", "from_variable": "waterbody_siltation", "to_variable": "waterbody_water_storage"},
+      "text": "The tank has not been desilted in fifteen years and now dries by December.",
+      "source": {"type": "community_statement", "name": "steward field note"},
+      "reliability": null,
+      "review_state": "raw"
+    }
+  ]
+}

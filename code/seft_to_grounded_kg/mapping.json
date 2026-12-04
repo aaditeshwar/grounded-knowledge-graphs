@@ -1,0 +1,1230 @@
+{
+ "_about": "Hand-authored transformation spec from SEFT knowledge/causal_graph.json to the CoRE knowledge-graph schema v0.1. transform_seft.py applies it and writes concepts.json, edges.json, waterbody/concepts.json, waterbody/edges.json, links.json and CHANGELOG.md. Orientation: every concept rises with more of the named thing; events and conditions rise with incidence or holding.",
+ "seft_source": "knowledge/causal_graph.json",
+ "definitional_marker": "Defines the stress",
+ "concepts": [
+  {
+   "id": "rainfall",
+   "key": "rainfall",
+   "kind": "flow",
+   "label": "Rainfall",
+   "seft_node": "D_rain_amount",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "precip_mean",
+     "sign": "+"
+    },
+    {
+     "indicator": "rain_norm",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "rainfall_variability",
+   "key": "variability(rainfall)",
+   "kind": "flow",
+   "label": "Monsoon variability",
+   "seft_node": "D_rain_var",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "precip_cv",
+     "sign": "+"
+    }
+   ],
+   "description": "Year-to-year and within-season variability of monsoon rainfall, including late onset."
+  },
+  {
+   "id": "dry_spell",
+   "key": "dry_spell",
+   "kind": "event",
+   "label": "Dry spell",
+   "seft_node": "D_rain_var",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "dry_spell_mean",
+     "sign": "+"
+    }
+   ],
+   "description": "Four or more consecutive weeks below 50% of normal weekly rainfall."
+  },
+  {
+   "id": "drought",
+   "key": "drought{drought_type=agricultural}",
+   "kind": "event",
+   "label": "Agricultural drought",
+   "seft_node": "D_rain_var",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "dr_modsev_mean",
+     "sign": "+"
+    }
+   ],
+   "description": "Moderate or severe drought weeks in the kharif season (2016 drought manual)."
+  },
+  {
+   "id": "aquifer_type",
+   "key": "aquifer_type",
+   "kind": "static_context",
+   "label": "Aquifer type and quality",
+   "seft_node": "D_aquifer",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "aquifer_class",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "terrain",
+   "key": "terrain",
+   "kind": "static_context",
+   "label": "Slope and terrain",
+   "seft_node": "D_terrain",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "f_hill",
+     "sign": "+"
+    },
+    {
+     "indicator": "f_slopy",
+     "sign": "+"
+    },
+    {
+     "indicator": "f_plain",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "canal_inflow",
+   "key": "canal_inflow",
+   "kind": "flow",
+   "label": "Canal water import",
+   "seft_node": "D_canal",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "n_canals",
+     "sign": "+"
+    }
+   ],
+   "observation_note": "n_canals is a presence proxy, not a volume."
+  },
+  {
+   "id": "river_flood",
+   "key": "flood{source=river}",
+   "kind": "event",
+   "label": "River flood",
+   "seft_node": "D_flood",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "f_water_kharif_only",
+     "sign": "+"
+    },
+    {
+     "indicator": "f_water_any",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "market_policy_pull",
+   "key": "market_policy_pull",
+   "kind": "condition",
+   "polarity": "stress",
+   "role": "causal",
+   "label": "Market and policy pull toward water-intensive and cash crops",
+   "seft_node": "D_market",
+   "seft_role": "driver",
+   "observed_by": [],
+   "description": "Remunerative water-intensive crops, flat-rate power and cash plantations. No indicator; community input or block-level data needed."
+  },
+  {
+   "id": "population",
+   "key": "population",
+   "kind": "stock",
+   "label": "Population",
+   "seft_node": "D_pop",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "pop_density",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "livestock_population",
+   "key": "livestock_population",
+   "kind": "stock",
+   "label": "Livestock numbers",
+   "seft_node": "D_livestock",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "tlu_per_ha",
+     "sign": "+"
+    },
+    {
+     "indicator": "small_rum_share",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "mining_extent",
+   "key": "mining_extent",
+   "kind": "stock",
+   "label": "Mining",
+   "seft_node": "D_mining",
+   "seft_role": "driver",
+   "observed_by": [
+    {
+     "indicator": "mining_projects",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "groundwater_extraction",
+   "key": "extraction{source=groundwater}",
+   "kind": "flow",
+   "label": "Groundwater extraction",
+   "seft_node": "P_wells",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "irr_share",
+     "sign": "+"
+    }
+   ],
+   "observation_note": "irr_share is a weak proxy; no MWS-level indicator of extraction exists. Candidate community input: borewell count, pump hours.",
+   "dimensions": [
+    "actor_group"
+   ]
+  },
+  {
+   "id": "stage_of_extraction",
+   "key": "stage_of_extraction",
+   "kind": "ratio",
+   "label": "Stage of groundwater extraction",
+   "seft_node": "P_wells",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "soge_stage",
+     "sign": "+"
+    },
+    {
+     "indicator": "soge_class",
+     "sign": "+"
+    }
+   ],
+   "observation_note": "Block-level CGWB value assigned to every MWS in the block."
+  },
+  {
+   "id": "cropping_intensity",
+   "key": "cropping_intensity",
+   "kind": "ratio",
+   "label": "Cropping intensity",
+   "seft_node": "P_dbl",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "ci_mean",
+     "sign": "+"
+    },
+    {
+     "indicator": "double_slope_pp",
+     "sign": "+"
+    },
+    {
+     "indicator": "ci_slope",
+     "sign": "+"
+    }
+   ],
+   "observation_note": "SEFT's node was the expansion (trend); double_slope_pp and ci_slope observe trend(cropping_intensity)."
+  },
+  {
+   "id": "canal_irrigation",
+   "key": "irrigation{water_source=canal}",
+   "kind": "flow",
+   "label": "Canal irrigation applied",
+   "seft_node": "P_canal",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "et_p_ratio",
+     "sign": "+"
+    }
+   ],
+   "observation_note": "et_p_ratio is a proxy (ET above rainfall)."
+  },
+  {
+   "id": "canal_seepage",
+   "key": "seepage{water_source=canal}",
+   "kind": "flow",
+   "label": "Canal and field seepage",
+   "seft_node": "P_canal",
+   "seft_role": "pressure",
+   "observed_by": []
+  },
+  {
+   "id": "deforestation",
+   "key": "deforestation",
+   "kind": "flow",
+   "label": "Clearing of tree cover",
+   "seft_node": "P_forest_conv",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "forest_to_farm_frac",
+     "sign": "+"
+    },
+    {
+     "indicator": "tcd_frac",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "grazing_offtake",
+   "key": "grazing_offtake",
+   "kind": "flow",
+   "label": "Grazing on commons",
+   "seft_node": "P_grazing",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "tlu_per_ha_grazing",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "urban_conversion",
+   "key": "land_conversion{to=built_up}",
+   "kind": "flow",
+   "label": "Conversion to built-up",
+   "seft_node": "P_urban",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "farm_to_built_frac",
+     "sign": "+"
+    },
+    {
+     "indicator": "urb_frac",
+     "sign": "+"
+    },
+    {
+     "indicator": "built_slope_pp",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "tank_siltation",
+   "key": "siltation{waterbody=tank}",
+   "kind": "flow",
+   "label": "Tank siltation",
+   "seft_node": "P_tank_neglect",
+   "seft_role": "pressure",
+   "observed_by": []
+  },
+  {
+   "id": "waterbody_encroachment",
+   "key": "encroachment{target=waterbody}",
+   "kind": "flow",
+   "label": "Encroachment of waterbodies",
+   "seft_node": "P_tank_neglect",
+   "seft_role": "pressure",
+   "observed_by": []
+  },
+  {
+   "id": "forest_fire",
+   "key": "fire{land_use=forest}",
+   "kind": "event",
+   "label": "Forest fire",
+   "seft_node": "P_fire",
+   "seft_role": "pressure",
+   "observed_by": [
+    {
+     "indicator": "fire_per_100km2",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "groundwater_storage",
+   "key": "groundwater_storage",
+   "kind": "stock",
+   "label": "Groundwater storage",
+   "seft_node": "S_gw",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "dg_mean",
+     "sign": "+"
+    },
+    {
+     "indicator": "dg_late_mean",
+     "sign": "+"
+    },
+    {
+     "indicator": "dg_share",
+     "sign": "+",
+     "note": "Mean yearly change in storage (delta G) divided by mean yearly rainfall, so a deficit counts for more where rain is scarce. Replaces the water-level trend from SEFT commit bd487f5."
+    },
+    {
+     "indicator": "dg_neg_frac",
+     "sign": "-"
+    }
+   ],
+   "observation_note": "Modelled storage change is biased negative (CS-67); pooled percentiles only."
+  },
+  {
+   "id": "groundwater_depth",
+   "key": "groundwater_depth",
+   "kind": "ratio",
+   "label": "Depth to groundwater",
+   "seft_node": "S_gw",
+   "seft_role": "state",
+   "observed_by": [],
+   "description": "Auxiliary: storage divided by specific yield; rises as the water table falls. SEFT (from commit bd487f5) no longer observes depth: the modelled water-level series (wl_cum, wl_trend) divides storage change by specific yield, which magnifies it 30-50 times in low-yield aquifers, so it is kept for reference only."
+  },
+  {
+   "id": "groundwater_recharge",
+   "key": "recharge{source=groundwater}",
+   "kind": "flow",
+   "label": "Groundwater recharge",
+   "seft_node": null,
+   "seft_role": null,
+   "observed_by": [],
+   "description": "Added: SEFT edges into S_gw from rainfall, canals and trees act on recharge, not on storage directly."
+  },
+  {
+   "id": "surface_water_storage",
+   "key": "surface_water_storage",
+   "kind": "stock",
+   "label": "Surface water storage",
+   "seft_node": "S_swb",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "swb_frac",
+     "sign": "+"
+    },
+    {
+     "indicator": "swb_rabi_persist",
+     "sign": "+"
+    },
+    {
+     "indicator": "swb_rabi_slope_pct",
+     "sign": "+"
+    }
+   ],
+   "description": "MWS aggregate of its waterbodies; linked to waterbody_water_storage."
+  },
+  {
+   "id": "soil_moisture",
+   "key": "soil_moisture{season=kharif}",
+   "kind": "stock",
+   "label": "Kharif soil moisture",
+   "seft_node": "S_soilm",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "dr_modsev_mean",
+     "sign": "-"
+    },
+    {
+     "indicator": "kharif_min_ratio",
+     "sign": "+"
+    }
+   ],
+   "observation_note": "Both indicators are indirect (drought weeks, sown-area ratio)."
+  },
+  {
+   "id": "evapotranspiration",
+   "key": "evapotranspiration",
+   "kind": "flow",
+   "label": "Evapotranspiration",
+   "seft_node": "S_et",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "et_p_ratio",
+     "sign": "+"
+    },
+    {
+     "indicator": "et_slope",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "tree_cover",
+   "key": "tree_cover",
+   "kind": "stock",
+   "label": "Tree and forest cover",
+   "seft_node": "S_tree",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "f_forest",
+     "sign": "+"
+    },
+    {
+     "indicator": "net_tree_frac",
+     "sign": "+"
+    },
+    {
+     "indicator": "tree_slope_pp",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "commons_area",
+   "key": "commons_area",
+   "kind": "stock",
+   "label": "Area of commons",
+   "seft_node": "S_commons",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "f_commons",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "commons_vegetation",
+   "key": "vegetation_cover{land_use=commons}",
+   "kind": "stock",
+   "label": "Vegetation on commons",
+   "seft_node": "S_commons",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "shrub_slope_pp",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "soil_health",
+   "key": "soil_health",
+   "kind": "stock",
+   "label": "Soil and land condition",
+   "seft_node": "S_soil",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "degr_frac",
+     "sign": "-"
+    },
+    {
+     "indicator": "farm_to_barren_scrub_frac",
+     "sign": "-"
+    }
+   ],
+   "observation_note": "Both indicators observe degradation (opposite orientation): sign -1."
+  },
+  {
+   "id": "shallow_water_table",
+   "key": "shallow_water_table",
+   "kind": "condition",
+   "polarity": "stress",
+   "role": "causal",
+   "label": "Groundwater surplus (shallow or rising water table)",
+   "seft_node": "S_wt_rise",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "dg_share",
+     "sign": "+",
+     "note": "A positive groundwater balance as a share of rainfall indicates a surplus; SEFT uses it in place of the water-level trend from commit bd487f5."
+    }
+   ]
+  },
+  {
+   "id": "soil_nutrients",
+   "key": "soil_nutrients",
+   "kind": "stock",
+   "label": "Soil nutrient status",
+   "seft_node": "S_nutrients",
+   "seft_role": "state",
+   "dimensions": [
+    "chemical_constituent"
+   ],
+   "observed_by": [
+    {
+     "indicator": "soil_n_low_frac",
+     "sign": "-"
+    },
+    {
+     "indicator": "soil_p_low_frac",
+     "sign": "-"
+    },
+    {
+     "indicator": "soil_k_low_frac",
+     "sign": "-"
+    },
+    {
+     "indicator": "soil_oc_low_frac",
+     "sign": "-"
+    }
+   ],
+   "observation_note": "Indicators are low-status shares (opposite orientation)."
+  },
+  {
+   "id": "socio_economic_deprivation",
+   "key": "socio_economic_deprivation",
+   "kind": "condition",
+   "polarity": "stress",
+   "role": "causal",
+   "label": "Socio-economic deprivation",
+   "seft_node": "M_social",
+   "seft_role": "state",
+   "observed_by": [
+    {
+     "indicator": "st_share",
+     "sign": "+",
+     "note": "Share of Scheduled Tribe population is a composition indicator, not a measure of deprivation; SEFT uses it because these groups face higher deprivation on average. Review whether it belongs as an observation or as a dimension (actor group)."
+    },
+    {
+     "indicator": "sc_share",
+     "sign": "+",
+     "note": "As for st_share."
+    },
+    {
+     "indicator": "literacy",
+     "sign": "-"
+    },
+    {
+     "indicator": "nrega_works_per_1000ha",
+     "sign": "unclear",
+     "note": "More NREGA works can mean more need or better access; direction depends on setting."
+    },
+    {
+     "indicator": "bank_distance_km",
+     "sign": "+"
+    },
+    {
+     "indicator": "shg_coverage",
+     "sign": "-"
+    },
+    {
+     "indicator": "kuccha_share",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "crop_yield",
+   "key": "crop_yield",
+   "kind": "flow",
+   "label": "Crop output",
+   "seft_node": "O_yield",
+   "seft_role": "outcome",
+   "observed_by": []
+  },
+  {
+   "id": "crop_failure",
+   "key": "crop_failure",
+   "kind": "event",
+   "label": "Crop failure",
+   "seft_node": "O_yield",
+   "seft_role": "outcome",
+   "observed_by": []
+  },
+  {
+   "id": "rabi_cropped_area",
+   "key": "cropped_area{season=rabi}",
+   "kind": "ratio",
+   "label": "Rabi and summer cropped area",
+   "seft_node": "O_rabi",
+   "seft_role": "outcome",
+   "observed_by": [
+    {
+     "indicator": "ci_mean",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "well_failure",
+   "key": "well_failure",
+   "kind": "event",
+   "label": "Well failure",
+   "seft_node": "O_wells",
+   "seft_role": "outcome",
+   "observed_by": []
+  },
+  {
+   "id": "borewell_deepening",
+   "key": "borewell_deepening",
+   "kind": "flow",
+   "label": "Deeper drilling",
+   "seft_node": "O_wells",
+   "seft_role": "outcome",
+   "observed_by": [],
+   "dimensions": [
+    "actor_group"
+   ],
+   "description": "Split from O_wells; no edges yet. Needed for the competitive-deepening loop."
+  },
+  {
+   "id": "household_debt",
+   "key": "household_debt",
+   "kind": "condition",
+   "polarity": "stress",
+   "role": "observed",
+   "label": "Household debt from well investment",
+   "seft_node": "O_wells",
+   "seft_role": "outcome",
+   "observed_by": [],
+   "description": "Split from O_wells; no edges yet."
+  },
+  {
+   "id": "drinking_water_insecurity",
+   "key": "drinking_water_insecurity",
+   "kind": "condition",
+   "polarity": "stress",
+   "role": "observed",
+   "label": "Drinking-water scarcity and quality risk",
+   "seft_node": "O_drinking",
+   "seft_role": "outcome",
+   "observed_by": []
+  },
+  {
+   "id": "forest_livelihood_loss",
+   "key": "forest_livelihood_loss",
+   "kind": "condition",
+   "polarity": "stress",
+   "role": "observed",
+   "label": "Loss of forest-based livelihoods",
+   "seft_node": "O_forest_liv",
+   "seft_role": "outcome",
+   "observed_by": []
+  },
+  {
+   "id": "distress_migration",
+   "key": "migration{type=distress}",
+   "kind": "flow",
+   "label": "Distress migration",
+   "seft_node": "O_migration",
+   "seft_role": "outcome",
+   "observed_by": []
+  },
+  {
+   "id": "livestock_water_fodder_stress",
+   "key": "livestock_water_fodder_stress",
+   "kind": "condition",
+   "polarity": "stress",
+   "role": "observed",
+   "label": "Livestock water and fodder stress",
+   "seft_node": "O_livestock",
+   "seft_role": "outcome",
+   "observed_by": [
+    {
+     "indicator": "tlu_per_ha",
+     "sign": "+"
+    }
+   ]
+  },
+  {
+   "id": "fish_production",
+   "key": "fish_production",
+   "kind": "flow",
+   "label": "Fishery output",
+   "seft_node": "O_fishery",
+   "seft_role": "outcome",
+   "observed_by": [
+    {
+     "indicator": "swb_rabi_persist",
+     "sign": "+"
+    }
+   ],
+   "observation_note": "Proxy: water persistence, not output."
+  }
+ ],
+ "node_default": {
+  "D_rain_var": "rainfall_variability",
+  "D_rain_amount": "rainfall",
+  "D_aquifer": "aquifer_type",
+  "D_terrain": "terrain",
+  "D_canal": "canal_inflow",
+  "D_flood": "river_flood",
+  "D_market": "market_policy_pull",
+  "D_pop": "population",
+  "D_livestock": "livestock_population",
+  "D_mining": "mining_extent",
+  "P_wells": "groundwater_extraction",
+  "P_dbl": "cropping_intensity",
+  "P_canal": "canal_irrigation",
+  "P_forest_conv": "deforestation",
+  "P_grazing": "grazing_offtake",
+  "P_urban": "urban_conversion",
+  "P_tank_neglect": "tank_siltation",
+  "P_fire": "forest_fire",
+  "S_gw": "groundwater_storage",
+  "S_swb": "surface_water_storage",
+  "S_soilm": "soil_moisture",
+  "S_et": "evapotranspiration",
+  "S_tree": "tree_cover",
+  "S_commons": "commons_vegetation",
+  "S_soil": "soil_health",
+  "S_wt_rise": "shallow_water_table",
+  "S_nutrients": "soil_nutrients",
+  "M_social": "socio_economic_deprivation",
+  "O_yield": "crop_yield",
+  "O_rabi": "rabi_cropped_area",
+  "O_wells": "well_failure",
+  "O_drinking": "drinking_water_insecurity",
+  "O_forest_liv": "forest_livelihood_loss",
+  "O_migration": "distress_migration",
+  "O_livestock": "livestock_water_fodder_stress",
+  "O_fishery": "fish_production"
+ },
+ "edge_overrides": {
+  "D_rain_var>S_soilm": {
+   "from": "dry_spell",
+   "note": "A dry spell is an event and soil moisture is a stock, which in the schema changes only through flows: infiltration in, evapotranspiration and drainage out. The edge is right in substance (dry spells deplete root-zone moisture because infiltration stops while ET continues), but the flow is not named. To expand: dry_spell -> infiltration (-), infiltration -> soil_moisture (+, accumulation). Rules can use the edge as it is in the meantime.",
+   "flags": [
+    "shortcut"
+   ]
+  },
+  "D_rain_amount>S_gw": {
+   "to": "groundwater_recharge",
+   "flags": [
+    "shortcut_expanded"
+   ],
+   "note": "Rainfall acts on recharge; storage via accumulation edge."
+  },
+  "D_rain_var>S_gw": {
+   "to": "groundwater_recharge",
+   "flags": [
+    "shortcut_expanded"
+   ]
+  },
+  "P_wells>S_gw": {
+   "kind": "accumulation"
+  },
+  "S_et>S_gw": {
+   "flags": [
+    "shortcut"
+   ],
+   "note": "SEFT's reasoning: where evapotranspiration exceeds rainfall and no canal imports water, the excess must come from stored water. ET draws on groundwater only through pumping or capillary rise from a shallow water table, so the flow hidden here is extraction (or capillary loss). Two ways to clean it up: route it as evapotranspiration <-> groundwater_extraction (irrigation demand) -> storage, or treat it as the water-balance identity CoRE already computes (change in storage = P - Q - ET), which makes it a definitional edge rather than a mechanism."
+  },
+  "S_gw>O_drinking": {
+   "sign": "-",
+   "flags": [
+    "resigned"
+   ],
+   "note": "SEFT sign + read O_drinking as drinking water available; O_drinking is labelled scarcity. More storage, less insecurity."
+  },
+  "S_gw>S_swb": {
+   "spatial": "same_entity",
+   "note": "Falling groundwater cuts baseflow into streams and tanks and raises seepage losses from them; the flows are baseflow (in) and seepage (out). The same relation exists at waterbody level as the cross-entity edge w004 (MWS groundwater storage -> waterbody water storage). Keep this MWS-level edge as the aggregate view, and expand it through baseflow and seepage only if a rule needs them.",
+   "flags": [
+    "shortcut"
+   ]
+  },
+  "D_canal>P_canal": {
+   "to": "canal_irrigation"
+  },
+  "P_canal>S_gw": {
+   "from": "canal_seepage",
+   "to": "groundwater_recharge",
+   "flags": [
+    "shortcut_expanded"
+   ]
+  },
+  "P_canal>S_wt_rise": {
+   "from": "canal_seepage"
+  },
+  "P_canal>S_et": {
+   "from": "canal_irrigation"
+  },
+  "S_soil>O_yield": {
+   "sign": "+",
+   "flags": [
+    "resigned"
+   ],
+   "note": "SEFT read O_yield as crop failure; routed to crop_yield, so better soil gives more output."
+  },
+  "P_forest_conv>S_tree": {
+   "kind": "accumulation"
+  },
+  "S_tree>O_forest_liv": {
+   "sign": "-",
+   "flags": [
+    "resigned"
+   ],
+   "note": "SEFT sign + read O_forest_liv as forest livelihoods; the node is labelled loss. More tree cover, less loss."
+  },
+  "S_tree>S_gw": {
+   "to": "groundwater_recharge",
+   "flags": [
+    "shortcut_expanded"
+   ]
+  },
+  "P_grazing>S_commons": {
+   "to": "commons_vegetation",
+   "kind": "accumulation"
+  },
+  "P_urban>S_swb": {
+   "flags": [
+    "shortcut"
+   ],
+   "note": "Built-up expansion encroaches waterbody beds and changes the drainage into them. Two flows hide here: loss of storage capacity (encroachment) and changed inflow. waterbody_encroachment already exists as a flow (split from tank neglect), so this edge could be re-routed as urban_conversion -> waterbody_encroachment (+)."
+  },
+  "P_tank_neglect>S_swb": {
+   "from": [
+    "tank_siltation",
+    "waterbody_encroachment"
+   ],
+   "flags": [
+    "shortcut"
+   ],
+   "note": "Siltation and encroachment reduce storage capacity, not water directly: silt is a stock in the tank bed that displaces water. At waterbody level this is already an accumulation edge (w001, waterbody_siltation -> waterbody_water_storage). At MWS level either define storage capacity as a stock, or keep these as shortcuts, since rules work with observed storage. SEFT's single node was split, so there is one edge per new source."
+  },
+  "flood_exposure>O_yield": {
+   "to": "crop_failure"
+  },
+  "O_yield>O_migration": {
+   "from": "crop_failure",
+   "note": "Repeated crop failure."
+  },
+  "S_commons>fodder.grazing_pressure": {
+   "from": "commons_area"
+  },
+  "S_commons>fodder.commons_degradation": {
+   "from": [
+    "commons_vegetation",
+    "commons_area"
+   ],
+   "note": "Shrinking and less green commons: both split nodes."
+  },
+  "groundwater.over_extraction>O_wells": {
+   "to": "well_failure"
+  },
+  "groundwater.over_extraction>O_rabi": {
+   "sign": "-",
+   "flags": [
+    "resigned"
+   ],
+   "note": "SEFT O_rabi is read as rabi area by S_gw>O_rabi (+) but as reduced rabi area here (+). Fixed orientation: rabi_cropped_area; over-extraction reduces it."
+  },
+  "drought.kharif_drought>O_yield": {
+   "to": "crop_failure"
+  },
+  "irrigation.waterlogging>O_yield": {
+   "to": "crop_failure"
+  },
+  "urban_encroachment>O_yield": {
+   "sign": "-",
+   "flags": [
+    "resigned"
+   ],
+   "note": "Loss of farmland lowers output (crop_yield)."
+  },
+  "irrigation.rabi_water_shortfall>O_rabi": {
+   "sign": "-",
+   "flags": [
+    "resigned"
+   ],
+   "note": "Shortfall reduces rabi cropped area."
+  },
+  "soil.nutrient_deficiency>O_yield": {
+   "sign": "-",
+   "flags": [
+    "resigned"
+   ],
+   "note": "Deficiency lowers output (crop_yield)."
+  },
+  "productivity.declining_intensity>O_yield": {
+   "sign": "-",
+   "flags": [
+    "resigned"
+   ],
+   "note": "Fewer crops a year lower output (crop_yield)."
+  },
+  "S_gw>productivity.declining_intensity": {
+   "kind": "mechanism"
+  },
+  "M_social>multidimensional_vulnerability": {
+   "kind": "definitional",
+   "note": "Overlapping disadvantage is the stress itself."
+  },
+  "D_rain_var>S_swb": {
+   "note": "Weak or patchy monsoons leave tanks partly filled. The flow in between is runoff into the waterbody. To expand: rainfall_variability -> runoff (-), runoff -> surface_water_storage (+, accumulation). runoff_ratio is already a CoRE indicator, so this expansion is cheap and would let rules use runoff directly.",
+   "flags": [
+    "shortcut"
+   ]
+  },
+  "soil.erosion>S_soil": {
+   "note": "Erosion appears in SEFT as a rule (a condition), but physically it is a flow: topsoil lost per year. The cleaner form is a flow topsoil_loss with an accumulation edge into soil_health (-), and the soil.erosion condition defined over that flow. Kept as a shortcut until a topsoil-loss variable is added.",
+   "flags": [
+    "shortcut"
+   ]
+  }
+ },
+ "new_edges": [
+  {
+   "from": "groundwater_recharge",
+   "to": "groundwater_storage",
+   "kind": "accumulation",
+   "sign": "+",
+   "mechanism": "Recharge fills groundwater storage.",
+   "note": "Added with groundwater_recharge."
+  },
+  {
+   "from": "groundwater_storage",
+   "to": "groundwater_depth",
+   "kind": "definitional",
+   "sign": "-",
+   "mechanism": "Depth to water is storage divided by specific yield; more storage, shallower water.",
+   "note": "Added by the S_gw split."
+  },
+  {
+   "from": "groundwater_extraction",
+   "to": "stage_of_extraction",
+   "kind": "definitional",
+   "sign": "+",
+   "mechanism": "Stage of extraction = extraction / extractable recharge x 100.",
+   "note": "Added by the P_wells split."
+  },
+  {
+   "from": "groundwater_recharge",
+   "to": "stage_of_extraction",
+   "kind": "definitional",
+   "sign": "-",
+   "mechanism": "Stage of extraction = extraction / extractable recharge x 100.",
+   "note": "Added by the P_wells split."
+  },
+  {
+   "from": "groundwater_depth",
+   "to": "shallow_water_table",
+   "kind": "definitional",
+   "sign": "-",
+   "mechanism": "The condition holds when depth to water is small or falling.",
+   "note": "Added by retyping S_wt_rise as a condition."
+  },
+  {
+   "from": "rainfall",
+   "to": "rainfall_variability",
+   "kind": "structural",
+   "relation": "derived_from",
+   "sign": null,
+   "mechanism": "variability(rainfall) is derived from rainfall.",
+   "note": "Added by the D_rain_var split."
+  },
+  {
+   "from": "drought",
+   "to": "drought.kharif_drought",
+   "kind": "definitional",
+   "sign": "+",
+   "mechanism": "The kharif-drought condition holds in years with moderate or severe drought weeks.",
+   "note": "Added by the D_rain_var split; links the drought event to the rule condition."
+  }
+ ],
+ "waterbody": {
+  "concepts": [
+   {
+    "id": "waterbody_water_storage",
+    "key": "water_storage",
+    "entity_type": "waterbody",
+    "kind": "stock",
+    "label": "Water held in the waterbody",
+    "observed_by": [
+     "waterbody:k_mean",
+     "waterbody:kr_mean",
+     "waterbody:krz_mean",
+     "waterbody:retention_kr",
+     "waterbody:retention_krz"
+    ],
+    "description": "Seasonal fill and retention of one waterbody."
+   },
+   {
+    "id": "waterbody_siltation",
+    "key": "siltation",
+    "entity_type": "waterbody",
+    "kind": "flow",
+    "label": "Siltation of the waterbody",
+    "observed_by": [
+     "waterbody:late_to_early",
+     "waterbody:rel_late_to_early"
+    ],
+    "observation_note": "Proxies: declining fill relative to early years and to the tehsil."
+   },
+   {
+    "id": "zoi_cropping_intensity",
+    "key": "cropping_intensity",
+    "entity_type": "zone_of_influence",
+    "kind": "ratio",
+    "label": "Cropping intensity in the zone of influence",
+    "observed_by": [
+     "waterbody:zoi_ci_mean",
+     "waterbody:zoi_ci_slope"
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "from": "waterbody_siltation",
+    "to": "waterbody_water_storage",
+    "kind": "accumulation",
+    "sign": "-",
+    "spatial": "same_entity",
+    "mechanism": "Silt displaces storage capacity.",
+    "note": "Waterbody-level counterpart of tank_siltation."
+   },
+   {
+    "from": "waterbody_water_storage",
+    "to": "zoi_cropping_intensity",
+    "kind": "mechanism",
+    "sign": "+",
+    "spatial": "zone_of_influence",
+    "mechanism": "Water kept into rabi supports a second crop in the command and zone of influence.",
+    "note": "Cross-entity: waterbody -> its zone of influence."
+   },
+   {
+    "from": "waterbody_water_storage",
+    "to": "groundwater_recharge",
+    "kind": "mechanism",
+    "sign": "+",
+    "spatial": "within",
+    "to_entity_type": "mws",
+    "mechanism": "Percolation from tanks and ponds recharges groundwater in the containing MWS.",
+    "note": "Cross-entity: waterbody -> containing MWS."
+   },
+   {
+    "from": "groundwater_storage",
+    "to": "waterbody_water_storage",
+    "kind": "mechanism",
+    "sign": "+",
+    "spatial": "contains",
+    "from_entity_type": "mws",
+    "mechanism": "Falling groundwater raises seepage losses from waterbodies and cuts baseflow into them.",
+    "note": "Cross-entity counterpart of SEFT S_gw>S_swb."
+   }
+  ],
+  "links": [
+   {
+    "mws": "surface_water_storage",
+    "waterbody": "waterbody_water_storage",
+    "relation": "contains",
+    "aggregate": "sum over waterbodies in the MWS",
+    "note": "The MWS stock is the sum of its waterbodies' stocks."
+   },
+   {
+    "mws": "tank_siltation",
+    "waterbody": "waterbody_siltation",
+    "relation": "contains",
+    "aggregate": "sum over tanks in the MWS"
+   },
+   {
+    "mws": "cropping_intensity",
+    "waterbody": "zoi_cropping_intensity",
+    "relation": "zone_of_influence",
+    "aggregate": "same variable on a sub-area of the MWS"
+   }
+  ]
+ },
+ "modifiers": {
+  "D_aquifer>S_gw": {
+   "modifies": [
+    [
+     "groundwater_storage",
+     "groundwater_depth"
+    ]
+   ],
+   "context": "ctx.aquifer == 'hard_rock'",
+   "variables": [
+    "aquifer_type"
+   ],
+   "effect": "amplifies",
+   "note": "SEFT had an edge from aquifer type to groundwater state: the low specific yield of hard rock (1-3%) turns each millimetre of storage lost into a large fall in the water level. Aquifer type does not cause storage or depth to change; it changes how strongly depth responds to storage. It is therefore recorded as a context effect on the storage -> depth edge, which downstream uses can read as 'expect larger water-level falls per unit of storage lost in hard rock'."
+  },
+  "M_social>O_forest_liv": {
+   "modifies": [
+    [
+     "tree_cover",
+     "forest_livelihood_loss"
+    ],
+    [
+     "forest.tree_cover_loss",
+     "forest_livelihood_loss"
+    ],
+    [
+     "forest.fringe_degradation",
+     "forest_livelihood_loss"
+    ],
+    [
+     "forest.fire",
+     "forest_livelihood_loss"
+    ]
+   ],
+   "context": "socio_economic_deprivation holds",
+   "variables": [
+    "socio_economic_deprivation"
+   ],
+   "effect": "amplifies",
+   "note": "SEFT had an edge from socio-economic deprivation to forest-livelihood loss, reasoning that Scheduled Tribe and other deprived households depend most on forests. Deprivation does not cause forests to be lost; it makes the same forest loss hurt livelihoods more. It is therefore recorded as a context effect on every edge into forest-livelihood loss."
+  }
+ },
+ "concept_notes": {
+  "borewell_deepening": "Split from SEFT's O_wells ('Well failure, deeper drilling and debt'). It has no edges yet; adding well_failure -> borewell_deepening (+) and borewell_deepening -> groundwater_extraction (+) would complete the competitive-deepening loop. No dataset observes it, but SEFT's community question gw_well_depth ('Has the depth of your borewell or dug well increased over the past 5-10 years?') answers it directly.",
+  "household_debt": "Split from O_wells ('debt'). No edges and no indicator. Candidate edges: borewell_deepening -> household_debt (+) and crop_failure -> household_debt (+). Observable only through community input.",
+  "canal_seepage": "Split from P_canal. No dataset measures seepage; it is usually modelled from canal presence, command area and lining. Its edges (to recharge and to a shallow water table) carry SEFT's canal reasoning.",
+  "crop_failure": "Split from O_yield. No MWS-level indicator. Candidates: a sharp drop in kharif sown area in drought years (kharif_min_ratio), district crop-loss reports, or a community question.",
+  "crop_yield": "Split from O_yield. CoRE has no yield data at MWS level. Candidates: peak-season NDVI as a proxy, district crop statistics, or community input.",
+  "distress_migration": "No CoRE indicator. Candidates: Census migration tables (old), MGNREGA demand patterns, or community input.",
+  "groundwater_recharge": "Added; SEFT had no recharge node. CoRE's water balance gives the change in storage (P - Q - ET), not recharge on its own. Recharge could be estimated as that change plus extraction, which needs an extraction estimate, so this gap is tied to the extraction gap.",
+  "tank_siltation": "Split from P_tank_neglect. A proxy exists at waterbody level (falling fill relative to early years and to the tehsil); the link in links.json aggregates it to the MWS.",
+  "waterbody_encroachment": "Split from P_tank_neglect. Could be observed from change detection: waterbody area turning into built-up or farmland.",
+  "well_failure": "No dataset; observable through SEFT's community question gw_well_depth, whose option about dug wells going dry is close to a direct observation.",
+  "agroforestry_opportunity": "A SEFT opportunity rule with no causal-graph edge: its rule reads tree and farm signals directly. It needs definitional edges from the variables its rule uses (tree cover on farmland, rainfall regime) so that the rule's pathway can be traced.",
+  "groundwater.recharge_opportunity": "A SEFT opportunity rule with no causal-graph edge. It should be defined over groundwater storage or depth and the contexts where recharge structures help (terrain, aquifer), so its derivation can be traced.",
+  "groundwater_depth": "No indicator since SEFT commit bd487f5, which dropped the modelled water-level trend (wl_trend) because dividing storage change by specific yield magnifies it 30-50 times in low-yield aquifers. Depth can still be observed directly from CGWB or Atal Bhujal well records, or through SEFT's community question gw_well_depth."
+ },
+ "update_log": [
+  {
+   "date": "2026-12-03",
+   "seft_commit": "dbe1173",
+   "change": "First transformation of SEFT causal_graph.json v0.3."
+  },
+  {
+   "date": "2026-12-04",
+   "seft_commit": "bd487f5",
+   "change": "Moved to SEFT commit bd487f5 (waterbody-atlas branch), which replaces the modelled water-level trend (wl_trend) with the groundwater balance as a share of rainfall (dg_share). groundwater_storage now observes dg_share; shallow_water_table (relabelled 'Groundwater surplus') observes dg_share instead of wl_trend; groundwater_depth has no indicator. wl_trend stays in the indicator registry as a SEFT reference variable but observes nothing. Ground-truth labels re-read from the 1 Dec 2026 file."
+  },
+  {
+   "date": "2026-12-04",
+   "seft_commit": "a77407d",
+   "change": "Moved to SEFT commit a77407d (waterbody-atlas branch). It re-tunes rules and signals on the 1 Dec 2026 CoRE Stack data (kharif drought, unstable sowing, rabi water shortfall, declining intensity, forest fringe) and adds a context signal ctx_flat that gates rabi water shortfall. No causal-graph node, edge or indicator list changed, so concepts and edges are unchanged; rule triggers live in SEFT's rules, which are derived artefacts outside this graph."
+  },
+  {
+   "date": "2026-12-04",
+   "seft_commit": "a77407d",
+   "change": "Added the rule derivation (now code/seft_rules_to_derived/derive_rules.py, writing derived/): SEFT's 113 MWS signals, 28 stress and opportunity rules, 20 waterbody signals and 11 waterbody rules re-expressed as derived artefacts of the KG. Thresholds, triggers and intensities are SEFT's, unchanged; each signal and rule now carries a derivation (indicators, concepts, edges, contexts, archetypes), a check of whether the KG supports each evidence signal's direction, and a list of gaps. The graph itself is unchanged."
+  },
+  {
+   "date": "2026-12-04",
+   "seft_commit": "a77407d",
+   "change": "Moved into the grounded-knowledge-graphs repository: the grounded KG is in grounded-kg/, derived rules and signals in derived/, instance records in entity-data/, and the two scripts with the mapping spec in code/. Both scripts now take the path to a SEFT checkout (--seft). Content unchanged."
+  }
+ ]
+}

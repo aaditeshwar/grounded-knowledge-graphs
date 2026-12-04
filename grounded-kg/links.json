@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "schema": "core-kg 0.1",
+    "source": "SEFT",
+    "seft_version": "0.3",
+    "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+    "generated": "2026-12-04"
+  },
+  "links": [
+    {
+      "mws": "surface_water_storage",
+      "waterbody": "waterbody_water_storage",
+      "relation": "contains",
+      "aggregate": "sum over waterbodies in the MWS",
+      "note": "The MWS stock is the sum of its waterbodies' stocks."
+    },
+    {
+      "mws": "tank_siltation",
+      "waterbody": "waterbody_siltation",
+      "relation": "contains",
+      "aggregate": "sum over tanks in the MWS"
+    },
+    {
+      "mws": "cropping_intensity",
+      "waterbody": "zoi_cropping_intensity",
+      "relation": "zone_of_influence",
+      "aggregate": "same variable on a sub-area of the MWS"
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "_meta": {
+    "schema": "core-kg 0.1",
+    "source": "SEFT",
+    "seft_version": "0.3",
+    "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+    "generated": "2026-12-04"
+  },
+  "edges": [
+    {
+      "id": "w001",
+      "from": "waterbody_siltation",
+      "to": "waterbody_water_storage",
+      "from_entity_type": "waterbody",
+      "to_entity_type": "waterbody",
+      "kind": "accumulation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "causal",
+      "mechanism": "Silt displaces storage capacity.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "note": "Waterbody-level counterpart of tank_siltation."
+    },
+    {
+      "id": "w002",
+      "from": "waterbody_water_storage",
+      "to": "zoi_cropping_intensity",
+      "from_entity_type": "waterbody",
+      "to_entity_type": "zone_of_influence",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "causal",
+      "mechanism": "Water kept into rabi supports a second crop in the command and zone of influence.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "zone_of_influence",
+      "evidence": [],
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "note": "Cross-entity: waterbody -> its zone of influence."
+    },
+    {
+      "id": "w003",
+      "from": "waterbody_water_storage",
+      "to": "groundwater_recharge",
+      "from_entity_type": "waterbody",
+      "to_entity_type": "mws",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "causal",
+      "mechanism": "Percolation from tanks and ponds recharges groundwater in the containing MWS.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "within",
+      "evidence": [],
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "note": "Cross-entity: waterbody -> containing MWS."
+    },
+    {
+      "id": "w004",
+      "from": "groundwater_storage",
+      "to": "waterbody_water_storage",
+      "from_entity_type": "mws",
+      "to_entity_type": "waterbody",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "causal",
+      "mechanism": "Falling groundwater raises seepage losses from waterbodies and cuts baseflow into them.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "contains",
+      "evidence": [],
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "note": "Cross-entity counterpart of SEFT S_gw>S_swb."
+    },
+    {
+      "id": "o064",
+      "from": "waterbody_water_storage",
+      "to": "waterbody:k_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o065",
+      "from": "waterbody_water_storage",
+      "to": "waterbody:kr_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o066",
+      "from": "waterbody_water_storage",
+      "to": "waterbody:krz_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o067",
+      "from": "waterbody_water_storage",
+      "to": "waterbody:retention_kr",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o068",
+      "from": "waterbody_water_storage",
+      "to": "waterbody:retention_krz",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o069",
+      "from": "waterbody_siltation",
+      "to": "waterbody:late_to_early",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Proxies: declining fill relative to early years and to the tehsil.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o070",
+      "from": "waterbody_siltation",
+      "to": "waterbody:rel_late_to_early",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Proxies: declining fill relative to early years and to the tehsil.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o071",
+      "from": "zoi_cropping_intensity",
+      "to": "waterbody:zoi_ci_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o072",
+      "from": "zoi_cropping_intensity",
+      "to": "waterbody:zoi_ci_slope",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    }
+  ]
+}

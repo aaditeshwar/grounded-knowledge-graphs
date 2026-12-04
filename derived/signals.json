@@ -1,0 +1,3461 @@
+{
+ "_meta": {
+  "schema": "core-kg 0.1",
+  "artefact": "signals",
+  "derived_from": "grounded-kg/ (concepts, edges, indicators)",
+  "seft_source": "knowledge/signals.json",
+  "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+  "note": "Thresholds, triggers and intensities are SEFT's, unchanged; 'derivation' links each element back to the KG."
+ },
+ "signals": [
+  {
+   "id": "sys_gw_users",
+   "kind": "system",
+   "label": "Groundwater-using systems hold ≥ 10%",
+   "expr": "share_groundwater_irrigated + share_tree_crops + 0.5 * share_canal_irrigated >= 0.10",
+   "note": "Canal land counts half because canal commands also pump groundwater.",
+   "derivation": {
+    "archetypes": [
+     "canal_irrigated",
+     "groundwater_irrigated",
+     "tree_crops"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.over_extraction",
+    "groundwater.recharge_opportunity"
+   ]
+  },
+  {
+   "id": "sys_gw_irrigated",
+   "kind": "system",
+   "label": "Groundwater-irrigated farming holds ≥ 10%",
+   "expr": "share_groundwater_irrigated >= 0.10",
+   "derivation": {
+    "archetypes": [
+     "groundwater_irrigated"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.irrigation_expansion"
+   ]
+  },
+  {
+   "id": "sys_irrigated",
+   "kind": "system",
+   "label": "Irrigated farming or orchards hold ≥ 10%",
+   "expr": "share_groundwater_irrigated + share_canal_irrigated + share_tree_crops >= 0.10",
+   "derivation": {
+    "archetypes": [
+     "canal_irrigated",
+     "groundwater_irrigated",
+     "tree_crops"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.water_balance_deficit"
+   ]
+  },
+  {
+   "id": "sys_rainfed_or_tank",
+   "kind": "system",
+   "label": "Rainfed or tank-fed farming holds ≥ 15%",
+   "expr": "share_rainfed_dryland + share_rainfed_rice_subhumid + share_tank_irrigated >= 0.15",
+   "derivation": {
+    "archetypes": [
+     "rainfed_dryland",
+     "rainfed_rice_subhumid",
+     "tank_irrigated"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "sys_rainfed",
+   "kind": "system",
+   "label": "Rainfed farming holds ≥ 15%",
+   "expr": "share_rainfed_dryland + share_rainfed_rice_subhumid >= 0.15",
+   "derivation": {
+    "archetypes": [
+     "rainfed_dryland",
+     "rainfed_rice_subhumid"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drought.unstable_sowing"
+   ]
+  },
+  {
+   "id": "sys_rice_rainfed",
+   "kind": "system",
+   "label": "Rainfed sub-humid (rice-based) farming holds ≥ 15%",
+   "expr": "share_rainfed_rice_subhumid >= 0.15",
+   "derivation": {
+    "archetypes": [
+     "rainfed_rice_subhumid"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "productivity.rice_fallow_opportunity"
+   ]
+  },
+  {
+   "id": "sys_surface_irrigated",
+   "kind": "system",
+   "label": "Tank- or canal-irrigated farming holds ≥ 10%",
+   "expr": "share_tank_irrigated + share_canal_irrigated >= 0.10",
+   "derivation": {
+    "archetypes": [
+     "canal_irrigated",
+     "tank_irrigated"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "sys_canal",
+   "kind": "system",
+   "label": "Canal-irrigated farming holds ≥ 10%",
+   "expr": "share_canal_irrigated >= 0.10",
+   "derivation": {
+    "archetypes": [
+     "canal_irrigated"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "irrigation.waterlogging"
+   ]
+  },
+  {
+   "id": "sys_cropland",
+   "kind": "system",
+   "label": "Farming systems hold ≥ 10%",
+   "expr": "share_rainfed_dryland + share_rainfed_rice_subhumid + share_groundwater_irrigated + share_canal_irrigated + share_tank_irrigated >= 0.10",
+   "note": "Checks the cropland total (all cropland archetypes summed), not whether any one archetype is present. Archetype presence (15%, tank 10%) says which archetypes describe the MWS; this gate says whether there is enough cropland for a cropland stress to matter. Cropland is often split across archetypes, so a per-archetype gate would skip MWS with 15–20% cropland in total (decision of 22 Nov 2026).",
+   "derivation": {
+    "archetypes": [
+     "canal_irrigated",
+     "groundwater_irrigated",
+     "rainfed_dryland",
+     "rainfed_rice_subhumid",
+     "tank_irrigated"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drought.kharif_drought",
+    "soil.nutrient_deficiency",
+    "soil.erosion",
+    "productivity.farmland_abandonment",
+    "productivity.declining_intensity"
+   ]
+  },
+  {
+   "id": "sys_cropland_20",
+   "kind": "system",
+   "label": "Farming systems hold ≥ 20%",
+   "expr": "share_rainfed_dryland + share_rainfed_rice_subhumid + share_groundwater_irrigated + share_canal_irrigated + share_tank_irrigated >= 0.20",
+   "derivation": {
+    "archetypes": [
+     "canal_irrigated",
+     "groundwater_irrigated",
+     "rainfed_dryland",
+     "rainfed_rice_subhumid",
+     "tank_irrigated"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "urban_encroachment"
+   ]
+  },
+  {
+   "id": "sys_peri_urban",
+   "kind": "system",
+   "label": "Peri-urban settlement holds ≥ 3%",
+   "expr": "share_peri_urban >= 0.03",
+   "derivation": {
+    "archetypes": [
+     "peri_urban"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "urban_encroachment"
+   ]
+  },
+  {
+   "id": "sys_trees",
+   "kind": "system",
+   "label": "Forest or tree crops hold ≥ 15%",
+   "expr": "share_forest_fringe + share_tree_crops >= 0.15",
+   "derivation": {
+    "archetypes": [
+     "forest_fringe",
+     "tree_crops"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "forest.tree_cover_loss"
+   ]
+  },
+  {
+   "id": "sys_forest",
+   "kind": "system",
+   "label": "Forest-fringe system holds ≥ 10%",
+   "expr": "share_forest_fringe >= 0.10",
+   "derivation": {
+    "archetypes": [
+     "forest_fringe"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "forest.tree_cover_loss",
+    "forest.fringe_degradation",
+    "forest.fire"
+   ]
+  },
+  {
+   "id": "sys_pastoral",
+   "kind": "system",
+   "label": "Pastoral system holds ≥ 5%",
+   "expr": "share_pastoral >= 0.05",
+   "derivation": {
+    "archetypes": [
+     "pastoral"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "livestock_water_scarcity",
+    "fodder.grazing_pressure",
+    "fodder.commons_degradation"
+   ]
+  },
+  {
+   "id": "sys_waterbodies",
+   "kind": "system",
+   "label": "Water bodies cover ≥ 0.5% of the MWS",
+   "expr": "swb_frac >= 0.005",
+   "note": "Water bodies are a supporting system for tanks, fisheries and livestock.",
+   "derivation": {
+    "indicators": [
+     "swb_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "surface_water_storage",
+      "observation_edge": "o035",
+      "obs_sign": "+",
+      "signal_on_means": null
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "waterbody_shrinkage",
+    "fishery_potential"
+   ]
+  },
+  {
+   "id": "sys_socio",
+   "kind": "system",
+   "label": "Socio-economic system (every MWS)",
+   "expr": "True",
+   "note": "Cross-cutting: people live in every MWS, whatever its land use.",
+   "derivation": {},
+   "link_status": "no indicator in registry",
+   "used_by": [
+    "multidimensional_vulnerability",
+    "drinking_water.scarcity",
+    "drinking_water.salinity",
+    "drinking_water.mining"
+   ]
+  },
+  {
+   "id": "sys_any",
+   "kind": "system",
+   "label": "Any MWS",
+   "expr": "True",
+   "derivation": {},
+   "link_status": "no indicator in registry",
+   "used_by": [
+    "agroforestry_opportunity",
+    "flood_exposure"
+   ]
+  },
+  {
+   "id": "ps_agriculture",
+   "kind": "system",
+   "label": "Agriculture present (cropland and tree crops ≥ 10%)",
+   "expr": "share_rainfed_dryland + share_rainfed_rice_subhumid + share_groundwater_irrigated + share_canal_irrigated + share_tank_irrigated + share_tree_crops >= 0.10",
+   "note": "Production-system presence: decides whether agriculture's observed stresses are shown.",
+   "derivation": {
+    "archetypes": [
+     "canal_irrigated",
+     "groundwater_irrigated",
+     "rainfed_dryland",
+     "rainfed_rice_subhumid",
+     "tank_irrigated",
+     "tree_crops"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "ps_livestock",
+   "kind": "system",
+   "label": "Livestock and commons present (pastoral ≥ 5%)",
+   "expr": "share_pastoral >= 0.05",
+   "note": "Production-system presence.",
+   "derivation": {
+    "archetypes": [
+     "pastoral"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "ps_forest",
+   "kind": "system",
+   "label": "Forest present (forest fringe ≥ 10%)",
+   "expr": "share_forest_fringe >= 0.10",
+   "note": "Production-system presence.",
+   "derivation": {
+    "archetypes": [
+     "forest_fringe"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "ps_peri_urban",
+   "kind": "system",
+   "label": "Peri-urban present (settlement ≥ 3%)",
+   "expr": "share_peri_urban >= 0.03",
+   "note": "Production-system presence.",
+   "derivation": {
+    "archetypes": [
+     "peri_urban"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "ps_socio",
+   "kind": "system",
+   "label": "Households (every MWS)",
+   "expr": "True",
+   "note": "Production-system presence: the socio-economic system is cross-cutting.",
+   "derivation": {},
+   "link_status": "no indicator in registry",
+   "used_by": []
+  },
+  {
+   "id": "ctx_hard_rock",
+   "kind": "context",
+   "label": "Hard-rock aquifer",
+   "expr": "ctx.aquifer == 'hard_rock'",
+   "note": "Low specific yield: storage is small, so levels fall fast when pumping exceeds recharge.",
+   "sources": [
+    "cgwb_gec2015"
+   ],
+   "derivation": {
+    "contexts": [
+     "ctx.aquifer == 'hard_rock'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.over_extraction",
+    "groundwater.irrigation_expansion",
+    "groundwater.recharge_opportunity",
+    "drinking_water.scarcity"
+   ]
+  },
+  {
+   "id": "ctx_no_canal",
+   "kind": "context",
+   "label": "No canal crosses the MWS",
+   "expr": "n_canals == 0",
+   "derivation": {
+    "indicators": [
+     "n_canals"
+    ],
+    "concepts": [
+     {
+      "concept": "canal_inflow",
+      "observation_edge": "o010",
+      "obs_sign": "+",
+      "signal_on_means": null
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.over_extraction",
+    "groundwater.irrigation_expansion",
+    "groundwater.water_balance_deficit",
+    "irrigation.rabi_water_shortfall"
+   ]
+  },
+  {
+   "id": "ctx_flat",
+   "kind": "context",
+   "label": "Mostly flat land",
+   "expr": "ctx.terrain == 'plain'",
+   "derivation": {
+    "contexts": [
+     "ctx.terrain == 'plain'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "irrigation.rabi_water_shortfall",
+    "irrigation.waterlogging",
+    "flood_exposure"
+   ]
+  },
+  {
+   "id": "ctx_alluvial_plain",
+   "kind": "context",
+   "label": "Alluvial plain",
+   "expr": "ctx.aquifer == 'alluvium' and ctx.terrain == 'plain'",
+   "derivation": {
+    "contexts": [
+     "ctx.aquifer == 'alluvium'",
+     "ctx.terrain == 'plain'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "flood_exposure"
+   ]
+  },
+  {
+   "id": "ctx_semi_arid",
+   "kind": "context",
+   "label": "Semi-arid rainfall regime",
+   "expr": "ctx.rainfall == 'semi_arid'",
+   "derivation": {
+    "contexts": [
+     "ctx.rainfall == 'semi_arid'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drought.kharif_drought",
+    "drought.unstable_sowing"
+   ]
+  },
+  {
+   "id": "ctx_headwater",
+   "kind": "context",
+   "label": "Headwater MWS (no upstream inflow)",
+   "expr": "n_upstream == 0",
+   "note": "Receives no surface or sub-surface inflow from other MWS (mws_connectivity).",
+   "sources": [
+    "core_stack"
+   ],
+   "derivation": {
+    "indicators": [
+     "n_upstream"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "groundwater.over_extraction",
+    "groundwater.recharge_opportunity",
+    "drought.kharif_drought",
+    "livestock_water_scarcity",
+    "drinking_water.scarcity"
+   ]
+  },
+  {
+   "id": "ctx_river",
+   "kind": "context",
+   "label": "A river flows through the MWS",
+   "expr": "river_present >= 1",
+   "sources": [
+    "core_stack"
+   ],
+   "derivation": {
+    "indicators": [
+     "river_present"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "flood_exposure"
+   ]
+  },
+  {
+   "id": "ctx_no_river",
+   "kind": "context",
+   "label": "No river flows through the MWS",
+   "expr": "river_present == 0",
+   "sources": [
+    "core_stack"
+   ],
+   "derivation": {
+    "indicators": [
+     "river_present"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "groundwater.over_extraction",
+    "irrigation.rabi_water_shortfall",
+    "livestock_water_scarcity"
+   ]
+  },
+  {
+   "id": "ctx_sloping",
+   "kind": "context",
+   "label": "Sloping land",
+   "var": "f_sloping",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.3,
+     "severe": 0.6,
+     "sources": [
+      "wischmeier_slope",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 70,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "f_sloping"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "waterbody_shrinkage",
+    "soil.erosion"
+   ]
+  },
+  {
+   "id": "ctx_high_ci",
+   "kind": "context",
+   "label": "High cropping intensity",
+   "var": "ci_mean",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 1.5,
+     "severe": 1.8,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "1.5 means half the cropland carries a second crop; that demand usually rests on wells where there is no canal."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "ci_mean"
+    ],
+    "concepts": [
+     {
+      "concept": "cropping_intensity",
+      "observation_edge": "o020",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     },
+     {
+      "concept": "rabi_cropped_area",
+      "observation_edge": "o061",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.over_extraction"
+   ]
+  },
+  {
+   "id": "ctx_mfp_dependent",
+   "kind": "context",
+   "label": "Households depend on minor forest produce",
+   "var": "mfp_dependence",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.1,
+     "severe": 0.3,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "sources": [
+    "mission_antyodaya"
+   ],
+   "derivation": {
+    "indicators": [
+     "mfp_dependence"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "forest.tree_cover_loss",
+    "forest.fringe_degradation"
+   ]
+  },
+  {
+   "id": "ctx_shg_strong",
+   "kind": "context",
+   "label": "Strong self-help group coverage",
+   "var": "shg_coverage",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.75,
+     "sources": [
+      "nrlm_framework",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "sources": [
+    "nrlm_framework"
+   ],
+   "derivation": {
+    "indicators": [
+     "shg_coverage"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o059",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "fishery_potential",
+    "agroforestry_opportunity"
+   ]
+  },
+  {
+   "id": "s_soge_stage",
+   "kind": "stress",
+   "label": "Block stage of groundwater extraction",
+   "var": "soge_stage",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 70,
+     "severe": 100,
+     "sources": [
+      "cgwb_gec2015"
+     ],
+     "note": "Semi-critical above 70%, over-exploited above 100%."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soge_stage"
+    ],
+    "concepts": [
+     {
+      "concept": "stage_of_extraction",
+      "observation_edge": "o018",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.over_extraction",
+    "groundwater.recharge_opportunity",
+    "irrigation.rabi_water_shortfall",
+    "productivity.declining_intensity",
+    "drinking_water.scarcity"
+   ]
+  },
+  {
+   "id": "s_gw_deficit",
+   "kind": "stress",
+   "label": "Groundwater balance in deficit (modelled)",
+   "var": "dg_share",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -0.1,
+     "severe": -0.2,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "A yearly storage loss of 10% (20%) of rainfall."
+    }
+   ],
+   "use_absolute": false,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "note": "Replaces s_wl_fall (water-level trend). ΔG is a vertical water balance without lateral flow, so it leans negative (CS-67): the pooled 25th (10th) percentile is used, and pool_limit keeps it at least a 10% (20%) deficit, so a pool where most watersheds are near balance does not flag the mildest of them.",
+   "pool_limit": {
+    "value": -0.1,
+    "severe": -0.2
+   },
+   "derivation": {
+    "indicators": [
+     "dg_share"
+    ],
+    "concepts": [
+     {
+      "concept": "groundwater_storage",
+      "observation_edge": "o033",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     },
+     {
+      "concept": "shallow_water_table",
+      "observation_edge": "o049",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.over_extraction",
+    "irrigation.rabi_water_shortfall",
+    "drinking_water.scarcity"
+   ]
+  },
+  {
+   "id": "s_dg_neg_years",
+   "kind": "stress",
+   "label": "Most years with groundwater storage loss",
+   "var": "dg_neg_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.625,
+     "severe": 0.875,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "5 (7) of 8 years."
+    }
+   ],
+   "use_absolute": false,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "note": "Same negative lean as s_gw_deficit (ΔG has no lateral inflow, CS-67); pooled percentiles are used.",
+   "derivation": {
+    "indicators": [
+     "dg_neg_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "groundwater_storage",
+      "observation_edge": "o034",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.over_extraction"
+   ]
+  },
+  {
+   "id": "s_dg_recent_loss",
+   "kind": "stress",
+   "label": "Groundwater storage falling in the last 3 years",
+   "var": "dg_late_mean",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0,
+     "severe": -50,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": false,
+   "percentile_fallback": {
+    "pct": 33,
+    "severe_pct": 15
+   },
+   "note": "Same negative lean as s_gw_deficit (ΔG has no lateral inflow, CS-67); pooled percentiles are used.",
+   "derivation": {
+    "indicators": [
+     "dg_late_mean"
+    ],
+    "concepts": [
+     {
+      "concept": "groundwater_storage",
+      "observation_edge": "o032",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.irrigation_expansion"
+   ]
+  },
+  {
+   "id": "s_gw_surplus",
+   "kind": "stress",
+   "label": "Groundwater balance in surplus (modelled)",
+   "var": "dg_share",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.05,
+     "severe": 0.1,
+     "sources": [
+      "mowr_waterlogging",
+      "expert_judgement"
+     ],
+     "note": "A yearly storage gain of 5% (10%) of rainfall."
+    }
+   ],
+   "use_absolute": false,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "pool_limit": {
+    "value": 0.0,
+    "severe": 0.05
+   },
+   "note": "Replaces s_wl_rise. Pooled 75th (90th) percentile, and at least a real gain (0, severe 5% of rainfall).",
+   "derivation": {
+    "indicators": [
+     "dg_share"
+    ],
+    "concepts": [
+     {
+      "concept": "groundwater_storage",
+      "observation_edge": "o033",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     },
+     {
+      "concept": "shallow_water_table",
+      "observation_edge": "o049",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "irrigation.waterlogging"
+   ]
+  },
+  {
+   "id": "s_et_excess",
+   "kind": "stress",
+   "label": "Evapotranspiration exceeds rainfall",
+   "var": "et_p_ratio",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "ctx.canal == 'canal_present'",
+     "value": 1.15,
+     "severe": 1.3,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Canal imports legitimately raise ET."
+    },
+    {
+     "when": "True",
+     "value": 1.0,
+     "severe": 1.15,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 85,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "et_p_ratio"
+    ],
+    "concepts": [
+     {
+      "concept": "canal_irrigation",
+      "observation_edge": "o023",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     },
+     {
+      "concept": "evapotranspiration",
+      "observation_edge": "o040",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ],
+    "contexts": [
+     "ctx.canal == 'canal_present'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.water_balance_deficit"
+   ]
+  },
+  {
+   "id": "s_runoff_available",
+   "kind": "stress",
+   "label": "Runoff available for recharge",
+   "var": "runoff_ratio",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.2,
+     "severe": 0.3,
+     "sources": [
+      "cgwb_recharge2020",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 50,
+    "severe_pct": 80
+   },
+   "derivation": {
+    "indicators": [
+     "runoff_ratio"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "groundwater.recharge_opportunity"
+   ]
+  },
+  {
+   "id": "s_saline",
+   "kind": "stress",
+   "label": "Block assessed as saline",
+   "expr": "ctx.aquifer == 'saline'",
+   "sources": [
+    "cgwb_dgwr2023"
+   ],
+   "derivation": {
+    "contexts": [
+     "ctx.aquifer == 'saline'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drinking_water.salinity"
+   ]
+  },
+  {
+   "id": "s_summer_water_low",
+   "kind": "stress",
+   "label": "Little surface water left in summer",
+   "var": "swb_zaid_persist0",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.2,
+     "severe": 0.05,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Share of the monsoon water spread still present in summer (zaid)."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "derivation": {
+    "indicators": [
+     "swb_zaid_persist0"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "livestock_water_scarcity",
+    "drinking_water.scarcity"
+   ]
+  },
+  {
+   "id": "s_low_piped_water",
+   "kind": "stress",
+   "label": "Few households with piped water",
+   "var": "piped_water_coverage",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.2,
+     "sources": [
+      "jjm_guidelines"
+     ],
+     "note": "Jal Jeevan Mission aims at a functional tap connection for every rural household."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "derivation": {
+    "indicators": [
+     "piped_water_coverage"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "drinking_water.scarcity",
+    "drinking_water.salinity",
+    "drinking_water.mining"
+   ]
+  },
+  {
+   "id": "s_swb_shrinking",
+   "kind": "stress",
+   "label": "Water-body area shrinking",
+   "var": "swb_slope_pct",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -3,
+     "severe": -8,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 20,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "swb_slope_pct"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "irrigation.rabi_water_shortfall",
+    "drinking_water.scarcity"
+   ]
+  },
+  {
+   "id": "s_swb_rabi_trend",
+   "kind": "stress",
+   "label": "Rabi water-body area shrinking",
+   "var": "swb_rabi_slope_pct",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -5,
+     "severe": -10,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "5% (10%) loss a year relative to the mean."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 20,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "swb_rabi_slope_pct"
+    ],
+    "concepts": [
+     {
+      "concept": "surface_water_storage",
+      "observation_edge": "o037",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "irrigation.rabi_water_shortfall",
+    "waterbody_shrinkage"
+   ]
+  },
+  {
+   "id": "s_swb_rabi_persist_low",
+   "kind": "stress",
+   "label": "Water bodies dry before rabi",
+   "var": "swb_rabi_persist",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.3,
+     "sources": [
+      "palanisami_tanks",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 15,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "swb_rabi_persist"
+    ],
+    "concepts": [
+     {
+      "concept": "surface_water_storage",
+      "observation_edge": "o036",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     },
+     {
+      "concept": "fish_production",
+      "observation_edge": "o063",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "waterbody_shrinkage"
+   ]
+  },
+  {
+   "id": "s_swb_rabi_persist_high",
+   "kind": "stress",
+   "label": "Water bodies hold water into rabi",
+   "var": "swb_rabi_persist",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.85,
+     "severe": 0.95,
+     "sources": [
+      "pmmsy_guidelines",
+      "expert_judgement"
+     ],
+     "note": "Most water bodies keep much of their monsoon spread into rabi (pooled median 0.81), so only the top quarter counts as long-holding. Used for fish culture only when summer persistence is not available."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 60,
+    "severe_pct": 85
+   },
+   "derivation": {
+    "indicators": [
+     "swb_rabi_persist"
+    ],
+    "concepts": [
+     {
+      "concept": "surface_water_storage",
+      "observation_edge": "o036",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     },
+     {
+      "concept": "fish_production",
+      "observation_edge": "o063",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "fishery_potential"
+   ]
+  },
+  {
+   "id": "s_swb_zaid_persist_high",
+   "kind": "stress",
+   "label": "Water bodies hold water into summer",
+   "var": "swb_zaid_persist0",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.6,
+     "severe": 0.8,
+     "sources": [
+      "pmmsy_guidelines",
+      "expert_judgement"
+     ],
+     "note": "Most of the water spread still present in summer (zaid). With 0.3 (the first value) most water bodies qualified, since the median across districts is 0.27–0.62."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "note": "Positive signal (an opportunity), named in the stress kind because it is evidence for a rule.",
+   "derivation": {
+    "indicators": [
+     "swb_zaid_persist0"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "fishery_potential"
+   ]
+  },
+  {
+   "id": "s_waterbody_extent",
+   "kind": "stress",
+   "label": "Water bodies cover a meaningful area",
+   "var": "swb_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.02,
+     "severe": 0.05,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 70,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "swb_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "surface_water_storage",
+      "observation_edge": "o035",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "fishery_potential"
+   ]
+  },
+  {
+   "id": "s_kharif_water",
+   "kind": "stress",
+   "label": "Water spread seen only in the monsoon",
+   "var": "f_water_kharif_only",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.01,
+     "severe": 0.03,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 95,
+    "severe_pct": 99
+   },
+   "derivation": {
+    "indicators": [
+     "f_water_kharif_only"
+    ],
+    "concepts": [
+     {
+      "concept": "river_flood",
+      "observation_edge": "o011",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "flood_exposure"
+   ]
+  },
+  {
+   "id": "s_water_any",
+   "kind": "stress",
+   "label": "Large share of land under water",
+   "var": "f_water_any",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.1,
+     "severe": 0.25,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 90,
+    "severe_pct": 97
+   },
+   "derivation": {
+    "indicators": [
+     "f_water_any"
+    ],
+    "concepts": [
+     {
+      "concept": "river_flood",
+      "observation_edge": "o012",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "flood_exposure"
+   ]
+  },
+  {
+   "id": "s_drought_weeks",
+   "kind": "stress",
+   "label": "Moderate+severe kharif drought weeks",
+   "var": "dr_modsev_mean",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "ctx.rainfall == 'semi_arid'",
+     "value": 3.5,
+     "severe": 6,
+     "sources": [
+      "drought_manual",
+      "expert_judgement"
+     ]
+    },
+    {
+     "when": "True",
+     "value": 3,
+     "severe": 5,
+     "sources": [
+      "drought_manual",
+      "expert_judgement"
+     ],
+     "note": "Raised 3 Dec 2026 (was 3/6 semi-arid, 2/4 elsewhere): the 1 Dec 2026 drought data has more drought weeks."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "dr_modsev_mean"
+    ],
+    "concepts": [
+     {
+      "concept": "drought",
+      "observation_edge": "o005",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     },
+     {
+      "concept": "soil_moisture",
+      "observation_edge": "o038",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ],
+    "contexts": [
+     "ctx.rainfall == 'semi_arid'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "id": "s_drought_years",
+   "kind": "stress",
+   "label": "Seasons with ≥ 4 drought weeks",
+   "var": "dr_years_modsev4",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 5,
+     "severe": 7,
+     "sources": [
+      "drought_manual",
+      "expert_judgement"
+     ],
+     "note": "Raised 3 Dec 2026 from 3/5 years; the series now has 9 seasons (2017-2025)."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "dr_years_modsev4"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "drought.kharif_drought",
+    "productivity.declining_intensity"
+   ]
+  },
+  {
+   "id": "s_dry_spells",
+   "kind": "stress",
+   "label": "Seasons with ≥ 3 dry-spell weeks",
+   "var": "dry_spell_years3",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 4,
+     "severe": 6,
+     "sources": [
+      "drought_manual"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "dry_spell_years3"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "id": "s_kharif_min",
+   "kind": "stress",
+   "label": "Worst-year kharif area far below best",
+   "var": "kharif_min_ratio",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.4,
+     "severe": 0.25,
+     "sources": [
+      "drought_manual",
+      "expert_judgement"
+     ],
+     "note": "Raised 3 Dec 2026 from 0.6/0.4: now the old severe level."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 20,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "kharif_min_ratio"
+    ],
+    "concepts": [
+     {
+      "concept": "soil_moisture",
+      "observation_edge": "o039",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drought.unstable_sowing"
+   ]
+  },
+  {
+   "id": "s_kharif_cv",
+   "kind": "stress",
+   "label": "Kharif area varies a lot",
+   "var": "kharif_cv",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.35,
+     "severe": 0.5,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Raised 3 Dec 2026 from 0.2/0.35: now the old severe level."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "kharif_cv"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "drought.unstable_sowing"
+   ]
+  },
+  {
+   "id": "s_dbl_rising",
+   "kind": "stress",
+   "label": "Double cropping rising",
+   "var": "double_slope_pp",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 1.5,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "+0.5 pp of MWS area a year = +4 pp over 8 years."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "double_slope_pp"
+    ],
+    "concepts": [
+     {
+      "concept": "cropping_intensity",
+      "observation_edge": "o021",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "groundwater.irrigation_expansion"
+   ]
+  },
+  {
+   "id": "s_dbl_falling",
+   "kind": "stress",
+   "label": "Double cropping falling",
+   "var": "double_slope_pp",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -0.5,
+     "severe": -1.5,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "derivation": {
+    "indicators": [
+     "double_slope_pp"
+    ],
+    "concepts": [
+     {
+      "concept": "cropping_intensity",
+      "observation_edge": "o021",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "s_ci_decline",
+   "kind": "stress",
+   "label": "Cropping intensity declining",
+   "var": "ci_slope",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -0.01,
+     "severe": -0.04,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "−0.01 a year is −0.08 over 8 years; lowered 3 Dec 2026 from −0.02/−0.05."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 20,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "ci_slope"
+    ],
+    "concepts": [
+     {
+      "concept": "cropping_intensity",
+      "observation_edge": "o022",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "productivity.declining_intensity",
+    "agroforestry_opportunity"
+   ]
+  },
+  {
+   "id": "s_crop_area_decline",
+   "kind": "stress",
+   "label": "Net cropped area declining",
+   "var": "crop_slope_pp",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -0.5,
+     "severe": -1.5,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 20,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "crop_slope_pp"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "productivity.declining_intensity"
+   ]
+  },
+  {
+   "id": "s_low_ci",
+   "kind": "stress",
+   "label": "Low cropping intensity",
+   "var": "ci_mean",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "ctx.rainfall != 'semi_arid'",
+     "value": 1.3,
+     "severe": 1.1,
+     "sources": [
+      "gumma2016",
+      "crida_koraput",
+      "crida_godda"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "derivation": {
+    "indicators": [
+     "ci_mean"
+    ],
+    "concepts": [
+     {
+      "concept": "cropping_intensity",
+      "observation_edge": "o020",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     },
+     {
+      "concept": "rabi_cropped_area",
+      "observation_edge": "o061",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "productivity.rice_fallow_opportunity"
+   ]
+  },
+  {
+   "id": "s_kharif_only",
+   "kind": "stress",
+   "label": "Much cropland is kharif-only",
+   "var": "rainfed_share",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.4,
+     "severe": 0.6,
+     "sources": [
+      "gumma2016"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "rainfed_share"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "productivity.rice_fallow_opportunity"
+   ]
+  },
+  {
+   "id": "s_cultivated",
+   "kind": "stress",
+   "label": "Substantial cultivation",
+   "var": "f_crop",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.3,
+     "severe": 0.5,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 50,
+    "severe_pct": 75
+   },
+   "derivation": {
+    "indicators": [
+     "f_crop"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "soil.erosion"
+   ]
+  },
+  {
+   "id": "s_runoff_high",
+   "kind": "stress",
+   "label": "High runoff",
+   "var": "runoff_ratio",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.25,
+     "severe": 0.3,
+     "sources": [
+      "wischmeier_slope",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 70,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "runoff_ratio"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "soil.erosion"
+   ]
+  },
+  {
+   "id": "s_farm_to_scrub",
+   "kind": "stress",
+   "label": "Farmland turned to scrub or barren",
+   "var": "farm_to_barren_scrub_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.03,
+     "severe": 0.06,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 85,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "farm_to_barren_scrub_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "soil_health",
+      "observation_edge": "o048",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "productivity.farmland_abandonment",
+    "productivity.declining_intensity",
+    "agroforestry_opportunity"
+   ]
+  },
+  {
+   "id": "s_farm_to_built",
+   "kind": "stress",
+   "label": "Farm or tree land turned to built-up",
+   "var": "farm_to_built_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.03,
+     "severe": 0.06,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 85,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "farm_to_built_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "urban_conversion",
+      "observation_edge": "o027",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "urban_encroachment"
+   ]
+  },
+  {
+   "id": "s_built_trend",
+   "kind": "stress",
+   "label": "Built-up share rising",
+   "var": "built_slope_pp",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.4,
+     "severe": 0.8,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 85,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "built_slope_pp"
+    ],
+    "concepts": [
+     {
+      "concept": "urban_conversion",
+      "observation_edge": "o029",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "urban_encroachment"
+   ]
+  },
+  {
+   "id": "s_rest_wide",
+   "kind": "stress",
+   "label": "Wide-scale restoration area",
+   "var": "rest_wide_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.2,
+     "severe": 0.5,
+     "sources": [
+      "wri_restoration"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "rest_wide_frac"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "agroforestry_opportunity"
+   ]
+  },
+  {
+   "id": "s_rest_mosaic",
+   "kind": "stress",
+   "label": "Mosaic restoration area",
+   "var": "rest_mosaic_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.4,
+     "severe": 0.7,
+     "sources": [
+      "wri_restoration"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 70,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "rest_mosaic_frac"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "agroforestry_opportunity"
+   ]
+  },
+  {
+   "id": "s_n_low",
+   "kind": "stress",
+   "label": "Low nitrogen over much of the MWS",
+   "var": "soil_n_low_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.8,
+     "sources": [
+      "shc_ratings"
+     ],
+     "note": "More than half (80%) of the cropped area below the Soil Health Card 'low' limit."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soil_n_low_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "soil_nutrients",
+      "observation_edge": "o050",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "s_p_low",
+   "kind": "stress",
+   "label": "Low phosphorus over much of the MWS",
+   "var": "soil_p_low_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.8,
+     "sources": [
+      "shc_ratings"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soil_p_low_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "soil_nutrients",
+      "observation_edge": "o051",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "s_k_low",
+   "kind": "stress",
+   "label": "Low potassium over much of the MWS",
+   "var": "soil_k_low_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.8,
+     "sources": [
+      "shc_ratings"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soil_k_low_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "soil_nutrients",
+      "observation_edge": "o052",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": []
+  },
+  {
+   "id": "s_oc_low",
+   "kind": "stress",
+   "label": "Low organic carbon over much of the MWS",
+   "var": "soil_oc_low_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.8,
+     "severe": 0.95,
+     "sources": [
+      "shc_ratings"
+     ],
+     "note": "80% (95%) of the cropped area below 0.5% organic carbon, as for N, P and K (was 50% / 80% until 22 Nov 2026)."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soil_oc_low_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "soil_nutrients",
+      "observation_edge": "o053",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "soil.nutrient_deficiency"
+   ]
+  },
+  {
+   "id": "s_grazing_density",
+   "kind": "stress",
+   "label": "Livestock per ha of open commons",
+   "var": "tlu_per_ha_grazing",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 5,
+     "severe": 10,
+     "sources": [
+      "igfri_vision",
+      "fao_tlu",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "tlu_per_ha_grazing"
+    ],
+    "concepts": [
+     {
+      "concept": "grazing_offtake",
+      "observation_edge": "o026",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "fodder.grazing_pressure",
+    "fodder.commons_degradation"
+   ]
+  },
+  {
+   "id": "s_livestock_dense",
+   "kind": "stress",
+   "label": "High livestock density",
+   "var": "tlu_per_ha",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 1.0,
+     "severe": 2.0,
+     "sources": [
+      "igfri_vision",
+      "fao_tlu",
+      "expert_judgement"
+     ],
+     "note": "Tropical livestock units per ha of village land."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "tlu_per_ha"
+    ],
+    "concepts": [
+     {
+      "concept": "livestock_population",
+      "observation_edge": "o014",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     },
+     {
+      "concept": "livestock_water_fodder_stress",
+      "observation_edge": "o062",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "livestock_water_scarcity",
+    "fodder.commons_degradation",
+    "forest.fringe_degradation"
+   ]
+  },
+  {
+   "id": "s_commons_shrinking",
+   "kind": "stress",
+   "label": "Open commons shrinking",
+   "var": "shrub_slope_pp",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -0.3,
+     "severe": -0.8,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 20,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "shrub_slope_pp"
+    ],
+    "concepts": [
+     {
+      "concept": "commons_vegetation",
+      "observation_edge": "o046",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "fodder.grazing_pressure",
+    "fodder.commons_degradation"
+   ]
+  },
+  {
+   "id": "s_grass_tree_loss",
+   "kind": "stress",
+   "label": "Trees lost in shrub-tree commons",
+   "var": "grass_tree_loss_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.1,
+     "severe": 0.15,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "At least a tenth of the mixed shrub-tree cover lost over 2017–24. The 5% first used is close to the median (5–10% across districts), so it flagged most MWS."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 85,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "grass_tree_loss_frac"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "fodder.commons_degradation"
+   ]
+  },
+  {
+   "id": "s_shrub_ndvi_decline",
+   "kind": "stress",
+   "label": "Shrubland greenness declining",
+   "note": "On when the ndvi dataset classes the shrubland NDVI trend as 'Decreasing' (4% of sample MWS). The numeric slope is rounded to zero in 96% of MWS (CS-87), so it cannot be thresholded.",
+   "expr": "shrub_ndvi_decreasing >= 1",
+   "derivation": {
+    "indicators": [
+     "shrub_ndvi_decreasing"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "fodder.commons_degradation"
+   ]
+  },
+  {
+   "id": "s_net_tree_loss",
+   "kind": "stress",
+   "label": "Net loss of tree cover",
+   "var": "net_tree_frac",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -0.02,
+     "severe": -0.05,
+     "sources": [
+      "isfr2023",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 15,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "net_tree_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "tree_cover",
+      "observation_edge": "o043",
+      "obs_sign": "+",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "forest.tree_cover_loss"
+   ]
+  },
+  {
+   "id": "s_forest_to_farm",
+   "kind": "stress",
+   "label": "Forest converted to farmland",
+   "var": "forest_to_farm_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.05,
+     "severe": 0.1,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "forest_to_farm_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "deforestation",
+      "observation_edge": "o024",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "forest.tree_cover_loss"
+   ]
+  },
+  {
+   "id": "s_net_tree_neg",
+   "kind": "stress",
+   "label": "Net tree change at least −1%",
+   "expr": "net_tree_frac <= -0.01",
+   "derivation": {
+    "indicators": [
+     "net_tree_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "tree_cover",
+      "observation_edge": "o043",
+      "obs_sign": "+",
+      "signal_on_means": null
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "forest.tree_cover_loss"
+   ]
+  },
+  {
+   "id": "s_fringe_loss",
+   "kind": "stress",
+   "label": "Forest edge deforested or degraded",
+   "var": "fringe_loss_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.18,
+     "severe": 0.3,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Set 3 Dec 2026 (was the pooled 75th/90th percentile, 0.38/0.47, which no labelled forest MWS reaches in the 1 Dec 2026 data)."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "note": "Pooled percentiles only. The fringe change layer's period is undocumented (CS-81), and the median MWS has 27% of its fringe deforested or degraded, so a fixed share (formerly 5%, severe 15%) fired almost everywhere.",
+   "derivation": {
+    "indicators": [
+     "fringe_loss_frac"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "fodder.commons_degradation",
+    "forest.fringe_degradation"
+   ]
+  },
+  {
+   "id": "s_fire_frequent",
+   "kind": "stress",
+   "label": "Frequent fires",
+   "var": "fire_per_100km2",
+   "direction": "high",
+   "thresholds": [],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 85,
+    "severe_pct": 95
+   },
+   "note": "Pooled percentiles only; FSI ranks fire-prone forest by relative fire frequency. pool_limit (3 Dec 2026): in the 1 Dec 2026 data most MWS have no fires, so the 85th percentile is 0; at least 1 fire per 100 km² a year (severe 3) is required. pool_limit (3 Dec 2026): in the 1 Dec 2026 data most MWS have no fires, so the 85th percentile is 0; at least 1 fire per 100 km² a year (severe 3) is required.",
+   "sources": [
+    "fsi_fire"
+   ],
+   "pool_limit": {
+    "value": 1,
+    "severe": 3
+   },
+   "derivation": {
+    "indicators": [
+     "fire_per_100km2"
+    ],
+    "concepts": [
+     {
+      "concept": "forest_fire",
+      "observation_edge": "o030",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "forest.fire"
+   ]
+  },
+  {
+   "id": "s_st_share",
+   "kind": "stress",
+   "label": "High Scheduled Tribe share",
+   "var": "st_share",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.8,
+     "sources": [
+      "fra2006",
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "st_share"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o054",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "multidimensional_vulnerability"
+   ]
+  },
+  {
+   "id": "s_sc_share",
+   "kind": "stress",
+   "label": "High Scheduled Caste share",
+   "var": "sc_share",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.25,
+     "severe": 0.4,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 85,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "sc_share"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o055",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "multidimensional_vulnerability"
+   ]
+  },
+  {
+   "id": "s_low_literacy",
+   "kind": "stress",
+   "label": "Low literacy",
+   "var": "literacy",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 40,
+     "severe": 30,
+     "sources": [
+      "census2011",
+      "expert_judgement"
+     ],
+     "note": "CoRE literacy includes children 0–6 in the denominator; 40% is about 47% on the Census basis."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 20,
+    "severe_pct": 5
+   },
+   "derivation": {
+    "indicators": [
+     "literacy"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o056",
+      "obs_sign": "-",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "multidimensional_vulnerability"
+   ]
+  },
+  {
+   "id": "s_low_nrega",
+   "kind": "stress",
+   "label": "Few NREGA works",
+   "var": "nrega_works_per_1000ha",
+   "direction": "low",
+   "thresholds": [],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "note": "Pooled percentiles only: no norm for works per area.",
+   "derivation": {
+    "indicators": [
+     "nrega_works_per_1000ha"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o057",
+      "obs_sign": "unclear",
+      "signal_on_means": "unclear"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "multidimensional_vulnerability"
+   ]
+  },
+  {
+   "id": "s_bank_far",
+   "kind": "stress",
+   "label": "Bank branch far away",
+   "var": "bank_distance_km",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 5,
+     "severe": 10,
+     "sources": [
+      "rbi_5km"
+     ],
+     "note": "Policy aim of a banking outlet within 5 km of every village."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "bank_distance_km"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o058",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "multidimensional_vulnerability"
+   ]
+  },
+  {
+   "id": "s_low_shg",
+   "kind": "stress",
+   "label": "Few households in self-help groups",
+   "var": "shg_coverage",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.3,
+     "severe": 0.15,
+     "sources": [
+      "nrlm_framework",
+      "expert_judgement"
+     ],
+     "note": "DAY-NRLM aims to bring at least one woman from every poor household into an SHG."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "derivation": {
+    "indicators": [
+     "shg_coverage"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o059",
+      "obs_sign": "-",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "multidimensional_vulnerability"
+   ]
+  },
+  {
+   "id": "s_kuccha",
+   "kind": "stress",
+   "label": "Many kuccha houses",
+   "var": "kuccha_share",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.3,
+     "severe": 0.5,
+     "sources": [
+      "expert_judgement"
+     ]
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "kuccha_share"
+    ],
+    "concepts": [
+     {
+      "concept": "socio_economic_deprivation",
+      "observation_edge": "o060",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "multidimensional_vulnerability"
+   ]
+  },
+  {
+   "id": "ctx_low_nrega_water",
+   "kind": "context",
+   "label": "Few NREGA water works",
+   "var": "nrega_water_per_1000ha",
+   "direction": "low",
+   "thresholds": [],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "note": "Pooled percentiles only: no norm for works per area. Marks low public investment in irrigation and soil-water conservation.",
+   "derivation": {
+    "indicators": [
+     "nrega_water_per_1000ha"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "irrigation.rabi_water_shortfall",
+    "livestock_water_scarcity"
+   ]
+  },
+  {
+   "id": "ctx_swc_works",
+   "kind": "context",
+   "label": "Active NREGA soil and water conservation",
+   "var": "nrega_swc_per_1000ha",
+   "direction": "high",
+   "thresholds": [],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 50,
+    "severe_pct": 75
+   },
+   "note": "Pooled percentiles only. An enabler: a panchayat that already runs conservation works can build and maintain ponds.",
+   "derivation": {
+    "indicators": [
+     "nrega_swc_per_1000ha"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "fishery_potential"
+   ]
+  },
+  {
+   "id": "ctx_plantation_works",
+   "kind": "context",
+   "label": "Active NREGA plantation works",
+   "var": "nrega_plantation_per_1000ha",
+   "direction": "high",
+   "thresholds": [],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 50,
+    "severe_pct": 75
+   },
+   "note": "Pooled percentiles only. An enabler for tree planting on farms and commons.",
+   "derivation": {
+    "indicators": [
+     "nrega_plantation_per_1000ha"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "agroforestry_opportunity"
+   ]
+  },
+  {
+   "id": "ctx_fpo_access",
+   "kind": "context",
+   "label": "Farmer producer organisation present",
+   "var": "fpo_access",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.3,
+     "severe": 0.6,
+     "sources": [
+      "mission_antyodaya",
+      "expert_judgement"
+     ],
+     "note": "An FPO is listed in villages covering 30% (60%) of the MWS. FPOs are listed in about one village in eight."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "sources": [
+    "mission_antyodaya"
+   ],
+   "derivation": {
+    "indicators": [
+     "fpo_access"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "agroforestry_opportunity"
+   ]
+  },
+  {
+   "id": "s_mining",
+   "kind": "stress",
+   "label": "Mining in the micro-watershed",
+   "var": "mining_projects",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 1,
+     "severe": 3,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "One mining site or project (three or more)."
+    }
+   ],
+   "use_absolute": true,
+   "sources": [
+    "moefcc_parivesh"
+   ],
+   "derivation": {
+    "indicators": [
+     "mining_projects"
+    ],
+    "concepts": [
+     {
+      "concept": "mining_extent",
+      "observation_edge": "o016",
+      "obs_sign": "+",
+      "signal_on_means": "concept high"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drinking_water.mining"
+   ]
+  },
+  {
+   "id": "ctx_low_kharif_rain",
+   "kind": "context",
+   "label": "Rainfall-limited: low rain or little of it in kharif",
+   "expr": "rain_norm < 600 or kharif_rain_share < 0.66",
+   "sources": [
+    "expert_judgement"
+   ],
+   "note": "Structure from the Signal_Verification sheet (drought sig_03): annual rain below 600 mm, or under two-thirds of it in kharif.",
+   "derivation": {
+    "indicators": [
+     "kharif_rain_share",
+     "rain_norm"
+    ],
+    "concepts": [
+     {
+      "concept": "rainfall",
+      "observation_edge": "o002",
+      "obs_sign": "+",
+      "signal_on_means": null
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "drought.kharif_drought",
+    "drought.unstable_sowing"
+   ]
+  },
+  {
+   "id": "ctx_runoff_loss",
+   "kind": "context",
+   "label": "Much of the rain runs off",
+   "expr": "runoff_ratio > 0.2",
+   "sources": [
+    "expert_judgement"
+   ],
+   "note": "Context version of runoff; the erosion stress signal s_runoff_high uses 0.25.",
+   "derivation": {
+    "indicators": [
+     "runoff_ratio"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "drought.kharif_drought",
+    "drought.unstable_sowing"
+   ]
+  },
+  {
+   "id": "ctx_dry_year",
+   "kind": "context",
+   "label": "At least one very dry year (< 400 mm)",
+   "expr": "precip_min < 400",
+   "sources": [
+    "expert_judgement"
+   ],
+   "derivation": {
+    "indicators": [
+     "precip_min"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "drought.kharif_drought",
+    "drought.unstable_sowing"
+   ]
+  },
+  {
+   "id": "ctx_under_sown",
+   "kind": "context",
+   "label": "Under-sown kharif cropping regime",
+   "expr": "ctx.cropping == 'under_sown'",
+   "derivation": {
+    "contexts": [
+     "ctx.cropping == 'under_sown'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "productivity.farmland_abandonment",
+    "productivity.declining_intensity"
+   ]
+  },
+  {
+   "id": "ctx_single_season",
+   "kind": "context",
+   "label": "Single-season cropping regime",
+   "expr": "ctx.cropping == 'single_season'",
+   "derivation": {
+    "contexts": [
+     "ctx.cropping == 'single_season'"
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "productivity.farmland_abandonment",
+    "productivity.declining_intensity"
+   ]
+  },
+  {
+   "id": "sys_irrigated_cropland",
+   "kind": "system",
+   "label": "Double or triple cropping on 40% or more of cropland",
+   "expr": "double_share >= 0.4",
+   "note": "A gate on the irrigated slice of cropland before it is split by water source (groundwater, canal, tank archetypes); not a new archetype. Lowered 3 Dec 2026 from 0.5. Lowered 3 Dec 2026 from 0.5.",
+   "derivation": {
+    "indicators": [
+     "double_share"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "irrigation.rabi_water_shortfall"
+   ]
+  },
+  {
+   "id": "s_rabi_water_drop",
+   "kind": "stress",
+   "label": "Surface water shrinks from kharif to rabi",
+   "var": "rabi_kharif_water",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.995,
+     "severe": 0.5,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Any loss (below 0.995, as in the Signal_Verification sheet); severe when half the kharif water area is gone by rabi."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "derivation": {
+    "indicators": [
+     "rabi_kharif_water"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "irrigation.rabi_water_shortfall"
+   ]
+  },
+  {
+   "id": "s_p_medium",
+   "kind": "stress",
+   "label": "Phosphorus low or medium over most cropland",
+   "var": "soil_p_below_high_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.8,
+     "severe": 0.95,
+     "sources": [
+      "soil_health_card",
+      "expert_judgement"
+     ],
+     "note": "80% (95%) of the cropped area below the Soil Health Card medium/high boundary."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soil_p_below_high_frac"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "soil.nutrient_deficiency"
+   ]
+  },
+  {
+   "id": "s_k_medium",
+   "kind": "stress",
+   "label": "Potassium low or medium over most cropland",
+   "var": "soil_k_below_high_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.8,
+     "severe": 0.95,
+     "sources": [
+      "soil_health_card",
+      "expert_judgement"
+     ],
+     "note": "80% (95%) of the cropped area below the Soil Health Card medium/high boundary."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soil_k_below_high_frac"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "soil.nutrient_deficiency"
+   ]
+  },
+  {
+   "id": "s_n_very_low",
+   "kind": "stress",
+   "label": "Very low nitrogen over most cropland",
+   "var": "soil_n_very_low_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.8,
+     "severe": 0.95,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "80% (95%) of the cropped area."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "soil_n_very_low_frac"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "soil.nutrient_deficiency"
+   ]
+  },
+  {
+   "id": "s_gain_below_loss",
+   "kind": "stress",
+   "label": "Tree-cover gain well below loss",
+   "var": "tree_gain_loss_ratio",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.5,
+     "severe": 0.2,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Lowered 3 Dec 2026 from 0.7/0.3: tree-cover gain below half the loss."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 25,
+    "severe_pct": 10
+   },
+   "derivation": {
+    "indicators": [
+     "tree_gain_loss_ratio"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "forest.tree_cover_loss"
+   ]
+  },
+  {
+   "id": "s_drought_worst",
+   "kind": "stress",
+   "label": "A severe drought season",
+   "var": "dr_modsev_max",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 9,
+     "severe": 13,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Raised 3 Dec 2026 from 6/10 weeks."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "dr_modsev_max"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "id": "s_ci_fell",
+   "kind": "stress",
+   "label": "Cropping intensity lower than at the start",
+   "var": "ci_endpoint_change",
+   "direction": "low",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": -0.001,
+     "severe": -0.2,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Any fall between the first two and last two years (severe: a fall of 0.2); the sheet's decreasing_productivity sig_02."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "ci_endpoint_change"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "productivity.declining_intensity"
+   ]
+  },
+  {
+   "id": "s_farm_degradation",
+   "kind": "stress",
+   "label": "Farmland degrading in a forested MWS",
+   "var": "degr_frac",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.04,
+     "severe": 0.08,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "Farmland turned to barren, scrub or built-up land over 4% (8%) of the MWS; the sheet's forest sig_01."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 75,
+    "severe_pct": 90
+   },
+   "derivation": {
+    "indicators": [
+     "degr_frac"
+    ],
+    "concepts": [
+     {
+      "concept": "soil_health",
+      "observation_edge": "o047",
+      "obs_sign": "-",
+      "signal_on_means": "concept low"
+     }
+    ]
+   },
+   "link_status": "linked",
+   "used_by": [
+    "forest.fringe_degradation"
+   ]
+  },
+  {
+   "id": "s_shrub_tree_loss_ha",
+   "kind": "stress",
+   "label": "Trees lost in shrub-tree commons (area)",
+   "var": "grass_tree_loss_ha",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 2,
+     "severe": 10,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "More than 2 ha (severe 10 ha) of trees lost in shrub-tree commons over 2017–24; the Signal_Verification sheet's fodder sig_01. An absolute area, so larger MWS reach it more easily."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "grass_tree_loss_ha"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "fodder.commons_degradation"
+   ]
+  },
+  {
+   "id": "s_forest_to_farm_rel",
+   "kind": "stress",
+   "label": "Forest converted to farm, relative to the forest",
+   "var": "forest_to_farm_rel",
+   "direction": "high",
+   "thresholds": [
+    {
+     "when": "True",
+     "value": 0.06,
+     "severe": 0.12,
+     "sources": [
+      "expert_judgement"
+     ],
+     "note": "6% (12%) of the forest area converted to farmland; the Signal_Verification sheet's forest sig_03."
+    }
+   ],
+   "use_absolute": true,
+   "percentile_fallback": {
+    "pct": 80,
+    "severe_pct": 95
+   },
+   "derivation": {
+    "indicators": [
+     "forest_to_farm_rel"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "forest.tree_cover_loss"
+   ]
+  },
+  {
+   "id": "ctx_large_forest",
+   "kind": "context",
+   "label": "Forest area of 600 ha or more",
+   "expr": "forest_area_ha >= 600",
+   "sources": [
+    "expert_judgement"
+   ],
+   "note": "From the Signal_Verification sheet's forest sig_03 (mean forest area > 600 ha). An absolute area: forest-to-farm conversion relative to the forest counts only in MWS with at least 600 ha of forest (27% of the sample).",
+   "derivation": {
+    "indicators": [
+     "forest_area_ha"
+    ]
+   },
+   "link_status": "indicator not observed by any concept",
+   "used_by": [
+    "forest.tree_cover_loss"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4095 @@
+{
+  "_meta": {
+    "schema": "core-kg 0.1",
+    "source": "SEFT",
+    "seft_version": "0.3",
+    "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+    "generated": "2026-12-04",
+    "format": "entity-data/README.md"
+  },
+  "records": [
+    {
+      "id": "lbl_seft_0001",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "25_19554",
+        "state": "Maharashtra",
+        "district": "Palghar",
+        "tehsil": "Jawhar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0002",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_102533",
+        "state": "Maharashtra",
+        "district": "Yavatmal",
+        "tehsil": "Ghatanji"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0003",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_110551",
+        "state": "Maharashtra",
+        "district": "Hingoli",
+        "tehsil": "Kalamnuri"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0004",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_70995",
+        "state": "Maharashtra",
+        "district": "Bid",
+        "tehsil": "Ashti"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0005",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_109626",
+        "state": "Maharashtra",
+        "district": "Ahamadnagar",
+        "tehsil": "Parner"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0006",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_130250",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0007",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_15086",
+        "state": "Tamil Nadu",
+        "district": "Tuticorin",
+        "tehsil": "Vilattikulam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0008",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_151409",
+        "state": "Uttar Pradesh",
+        "district": "Chitrakoot",
+        "tehsil": "Mau"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0009",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_14342",
+        "state": "Tamil Nadu",
+        "district": "Virudhunagar",
+        "tehsil": "Aruppukkottai"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0010",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "7_5618",
+        "state": "Jharkhand",
+        "district": "Ranchi",
+        "tehsil": "Bero"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0011",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_17585",
+        "state": "Rajasthan",
+        "district": "Udaipur",
+        "tehsil": "Girwa"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0012",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "1_34623",
+        "state": "Karnataka",
+        "district": "Mandya",
+        "tehsil": "Maddur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0013",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_35924",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0014",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_135895",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0015",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_44884",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0016",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_33653",
+        "state": "Madhya Pradesh",
+        "district": "Jabalpur",
+        "tehsil": "Sihora"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0017",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "22_26173",
+        "state": "Andhra Pradesh",
+        "district": "Vizianagaram",
+        "tehsil": "Kurupam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0018",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_6019",
+        "state": "Gujarat",
+        "district": "Mahisagar",
+        "tehsil": "Kadana"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0019",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_108167",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0020",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_168639",
+        "state": "Madhya Pradesh",
+        "district": "Chhatarpur",
+        "tehsil": "Bijawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0021",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_107354",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0022",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_374565",
+        "state": "West Bengal",
+        "district": "Bankura",
+        "tehsil": "Bankura"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0023",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_32886",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "groundwater.over_extraction",
+          "groundwater.irrigation_expansion",
+          "groundwater.water_balance_deficit"
+        ],
+        "pathway": "agriculture.groundwater"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.groundwater)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0024",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_102533",
+        "state": "Maharashtra",
+        "district": "Yavatmal",
+        "tehsil": "Ghatanji"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0025",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_110551",
+        "state": "Maharashtra",
+        "district": "Hingoli",
+        "tehsil": "Kalamnuri"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0026",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_70995",
+        "state": "Maharashtra",
+        "district": "Bid",
+        "tehsil": "Ashti"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0027",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_109626",
+        "state": "Maharashtra",
+        "district": "Ahamadnagar",
+        "tehsil": "Parner"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0028",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_130250",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0029",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_15086",
+        "state": "Tamil Nadu",
+        "district": "Tuticorin",
+        "tehsil": "Vilattikulam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0030",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "25_19554",
+        "state": "Maharashtra",
+        "district": "Palghar",
+        "tehsil": "Jawhar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0031",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_151409",
+        "state": "Uttar Pradesh",
+        "district": "Chitrakoot",
+        "tehsil": "Mau"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0032",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_14342",
+        "state": "Tamil Nadu",
+        "district": "Virudhunagar",
+        "tehsil": "Aruppukkottai"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0033",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "7_5618",
+        "state": "Jharkhand",
+        "district": "Ranchi",
+        "tehsil": "Bero"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0034",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_17585",
+        "state": "Rajasthan",
+        "district": "Udaipur",
+        "tehsil": "Girwa"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0035",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "1_34623",
+        "state": "Karnataka",
+        "district": "Mandya",
+        "tehsil": "Maddur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0036",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_35924",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0037",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_135895",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0038",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_44884",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0039",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_33653",
+        "state": "Madhya Pradesh",
+        "district": "Jabalpur",
+        "tehsil": "Sihora"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0040",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "22_26173",
+        "state": "Andhra Pradesh",
+        "district": "Vizianagaram",
+        "tehsil": "Kurupam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0041",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_6019",
+        "state": "Gujarat",
+        "district": "Mahisagar",
+        "tehsil": "Kadana"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0042",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_108167",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0043",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_168639",
+        "state": "Madhya Pradesh",
+        "district": "Chhatarpur",
+        "tehsil": "Bijawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0044",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_107354",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0045",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_374565",
+        "state": "West Bengal",
+        "district": "Bankura",
+        "tehsil": "Bankura"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0046",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_32886",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "drought.kharif_drought",
+          "drought.unstable_sowing"
+        ],
+        "pathway": "agriculture.drought"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.drought)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0047",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "1_34623",
+        "state": "Karnataka",
+        "district": "Mandya",
+        "tehsil": "Maddur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0048",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_151409",
+        "state": "Uttar Pradesh",
+        "district": "Chitrakoot",
+        "tehsil": "Mau"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0049",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_35924",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0050",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_135895",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0051",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_44884",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0052",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_33653",
+        "state": "Madhya Pradesh",
+        "district": "Jabalpur",
+        "tehsil": "Sihora"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0053",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "25_19554",
+        "state": "Maharashtra",
+        "district": "Palghar",
+        "tehsil": "Jawhar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0054",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_102533",
+        "state": "Maharashtra",
+        "district": "Yavatmal",
+        "tehsil": "Ghatanji"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0055",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_110551",
+        "state": "Maharashtra",
+        "district": "Hingoli",
+        "tehsil": "Kalamnuri"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0056",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_70995",
+        "state": "Maharashtra",
+        "district": "Bid",
+        "tehsil": "Ashti"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0057",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_109626",
+        "state": "Maharashtra",
+        "district": "Ahamadnagar",
+        "tehsil": "Parner"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0058",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_130250",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0059",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_15086",
+        "state": "Tamil Nadu",
+        "district": "Tuticorin",
+        "tehsil": "Vilattikulam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0060",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_14342",
+        "state": "Tamil Nadu",
+        "district": "Virudhunagar",
+        "tehsil": "Aruppukkottai"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0061",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "7_5618",
+        "state": "Jharkhand",
+        "district": "Ranchi",
+        "tehsil": "Bero"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0062",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_17585",
+        "state": "Rajasthan",
+        "district": "Udaipur",
+        "tehsil": "Girwa"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0063",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "22_26173",
+        "state": "Andhra Pradesh",
+        "district": "Vizianagaram",
+        "tehsil": "Kurupam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0064",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_6019",
+        "state": "Gujarat",
+        "district": "Mahisagar",
+        "tehsil": "Kadana"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0065",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_108167",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0066",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_168639",
+        "state": "Madhya Pradesh",
+        "district": "Chhatarpur",
+        "tehsil": "Bijawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0067",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_107354",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0068",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_374565",
+        "state": "West Bengal",
+        "district": "Bankura",
+        "tehsil": "Bankura"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0069",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_32886",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "irrigation.rabi_water_shortfall",
+          "irrigation.waterlogging"
+        ],
+        "pathway": "agriculture.irrigation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.irrigation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0070",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "22_26173",
+        "state": "Andhra Pradesh",
+        "district": "Vizianagaram",
+        "tehsil": "Kurupam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0071",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_6019",
+        "state": "Gujarat",
+        "district": "Mahisagar",
+        "tehsil": "Kadana"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0072",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_108167",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0073",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_168639",
+        "state": "Madhya Pradesh",
+        "district": "Chhatarpur",
+        "tehsil": "Bijawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0074",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_107354",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0075",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_374565",
+        "state": "West Bengal",
+        "district": "Bankura",
+        "tehsil": "Bankura"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0076",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_32886",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0077",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "25_19554",
+        "state": "Maharashtra",
+        "district": "Palghar",
+        "tehsil": "Jawhar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0078",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_102533",
+        "state": "Maharashtra",
+        "district": "Yavatmal",
+        "tehsil": "Ghatanji"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0079",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_110551",
+        "state": "Maharashtra",
+        "district": "Hingoli",
+        "tehsil": "Kalamnuri"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0080",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_70995",
+        "state": "Maharashtra",
+        "district": "Bid",
+        "tehsil": "Ashti"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0081",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_109626",
+        "state": "Maharashtra",
+        "district": "Ahamadnagar",
+        "tehsil": "Parner"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0082",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_130250",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0083",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_15086",
+        "state": "Tamil Nadu",
+        "district": "Tuticorin",
+        "tehsil": "Vilattikulam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0084",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_151409",
+        "state": "Uttar Pradesh",
+        "district": "Chitrakoot",
+        "tehsil": "Mau"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0085",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_14342",
+        "state": "Tamil Nadu",
+        "district": "Virudhunagar",
+        "tehsil": "Aruppukkottai"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0086",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "7_5618",
+        "state": "Jharkhand",
+        "district": "Ranchi",
+        "tehsil": "Bero"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0087",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_17585",
+        "state": "Rajasthan",
+        "district": "Udaipur",
+        "tehsil": "Girwa"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0088",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "1_34623",
+        "state": "Karnataka",
+        "district": "Mandya",
+        "tehsil": "Maddur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0089",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_35924",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0090",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_135895",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0091",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_44884",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0092",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_33653",
+        "state": "Madhya Pradesh",
+        "district": "Jabalpur",
+        "tehsil": "Sihora"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "productivity.farmland_abandonment",
+          "productivity.declining_intensity"
+        ],
+        "pathway": "agriculture.low_yield"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.low_yield)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0093",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "22_26173",
+        "state": "Andhra Pradesh",
+        "district": "Vizianagaram",
+        "tehsil": "Kurupam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0094",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_135895",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0095",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_108167",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0096",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_6019",
+        "state": "Gujarat",
+        "district": "Mahisagar",
+        "tehsil": "Kadana"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0097",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "7_5618",
+        "state": "Jharkhand",
+        "district": "Ranchi",
+        "tehsil": "Bero"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0098",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "25_19554",
+        "state": "Maharashtra",
+        "district": "Palghar",
+        "tehsil": "Jawhar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0099",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_102533",
+        "state": "Maharashtra",
+        "district": "Yavatmal",
+        "tehsil": "Ghatanji"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0100",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_110551",
+        "state": "Maharashtra",
+        "district": "Hingoli",
+        "tehsil": "Kalamnuri"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0101",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_70995",
+        "state": "Maharashtra",
+        "district": "Bid",
+        "tehsil": "Ashti"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0102",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_109626",
+        "state": "Maharashtra",
+        "district": "Ahamadnagar",
+        "tehsil": "Parner"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0103",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_130250",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0104",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_15086",
+        "state": "Tamil Nadu",
+        "district": "Tuticorin",
+        "tehsil": "Vilattikulam"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0105",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_151409",
+        "state": "Uttar Pradesh",
+        "district": "Chitrakoot",
+        "tehsil": "Mau"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0106",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_14342",
+        "state": "Tamil Nadu",
+        "district": "Virudhunagar",
+        "tehsil": "Aruppukkottai"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0107",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_17585",
+        "state": "Rajasthan",
+        "district": "Udaipur",
+        "tehsil": "Girwa"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0108",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "1_34623",
+        "state": "Karnataka",
+        "district": "Mandya",
+        "tehsil": "Maddur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0109",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_35924",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0110",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_44884",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0111",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_33653",
+        "state": "Madhya Pradesh",
+        "district": "Jabalpur",
+        "tehsil": "Sihora"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0112",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_168639",
+        "state": "Madhya Pradesh",
+        "district": "Chhatarpur",
+        "tehsil": "Bijawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0113",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_107354",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0114",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_374565",
+        "state": "West Bengal",
+        "district": "Bankura",
+        "tehsil": "Bankura"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0115",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_32886",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "soil.nutrient_deficiency",
+          "soil.erosion"
+        ],
+        "pathway": "agriculture.soil_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (agriculture.soil_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0116",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "23_15108",
+        "state": "Gujarat",
+        "district": "Mahisagar",
+        "tehsil": "Kadana"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0117",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_32041",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Niwas"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0118",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "4_71265",
+        "state": "Odisha",
+        "district": "Koraput",
+        "tehsil": "Nandapur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0119",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "5_60634",
+        "state": "Odisha",
+        "district": "Baragarh",
+        "tehsil": "Pikmal"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0120",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "9_68",
+        "state": "Rajasthan",
+        "district": "Udaipur",
+        "tehsil": "Gogunda"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0121",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "7_1281",
+        "state": "Jharkhand",
+        "district": "Gumla",
+        "tehsil": "Chainpur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0122",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "7_25388",
+        "state": "Odisha",
+        "district": "Keonjhar (Kendujhar)",
+        "tehsil": "Keonjhar (Kendujhar)"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0123",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_44884",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0124",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "5_46804",
+        "state": "Chhattisgarh",
+        "district": "Baloda Bazar",
+        "tehsil": "Kasdol"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0125",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "2_31875",
+        "state": "Karnataka",
+        "district": "Kolar",
+        "tehsil": "Mulbagal"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0126",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_30595",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0127",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "15_31603",
+        "state": "Madhya Pradesh",
+        "district": "Mandla",
+        "tehsil": "Bichhiya"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "forest.tree_cover_loss",
+          "forest.fringe_degradation",
+          "forest.fire"
+        ],
+        "pathway": "ntfp.forest_degradation"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (ntfp.forest_degradation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0128",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_130250",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "waterbody_shrinkage"
+        ],
+        "pathway": "waterbodies.siltation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (waterbodies.siltation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0129",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_83677",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Karauli"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "waterbody_shrinkage"
+        ],
+        "pathway": "waterbodies.siltation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (waterbodies.siltation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0130",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_108167",
+        "state": "Rajasthan",
+        "district": "Karauli",
+        "tehsil": "Sapotra"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "waterbody_shrinkage"
+        ],
+        "pathway": "waterbodies.siltation"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (waterbodies.siltation)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0131",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "1_34623",
+        "state": "Karnataka",
+        "district": "Mandya",
+        "tehsil": "Maddur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "livestock_water_scarcity"
+        ],
+        "pathway": "livelihood.livestock_water"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (livelihood.livestock_water)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0132",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_374565",
+        "state": "West Bengal",
+        "district": "Bankura",
+        "tehsil": "Bankura"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "livestock_water_scarcity"
+        ],
+        "pathway": "livelihood.livestock_water"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (livelihood.livestock_water)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0133",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_61845",
+        "state": "Rajasthan",
+        "district": "Bhilwara",
+        "tehsil": "Karera"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "livestock_water_scarcity"
+        ],
+        "pathway": "livelihood.livestock_water"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (livelihood.livestock_water)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0134",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_104029",
+        "state": "Rajasthan",
+        "district": "Chittaurgarh",
+        "tehsil": "Begun"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "livestock_water_scarcity"
+        ],
+        "pathway": "livelihood.livestock_water"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (livelihood.livestock_water)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0135",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_24160",
+        "state": "Karnataka",
+        "district": "Raichur",
+        "tehsil": "Mudgal"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "livestock_water_scarcity"
+        ],
+        "pathway": "livelihood.livestock_water"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (livelihood.livestock_water)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0136",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_31793",
+        "state": "Rajasthan",
+        "district": "Jhalawar",
+        "tehsil": "Asnawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "livestock_water_scarcity"
+        ],
+        "pathway": "livelihood.livestock_water"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (livelihood.livestock_water)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0137",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_374565",
+        "state": "West Bengal",
+        "district": "Bankura",
+        "tehsil": "Bankura"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "fodder.grazing_pressure",
+          "fodder.commons_degradation"
+        ],
+        "pathway": "livelihood.livestock_decline"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (livelihood.livestock_decline)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0138",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_61845",
+        "state": "Rajasthan",
+        "district": "Bhilwara",
+        "tehsil": "Karera"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "fodder.grazing_pressure",
+          "fodder.commons_degradation"
+        ],
+        "pathway": "livelihood.livestock_decline"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (livelihood.livestock_decline)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0139",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_104029",
+        "state": "Rajasthan",
+        "district": "Chittaurgarh",
+        "tehsil": "Begun"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "fodder.grazing_pressure",
+          "fodder.commons_degradation"
+        ],
+        "pathway": "livelihood.livestock_decline"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (livelihood.livestock_decline)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0140",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "18_24160",
+        "state": "Karnataka",
+        "district": "Raichur",
+        "tehsil": "Mudgal"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "fodder.grazing_pressure",
+          "fodder.commons_degradation"
+        ],
+        "pathway": "livelihood.livestock_decline"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (livelihood.livestock_decline)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0141",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_31793",
+        "state": "Rajasthan",
+        "district": "Jhalawar",
+        "tehsil": "Asnawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "fodder.grazing_pressure",
+          "fodder.commons_degradation"
+        ],
+        "pathway": "livelihood.livestock_decline"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (livelihood.livestock_decline)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0142",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "1_34623",
+        "state": "Karnataka",
+        "district": "Mandya",
+        "tehsil": "Maddur"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "fodder.grazing_pressure",
+          "fodder.commons_degradation"
+        ],
+        "pathway": "livelihood.livestock_decline"
+      },
+      "value": "does_not_hold",
+      "scope": "any of the pathway's conditions (livelihood.livestock_decline)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0143",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "5_60634",
+        "state": "Odisha",
+        "district": "Baragarh",
+        "tehsil": "Pikmal"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "multidimensional_vulnerability"
+        ],
+        "pathway": "socio-economic.caste"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (socio-economic.caste)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0144",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_135895",
+        "state": "Madhya Pradesh",
+        "district": "Tikamgarh",
+        "tehsil": "Jatara"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "multidimensional_vulnerability"
+        ],
+        "pathway": "socio-economic.caste"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (socio-economic.caste)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    },
+    {
+      "id": "lbl_seft_0145",
+      "record_type": "label",
+      "entity": {
+        "type": "mws",
+        "id": "12_168639",
+        "state": "Madhya Pradesh",
+        "district": "Chhatarpur",
+        "tehsil": "Bijawar"
+      },
+      "period": null,
+      "kg_refs": {
+        "conditions": [
+          "multidimensional_vulnerability"
+        ],
+        "pathway": "socio-economic.caste"
+      },
+      "value": "holds",
+      "scope": "any of the pathway's conditions (socio-economic.caste)",
+      "source": {
+        "type": "signal_verification_sheet",
+        "file": "config/groundtruth/final_ground_truth.json"
+      },
+      "reliability": null,
+      "review_state": "carried_over",
+      "note": "Period not recorded in the source file."
+    }
+  ]
+}

@@ -1,0 +1,3516 @@
+{
+  "_meta": {
+    "schema": "core-kg 0.1",
+    "source": "SEFT",
+    "seft_version": "0.3",
+    "seft_commit": "a77407d93914737263574065a12bba73dd2ee009",
+    "generated": "2026-12-04"
+  },
+  "edges": [
+    {
+      "id": "e001",
+      "from": "dry_spell",
+      "to": "soil_moisture",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "incidence_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Dry spells and late onset deplete root-zone moisture during crop establishment and flowering.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "drought_manual",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_rain_var",
+        "to": "S_soilm",
+        "sign": "-"
+      },
+      "note": "A dry spell is an event and soil moisture is a stock, which in the schema changes only through flows: infiltration in, evapotranspiration and drainage out. The edge is right in substance (dry spells deplete root-zone moisture because infiltration stops while ET continues), but the flow is not named. To expand: dry_spell -> infiltration (-), infiltration -> soil_moisture (+, accumulation). Rules can use the edge as it is in the meantime."
+    },
+    {
+      "id": "e002",
+      "from": "rainfall",
+      "to": "groundwater_recharge",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Monsoon rainfall is the main source of recharge.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_gec2015",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "shortcut_expanded"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_rain_amount",
+        "to": "S_gw",
+        "sign": "+"
+      },
+      "note": "Rainfall acts on recharge; storage via accumulation edge."
+    },
+    {
+      "id": "e003",
+      "from": "rainfall_variability",
+      "to": "groundwater_recharge",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Below-normal years give little recharge; in hard rock, storage cannot carry over between years.",
+      "applies_in": "ctx.aquifer == 'hard_rock'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_gec2015",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "shortcut_expanded"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_rain_var",
+        "to": "S_gw",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e004",
+      "from": "rainfall_variability",
+      "to": "surface_water_storage",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Weak or patchy monsoons leave tanks partly filled.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "palanisami_tanks",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_rain_var",
+        "to": "S_swb",
+        "sign": "-"
+      },
+      "note": "Weak or patchy monsoons leave tanks partly filled. The flow in between is runoff into the waterbody. To expand: rainfall_variability -> runoff (-), runoff -> surface_water_storage (+, accumulation). runoff_ratio is already a CoRE indicator, so this expansion is cheap and would let rules use runoff directly."
+    },
+    {
+      "id": "e005",
+      "from": "market_policy_pull",
+      "to": "groundwater_extraction",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Remunerative water-intensive crops and flat-rate power encourage pumping.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "shah2009",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        },
+        {
+          "source": "cgwb_naquim_warud",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_market",
+        "to": "P_wells",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e006",
+      "from": "cropping_intensity",
+      "to": "groundwater_extraction",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Where no canal exists, a second crop is irrigated from wells and borewells.",
+      "applies_in": "ctx.canal == 'no_canal'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "jain2021",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_dbl",
+        "to": "P_wells",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e007",
+      "from": "groundwater_extraction",
+      "to": "groundwater_storage",
+      "kind": "accumulation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Draft in excess of recharge lowers storage.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_gec2015",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        },
+        {
+          "source": "shah2009",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_wells",
+        "to": "S_gw",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e008",
+      "from": "groundwater_extraction",
+      "to": "evapotranspiration",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Irrigation raises evapotranspiration above what rainfall alone supports.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_wells",
+        "to": "S_et",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e009",
+      "from": "evapotranspiration",
+      "to": "groundwater_storage",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Sustained ET above rainfall without canal import must come from stored water.",
+      "applies_in": "ctx.canal == 'no_canal'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_et",
+        "to": "S_gw",
+        "sign": "-"
+      },
+      "note": "SEFT's reasoning: where evapotranspiration exceeds rainfall and no canal imports water, the excess must come from stored water. ET draws on groundwater only through pumping or capillary rise from a shallow water table, so the flow hidden here is extraction (or capillary loss). Two ways to clean it up: route it as evapotranspiration <-> groundwater_extraction (irrigation demand) -> storage, or treat it as the water-balance identity CoRE already computes (change in storage = P - Q - ET), which makes it a definitional edge rather than a mechanism."
+    },
+    {
+      "id": "e010",
+      "from": "groundwater_storage",
+      "to": "well_failure",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_reduced_incidence",
+      "claim_type": "unspecified",
+      "mechanism": "Falling water levels dry out dug wells and push drilling deeper.",
+      "applies_in": "ctx.aquifer == 'hard_rock'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "shah2009",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "O_wells",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e011",
+      "from": "groundwater_storage",
+      "to": "rabi_cropped_area",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Rabi and summer cropping depend on groundwater; depletion cuts winter cropped area.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "jain2021",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "O_rabi",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e012",
+      "from": "groundwater_storage",
+      "to": "drinking_water_insecurity",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Rural drinking water is mostly groundwater.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_dgwr2023",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "O_drinking",
+        "sign": "+"
+      },
+      "note": "SEFT sign + read O_drinking as drinking water available; O_drinking is labelled scarcity. More storage, less insecurity."
+    },
+    {
+      "id": "e013",
+      "from": "groundwater_storage",
+      "to": "surface_water_storage",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Falling groundwater reduces baseflow and raises seepage losses from tanks and streams.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "S_swb",
+        "sign": "+"
+      },
+      "note": "Falling groundwater cuts baseflow into streams and tanks and raises seepage losses from them; the flows are baseflow (in) and seepage (out). The same relation exists at waterbody level as the cross-entity edge w004 (MWS groundwater storage -> waterbody water storage). Keep this MWS-level edge as the aggregate view, and expand it through baseflow and seepage only if a rule needs them."
+    },
+    {
+      "id": "e014",
+      "from": "canal_inflow",
+      "to": "canal_irrigation",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Canal water applied in the command.",
+      "applies_in": "ctx.canal == 'canal_present'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_pune",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_canal",
+        "to": "P_canal",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e015",
+      "from": "canal_seepage",
+      "to": "groundwater_recharge",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Seepage from canals and fields recharges groundwater.",
+      "applies_in": "ctx.canal == 'canal_present'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_gec2015",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "shortcut_expanded"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_canal",
+        "to": "S_gw",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e016",
+      "from": "canal_seepage",
+      "to": "shallow_water_table",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Over-irrigation and seepage on flat, poorly drained land raise the water table.",
+      "applies_in": "ctx.terrain == 'plain'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "mowr_waterlogging",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_canal",
+        "to": "S_wt_rise",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e017",
+      "from": "canal_irrigation",
+      "to": "evapotranspiration",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Imported water lets ET exceed local rainfall.",
+      "applies_in": "ctx.canal == 'canal_present'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_canal",
+        "to": "S_et",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e018",
+      "from": "aquifer_type",
+      "to": "drinking_water.salinity",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "present_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Naturally saline alluvium (Purna valley) limits well irrigation and drinking use.",
+      "applies_in": "ctx.aquifer == 'saline'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_amravati",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_aquifer",
+        "to": "drinking_water.salinity",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e019",
+      "from": "terrain",
+      "to": "soil.erosion",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "present_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Erosion rises steeply with slope.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "wischmeier_slope",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_terrain",
+        "to": "soil.erosion",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e020",
+      "from": "tree_cover",
+      "to": "soil.erosion",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Vegetative cover protects soil from rain splash and runoff.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "wischmeier_slope",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_tree",
+        "to": "soil.erosion",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e021",
+      "from": "soil.erosion",
+      "to": "soil_health",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Topsoil loss lowers fertility and water-holding capacity.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "wischmeier_slope",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "soil.erosion",
+        "to": "S_soil",
+        "sign": "-"
+      },
+      "note": "Erosion appears in SEFT as a rule (a condition), but physically it is a flow: topsoil lost per year. The cleaner form is a flow topsoil_loss with an accumulation edge into soil_health (-), and the soil.erosion condition defined over that flow. Kept as a shortcut until a topsoil-loss variable is added."
+    },
+    {
+      "id": "e022",
+      "from": "soil_health",
+      "to": "crop_yield",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Degraded land yields less and is abandoned.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_soil",
+        "to": "O_yield",
+        "sign": "-"
+      },
+      "note": "SEFT read O_yield as crop failure; routed to crop_yield, so better soil gives more output."
+    },
+    {
+      "id": "e023",
+      "from": "population",
+      "to": "deforestation",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Land demand pushes cultivation into forest.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "isfr2023",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_pop",
+        "to": "P_forest_conv",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e024",
+      "from": "market_policy_pull",
+      "to": "deforestation",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Cash plantations (cashew, eucalyptus) replace forest and podu fallows.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "dte_srikakulam",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_market",
+        "to": "P_forest_conv",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e025",
+      "from": "deforestation",
+      "to": "tree_cover",
+      "kind": "accumulation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Direct loss of tree cover.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "isfr2023",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_forest_conv",
+        "to": "S_tree",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e026",
+      "from": "tree_cover",
+      "to": "forest_livelihood_loss",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Forest supports NTFP, fuel and fodder, especially for Scheduled Tribe households.",
+      "applies_in": null,
+      "context_effects": [
+        {
+          "context": "socio_economic_deprivation holds",
+          "variables": [
+            "socio_economic_deprivation"
+          ],
+          "effect": "amplifies",
+          "note": "SEFT had an edge from socio-economic deprivation to forest-livelihood loss, reasoning that Scheduled Tribe and other deprived households depend most on forests. Deprivation does not cause forests to be lost; it makes the same forest loss hurt livelihoods more. It is therefore recorded as a context effect on every edge into forest-livelihood loss.",
+          "from_seft_edge": {
+            "from": "M_social",
+            "to": "O_forest_liv",
+            "sign": "+",
+            "sources": [
+              "fra2006"
+            ]
+          }
+        }
+      ],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "fra2006",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_tree",
+        "to": "O_forest_liv",
+        "sign": "+"
+      },
+      "note": "SEFT sign + read O_forest_liv as forest livelihoods; the node is labelled loss. More tree cover, less loss."
+    },
+    {
+      "id": "e027",
+      "from": "tree_cover",
+      "to": "groundwater_recharge",
+      "kind": "mechanism",
+      "sign": "unclear",
+      "relation": "increase_leads_to_unclear",
+      "claim_type": "unspecified",
+      "mechanism": "Tree cover improves infiltration but plantations also transpire more; the net effect on recharge is contested.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "low",
+      "flags": [
+        "shortcut_expanded"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_tree",
+        "to": "S_gw",
+        "sign": "?"
+      }
+    },
+    {
+      "id": "e028",
+      "from": "livestock_population",
+      "to": "grazing_offtake",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "More animals per hectare of commons.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "fao_tlu",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_livestock",
+        "to": "P_grazing",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e029",
+      "from": "grazing_offtake",
+      "to": "commons_vegetation",
+      "kind": "accumulation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Grazing beyond carrying capacity removes cover and compacts soil.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_grazing",
+        "to": "S_commons",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e030",
+      "from": "commons_vegetation",
+      "to": "productivity.farmland_abandonment",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Degraded commons and abandoned fields turn to scrub and barren land.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_commons",
+        "to": "productivity.farmland_abandonment",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e031",
+      "from": "population",
+      "to": "urban_conversion",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Settlement growth converts farmland.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "census2011",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_pop",
+        "to": "P_urban",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e032",
+      "from": "urban_conversion",
+      "to": "surface_water_storage",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Encroachment and drainage changes shrink water bodies.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "palanisami_tanks",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_urban",
+        "to": "S_swb",
+        "sign": "-"
+      },
+      "note": "Built-up expansion encroaches waterbody beds and changes the drainage into them. Two flows hide here: loss of storage capacity (encroachment) and changed inflow. waterbody_encroachment already exists as a flow (split from tank neglect), so this edge could be re-routed as urban_conversion -> waterbody_encroachment (+)."
+    },
+    {
+      "id": "e033",
+      "from": "tank_siltation",
+      "to": "surface_water_storage",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Siltation and encroachment reduce tank storage.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "palanisami_tanks",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_tank_neglect",
+        "to": "S_swb",
+        "sign": "-"
+      },
+      "note": "Siltation and encroachment reduce storage capacity, not water directly: silt is a stock in the tank bed that displaces water. At waterbody level this is already an accumulation edge (w001, waterbody_siltation -> waterbody_water_storage). At MWS level either define storage capacity as a stock, or keep these as shortcuts, since rules work with observed storage. SEFT's single node was split, so there is one edge per new source."
+    },
+    {
+      "id": "e034",
+      "from": "waterbody_encroachment",
+      "to": "surface_water_storage",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Siltation and encroachment reduce tank storage.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "palanisami_tanks",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "shortcut"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_tank_neglect",
+        "to": "S_swb",
+        "sign": "-"
+      },
+      "note": "Siltation and encroachment reduce storage capacity, not water directly: silt is a stock in the tank bed that displaces water. At waterbody level this is already an accumulation edge (w001, waterbody_siltation -> waterbody_water_storage). At MWS level either define storage capacity as a stock, or keep these as shortcuts, since rules work with observed storage. SEFT's single node was split, so there is one edge per new source."
+    },
+    {
+      "id": "e035",
+      "from": "surface_water_storage",
+      "to": "rabi_cropped_area",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Tank water supports rabi crops in tank commands.",
+      "applies_in": "ctx.aquifer == 'hard_rock'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "crida_srikakulam",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        },
+        {
+          "source": "palanisami_tanks",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_swb",
+        "to": "O_rabi",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e036",
+      "from": "soil_moisture",
+      "to": "crop_yield",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Moisture stress at critical stages reduces kharif yields.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "drought_manual",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_soilm",
+        "to": "O_yield",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e037",
+      "from": "rainfall",
+      "to": "productivity.rice_fallow_opportunity",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "High rainfall leaves residual moisture after the kharif paddy harvest, which short-duration pulses and oilseeds can use.",
+      "applies_in": "ctx.rainfall != 'semi_arid'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "gumma2016",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_rain_amount",
+        "to": "productivity.rice_fallow_opportunity",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e038",
+      "from": "river_flood",
+      "to": "flood_exposure",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "incidence_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Over-bank floods damage kharif crops and settlements in the Ganga-Ghaghra doab.",
+      "applies_in": "ctx.aquifer == 'alluvium'",
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "nih_ballia",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_flood",
+        "to": "flood_exposure",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e039",
+      "from": "flood_exposure",
+      "to": "crop_failure",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_incidence",
+      "claim_type": "unspecified",
+      "mechanism": "Crop loss in flood years.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "nih_ballia",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "flood_exposure",
+        "to": "O_yield",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e040",
+      "from": "crop_failure",
+      "to": "distress_migration",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "incidence_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Repeated crop failure drives seasonal migration.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "O_yield",
+        "to": "O_migration",
+        "sign": "+"
+      },
+      "note": "Repeated crop failure."
+    },
+    {
+      "id": "e041",
+      "from": "socio_economic_deprivation",
+      "to": "distress_migration",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Households with fewer assets and less schooling have fewer coping options.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "M_social",
+        "to": "O_migration",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e042",
+      "from": "groundwater_storage",
+      "to": "groundwater.over_extraction",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "groundwater.over_extraction",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e043",
+      "from": "cropping_intensity",
+      "to": "groundwater.irrigation_expansion",
+      "kind": "definitional",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress (with S_gw).",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_dbl",
+        "to": "groundwater.irrigation_expansion",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e044",
+      "from": "groundwater_storage",
+      "to": "groundwater.irrigation_expansion",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress (with P_dbl).",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "groundwater.irrigation_expansion",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e045",
+      "from": "evapotranspiration",
+      "to": "groundwater.water_balance_deficit",
+      "kind": "definitional",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "low",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_et",
+        "to": "groundwater.water_balance_deficit",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e046",
+      "from": "soil_moisture",
+      "to": "drought.kharif_drought",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_soilm",
+        "to": "drought.kharif_drought",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e047",
+      "from": "soil_moisture",
+      "to": "drought.unstable_sowing",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_soilm",
+        "to": "drought.unstable_sowing",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e048",
+      "from": "surface_water_storage",
+      "to": "waterbody_shrinkage",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_swb",
+        "to": "waterbody_shrinkage",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e049",
+      "from": "tree_cover",
+      "to": "forest.tree_cover_loss",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_tree",
+        "to": "forest.tree_cover_loss",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e050",
+      "from": "soil_health",
+      "to": "productivity.farmland_abandonment",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_soil",
+        "to": "productivity.farmland_abandonment",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e051",
+      "from": "commons_area",
+      "to": "fodder.grazing_pressure",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_commons",
+        "to": "fodder.grazing_pressure",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e052",
+      "from": "urban_conversion",
+      "to": "urban_encroachment",
+      "kind": "definitional",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_urban",
+        "to": "urban_encroachment",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e053",
+      "from": "shallow_water_table",
+      "to": "irrigation.waterlogging",
+      "kind": "definitional",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Defines the stress.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "low",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_wt_rise",
+        "to": "irrigation.waterlogging",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e054",
+      "from": "groundwater.over_extraction",
+      "to": "well_failure",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_incidence",
+      "claim_type": "unspecified",
+      "mechanism": "",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "shah2009",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "groundwater.over_extraction",
+        "to": "O_wells",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e055",
+      "from": "groundwater.over_extraction",
+      "to": "rabi_cropped_area",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "jain2021",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "groundwater.over_extraction",
+        "to": "O_rabi",
+        "sign": "+"
+      },
+      "note": "SEFT O_rabi is read as rabi area by S_gw>O_rabi (+) but as reduced rabi area here (+). Fixed orientation: rabi_cropped_area; over-extraction reduces it."
+    },
+    {
+      "id": "e056",
+      "from": "drought.kharif_drought",
+      "to": "crop_failure",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_incidence",
+      "claim_type": "unspecified",
+      "mechanism": "",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "drought_manual",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "drought.kharif_drought",
+        "to": "O_yield",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e057",
+      "from": "forest.tree_cover_loss",
+      "to": "forest_livelihood_loss",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "",
+      "applies_in": null,
+      "context_effects": [
+        {
+          "context": "socio_economic_deprivation holds",
+          "variables": [
+            "socio_economic_deprivation"
+          ],
+          "effect": "amplifies",
+          "note": "SEFT had an edge from socio-economic deprivation to forest-livelihood loss, reasoning that Scheduled Tribe and other deprived households depend most on forests. Deprivation does not cause forests to be lost; it makes the same forest loss hurt livelihoods more. It is therefore recorded as a context effect on every edge into forest-livelihood loss.",
+          "from_seft_edge": {
+            "from": "M_social",
+            "to": "O_forest_liv",
+            "sign": "+",
+            "sources": [
+              "fra2006"
+            ]
+          }
+        }
+      ],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "fra2006",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "forest.tree_cover_loss",
+        "to": "O_forest_liv",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e058",
+      "from": "irrigation.waterlogging",
+      "to": "crop_failure",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_incidence",
+      "claim_type": "unspecified",
+      "mechanism": "",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "mowr_waterlogging",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "irrigation.waterlogging",
+        "to": "O_yield",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e059",
+      "from": "drinking_water.salinity",
+      "to": "drinking_water_insecurity",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "cgwb_amravati",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "drinking_water.salinity",
+        "to": "O_drinking",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e060",
+      "from": "urban_encroachment",
+      "to": "crop_yield",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Loss of farmland.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": "medium",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "urban_encroachment",
+        "to": "O_yield",
+        "sign": "+"
+      },
+      "note": "Loss of farmland lowers output (crop_yield)."
+    },
+    {
+      "id": "e061",
+      "from": "surface_water_storage",
+      "to": "irrigation.rabi_water_shortfall",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Less water stored past the monsoon leaves tank and canal commands short in rabi.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "palanisami_tanks",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_swb",
+        "to": "irrigation.rabi_water_shortfall",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e062",
+      "from": "irrigation.rabi_water_shortfall",
+      "to": "rabi_cropped_area",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "A rabi water shortfall reduces second-season area and yields.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "palanisami_tanks",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "irrigation.rabi_water_shortfall",
+        "to": "O_rabi",
+        "sign": "+"
+      },
+      "note": "Shortfall reduces rabi cropped area."
+    },
+    {
+      "id": "e063",
+      "from": "soil_nutrients",
+      "to": "soil.nutrient_deficiency",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Low available nutrients and organic carbon limit crop growth.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "shc_ratings",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_nutrients",
+        "to": "soil.nutrient_deficiency",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e064",
+      "from": "soil.nutrient_deficiency",
+      "to": "crop_yield",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Nutrient deficiency lowers yields unless made up with fertiliser and manure.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "soil_health_card",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "soil.nutrient_deficiency",
+        "to": "O_yield",
+        "sign": "+"
+      },
+      "note": "Deficiency lowers output (crop_yield)."
+    },
+    {
+      "id": "e065",
+      "from": "groundwater_storage",
+      "to": "productivity.declining_intensity",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Falling groundwater forces farmers to drop second crops.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "shah2009",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "productivity.declining_intensity",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e066",
+      "from": "soil_health",
+      "to": "productivity.declining_intensity",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Degraded soils are cropped less often.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "low",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_soil",
+        "to": "productivity.declining_intensity",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e067",
+      "from": "productivity.declining_intensity",
+      "to": "crop_yield",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "claim_type": "unspecified",
+      "mechanism": "Fewer crops a year lower farm output.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [
+        "resigned"
+      ],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "productivity.declining_intensity",
+        "to": "O_yield",
+        "sign": "+"
+      },
+      "note": "Fewer crops a year lower output (crop_yield)."
+    },
+    {
+      "id": "e068",
+      "from": "surface_water_storage",
+      "to": "livestock_water_scarcity",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Ponds drying in summer remove the main drinking source for animals.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_swb",
+        "to": "livestock_water_scarcity",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e069",
+      "from": "livestock_population",
+      "to": "livestock_water_scarcity",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "More animals need more water.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_livestock",
+        "to": "livestock_water_scarcity",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e070",
+      "from": "livestock_water_scarcity",
+      "to": "livestock_water_fodder_stress",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Water shortage forces long treks, distress sales or migration with herds.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "livestock_water_scarcity",
+        "to": "O_livestock",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e071",
+      "from": "grazing_offtake",
+      "to": "fodder.commons_degradation",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Overgrazing removes cover and prevents regeneration on the commons.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_grazing",
+        "to": "fodder.commons_degradation",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e072",
+      "from": "commons_vegetation",
+      "to": "fodder.commons_degradation",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Shrinking and less green commons supply less fodder.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_commons",
+        "to": "fodder.commons_degradation",
+        "sign": "-"
+      },
+      "note": "Shrinking and less green commons: both split nodes."
+    },
+    {
+      "id": "e073",
+      "from": "commons_area",
+      "to": "fodder.commons_degradation",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Shrinking and less green commons supply less fodder.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_commons",
+        "to": "fodder.commons_degradation",
+        "sign": "-"
+      },
+      "note": "Shrinking and less green commons: both split nodes."
+    },
+    {
+      "id": "e074",
+      "from": "fodder.commons_degradation",
+      "to": "livestock_water_fodder_stress",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Commons degradation reduces fodder for animals.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "fodder.commons_degradation",
+        "to": "O_livestock",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e075",
+      "from": "fodder.grazing_pressure",
+      "to": "livestock_water_fodder_stress",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Too many animals per hectare of commons cause fodder deficits.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "igfri_vision",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "fodder.grazing_pressure",
+        "to": "O_livestock",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e076",
+      "from": "surface_water_storage",
+      "to": "fishery_potential",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Water bodies that hold water for six months or more can carry a fish crop.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "pmmsy_guidelines",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_swb",
+        "to": "fishery_potential",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e077",
+      "from": "fishery_potential",
+      "to": "fish_production",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Fish culture adds income from existing water bodies.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "pmmsy_guidelines",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "fishery_potential",
+        "to": "O_fishery",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e078",
+      "from": "grazing_offtake",
+      "to": "forest.fringe_degradation",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Grazing and fuelwood collection act first along forest edges.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "isfr2023",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_grazing",
+        "to": "forest.fringe_degradation",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e079",
+      "from": "forest.fringe_degradation",
+      "to": "forest_livelihood_loss",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Degraded edges yield less NTFP, fuel and fodder.",
+      "applies_in": null,
+      "context_effects": [
+        {
+          "context": "socio_economic_deprivation holds",
+          "variables": [
+            "socio_economic_deprivation"
+          ],
+          "effect": "amplifies",
+          "note": "SEFT had an edge from socio-economic deprivation to forest-livelihood loss, reasoning that Scheduled Tribe and other deprived households depend most on forests. Deprivation does not cause forests to be lost; it makes the same forest loss hurt livelihoods more. It is therefore recorded as a context effect on every edge into forest-livelihood loss.",
+          "from_seft_edge": {
+            "from": "M_social",
+            "to": "O_forest_liv",
+            "sign": "+",
+            "sources": [
+              "fra2006"
+            ]
+          }
+        }
+      ],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "isfr2023",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "forest.fringe_degradation",
+        "to": "O_forest_liv",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e080",
+      "from": "forest_fire",
+      "to": "forest.fire",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "incidence_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Repeated fires kill regeneration and degrade the forest floor.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "fsi_fire",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "P_fire",
+        "to": "forest.fire",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e081",
+      "from": "forest.fire",
+      "to": "forest_livelihood_loss",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Fire reduces forest produce.",
+      "applies_in": null,
+      "context_effects": [
+        {
+          "context": "socio_economic_deprivation holds",
+          "variables": [
+            "socio_economic_deprivation"
+          ],
+          "effect": "amplifies",
+          "note": "SEFT had an edge from socio-economic deprivation to forest-livelihood loss, reasoning that Scheduled Tribe and other deprived households depend most on forests. Deprivation does not cause forests to be lost; it makes the same forest loss hurt livelihoods more. It is therefore recorded as a context effect on every edge into forest-livelihood loss.",
+          "from_seft_edge": {
+            "from": "M_social",
+            "to": "O_forest_liv",
+            "sign": "+",
+            "sources": [
+              "fra2006"
+            ]
+          }
+        }
+      ],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "fsi_fire",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "forest.fire",
+        "to": "O_forest_liv",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e082",
+      "from": "groundwater_storage",
+      "to": "drinking_water.scarcity",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Rural drinking water mostly comes from wells and hand pumps.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "jjm_guidelines",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_gw",
+        "to": "drinking_water.scarcity",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e083",
+      "from": "surface_water_storage",
+      "to": "drinking_water.scarcity",
+      "kind": "mechanism",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "unspecified",
+      "mechanism": "Without ponds or piped supply there is no fallback when wells fail.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "jjm_guidelines",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "S_swb",
+        "to": "drinking_water.scarcity",
+        "sign": "-"
+      }
+    },
+    {
+      "id": "e084",
+      "from": "drinking_water.scarcity",
+      "to": "drinking_water_insecurity",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Wells fail in summer and households depend on tankers or distant sources.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "jjm_guidelines",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "high",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "drinking_water.scarcity",
+        "to": "O_drinking",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e085",
+      "from": "socio_economic_deprivation",
+      "to": "multidimensional_vulnerability",
+      "kind": "definitional",
+      "sign": "+",
+      "relation": "holds_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Overlapping disadvantage is the stress itself.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "census2011",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        },
+        {
+          "source": "mission_antyodaya",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "M_social",
+        "to": "multidimensional_vulnerability",
+        "sign": "+"
+      },
+      "note": "Overlapping disadvantage is the stress itself."
+    },
+    {
+      "id": "e086",
+      "from": "multidimensional_vulnerability",
+      "to": "distress_migration",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "claim_type": "unspecified",
+      "mechanism": "Deprived households have less to fall back on when other stresses hit, and migrate.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "census2011",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "multidimensional_vulnerability",
+        "to": "O_migration",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e087",
+      "from": "mining_extent",
+      "to": "drinking_water.mining",
+      "kind": "mechanism",
+      "sign": "+",
+      "relation": "increase_leads_to_holds",
+      "claim_type": "unspecified",
+      "mechanism": "Mine runoff and drainage carry sediment, metals and acid into streams, ponds and shallow wells.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [
+        {
+          "source": "expert_judgement",
+          "method_family": "unverified",
+          "stance": "supports",
+          "review_state": "raw"
+        }
+      ],
+      "confidence_seft": "medium",
+      "flags": [],
+      "review_state": "raw",
+      "seft_edge": {
+        "from": "D_mining",
+        "to": "drinking_water.mining",
+        "sign": "+"
+      }
+    },
+    {
+      "id": "e088",
+      "from": "groundwater_recharge",
+      "to": "groundwater_storage",
+      "kind": "accumulation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "causal",
+      "mechanism": "Recharge fills groundwater storage.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": null,
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "seft_edge": null,
+      "note": "Added with groundwater_recharge."
+    },
+    {
+      "id": "e089",
+      "from": "groundwater_storage",
+      "to": "groundwater_depth",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "definitional",
+      "mechanism": "Depth to water is storage divided by specific yield; more storage, shallower water.",
+      "applies_in": null,
+      "context_effects": [
+        {
+          "context": "ctx.aquifer == 'hard_rock'",
+          "variables": [
+            "aquifer_type"
+          ],
+          "effect": "amplifies",
+          "note": "SEFT had an edge from aquifer type to groundwater state: the low specific yield of hard rock (1-3%) turns each millimetre of storage lost into a large fall in the water level. Aquifer type does not cause storage or depth to change; it changes how strongly depth responds to storage. It is therefore recorded as a context effect on the storage -> depth edge, which downstream uses can read as 'expect larger water-level falls per unit of storage lost in hard rock'.",
+          "from_seft_edge": {
+            "from": "D_aquifer",
+            "to": "S_gw",
+            "sign": "+",
+            "sources": [
+              "cgwb_gec2015"
+            ]
+          }
+        }
+      ],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": null,
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "seft_edge": null,
+      "note": "Added by the S_gw split."
+    },
+    {
+      "id": "e090",
+      "from": "groundwater_extraction",
+      "to": "stage_of_extraction",
+      "kind": "definitional",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "claim_type": "definitional",
+      "mechanism": "Stage of extraction = extraction / extractable recharge x 100.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": null,
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "seft_edge": null,
+      "note": "Added by the P_wells split."
+    },
+    {
+      "id": "e091",
+      "from": "groundwater_recharge",
+      "to": "stage_of_extraction",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "claim_type": "definitional",
+      "mechanism": "Stage of extraction = extraction / extractable recharge x 100.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": null,
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "seft_edge": null,
+      "note": "Added by the P_wells split."
+    },
+    {
+      "id": "e092",
+      "from": "groundwater_depth",
+      "to": "shallow_water_table",
+      "kind": "definitional",
+      "sign": "-",
+      "relation": "increase_leads_to_does_not_hold",
+      "claim_type": "definitional",
+      "mechanism": "The condition holds when depth to water is small or falling.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": null,
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "seft_edge": null,
+      "note": "Added by retyping S_wt_rise as a condition."
+    },
+    {
+      "id": "e093",
+      "from": "rainfall",
+      "to": "rainfall_variability",
+      "kind": "structural",
+      "sign": null,
+      "relation": "derived_from",
+      "claim_type": "definitional",
+      "mechanism": "variability(rainfall) is derived from rainfall.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": null,
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "seft_edge": null,
+      "note": "Added by the D_rain_var split."
+    },
+    {
+      "id": "e094",
+      "from": "drought",
+      "to": "drought.kharif_drought",
+      "kind": "definitional",
+      "sign": "+",
+      "relation": "incidence_leads_to_holds",
+      "claim_type": "definitional",
+      "mechanism": "The kharif-drought condition holds in years with moderate or severe drought weeks.",
+      "applies_in": null,
+      "context_effects": [],
+      "spatial": "same_entity",
+      "evidence": [],
+      "confidence_seft": null,
+      "flags": [
+        "added"
+      ],
+      "review_state": "raw",
+      "seft_edge": null,
+      "note": "Added by the D_rain_var split; links the drought event to the rule condition."
+    },
+    {
+      "id": "o001",
+      "from": "rainfall",
+      "to": "precip_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o002",
+      "from": "rainfall",
+      "to": "rain_norm",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o003",
+      "from": "rainfall_variability",
+      "to": "precip_cv",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o004",
+      "from": "dry_spell",
+      "to": "dry_spell_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "incidence_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o005",
+      "from": "drought",
+      "to": "dr_modsev_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "incidence_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o006",
+      "from": "aquifer_type",
+      "to": "aquifer_class",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "present_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o007",
+      "from": "terrain",
+      "to": "f_hill",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "present_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o008",
+      "from": "terrain",
+      "to": "f_slopy",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "present_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o009",
+      "from": "terrain",
+      "to": "f_plain",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "present_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o010",
+      "from": "canal_inflow",
+      "to": "n_canals",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "n_canals is a presence proxy, not a volume.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o011",
+      "from": "river_flood",
+      "to": "f_water_kharif_only",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "incidence_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o012",
+      "from": "river_flood",
+      "to": "f_water_any",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "incidence_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o013",
+      "from": "population",
+      "to": "pop_density",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o014",
+      "from": "livestock_population",
+      "to": "tlu_per_ha",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o015",
+      "from": "livestock_population",
+      "to": "small_rum_share",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o016",
+      "from": "mining_extent",
+      "to": "mining_projects",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o017",
+      "from": "groundwater_extraction",
+      "to": "irr_share",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "irr_share is a weak proxy; no MWS-level indicator of extraction exists. Candidate community input: borewell count, pump hours.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o018",
+      "from": "stage_of_extraction",
+      "to": "soge_stage",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "block_to_mws",
+      "reliability": null,
+      "note": "Block-level CGWB value assigned to every MWS in the block.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o019",
+      "from": "stage_of_extraction",
+      "to": "soge_class",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "block_to_mws",
+      "reliability": null,
+      "note": "Block-level CGWB value assigned to every MWS in the block.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o020",
+      "from": "cropping_intensity",
+      "to": "ci_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "SEFT's node was the expansion (trend); double_slope_pp and ci_slope observe trend(cropping_intensity).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o021",
+      "from": "cropping_intensity",
+      "to": "double_slope_pp",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "SEFT's node was the expansion (trend); double_slope_pp and ci_slope observe trend(cropping_intensity).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o022",
+      "from": "cropping_intensity",
+      "to": "ci_slope",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "SEFT's node was the expansion (trend); double_slope_pp and ci_slope observe trend(cropping_intensity).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o023",
+      "from": "canal_irrigation",
+      "to": "et_p_ratio",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "et_p_ratio is a proxy (ET above rainfall).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o024",
+      "from": "deforestation",
+      "to": "forest_to_farm_frac",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o025",
+      "from": "deforestation",
+      "to": "tcd_frac",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o026",
+      "from": "grazing_offtake",
+      "to": "tlu_per_ha_grazing",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o027",
+      "from": "urban_conversion",
+      "to": "farm_to_built_frac",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o028",
+      "from": "urban_conversion",
+      "to": "urb_frac",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o029",
+      "from": "urban_conversion",
+      "to": "built_slope_pp",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o030",
+      "from": "forest_fire",
+      "to": "fire_per_100km2",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "incidence_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o031",
+      "from": "groundwater_storage",
+      "to": "dg_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Modelled storage change is biased negative (CS-67); pooled percentiles only.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o032",
+      "from": "groundwater_storage",
+      "to": "dg_late_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Modelled storage change is biased negative (CS-67); pooled percentiles only.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o033",
+      "from": "groundwater_storage",
+      "to": "dg_share",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Mean yearly change in storage (delta G) divided by mean yearly rainfall, so a deficit counts for more where rain is scarce. Replaces the water-level trend from SEFT commit bd487f5. Modelled storage change is biased negative (CS-67); pooled percentiles only.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o034",
+      "from": "groundwater_storage",
+      "to": "dg_neg_frac",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Modelled storage change is biased negative (CS-67); pooled percentiles only.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o035",
+      "from": "surface_water_storage",
+      "to": "swb_frac",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o036",
+      "from": "surface_water_storage",
+      "to": "swb_rabi_persist",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o037",
+      "from": "surface_water_storage",
+      "to": "swb_rabi_slope_pct",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o038",
+      "from": "soil_moisture",
+      "to": "dr_modsev_mean",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Both indicators are indirect (drought weeks, sown-area ratio).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o039",
+      "from": "soil_moisture",
+      "to": "kharif_min_ratio",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Both indicators are indirect (drought weeks, sown-area ratio).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o040",
+      "from": "evapotranspiration",
+      "to": "et_p_ratio",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o041",
+      "from": "evapotranspiration",
+      "to": "et_slope",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o042",
+      "from": "tree_cover",
+      "to": "f_forest",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o043",
+      "from": "tree_cover",
+      "to": "net_tree_frac",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o044",
+      "from": "tree_cover",
+      "to": "tree_slope_pp",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o045",
+      "from": "commons_area",
+      "to": "f_commons",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o046",
+      "from": "commons_vegetation",
+      "to": "shrub_slope_pp",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o047",
+      "from": "soil_health",
+      "to": "degr_frac",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Both indicators observe degradation (opposite orientation): sign -1.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o048",
+      "from": "soil_health",
+      "to": "farm_to_barren_scrub_frac",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Both indicators observe degradation (opposite orientation): sign -1.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o049",
+      "from": "shallow_water_table",
+      "to": "dg_share",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "A positive groundwater balance as a share of rainfall indicates a surplus; SEFT uses it in place of the water-level trend from commit bd487f5.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o050",
+      "from": "soil_nutrients",
+      "to": "soil_n_low_frac",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Indicators are low-status shares (opposite orientation).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o051",
+      "from": "soil_nutrients",
+      "to": "soil_p_low_frac",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Indicators are low-status shares (opposite orientation).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o052",
+      "from": "soil_nutrients",
+      "to": "soil_k_low_frac",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Indicators are low-status shares (opposite orientation).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o053",
+      "from": "soil_nutrients",
+      "to": "soil_oc_low_frac",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "increase_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": "Indicators are low-status shares (opposite orientation).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o054",
+      "from": "socio_economic_deprivation",
+      "to": "st_share",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Share of Scheduled Tribe population is a composition indicator, not a measure of deprivation; SEFT uses it because these groups face higher deprivation on average. Review whether it belongs as an observation or as a dimension (actor group).",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o055",
+      "from": "socio_economic_deprivation",
+      "to": "sc_share",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "As for st_share.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o056",
+      "from": "socio_economic_deprivation",
+      "to": "literacy",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o057",
+      "from": "socio_economic_deprivation",
+      "to": "nrega_works_per_1000ha",
+      "kind": "observation",
+      "sign": "unclear",
+      "relation": "holds_leads_to_unclear",
+      "scale": "native",
+      "reliability": null,
+      "note": "More NREGA works can mean more need or better access; direction depends on setting.",
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o058",
+      "from": "socio_economic_deprivation",
+      "to": "bank_distance_km",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o059",
+      "from": "socio_economic_deprivation",
+      "to": "shg_coverage",
+      "kind": "observation",
+      "sign": "-",
+      "relation": "holds_leads_to_decrease",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o060",
+      "from": "socio_economic_deprivation",
+      "to": "kuccha_share",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o061",
+      "from": "rabi_cropped_area",
+      "to": "ci_mean",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o062",
+      "from": "livestock_water_fodder_stress",
+      "to": "tlu_per_ha",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "holds_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": null,
+      "review_state": "carried_over"
+    },
+    {
+      "id": "o063",
+      "from": "fish_production",
+      "to": "swb_rabi_persist",
+      "kind": "observation",
+      "sign": "+",
+      "relation": "increase_leads_to_increase",
+      "scale": "native",
+      "reliability": null,
+      "note": "Proxy: water persistence, not output.",
+      "review_state": "carried_over"
+    }
+  ]
+}
