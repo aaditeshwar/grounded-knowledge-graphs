@@ -72,6 +72,8 @@ A variable's key follows WaterKG's form `operator(base{dimension=value, …})`. 
 
 Each base carries: **kind** (below), **unit dimension**, **orientation** (which direction counts as more; `groundwater_depth` rises as water falls, so "groundwater level" maps to it with a sign flip), **temporal class** (static, annual or sub-annual, as in the SEM), **entity types** it is defined on, **domain**, **lever** (who can change it on a planning timescale: exogenous, state, household, collective or government), allowed dimensions, aliases, a one-paragraph definition and sources.
 
+**Aliases** are a list of other names for the variable: words farmers, agencies and datasets use, in English or in local languages, for example `["wells dried", "borewell failure", "hand pumps dry"]` for `well_failure`, or `["sukha", "drought-prone"]` for `drought`. They are used to find a variable from a phrase in a query, a community answer or a document, and to propose matches during extraction. They do not establish identity: identity comes only from the key, so a mention that matches an alias is a candidate for review, not a merge. One alias may point to several variables ("water stress" matches several conditions); search returns all of them and the caller chooses.
+
 ### Kinds
 
 Every base has exactly one kind. The kind fixes which edges the variable may take part in and which responses an edge may describe.

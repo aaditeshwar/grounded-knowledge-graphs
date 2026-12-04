@@ -17,7 +17,15 @@
         "node": "D_rain_amount",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "rain",
+        "precipitation",
+        "monsoon rainfall",
+        "annual rainfall",
+        "barish",
+        "varsha"
+      ]
     },
     {
       "id": "rainfall_variability",
@@ -30,7 +38,16 @@
         "node": "D_rain_var",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "rainfall variability",
+        "erratic monsoon",
+        "uneven rainfall",
+        "monsoon failure",
+        "rainfall distribution",
+        "late monsoon",
+        "rain variability"
+      ]
     },
     {
       "id": "dry_spell",
@@ -43,7 +60,14 @@
         "node": "D_rain_var",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "dry spells",
+        "break in monsoon",
+        "monsoon break",
+        "long gap in rain",
+        "rainless weeks"
+      ]
     },
     {
       "id": "drought",
@@ -56,7 +80,16 @@
         "node": "D_rain_var",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "drought",
+        "agricultural drought",
+        "meteorological drought",
+        "drought year",
+        "sukha",
+        "akal",
+        "drought-prone"
+      ]
     },
     {
       "id": "aquifer_type",
@@ -68,7 +101,17 @@
         "node": "D_aquifer",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "aquifer",
+        "geology",
+        "hard rock",
+        "alluvium",
+        "basalt",
+        "granite",
+        "specific yield",
+        "saline aquifer"
+      ]
     },
     {
       "id": "terrain",
@@ -80,7 +123,16 @@
         "node": "D_terrain",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "slope",
+        "topography",
+        "hilly",
+        "plain",
+        "undulating",
+        "landform",
+        "relief"
+      ]
     },
     {
       "id": "canal_inflow",
@@ -92,7 +144,14 @@
         "node": "D_canal",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "canal water",
+        "canal supply",
+        "imported water",
+        "canal command",
+        "nahar"
+      ]
     },
     {
       "id": "river_flood",
@@ -104,7 +163,14 @@
         "node": "D_flood",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "flood",
+        "flooding",
+        "inundation",
+        "river overflow",
+        "baadh"
+      ]
     },
     {
       "id": "market_policy_pull",
@@ -119,7 +185,17 @@
         "node": "D_market",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "cash crops",
+        "water-intensive crops",
+        "free power",
+        "flat-rate electricity",
+        "MSP",
+        "sugarcane",
+        "paddy procurement",
+        "market incentives"
+      ]
     },
     {
       "id": "population",
@@ -131,7 +207,12 @@
         "node": "D_pop",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "people",
+        "population density",
+        "households"
+      ]
     },
     {
       "id": "livestock_population",
@@ -143,7 +224,14 @@
         "node": "D_livestock",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "livestock",
+        "cattle",
+        "animals",
+        "herd size",
+        "pashu"
+      ]
     },
     {
       "id": "mining_extent",
@@ -155,7 +243,13 @@
         "node": "D_mining",
         "role": "driver"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "mining",
+        "quarrying",
+        "mines",
+        "sand mining"
+      ]
     },
     {
       "id": "groundwater_extraction",
@@ -170,7 +264,16 @@
         "node": "P_wells",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "groundwater use",
+        "pumping",
+        "over-pumping",
+        "borewell irrigation",
+        "groundwater draft",
+        "groundwater withdrawal",
+        "tubewell use"
+      ]
     },
     {
       "id": "stage_of_extraction",
@@ -182,7 +285,16 @@
         "node": "P_wells",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "stage of groundwater extraction",
+        "SoGE",
+        "groundwater category",
+        "over-exploited block",
+        "critical block",
+        "CGWB assessment",
+        "dark zone"
+      ]
     },
     {
       "id": "cropping_intensity",
@@ -194,7 +306,14 @@
         "node": "P_dbl",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "cropping intensity",
+        "double cropping",
+        "area cropped more than once",
+        "land use intensity",
+        "agricultural intensification"
+      ]
     },
     {
       "id": "canal_irrigation",
@@ -206,7 +325,12 @@
         "node": "P_canal",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "canal irrigation",
+        "surface irrigation",
+        "command area irrigation"
+      ]
     },
     {
       "id": "canal_seepage",
@@ -219,7 +343,13 @@
         "node": "P_canal",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "canal seepage",
+        "conveyance losses",
+        "return flow",
+        "field seepage"
+      ]
     },
     {
       "id": "deforestation",
@@ -231,7 +361,14 @@
         "node": "P_forest_conv",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "deforestation",
+        "tree felling",
+        "forest clearing",
+        "forest loss",
+        "land use change from forest"
+      ]
     },
     {
       "id": "grazing_offtake",
@@ -243,7 +380,13 @@
         "node": "P_grazing",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "grazing",
+        "overgrazing",
+        "grazing pressure",
+        "fodder extraction"
+      ]
     },
     {
       "id": "urban_conversion",
@@ -255,7 +398,15 @@
         "node": "P_urban",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "urbanisation",
+        "urbanization",
+        "built-up expansion",
+        "land conversion",
+        "settlement growth",
+        "land use change to built-up"
+      ]
     },
     {
       "id": "tank_siltation",
@@ -268,7 +419,14 @@
         "node": "P_tank_neglect",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "siltation",
+        "sedimentation",
+        "silt in tanks",
+        "tank silt",
+        "silting"
+      ]
     },
     {
       "id": "waterbody_encroachment",
@@ -281,7 +439,13 @@
         "node": "P_tank_neglect",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "encroachment",
+        "tank encroachment",
+        "pond encroachment",
+        "lake encroachment"
+      ]
     },
     {
       "id": "forest_fire",
@@ -293,7 +457,14 @@
         "node": "P_fire",
         "role": "pressure"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "forest fire",
+        "wildfire",
+        "fire",
+        "burning",
+        "jungle fire"
+      ]
     },
     {
       "id": "groundwater_storage",
@@ -305,7 +476,18 @@
         "node": "S_gw",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "groundwater",
+        "groundwater level",
+        "water table",
+        "groundwater availability",
+        "groundwater balance",
+        "delta G",
+        "aquifer storage",
+        "groundwater depletion",
+        "bhujal"
+      ]
     },
     {
       "id": "groundwater_depth",
@@ -319,7 +501,14 @@
         "node": "S_gw",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "depth to water",
+        "water level depth",
+        "water table depth",
+        "well depth to water",
+        "falling water table"
+      ]
     },
     {
       "id": "groundwater_recharge",
@@ -333,7 +522,14 @@
         "node": null,
         "role": null
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "recharge",
+        "groundwater recharge",
+        "infiltration to aquifer",
+        "percolation",
+        "recharge structures"
+      ]
     },
     {
       "id": "surface_water_storage",
@@ -346,7 +542,15 @@
         "node": "S_swb",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "surface water",
+        "tanks and ponds",
+        "water bodies",
+        "surface water availability",
+        "talab",
+        "johad"
+      ]
     },
     {
       "id": "soil_moisture",
@@ -358,7 +562,14 @@
         "node": "S_soilm",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "soil moisture",
+        "kharif soil moisture",
+        "residual moisture",
+        "moisture stress",
+        "nami"
+      ]
     },
     {
       "id": "evapotranspiration",
@@ -370,7 +581,14 @@
         "node": "S_et",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "evapotranspiration",
+        "ET",
+        "crop water use",
+        "evaporation",
+        "water consumption by crops"
+      ]
     },
     {
       "id": "tree_cover",
@@ -382,7 +600,16 @@
         "node": "S_tree",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "tree cover",
+        "forest cover",
+        "forest",
+        "trees",
+        "canopy",
+        "green cover",
+        "jungle"
+      ]
     },
     {
       "id": "commons_area",
@@ -394,7 +621,15 @@
         "node": "S_commons",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "commons",
+        "common lands",
+        "village commons",
+        "gauchar",
+        "pasture land",
+        "common property resources"
+      ]
     },
     {
       "id": "commons_vegetation",
@@ -406,7 +641,13 @@
         "node": "S_commons",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "vegetation on commons",
+        "pasture quality",
+        "common land greenness",
+        "fodder on commons"
+      ]
     },
     {
       "id": "soil_health",
@@ -418,7 +659,14 @@
         "node": "S_soil",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "soil health",
+        "land degradation",
+        "soil condition",
+        "degraded land",
+        "soil quality"
+      ]
     },
     {
       "id": "shallow_water_table",
@@ -432,7 +680,13 @@
         "node": "S_wt_rise",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "groundwater surplus",
+        "rising water table",
+        "shallow water table",
+        "high water table"
+      ]
     },
     {
       "id": "soil_nutrients",
@@ -447,7 +701,14 @@
         "node": "S_nutrients",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "soil nutrients",
+        "soil fertility",
+        "NPK",
+        "soil health card",
+        "nutrient status"
+      ]
     },
     {
       "id": "socio_economic_deprivation",
@@ -461,7 +722,15 @@
         "node": "M_social",
         "role": "state"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "poverty",
+        "deprivation",
+        "marginalised households",
+        "SC ST share",
+        "low income",
+        "vulnerable households"
+      ]
     },
     {
       "id": "crop_yield",
@@ -474,7 +743,14 @@
         "node": "O_yield",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "yield",
+        "crop yield",
+        "farm output",
+        "productivity",
+        "production"
+      ]
     },
     {
       "id": "crop_failure",
@@ -487,7 +763,14 @@
         "node": "O_yield",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "crop failure",
+        "crop loss",
+        "failed crop",
+        "harvest failure",
+        "fasal kharab"
+      ]
     },
     {
       "id": "rabi_cropped_area",
@@ -499,7 +782,15 @@
         "node": "O_rabi",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "rabi area",
+        "rabi crop",
+        "winter crop",
+        "second crop",
+        "summer crop",
+        "zaid"
+      ]
     },
     {
       "id": "well_failure",
@@ -512,7 +803,17 @@
         "node": "O_wells",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "wells dried",
+        "wells drying up",
+        "dry wells",
+        "well failure",
+        "borewell failure",
+        "wells going dry",
+        "hand pumps dry",
+        "failed borewells"
+      ]
     },
     {
       "id": "borewell_deepening",
@@ -529,7 +830,13 @@
         "node": "O_wells",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "deeper borewells",
+        "deepening wells",
+        "drilling deeper",
+        "competitive deepening"
+      ]
     },
     {
       "id": "household_debt",
@@ -545,7 +852,14 @@
         "node": "O_wells",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "debt",
+        "farmer debt",
+        "borewell debt",
+        "indebtedness",
+        "karz"
+      ]
     },
     {
       "id": "drinking_water_insecurity",
@@ -559,7 +873,16 @@
         "node": "O_drinking",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "drinking water",
+        "drinking water scarcity",
+        "water quality",
+        "fluoride",
+        "drinking water shortage",
+        "tanker supply",
+        "peene ka paani"
+      ]
     },
     {
       "id": "forest_livelihood_loss",
@@ -573,7 +896,13 @@
         "node": "O_forest_liv",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "forest livelihoods",
+        "NTFP",
+        "minor forest produce",
+        "forest dependence"
+      ]
     },
     {
       "id": "distress_migration",
@@ -586,7 +915,14 @@
         "node": "O_migration",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "migration",
+        "distress migration",
+        "seasonal migration",
+        "out-migration",
+        "palayan"
+      ]
     },
     {
       "id": "livestock_water_fodder_stress",
@@ -600,7 +936,13 @@
         "node": "O_livestock",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "fodder scarcity",
+        "livestock stress",
+        "fodder shortage",
+        "cattle water shortage"
+      ]
     },
     {
       "id": "fish_production",
@@ -612,7 +954,14 @@
         "node": "O_fishery",
         "role": "outcome"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "fishery",
+        "fish production",
+        "fish catch",
+        "inland fisheries",
+        "aquaculture"
+      ]
     },
     {
       "id": "groundwater.over_extraction",
@@ -628,7 +977,14 @@
         "role": "rule",
         "rule_node": "S_gw"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "over-extraction",
+        "over-exploitation",
+        "groundwater overdraft",
+        "groundwater mining",
+        "unsustainable pumping"
+      ]
     },
     {
       "id": "groundwater.irrigation_expansion",
@@ -644,7 +1000,12 @@
         "role": "rule",
         "rule_node": "P_dbl"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "irrigation expansion",
+        "expanding irrigation",
+        "more irrigated area on falling groundwater"
+      ]
     },
     {
       "id": "groundwater.water_balance_deficit",
@@ -660,7 +1021,14 @@
         "role": "rule",
         "rule_node": "S_et"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "water balance",
+        "water balance deficit",
+        "water use exceeds rainfall",
+        "water budget deficit",
+        "water stress"
+      ]
     },
     {
       "id": "groundwater.recharge_opportunity",
@@ -677,7 +1045,16 @@
         "rule_node": "S_gw"
       },
       "review_state": "raw",
-      "review_note": "A SEFT opportunity rule with no causal-graph edge. It should be defined over groundwater storage or depth and the contexts where recharge structures help (terrain, aquifer), so its derivation can be traced."
+      "review_note": "A SEFT opportunity rule with no causal-graph edge. It should be defined over groundwater storage or depth and the contexts where recharge structures help (terrain, aquifer), so its derivation can be traced.",
+      "aliases": [
+        "recharge opportunity",
+        "recharge potential",
+        "recharge work",
+        "recharge priority",
+        "where to build recharge structures",
+        "check dams",
+        "percolation tanks"
+      ]
     },
     {
       "id": "drought.kharif_drought",
@@ -693,7 +1070,14 @@
         "role": "rule",
         "rule_node": "S_soilm"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "kharif drought",
+        "recurrent drought",
+        "drought-prone",
+        "monsoon drought",
+        "repeated drought"
+      ]
     },
     {
       "id": "drought.unstable_sowing",
@@ -709,7 +1093,13 @@
         "role": "rule",
         "rule_node": "S_soilm"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "unstable sowing",
+        "sowing failure",
+        "delayed sowing",
+        "kharif sown area varies"
+      ]
     },
     {
       "id": "irrigation.rabi_water_shortfall",
@@ -725,7 +1115,13 @@
         "role": "rule",
         "rule_node": "S_swb"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "rabi water shortage",
+        "rabi water shortfall",
+        "winter irrigation shortage",
+        "water stress in rabi"
+      ]
     },
     {
       "id": "irrigation.waterlogging",
@@ -741,7 +1137,14 @@
         "role": "rule",
         "rule_node": "S_wt_rise"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "waterlogging",
+        "salinity",
+        "soil salinity",
+        "canal command waterlogging",
+        "rising water table in canal command"
+      ]
     },
     {
       "id": "waterbody_shrinkage",
@@ -757,7 +1160,14 @@
         "role": "rule",
         "rule_node": "S_swb"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "tanks drying",
+        "ponds drying early",
+        "shrinking water bodies",
+        "waterbody drying",
+        "lakes shrinking"
+      ]
     },
     {
       "id": "soil.nutrient_deficiency",
@@ -773,7 +1183,12 @@
         "role": "rule",
         "rule_node": "S_nutrients"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "nutrient deficiency",
+        "low fertility",
+        "poor soil nutrients"
+      ]
     },
     {
       "id": "soil.erosion",
@@ -789,7 +1204,14 @@
         "role": "rule",
         "rule_node": "S_soil"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "soil erosion",
+        "erosion",
+        "topsoil loss",
+        "gullies",
+        "runoff erosion"
+      ]
     },
     {
       "id": "productivity.farmland_abandonment",
@@ -805,7 +1227,13 @@
         "role": "rule",
         "rule_node": "S_soil"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "fallow land",
+        "farmland abandonment",
+        "land going out of cultivation",
+        "current fallows"
+      ]
     },
     {
       "id": "productivity.declining_intensity",
@@ -821,7 +1249,12 @@
         "role": "rule",
         "rule_node": "O_yield"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "declining cropping intensity",
+        "falling cropping intensity",
+        "less double cropping"
+      ]
     },
     {
       "id": "productivity.rice_fallow_opportunity",
@@ -837,7 +1270,13 @@
         "role": "rule",
         "rule_node": "O_rabi"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "rice fallows",
+        "rice fallow",
+        "residual moisture cropping",
+        "second crop after paddy"
+      ]
     },
     {
       "id": "urban_encroachment",
@@ -853,7 +1292,13 @@
         "role": "rule",
         "rule_node": "P_urban"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "urban encroachment",
+        "farmland to built-up",
+        "urban sprawl",
+        "peri-urban growth"
+      ]
     },
     {
       "id": "livestock_water_scarcity",
@@ -869,7 +1314,12 @@
         "role": "rule",
         "rule_node": "S_swb"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "livestock water scarcity",
+        "water for cattle",
+        "drinking water for animals"
+      ]
     },
     {
       "id": "fodder.grazing_pressure",
@@ -885,7 +1335,12 @@
         "role": "rule",
         "rule_node": "S_commons"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "grazing pressure",
+        "overgrazing",
+        "too many animals on commons"
+      ]
     },
     {
       "id": "fodder.commons_degradation",
@@ -901,7 +1356,12 @@
         "role": "rule",
         "rule_node": "S_commons"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "commons degradation",
+        "degrading pasture",
+        "degraded commons"
+      ]
     },
     {
       "id": "fishery_potential",
@@ -917,7 +1377,12 @@
         "role": "rule",
         "rule_node": "S_swb"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "fishery potential",
+        "fish culture potential",
+        "ponds suitable for fish"
+      ]
     },
     {
       "id": "agroforestry_opportunity",
@@ -934,7 +1399,14 @@
         "rule_node": "S_tree"
       },
       "review_state": "raw",
-      "review_note": "A SEFT opportunity rule with no causal-graph edge: its rule reads tree and farm signals directly. It needs definitional edges from the variables its rule uses (tree cover on farmland, rainfall regime) so that the rule's pathway can be traced."
+      "review_note": "A SEFT opportunity rule with no causal-graph edge: its rule reads tree and farm signals directly. It needs definitional edges from the variables its rule uses (tree cover on farmland, rainfall regime) so that the rule's pathway can be traced.",
+      "aliases": [
+        "agroforestry",
+        "tree planting",
+        "plantation opportunity",
+        "restoration opportunity",
+        "afforestation"
+      ]
     },
     {
       "id": "forest.tree_cover_loss",
@@ -950,7 +1422,13 @@
         "role": "rule",
         "rule_node": "S_tree"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "tree cover loss",
+        "forest loss",
+        "deforestation trend",
+        "net forest loss"
+      ]
     },
     {
       "id": "forest.fringe_degradation",
@@ -966,7 +1444,12 @@
         "role": "rule",
         "rule_node": "S_tree"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "forest fringe",
+        "forest edge degradation",
+        "fringe forest"
+      ]
     },
     {
       "id": "forest.fire",
@@ -982,7 +1465,12 @@
         "role": "rule",
         "rule_node": "S_tree"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "frequent fires",
+        "fire-prone forest",
+        "recurrent forest fire"
+      ]
     },
     {
       "id": "multidimensional_vulnerability",
@@ -998,7 +1486,14 @@
         "role": "rule",
         "rule_node": "M_social"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "vulnerability",
+        "multi-sector vulnerability",
+        "overall vulnerability",
+        "hydrological health",
+        "watershed health"
+      ]
     },
     {
       "id": "drinking_water.scarcity",
@@ -1014,7 +1509,12 @@
         "role": "rule",
         "rule_node": "O_drinking"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "drinking water scarcity",
+        "drinking water shortage",
+        "tanker dependence"
+      ]
     },
     {
       "id": "drinking_water.salinity",
@@ -1030,7 +1530,13 @@
         "role": "rule",
         "rule_node": "D_aquifer"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "saline groundwater",
+        "salinity in drinking water",
+        "brackish water",
+        "khara paani"
+      ]
     },
     {
       "id": "drinking_water.mining",
@@ -1046,7 +1552,12 @@
         "role": "rule",
         "rule_node": "D_mining"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "mining near water sources",
+        "mining pollution",
+        "water contamination from mining"
+      ]
     },
     {
       "id": "flood_exposure",
@@ -1062,7 +1573,13 @@
         "role": "rule",
         "rule_node": "D_flood"
       },
-      "review_state": "raw"
+      "review_state": "raw",
+      "aliases": [
+        "flood exposure",
+        "flood risk",
+        "flood-prone",
+        "inundation risk"
+      ]
     }
   ]
 }

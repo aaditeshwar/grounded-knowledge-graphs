@@ -15,6 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import polars as pl
 from core_lens import AoI
+from core_lens.base.namespaces.stats import TestMethod
 from core_lens.entities import MWSEntity
 
 from kglens import KG
@@ -25,7 +26,10 @@ args = ap.parse_args()
 AoI.register(MWSEntity)
 kg = KG()
 
-# [S1] Hydrological health as KG conditions on water.
+# [S1] Hydrological health as KG conditions on water. kg.suggest() maps "hydrological health" to the
+#      multi-sector vulnerability condition through its alias, which is broader than water; the
+#      water conditions are therefore written out explicitly below, so that the trace can be checked.
+kg.suggest("hydrological health of the Krishna and Godavari basins", k=4)
 WATER = ["groundwater.over_extraction", "groundwater.water_balance_deficit", "irrigation.rabi_water_shortfall",
          "waterbody_shrinkage", "drought.kharif_drought", "drinking_water.scarcity"]
 for r in WATER:
@@ -35,9 +39,10 @@ inds += kg.context_inputs(("aquifer", "canal", "rainfall", "terrain", "cropping"
 
 # [S2] The same rules for each basin and each half of the decade.
 WINDOWS = {"2014-18": ("2014-01-01", "2018-12-31"), "2019-23": ("2019-01-01", "2023-12-31")}
-frames = []
+frames, results = [], {}
 for basin in ("Krishna", "Godavari"):
     aoi = AoI(args.data, **kg.scope_kwargs(basin=basin))
+    results[basin] = aoi.mws.between("2014-01-01", "2023-12-31").annual
     static = aoi.mws.static.df()
     for w, (a, b) in WINDOWS.items():
         annual = aoi.mws.between(a, b).annual.df()
@@ -77,10 +82,19 @@ print("\nContexts the KG's edges depend on (e003, e006, e009, e010, e089):\n", c
 for e in ("e003", "e006", "e009", "e089"):
     kg.edge(e, why="its context differs between basins")
 
-# [S5] Over the decade: change in each condition's share, per basin.
+# [S5] Over the decade: change in each condition's share, per basin, and CoRE Lens's tests of
+#      the measures behind the main conditions. Storage change (o031) is tested between the two
+#      periods in each basin; storage balance per unit rainfall (o033) between basins in each period.
 print("\nChange from 2014-18 to 2019-23:")
 for basin in ("Krishna", "Godavari"):
     h = health.filter(pl.col("basin") == basin)
     print(basin, {r: round(h[r][1] - h[r][0], 3) for r in WATER})
+kg.edge("o033", why="storage balance per unit rainfall compared between basins")
+for basin, res in results.items():
+    tst = res.stats.test(kg.column("dg_mean", res), periods=[(2014, 2018), (2019, 2023)])
+    print(f"{basin}: storage change 2014-18 vs 2019-23:", {k: tst.metadata.get(k) for k in ("method", "p_value", "significant")})
+for w in WINDOWS:
+    tst = kg.as_result(allt.filter(pl.col("period") == w), results["Krishna"]).stats.test("dg_share", groups="basin")
+    print(f"{w}: Krishna vs Godavari storage balance per unit rainfall:", {k: tst.metadata.get(k) for k in ("method", "p_value", "significant")})
 print("\nKG elements this answer relied on:")
 print(kg.report())

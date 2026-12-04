@@ -84,6 +84,7 @@ def main():
     spec = load(MAPPING)
     errors = []
     cnotes = spec.get("concept_notes", {})
+    aliases = load(_HERE / "aliases.json")["aliases"] if (_HERE / "aliases.json").exists() else {}
 
     # ---- indicator registry ----------------------------------------------
     def var_list(p):
@@ -111,6 +112,8 @@ def main():
             rec["review_note"] = cnotes[c["id"]]
         rec["seft"] = {"node": c.get("seft_node"), "role": c.get("seft_role")}
         rec["review_state"] = "raw"
+        if aliases.get(c["id"]):
+            rec["aliases"] = aliases[c["id"]]
         concepts[c["id"]] = rec
         obs_spec[c["id"]] = (obs_list(c), c.get("observation_note"))
 
@@ -123,6 +126,8 @@ def main():
                "seft": {"node": s["id"], "role": "rule", "rule_node": s.get("node")}, "review_state": "raw"}
         if s["id"] in cnotes:
             rec["review_note"] = cnotes[s["id"]]
+        if aliases.get(s["id"]):
+            rec["aliases"] = aliases[s["id"]]
         concepts[s["id"]] = rec
 
     seft_nodes = {n["id"]: n for n in cg["nodes"]}
@@ -249,6 +254,7 @@ def main():
         wb_concepts[c["id"]] = {"id": c["id"], "key": c["key"], "entity_type": c["entity_type"], "kind": c["kind"],
                                 "label": c["label"],
                                 **({"description": c["description"]} if c.get("description") else {}),
+                                **({"aliases": aliases[c["id"]]} if aliases.get(c["id"]) else {}),
                                 "seft": {"node": None, "role": None}, "review_state": "raw"}
         for o in obs_list(c):
             on += 1

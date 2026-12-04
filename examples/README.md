@@ -17,12 +17,12 @@ Nine worked examples for ten benchmark queries, chosen because the KG has to dec
 Each folder has:
 
 - `example.json`: the query, the reasoning steps (each citing the KG elements it uses), how the no-KG version differs, the KG gaps the example exposes, and how to read the output;
-- `kg_guided.py`: CoRE Lens code in which every KG decision goes through `kglens.py`, which prints a `[KG]` citation line, and whose steps are marked `# [S1]`, `# [S2]`, ... to match the reasoning;
+- `kg_guided.py`: CoRE Lens code in which every KG decision goes through `kglens.py`, which prints a `[KG]` citation line, and whose steps are marked `# [S1]`, `# [S2]`, ... to match the reasoning. Each script starts by calling `kg.suggest()` on the query, then writes the chosen KG ids out explicitly so the trace can be checked; it walks the graph with `kg.upstream()`, `kg.downstream()` or `kg.neighbourhood()`; and it runs the statistics with CoRE Lens's `stats` methods (anomaly, correlate, change, test, similarity) and `aggregate`;
 - `baseline.py`: what an agent that knows CoRE Lens and the CoRE Stack columns, but not the KG, would plausibly write.
 
 **The baselines are not reference answers.** They show what changes when the KG is used. Neither version is ground truth: judging them needs reference answers written by people who know these places, which is helper problem H5 (an evaluation benchmark).
 
-How `kglens.py` works (loading, citing, indicators, contexts, rules, checks, limits): [KGLENS.md](KGLENS.md).
+How `kglens.py` works (entry-point search, graph traversal, indicators, contexts, rules, checks, the bridge to CoRE Lens, limits): [KGLENS.md](KGLENS.md). What we need from CoRE Lens and what we will change when it arrives: [CORE_LENS_ISSUES.md](CORE_LENS_ISSUES.md).
 
 ## Running
 

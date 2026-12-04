@@ -1,27 +1,129 @@
 {
  "id": "p5_godavari_water_stress",
- "queries": ["P5"],
+ "queries": [
+  "P5"
+ ],
  "tier": "Tier 2 — Practitioner",
  "title": "Water stress by season in the Godavari basin",
  "query": "Which microwatersheds in the Godavari basin are most water-stressed, and how does this vary by season?",
  "research_area": "B (conditions as derived rules)",
  "why_kg": "'Water-stressed' is not a column. The KG has several water-stress conditions, each a derived rule, and each concerns a season through the concept it rests on. The answer is stress by season with the condition behind each score, instead of one deficit number.",
  "steps": [
-  {"id": "S1", "kind": "map", "title": "Water stress as conditions, by season", "text": "Kharif: recurrent drought and unstable sowing, both defined on kharif soil moisture. Rabi: irrigation water falling short (surface water) and over-extraction (which cuts rabi area). Summer: water for livestock and drinking (surface water left). Annual: water use exceeding rainfall (evapotranspiration).", "kg": ["drought.kharif_drought", "drought.unstable_sowing", "irrigation.rabi_water_shortfall", "groundwater.over_extraction", "livestock_water_scarcity", "drinking_water.scarcity", "groundwater.water_balance_deficit", "e046", "e047", "e061", "e055", "e068", "e083", "e045"]},
-  {"id": "S2", "kind": "retrieve", "title": "Inputs from the derived signals", "text": "Read the indicators and contexts the rules' signals need and compute them from their registry expressions; add the context classes.", "kg": ["o031", "o018"]},
-  {"id": "S3", "kind": "compute", "title": "Evaluate the rules", "text": "SEFT's triggers and intensities, unchanged, for each micro-watershed.", "kg": ["drought.kharif_drought", "irrigation.rabi_water_shortfall", "livestock_water_scarcity"]},
-  {"id": "S4", "kind": "compute", "title": "Stress per season", "text": "A season's stress is the strongest condition that holds in it; the condition's name is kept as the reason.", "kg": []},
-  {"id": "S5", "kind": "answer", "title": "Most stressed overall", "text": "Rank by the number of seasons under stress, then by summed intensity.", "kg": []},
-  {"id": "S6", "kind": "answer", "title": "Variation by season, with grounding", "text": "Share of micro-watersheds stressed in each season, and the grounding of the conditions behind it: a season whose rules are weakly grounded is weakly known.", "kg": ["drought.kharif_drought", "irrigation.rabi_water_shortfall"]}
+  {
+   "id": "S1",
+   "kind": "map",
+   "title": "Water stress as conditions, by season",
+   "text": "kg.suggest() proposes the water-balance deficit, rabi water shortfall and livestock conditions; the seasonal set is written out. Kharif: recurrent drought and unstable sowing (soil moisture). Rabi: irrigation water falling short and over-extraction, which cuts rabi area. Summer: water for livestock and drinking. Annual: water use above rainfall. The code checks each edge touches its condition.",
+   "kg": [
+    "drought.kharif_drought",
+    "drought.unstable_sowing",
+    "irrigation.rabi_water_shortfall",
+    "groundwater.over_extraction",
+    "livestock_water_scarcity",
+    "drinking_water.scarcity",
+    "groundwater.water_balance_deficit",
+    "e046",
+    "e047",
+    "e061",
+    "e055",
+    "e068",
+    "e083",
+    "e045"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "retrieve",
+   "title": "Inputs from the derived signals",
+   "text": "Read the indicators and contexts the rules' signals need and compute them from their registry expressions; add the context classes.",
+   "kg": [
+    "o031",
+    "o018"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "compute",
+   "title": "Evaluate the rules",
+   "text": "SEFT's triggers and intensities, unchanged, for each micro-watershed.",
+   "kg": [
+    "drought.kharif_drought",
+    "irrigation.rabi_water_shortfall",
+    "livestock_water_scarcity"
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "compute",
+   "title": "Stress per season",
+   "text": "A season's stress is the strongest condition that holds in it; the condition's name is kept as the reason.",
+   "kg": []
+  },
+  {
+   "id": "S5",
+   "kind": "compute",
+   "title": "Measured balance by season",
+   "text": "The KG defines the deficit as ET above rainfall (e045). CoRE Lens's sub-annual data aggregated by season gives each micro-watershed's rainfall minus ET in kharif, rabi and summer (CoRE Lens's zaid).",
+   "kg": [
+    "e045"
+   ],
+   "corelens": [
+    "sub_annual.aggregate(by='season_year')"
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "answer",
+   "title": "Most stressed overall",
+   "text": "Rank by the number of seasons under stress, then by summed intensity.",
+   "kg": []
+  },
+  {
+   "id": "S7",
+   "kind": "answer",
+   "title": "Variation by season, with grounding",
+   "text": "Share of micro-watersheds stressed in each season, the grounding of the conditions behind it, and the median measured seasonal balance where the season is and is not stressed.",
+   "kg": [
+    "drought.kharif_drought",
+    "irrigation.rabi_water_shortfall"
+   ]
+  }
  ],
  "baseline_differences": [
-  {"text": "Equates water stress with ET minus rainfall in each calendar season. Kharif stress in the KG is about soil moisture during the crop, rabi stress about stored water, summer stress about water left for people and animals; one deficit measure cannot show these.", "kg": ["e046", "e061", "e083"]},
-  {"text": "Ignores groundwater, which carries most rabi and summer use in hard-rock areas.", "kg": ["groundwater.over_extraction", "e055"]},
-  {"text": "Gives a ranking with no reason attached to each place.", "kg": []}
+  {
+   "text": "Equates water stress with ET minus rainfall in each calendar season. Kharif stress in the KG is about soil moisture during the crop, rabi stress about stored water, summer stress about water left for people and animals; one deficit measure cannot show these.",
+   "kg": [
+    "e046",
+    "e061",
+    "e083"
+   ]
+  },
+  {
+   "text": "Ignores groundwater, which carries most rabi and summer use in hard-rock areas.",
+   "kg": [
+    "groundwater.over_extraction",
+    "e055"
+   ]
+  },
+  {
+   "text": "Gives a ranking with no reason attached to each place.",
+   "kg": []
+  }
  ],
  "gaps": [
-  {"text": "Several drought signals use indicators no KG concept observes (drought years, worst season, dry spells), so the kharif ranking leans on SEFT's rule more than on the KG.", "kg": ["drought.kharif_drought"]},
-  {"text": "Concepts carry no explicit season in the schema; the season is read from what each concept is about. A season attribute on concepts would make this mapping part of the KG.", "kg": ["soil_moisture", "rabi_cropped_area"]}
+  {
+   "text": "Several drought signals use indicators no KG concept observes (drought years, worst season, dry spells), so the kharif ranking leans on SEFT's rule more than on the KG.",
+   "kg": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "text": "Concepts carry no explicit season in the schema; the season is read from what each concept is about. A season attribute on concepts would make this mapping part of the KG.",
+   "kg": [
+    "soil_moisture",
+    "rabi_cropped_area"
+   ]
+  }
  ],
  "reading": "One row per micro-watershed with a stress score for each season and the condition behind it, then the share of micro-watersheds stressed in each season with the grounding of the conditions involved."
 }

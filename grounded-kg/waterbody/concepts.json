@@ -14,6 +14,14 @@
       "kind": "stock",
       "label": "Water held in the waterbody",
       "description": "Seasonal fill and retention of one waterbody.",
+      "aliases": [
+        "tank water",
+        "pond water",
+        "waterbody fill",
+        "water spread",
+        "surface water extent",
+        "tank storage"
+      ],
       "seft": {
         "node": null,
         "role": null
@@ -26,6 +34,12 @@
       "entity_type": "waterbody",
       "kind": "flow",
       "label": "Siltation of the waterbody",
+      "aliases": [
+        "waterbody siltation",
+        "tank silt",
+        "pond siltation",
+        "desilting"
+      ],
       "seft": {
         "node": null,
         "role": null
@@ -38,6 +52,11 @@
       "entity_type": "zone_of_influence",
       "kind": "ratio",
       "label": "Cropping intensity in the zone of influence",
+      "aliases": [
+        "zone of influence cropping",
+        "cropping around the tank",
+        "command of the tank"
+      ],
       "seft": {
         "node": null,
         "role": null

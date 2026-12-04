@@ -50,6 +50,8 @@ for d in sorted(p for p in HERE.iterdir() if (p / "example.json").exists()):
         if m:
             marks.setdefault(m.group(1), i)
     order = sorted(marks.items(), key=lambda kv: kv[1])
+    for sid in set(marks) - {s["id"] for s in ex["steps"]}:
+        problems.append(f"{d.name}: code marker '# [{sid}]' has no step in example.json")
     for s in ex["steps"]:
         if s["id"] not in marks:
             problems.append(f"{d.name}: step {s['id']} has no '# [{s['id']}]' marker in kg_guided.py")

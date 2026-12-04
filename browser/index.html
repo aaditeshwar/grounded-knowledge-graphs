@@ -116,7 +116,7 @@ div.ex{background:var(--bg);border:1px solid var(--line);border-radius:5px;paddi
 .cgsteps{overflow:auto;padding:4px 14px 20px;flex:1}.cgsteps h3{font-size:12px;color:var(--muted);margin:10px 0 2px}
 .cgstep{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;cursor:pointer;background:var(--bg)}
 .cgstep:hover{background:var(--hi)}.cgstep.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
-.cgstep p{margin:4px 0;font-size:13.5px}.cgstep .sid{color:var(--accent);font-weight:600}
+.cgstep p{margin:4px 0;font-size:13.5px}.clcalls{margin-top:5px;font-size:12px}.clcalls code{font-size:11.5px;background:var(--hi);padding:1px 4px;border-radius:3px;margin-right:4px;display:inline-block}.cgstep .sid{color:var(--accent);font-weight:600}
 .cgright{display:flex;flex-direction:column;min-height:0;padding:10px 12px 0;background:var(--panel)}
 .cgtabs{flex:none}.cgref{flex:none}.cgref .note{margin:6px 0}
 .cgcode{overflow:auto;flex:1;min-height:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
@@ -348,7 +348,7 @@ function GraphView(root, opts) {
    ${n.dimensions ? `<dt>Dimensions</dt><dd>${esc(n.dimensions.join(', '))}</dd>` : ''}${n.unit ? `<dt>Unit</dt><dd>${esc(n.unit)}</dd>` : ''}${n.expr ? `<dt>Expression</dt><dd class="mono">${esc(n.expr)}</dd>` : ''}
    ${n.seft ? `<dt>SEFT origin</dt><dd class="mono">${esc(n.seft.node || 'none (added)')}${n.seft.role ? ' (' + esc(n.seft.role) + ')' : ''}</dd>` : ''}${n.asserted_by ? `<dt>Asserted by</dt><dd class="mono">rule ${esc(n.asserted_by)}</dd>` : ''}
    <dt>Review state</dt><dd>${esc(n.review_state || '')}</dd></dl>
-   ${n.description ? `<p>${esc(n.description)}</p>` : ''}${n.review_note ? `<div class="note"><b>For review.</b> ${esc(n.review_note)}</div>` : ''}
+   ${n.description ? `<p>${esc(n.description)}</p>` : ''}${(n.aliases || []).length ? `<p class="sub"><b>Also called:</b> ${n.aliases.map(esc).join(' · ')}</p>` : ''}${n.review_note ? `<div class="note"><b>For review.</b> ${esc(n.review_note)}</div>` : ''}
    <h3>Incoming edges (${ins.length})</h3><ul class="elist">${ins.map(e => li(e, e.from)).join('') || '<li class="empty">None</li>'}</ul>
    <h3>Outgoing edges (${outs.length})</h3><ul class="elist">${outs.map(e => li(e, e.to)).join('') || '<li class="empty">None</li>'}</ul>`;
   wire();
@@ -616,7 +616,7 @@ function CodegenView(root, o) {
  const ex = o.examples, st = {sel: null, step: null, tab: 'kg', cy: null, ref: null};
  const cById = new Map(o.concepts.map(c => [c.id, c])), eById = new Map(o.edges.map(e => [e.id, e]));
  const rById = new Map(o.rules.map(r => [r.id, r])), sById = new Map(o.signals.map(s => [s.id, s])), iById = new Map(o.indicators.map(i => [i.id, i]));
- const KIND = {map: 'Map the words', retrieve: 'Retrieve from the KG', decide: 'Decide', compute: 'Compute', check: 'Check', answer: 'Answer'};
+ const KIND = {map: 'Map the words', traverse: 'Traverse the KG', retrieve: 'Retrieve from the KG', decide: 'Decide', compute: 'Compute', check: 'Check', answer: 'Answer'};
  const kindOf = r => rById.has(r) ? 'rule' : eById.has(r) ? (eById.get(r).kind === 'observation' ? 'obs' : 'edge') : cById.has(r) ? 'concept' : sById.has(r) ? 'signal' : iById.has(r) ? 'indicator' : 'unknown';
  const clab = id => cById.get(id)?.label || id;
  const sgn = s => s === '+' ? '+' : s === '-' ? '−' : '?';
@@ -732,7 +732,7 @@ function CodegenView(root, o) {
   head.innerHTML = `<div class="cgq"><span class="flag">${esc(e.queries.join(', '))}</span> <span class="flag">${esc(e.tier)}</span> <span class="flag">research area ${esc(e.research_area)}</span>
    <h2>${esc(e.title)}</h2><blockquote>${esc(e.query)}</blockquote><p><b>Why the KG is needed.</b> ${esc(e.why_kg)}</p></div>`;
   steps.innerHTML = `<h3>Reasoning with the KG, step by step</h3><p class="sub">Click a step to light up its KG elements in the graph above and its lines in the code.</p>` +
-   e.steps.map(s => `<div class="cgstep" data-s="${esc(s.id)}" tabindex="0"><div><span class="sid mono">${esc(s.id)}</span> <span class="flag">${esc(KIND[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b>${s.lines ? ` <span class="sub">lines ${s.lines[0]}–${s.lines[1]}</span>` : ''}</div><p>${esc(s.text)}</p>${s.kg.length ? `<div>${s.kg.map(chip).join(' ')}</div>` : ''}</div>`).join('');
+   e.steps.map(s => `<div class="cgstep" data-s="${esc(s.id)}" tabindex="0"><div><span class="sid mono">${esc(s.id)}</span> <span class="flag">${esc(KIND[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b>${s.lines ? ` <span class="sub">lines ${s.lines[0]}–${s.lines[1]}</span>` : ''}</div><p>${esc(s.text)}</p>${s.kg.length ? `<div>${s.kg.map(chip).join(' ')}</div>` : ''}${(s.corelens || []).length ? `<div class="clcalls"><span class="sub">CoRE Lens:</span> ${s.corelens.map(c => `<code>${esc(c)}</code>`).join(' ')}</div>` : ''}</div>`).join('');
   steps.querySelectorAll('.cgstep').forEach(d => { const s = e.steps.find(x => x.id === d.dataset.s); d.onclick = () => lightStep(s); d.onkeydown = ev => { if (ev.key === 'Enter') lightStep(s); }; });
   wireChips(steps);
   refBox.innerHTML = '<p class="sub" style="margin:6px 2px">Click any KG id, in the steps, the graph or the code, to see what it is.</p>';

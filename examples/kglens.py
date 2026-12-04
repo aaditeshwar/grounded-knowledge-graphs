@@ -20,15 +20,18 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import pathlib
+import re
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 import polars as pl
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 SIGN = {"+": 1, "-": -1}
+CAUSAL_KINDS = ("mechanism", "accumulation", "definitional", "structural")
 
 
 def _load(p: pathlib.Path) -> Any:
@@ -167,6 +170,187 @@ class KG:
     def contexts_of(e: dict) -> list[str]:
         out = [e["applies_in"]] if e.get("applies_in") else []
         return out + [c["context"] for c in e.get("context_effects") or []]
+
+    # ------------------------------------------------------------------ entry points
+    def suggest(self, text: str, k: int = 5, kinds: Iterable[str] = ("concept", "rule", "indicator", "edge"),
+                entity_type: str | None = None, scorer: "Scorer | None" = None) -> list["Match"]:
+        """Candidate KG entry points for a phrase, best first. Nothing is cited.
+
+        The default scorer matches words (lower-cased, lightly stemmed) against ids, labels,
+        aliases and descriptions of concepts; labels of rules and indicators; and the mechanism
+        text of edges. Each match says what it matched on. Indicators, rules and edges also
+        name the concepts they lead to (match.concepts), so a caller can start a traversal there.
+        Pass another scorer (for example an embedding scorer) with the same interface to swap
+        the method without changing the callers.
+        """
+        docs = self._search_docs()
+        docs = [d for d in docs if d.kind in set(kinds) and (entity_type is None or d.entity_type in (entity_type, None))]
+        hits = (scorer or self._scorer()).score(text, docs)[:k]
+        if self.verbose:
+            shown = ", ".join(f"{m.id} ({m.kind}, {m.score:.2f}: {'; '.join(m.matched[:2])})" for m in hits) or "nothing"
+            print(f"[KG suggest] {text!r} -> {shown}")
+        return hits
+
+    def _scorer(self) -> "Scorer":
+        if getattr(self, "_default_scorer", None) is None:
+            self._default_scorer = KeywordScorer()
+        return self._default_scorer
+
+    def _search_docs(self) -> list["SearchDoc"]:
+        if getattr(self, "_docs", None) is not None:
+            return self._docs
+        docs: list[SearchDoc] = []
+        for c in self.concepts.values():
+            f = {"id": [c["id"].replace(".", " ").replace("_", " ")], "label": [c["label"]],
+                 "alias": c.get("aliases") or [], "description": [c["description"]] if c.get("description") else []}
+            docs.append(SearchDoc(c["id"], "concept", c["label"], f, [c["id"]], c.get("entity_type")))
+        for r in self.rules.values():
+            docs.append(SearchDoc(r["id"], "rule", r["label"], {"label": [r["label"]], "description": [r.get("interpretation") or ""]},
+                                  [r["asserts"]] if r.get("asserts") else [], r.get("entity_type")))
+        obs = {}
+        for e in self.edges.values():
+            if e["kind"] == "observation":
+                obs.setdefault(e["to"], []).append(e["from"])
+        for i in self.indicators.values():
+            docs.append(SearchDoc(i["id"], "indicator", i.get("label") or i["id"],
+                                  {"label": [i.get("label") or ""], "id": [i["id"].replace("_", " ")]},
+                                  obs.get(i["id"], []), i.get("entity_type")))
+        for e in self.edges.values():
+            if e["kind"] == "observation":
+                continue
+            txt = f"{self.label(e['from'])} {e.get('relation', '')} {self.label(e['to'])}"
+            docs.append(SearchDoc(e["id"], "edge", txt, {"label": [txt], "description": [e.get("mechanism") or ""]},
+                                  [e["from"], e["to"]], self.concepts.get(e["from"], {}).get("entity_type")))
+        self._docs = docs
+        return docs
+
+    # ------------------------------------------------------------------ traversal
+    def neighbourhood(self, seeds: str | Iterable[str], direction: str = "up", hops: int = 2,
+                      edge_kinds: Iterable[str] = CAUSAL_KINDS, signs: Iterable[str] | None = None,
+                      context: dict[str, str] | None = None, keep_conditional: bool = True,
+                      exclude_flags: Iterable[str] = (), min_confidence: str | None = None,
+                      entity_type: str | None = None, stop_at_kinds: Iterable[str] = (),
+                      node_filter: Callable[[dict], bool] | None = None) -> "Subgraph":
+        """The part of the KG within `hops` edges of the seed concepts, following edges
+        upstream (causes), downstream (effects) or both. Nothing is cited until sg.cite().
+
+        Filters:
+          edge_kinds      mechanism, accumulation, definitional, structural (observation edges are
+                          reached through sg.indicators(), not traversed)
+          signs           keep only edges with these signs ('+', '-', 'unclear')
+          context         e.g. {'aquifer': 'hard_rock', 'canal': 'no_canal'}: an edge whose applies_in
+                          contradicts it is dropped; one that cannot be decided from it is kept and
+                          marked conditional (or dropped if keep_conditional=False)
+          exclude_flags   drop edges with any of these flags (shortcut, resigned, added, ...)
+          min_confidence  'low' < 'medium' < 'high' (SEFT's confidence; edges without one are kept)
+          entity_type     stay on 'mws' or 'waterbody' concepts
+          stop_at_kinds   reach concepts of these kinds but do not expand beyond them
+          node_filter     any other test on a concept record; failing nodes are not entered
+        """
+        seeds = [seeds] if isinstance(seeds, str) else list(seeds)
+        for s in seeds:
+            if s not in self.concepts:
+                raise KeyError(f"{s} is not a KG concept; kg.suggest() finds candidates")
+        if direction not in ("up", "down", "both"):
+            raise ValueError("direction is 'up', 'down' or 'both'")
+        kinds, flags = set(edge_kinds) - {"observation"}, set(exclude_flags)
+        conf_rank = {"low": 0, "medium": 1, "high": 2}
+        sg = Subgraph(self, seeds, direction, hops, context or {})
+        for s in seeds:
+            sg.nodes[s] = {"hop": 0, "dir": "seed"}
+        frontier = [(s, d) for s in seeds for d in (("up", "down") if direction == "both" else (direction,))]
+        for hop in range(1, hops + 1):
+            nxt = []
+            for node, d in frontier:
+                if hop > 1 and self.concepts[node]["kind"] in set(stop_at_kinds):
+                    continue
+                cand = [e for e in self.edges.values() if (e["to"] == node if d == "up" else e["from"] == node)]
+                for e in cand:
+                    other = e["from"] if d == "up" else e["to"]
+                    why = None
+                    if e["kind"] not in kinds:
+                        continue
+                    if signs is not None and (e.get("sign") or "unclear") not in set(signs):
+                        why = f"sign {e.get('sign')}"
+                    elif flags & set(e.get("flags") or []):
+                        why = f"flag {sorted(flags & set(e.get('flags') or []))}"
+                    elif min_confidence and e.get("confidence_seft") and conf_rank[e["confidence_seft"]] < conf_rank[min_confidence]:
+                        why = f"confidence {e['confidence_seft']}"
+                    elif other not in self.concepts:
+                        why = "not a concept"
+                    elif entity_type and self.concepts[other].get("entity_type") != entity_type:
+                        why = f"entity {self.concepts[other].get('entity_type')}"
+                    elif node_filter and not node_filter(self.concepts[other]):
+                        why = "node_filter"
+                    holds = _ctx_holds(e.get("applies_in"), sg.context)
+                    if why is None and holds is False:
+                        why = f"context: applies in {e['applies_in']}"
+                    if why is None and holds is None and not keep_conditional:
+                        why = f"conditional: applies in {e['applies_in']}"
+                    if why:
+                        sg.dropped.append({"edge": e["id"], "reason": why})
+                        continue
+                    if e["id"] not in sg.edges:
+                        sg.edges[e["id"]] = {**e, "hop": hop, "dir": d, "conditional": holds is None,
+                                             "effects": [c for c in e.get("context_effects") or []]}
+                    if other not in sg.nodes:
+                        sg.nodes[other] = {"hop": hop, "dir": d}
+                        nxt.append((other, d))
+            frontier = nxt
+        return sg
+
+    def upstream(self, cid: str, hops: int = 1, **kw: Any) -> "Subgraph":
+        """Causes of a concept within `hops` (see neighbourhood for filters)."""
+        return self.neighbourhood(cid, "up", hops, **kw)
+
+    def downstream(self, cid: str, hops: int = 1, **kw: Any) -> "Subgraph":
+        """Effects of a concept within `hops` (see neighbourhood for filters)."""
+        return self.neighbourhood(cid, "down", hops, **kw)
+
+    def drivers_of(self, cid: str, hops: int = 4, **kw: Any) -> list[str]:
+        """Upstream concepts with no causal edge into them in the traversed graph (root causes)."""
+        sg = self.upstream(cid, hops, **kw)
+        return [n for n in sg.nodes if n != cid and not any(e["to"] == n for e in sg.edges.values())]
+
+    def effects_of(self, cid: str, hops: int = 4, **kw: Any) -> list[str]:
+        """Downstream concepts with no causal edge out of them in the traversed graph (end effects)."""
+        sg = self.downstream(cid, hops, **kw)
+        return [n for n in sg.nodes if n != cid and not any(e["from"] == n for e in sg.edges.values())]
+
+    def measurable(self, cid: str, hops: int = 2, direction: str = "both", **kw: Any) -> list[dict]:
+        """The nearest concepts that have an indicator, with their observation edges, nearest first."""
+        sg = self.neighbourhood(cid, direction, hops, **kw)
+        return sorted(sg.indicators(), key=lambda r: sg.nodes[r["concept"]]["hop"])
+
+    def rules_about(self, cid: str) -> list[str]:
+        """Derived rules that assert this concept or use it in their derivation."""
+        return [r["id"] for r in self.rules.values()
+                if r.get("asserts") == cid or cid in (r.get("derivation") or {}).get("concepts", [])]
+
+    # ------------------------------------------------------------------ CoRE Lens bridge
+    def base_field(self, ind: str) -> str | None:
+        """The CoRE Stack field an indicator summarises, when the indicator is one aggregation of
+        one field (mean(hydro.et) -> hydro.et) or the field itself; otherwise None."""
+        expr = (self.indicators[ind].get("expr") or "").strip()
+        m = re.fullmatch(r"(?:(?:mean|sum|min|max|std|cv|slope|first|last)\()?([a-z_]+\.[a-z_0-9]+)\)?", expr)
+        return m.group(1) if m and expr.count("(") == expr.count(")") else None
+
+    def column(self, ref: str, result: Any) -> str:
+        """CoRE Lens column for a CoRE Stack field or for an indicator that aggregates one field."""
+        cols = result.columns if hasattr(result, "columns") else list(result)
+        field_name = self.base_field(ref) if ref in self.indicators else ref
+        if field_name is None:
+            raise KGColumnError(f"{ref} is not a single-field indicator; compute it with kg.indicator_table")
+        return self.field_column(field_name, cols)
+
+    def as_result(self, table: pl.DataFrame, like: Any) -> Any:
+        """Wrap a per-MWS table (e.g. from indicator_table) as a CoRE Lens Result, so its stats
+        namespace (correlate, similarity, test, describe) runs on KG indicators. `like` is any
+        Result of the same entity. Uses Result's constructor; see CORE_LENS_ISSUES.md (I1)."""
+        from core_lens.base.result import Result
+        from core_lens.schema.profile import Resolution
+        return Result(table, Resolution.STATIC, False, like.key_cols, like.entity_name, like.entity)
+
 
     # ------------------------------------------------------------------ scope
     def scope_kwargs(self, **kw: str) -> dict:
@@ -547,3 +731,242 @@ class _Compiler:
                 srt = x.sort_by(yr)
                 return {"late": srt.tail(k).mean(), "early": srt.head(k).mean(), "first": srt.first(), "last": srt.last()}[f], True
         raise KGColumnError(f"unsupported expression for the examples' compiler: {ast.unparse(n)}")
+
+
+# ---------------------------------------------------------------------- context conditions
+def _ctx_holds(cond: str | None, ctx: dict[str, str]) -> bool | None:
+    """Does an edge's applies_in condition hold in this context? None if it cannot be decided."""
+    if not cond:
+        return True
+    dims = _ctx_dims(cond)
+    if not dims or not dims <= set(ctx):
+        return None
+    try:
+        tree = ast.parse(cond, mode="eval")
+    except SyntaxError:
+        return None
+
+    def ev(n: ast.AST) -> Any:
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "ctx":
+            return ctx[n.attr]
+        if isinstance(n, ast.Constant):
+            return n.value
+        if isinstance(n, (ast.Tuple, ast.List, ast.Set)):
+            return [ev(x) for x in n.elts]
+        if isinstance(n, ast.BoolOp):
+            vals = [ev(v) for v in n.values]
+            return all(vals) if isinstance(n.op, ast.And) else any(vals)
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.Not):
+            return not ev(n.operand)
+        if isinstance(n, ast.Compare) and len(n.ops) == 1:
+            l, r, op = ev(n.left), ev(n.comparators[0]), n.ops[0]
+            return {ast.Eq: lambda: l == r, ast.NotEq: lambda: l != r, ast.In: lambda: l in r,
+                    ast.NotIn: lambda: l not in r}[type(op)]()
+        raise ValueError(ast.unparse(n))
+
+    try:
+        return bool(ev(tree))
+    except (ValueError, KeyError):
+        return None
+
+
+# ---------------------------------------------------------------------- traversal result
+@dataclass
+class Subgraph:
+    """A traversed part of the KG. Nodes carry their hop distance and direction from the seeds;
+    edges carry hop, direction and whether their context condition was undecided ('conditional')."""
+    kg: KG
+    seeds: list[str]
+    direction: str
+    hops: int
+    context: dict[str, str]
+    nodes: dict[str, dict] = field(default_factory=dict)
+    edges: dict[str, dict] = field(default_factory=dict)
+    dropped: list[dict] = field(default_factory=list)
+
+    def node_ids(self, kind: str | None = None, hop: int | None = None, seeds: bool = False) -> list[str]:
+        return [n for n, v in self.nodes.items() if (seeds or v["dir"] != "seed")
+                and (kind is None or self.kg.concepts[n]["kind"] == kind) and (hop is None or v["hop"] == hop)]
+
+    def edge_ids(self, conditional: bool | None = None) -> list[str]:
+        return [e for e, v in self.edges.items() if conditional is None or v["conditional"] == conditional]
+
+    def paths(self, to: str | None = None) -> list[list[dict]]:
+        """Paths inside the subgraph from each upstream node to a seed (or from a seed to each
+        downstream node); with `to`, only paths ending (upstream) or starting (downstream) there."""
+        out = []
+        ups = [e for e in self.edges.values() if e["dir"] == "up"]
+        downs = [e for e in self.edges.values() if e["dir"] == "down"]
+        for s in self.seeds:
+            if ups:
+                for n in self.nodes:
+                    if n != s and (to is None or to == s):
+                        out += _walk(ups, n, s, self.hops)
+            if downs:
+                for n in self.nodes:
+                    if n != s and (to is None or to == n):
+                        out += _walk(downs, s, n, self.hops)
+        return out
+
+    def indicators(self, nodes: Iterable[str] | None = None) -> list[dict]:
+        """Observation edges from the subgraph's concepts: concept, edge, indicator, sign, scale."""
+        ns = set(nodes) if nodes is not None else set(self.nodes)
+        return [{"concept": e["from"], "edge": e["id"], "indicator": e["to"], "sign": e.get("sign"), "scale": e.get("scale")}
+                for e in self.kg.edges.values() if e["kind"] == "observation" and e["from"] in ns]
+
+    def indicator_ids(self, nodes: Iterable[str] | None = None) -> list[str]:
+        return list(dict.fromkeys(r["indicator"] for r in self.indicators(nodes)))
+
+    def gaps(self) -> list[str]:
+        """Concepts in the subgraph that no indicator observes."""
+        seen = {r["concept"] for r in self.indicators()}
+        return [n for n in self.nodes if n not in seen]
+
+    def rules(self) -> list[str]:
+        """Derived rules that assert, or are derived through, a concept in the subgraph."""
+        return list(dict.fromkeys(r for n in self.nodes for r in self.kg.rules_about(n)))
+
+    def context_dims(self) -> list[str]:
+        """Context dimensions the subgraph's conditional edges depend on (for kg.add_contexts)."""
+        return sorted({d for e in self.edges.values() for d in _ctx_dims(e.get("applies_in") or "")}
+                      | {d for e in self.edges.values() for c in e["effects"] for d in _ctx_dims(c.get("context", ""))})
+
+    def cite(self, why: str = "", edges: bool = True, nodes: bool = False, observation: bool = False) -> "Subgraph":
+        """Record the subgraph's elements as used by the run (prints [KG] lines)."""
+        for n in (self.nodes if nodes else []):
+            self.kg.cite(n, why, kind="concept")
+        for e in (self.edges if edges else []):
+            self.kg.cite(e, why)
+        for r in (self.indicators() if observation else []):
+            self.kg.cite(r["edge"], why)
+        return self
+
+    def table(self) -> pl.DataFrame:
+        return pl.DataFrame([{"edge": e["id"], "from": e["from"], "sign": e.get("sign"), "to": e["to"], "kind": e["kind"],
+                              "hop": e["hop"], "dir": e["dir"], "applies_in": e.get("applies_in"),
+                              "conditional": e["conditional"]} for e in self.edges.values()],
+                            schema={"edge": pl.Utf8, "from": pl.Utf8, "sign": pl.Utf8, "to": pl.Utf8, "kind": pl.Utf8,
+                                    "hop": pl.Int64, "dir": pl.Utf8, "applies_in": pl.Utf8, "conditional": pl.Boolean})
+
+    def show(self) -> None:
+        """Print the subgraph hop by hop."""
+        lab = self.kg.label
+        print(f"[KG traverse] {self.direction} from {self.seeds}, {self.hops} hops"
+              + (f", context {self.context}" if self.context else "")
+              + f": {len(self.nodes)} concepts, {len(self.edges)} edges, {len(self.dropped)} dropped")
+        for e in sorted(self.edges.values(), key=lambda e: (e["hop"], e["id"])):
+            cond = f"  [only where {e['applies_in']}]" if e.get("applies_in") else ""
+            print(f"  hop {e['hop']} {e['id']}: {lab(e['from'])} --({e.get('sign')})--> {lab(e['to'])}{cond}")
+
+    def __repr__(self) -> str:
+        return f"Subgraph({self.direction} from {self.seeds}, {len(self.nodes)} concepts, {len(self.edges)} edges)"
+
+
+def _walk(edges: list[dict], src: str, dst: str, max_hops: int) -> list[list[dict]]:
+    res: list[list[dict]] = []
+
+    def go(node: str, path: list[dict], seen: set[str]) -> None:
+        if node == dst and path:
+            res.append(path)
+            return
+        if len(path) >= max_hops:
+            return
+        for e in edges:
+            if e["from"] == node and e["to"] not in seen:
+                go(e["to"], path + [e], seen | {e["to"]})
+
+    go(src, [], {src})
+    return res
+
+
+# ---------------------------------------------------------------------- entry-point search
+@dataclass
+class SearchDoc:
+    id: str
+    kind: str
+    label: str
+    fields: dict[str, list[str]]
+    concepts: list[str]
+    entity_type: str | None = None
+
+
+@dataclass
+class Match:
+    id: str
+    kind: str
+    label: str
+    score: float
+    matched: list[str]
+    concepts: list[str]
+
+
+class Scorer:
+    """Interface for entry-point search: score(query, docs) -> matches, best first.
+    KeywordScorer is the default; an embedding or hybrid scorer can replace it."""
+
+    def score(self, query: str, docs: list[SearchDoc]) -> list[Match]:
+        raise NotImplementedError
+
+
+_STOP = {"the", "a", "an", "of", "in", "on", "and", "or", "to", "for", "is", "are", "was", "were", "be", "been",
+         "what", "which", "why", "how", "where", "when", "did", "do", "does", "can", "with", "by", "from", "at",
+         "this", "that", "these", "those", "their", "there", "its", "it", "has", "have", "had", "despite", "data",
+         "help", "explain", "happened", "unusually", "early", "reported", "several", "corestack", "core", "stack"}
+_WEIGHT = {"alias": 3.0, "label": 2.5, "id": 1.5, "description": 1.0}
+
+
+def _stem(w: str) -> str:
+    for suf, rep in (("ies", "y"), ("ied", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", "")):
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            return w[: len(w) - len(suf)] + rep
+    return w
+
+
+def _tokens(text: str) -> list[str]:
+    return [_stem(w) for w in re.findall(r"[a-z0-9]+", (text or "").lower()) if w not in _STOP]
+
+
+class KeywordScorer(Scorer):
+    """Word overlap weighted by field (alias > label > id > description) and by rarity (idf),
+    with a bonus when a whole alias or label appears as a phrase in the query. Scores are
+    scaled to the best match (1.0)."""
+
+    def score(self, query: str, docs: list[SearchDoc]) -> list[Match]:
+        q = _tokens(query)
+        if not q:
+            return []
+        qs, qtext = set(q), " " + " ".join(q) + " "
+        df: dict[str, int] = {}
+        toks = []
+        for d in docs:
+            ft = {f: [_tokens(t) for t in ts] for f, ts in d.fields.items()}
+            toks.append(ft)
+            for w in {w for ts in ft.values() for t in ts for w in t}:
+                df[w] = df.get(w, 0) + 1
+        n = len(docs)
+        out = []
+        for d, ft in zip(docs, toks):
+            s, why = 0.0, []
+            for f, ts in ft.items():
+                best, bw = 0.0, ""
+                for t, raw in zip(ts, d.fields[f]):
+                    hit = qs & set(t)
+                    if not hit:
+                        continue
+                    v = sum(math.log(1 + n / df[w]) for w in hit) / max(1.0, math.sqrt(len(set(t))))
+                    if len(t) > 1 and f" {' '.join(t)} " in qtext:
+                        v *= 2
+                    if v > best:
+                        best, bw = v, f"{f} '{raw}'"
+                if best:
+                    s += _WEIGHT.get(f, 1.0) * best
+                    why.append(bw)
+            if s:
+                out.append(Match(d.id, d.kind, d.label, s, why, d.concepts))
+        out.sort(key=lambda m: -m.score)
+        top = out[0].score if out else 1
+        for m in out:
+            m.score = round(m.score / top, 3)
+        return out

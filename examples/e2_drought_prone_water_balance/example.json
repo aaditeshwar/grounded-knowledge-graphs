@@ -1,29 +1,133 @@
 {
  "id": "e2_drought_prone_water_balance",
- "queries": ["E2"],
+ "queries": [
+  "E2"
+ ],
  "tier": "Tier 3 — Expert",
  "title": "Water balance in drought-prone regions",
  "query": "Analyse the water balance situation in the drought-prone regions of India.",
  "research_area": "B (conditions as derived rules) and C (stock-and-flow structure)",
  "why_kg": "'Drought-prone' is a KG condition with a derived rule, so the regions are the micro-watersheds where it holds rather than a list of states. 'Water balance' is the accumulation structure around groundwater storage, which says which terms to compute and how they combine.",
  "steps": [
-  {"id": "S1", "kind": "map", "title": "'Drought-prone' is a condition", "text": "Recurrent kharif drought, a partly grounded derived rule. Its gaps are printed: several of its signals' indicators are not yet observed by any KG concept.", "kg": ["drought.kharif_drought"]},
-  {"id": "S2", "kind": "retrieve", "title": "'Water balance' is a stock and its flows", "text": "Groundwater storage is filled by recharge (from rainfall, modulated by variability in hard rock) and drained by extraction and evapotranspiration; evapotranspiration exceeding rainfall defines the water-balance-deficit condition.", "kg": ["groundwater_storage", "e088", "e007", "e009", "e002", "e003", "e045"]},
-  {"id": "S3", "kind": "retrieve", "title": "How each term is observed", "text": "Rainfall (o001), evapotranspiration (o040), storage change (o031) and the irrigated share as an extraction proxy (o017). Runoff has an indicator in SEFT but no KG concept.", "kg": ["o001", "o040", "o031", "o017"]},
-  {"id": "S4", "kind": "compute", "title": "Find the drought-prone micro-watersheds", "text": "Evaluate the kharif drought rule and the water-balance-deficit rule.", "kg": ["drought.kharif_drought", "groundwater.water_balance_deficit"]},
-  {"id": "S5", "kind": "compute", "title": "Close the balance", "text": "Rainfall after runoff, minus evapotranspiration, minus storage change; the remainder is lateral flow and error, because modelled storage change is a vertical balance.", "kg": ["o031"]},
-  {"id": "S6", "kind": "compute", "title": "Compare within aquifer classes", "text": "Drought-prone against other micro-watersheds, separately for hard rock and alluvium, because the same storage loss moves water levels far more in hard rock.", "kg": ["e089"]},
-  {"id": "S7", "kind": "answer", "title": "Where both hold", "text": "Micro-watersheds that are drought-prone and also use more water than falls as rain.", "kg": ["groundwater.water_balance_deficit"]}
+  {
+   "id": "S1",
+   "kind": "map",
+   "title": "'Drought-prone' is a condition",
+   "text": "kg.suggest() proposes drought and recurrent kharif drought; the rule id is written out. It is partly grounded, and its gaps are printed: several of its signals' indicators are not yet observed by any KG concept.",
+   "kg": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "traverse",
+   "title": "'Water balance' is a stock and its flows",
+   "text": "kg.upstream(groundwater_storage, hops=2) gives the balance: recharge fills storage (from rainfall, modulated by variability in hard rock), extraction and ET drain it; ET exceeding rainfall defines the water-balance-deficit condition (e045).",
+   "kg": [
+    "groundwater_storage",
+    "e088",
+    "e007",
+    "e009",
+    "e002",
+    "e003",
+    "e045"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "retrieve",
+   "title": "How each term is observed",
+   "text": "Rainfall (o001), ET relative to rainfall (o040), storage balance per unit rainfall (o033) and irrigated share as an extraction proxy (o017); the code checks they are among the subgraph's indicators. Runoff has an indicator in SEFT but no KG concept.",
+   "kg": [
+    "o001",
+    "o040",
+    "o033",
+    "o017"
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "compute",
+   "title": "Find the drought-prone micro-watersheds",
+   "text": "Evaluate the kharif drought rule and the water-balance-deficit rule.",
+   "kg": [
+    "drought.kharif_drought",
+    "groundwater.water_balance_deficit"
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "compute",
+   "title": "Close the balance",
+   "text": "CoRE Lens aggregates each micro-watershed's mean yearly rainfall, ET, runoff and storage change; rainfall minus runoff, ET and storage change leaves lateral flow and error, because modelled storage change is a vertical balance.",
+   "kg": [
+    "o031"
+   ],
+   "corelens": [
+    "annual.aggregate(pl.mean(...))"
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "compute",
+   "title": "Compare within aquifer classes",
+   "text": "CoRE Lens tests storage balance per unit rainfall between drought-prone and other micro-watersheds separately for hard rock and alluvium, because the same storage loss moves water levels far more in hard rock (e089).",
+   "kg": [
+    "e089",
+    "o033"
+   ],
+   "corelens": [
+    "kg.as_result(table).stats.test(groups='drought_prone')"
+   ]
+  },
+  {
+   "id": "S7",
+   "kind": "answer",
+   "title": "Where both hold",
+   "text": "Micro-watersheds that are drought-prone and also use more water than falls as rain.",
+   "kg": [
+    "groundwater.water_balance_deficit"
+   ]
+  }
  ],
  "baseline_differences": [
-  {"text": "Takes 'drought-prone' to mean a list of dry states, which includes wet districts and misses dry pockets elsewhere.", "kg": ["drought.kharif_drought"]},
-  {"text": "Reduces water balance to rainfall minus ET, leaving out storage change and runoff.", "kg": ["e088", "e007"]},
-  {"text": "Averages hard rock and alluvium together.", "kg": ["e089"]}
+  {
+   "text": "Takes 'drought-prone' to mean a list of dry states, which includes wet districts and misses dry pockets elsewhere.",
+   "kg": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "text": "Reduces water balance to rainfall minus ET, leaving out storage change and runoff.",
+   "kg": [
+    "e088",
+    "e007"
+   ]
+  },
+  {
+   "text": "Averages hard rock and alluvium together.",
+   "kg": [
+    "e089"
+   ]
+  }
  ],
  "gaps": [
-  {"text": "Runoff is not a KG concept, although SEFT has an indicator for it.", "kg": []},
-  {"text": "Three of the drought rule's evidence signals use indicators no KG concept observes.", "kg": ["drought.kharif_drought"]},
-  {"text": "Lateral groundwater flow is in neither the data nor the KG; it ends up in the residual.", "kg": ["o031"]}
+  {
+   "text": "Runoff is not a KG concept, although SEFT has an indicator for it.",
+   "kg": []
+  },
+  {
+   "text": "Three of the drought rule's evidence signals use indicators no KG concept observes.",
+   "kg": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "text": "Lateral groundwater flow is in neither the data nor the KG; it ends up in the residual.",
+   "kg": [
+    "o031"
+   ]
+  }
  ],
  "reading": "A table by aquifer class comparing drought-prone and other micro-watersheds on the balance terms, then the micro-watersheds that are both drought-prone and in deficit."
 }

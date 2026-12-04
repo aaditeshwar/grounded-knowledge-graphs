@@ -1,31 +1,170 @@
 {
  "id": "e3_godavari_forest_recharge",
- "queries": ["E3"],
+ "queries": [
+  "E3"
+ ],
  "tier": "Tier 3 — Expert",
  "title": "Forest cover and groundwater recharge in the Godavari basin",
  "query": "In the Godavari basin, do microwatersheds with more forest cover show better groundwater recharge? Has this relationship changed over the past decade?",
  "research_area": "A (testing and splitting an edge by context) and helper problem H4",
  "why_kg": "The question is an edge already in the KG (e027, tree cover to recharge) whose sign is unclear. The KG says how each end is observed, what else changes storage and must be controlled, and which contexts change how recharge works. The answer is evidence about e027 in each context, not one correlation.",
  "steps": [
-  {"id": "S1", "kind": "map", "title": "The question is an edge", "text": "Tree cover to groundwater recharge is e027, with sign unclear: forests help infiltration, but plantations also transpire more.", "kg": ["e027", "tree_cover", "groundwater_recharge"]},
-  {"id": "S2", "kind": "retrieve", "title": "How each end is observed", "text": "Tree cover is observed by forest share (o042) and its trend (o044). Recharge has no indicator; it shows in the storage it fills (e088), observed as storage change divided by rainfall (o033), which also removes rainfall's direct effect (e002).", "kg": ["o042", "o043", "o044", "e088", "o033", "e002"]},
-  {"id": "S3", "kind": "retrieve", "title": "What else changes storage", "text": "Extraction (e007), driven by cropping intensity where there is no canal (e006); evapotranspiration (e009); monsoon variability in hard rock (e003); canal seepage (e015). Terrain also matters for recharge and forests sit on hills, but that edge is not in the KG, so hill share is added as a control and flagged.", "kg": ["e007", "e006", "e009", "e003", "e015"]},
-  {"id": "S4", "kind": "decide", "title": "Contexts become strata", "text": "The contexts named on those edges (aquifer on e003, e010 and e089; canal on e006, e009 and e015) define the strata in which e027 is estimated.", "kg": ["e003", "e089", "e006", "e015"]},
-  {"id": "S5", "kind": "compute", "title": "Same indicators, two periods", "text": "Compute forest share, storage change per unit rainfall, cropping intensity and the context indicators from their registry expressions for 2013-17 and 2018-22.", "kg": ["f_forest", "dg_share", "ci_mean", "f_hill", "o033"]},
-  {"id": "S6", "kind": "compute", "title": "Estimate e027 in each stratum", "text": "Partial rank correlation of forest share with storage change per unit rainfall, controlling for cropping intensity (extraction) and hill share, separately for each aquifer and canal combination and each period.", "kg": ["e027", "e006"]},
-  {"id": "S7", "kind": "compute", "title": "Has it changed?", "text": "Compare the strata across the two periods, and relate the change in forest share to the change in storage within each micro-watershed, controlling for the change in cropping intensity.", "kg": ["o044", "o033"]},
-  {"id": "S8", "kind": "answer", "title": "Read as evidence about e027", "text": "The KG sign is unclear, so the result is evidence, not a check. A consistent sign within an aquifer or canal setting, in both periods, is what would justify splitting e027 by that context.", "kg": ["e027"]}
+  {
+   "id": "S1",
+   "kind": "map",
+   "title": "The question is an edge",
+   "text": "kg.suggest() finds groundwater_recharge and tree_cover; the ids are written out, and kg.paths() confirms the one-hop path between them is e027, whose sign is unclear: forests help infiltration, plantations transpire more.",
+   "kg": [
+    "e027",
+    "tree_cover",
+    "groundwater_recharge"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "retrieve",
+   "title": "How each end is observed",
+   "text": "Tree cover is observed by forest share (o042) and its trends (o043, o044). Recharge has no indicator; it shows in the storage it fills (e088), observed as storage change divided by rainfall (o033), which also removes rainfall's direct effect (e002).",
+   "kg": [
+    "o042",
+    "o043",
+    "o044",
+    "e088",
+    "o033",
+    "e002"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "traverse",
+   "title": "What else changes storage",
+   "text": "kg.upstream(groundwater_storage, hops=2) over mechanism and accumulation edges gives the other inflows and outflows: extraction (e007) driven by cropping where there is no canal (e006), evapotranspiration (e009), monsoon variability in hard rock (e003), canal seepage (e015). Cropping intensity (o020) is the control with an indicator; hill share is added and flagged because terrain -> recharge is not a KG edge.",
+   "kg": [
+    "e007",
+    "e006",
+    "e009",
+    "e003",
+    "e015",
+    "o020"
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "decide",
+   "title": "Contexts become strata",
+   "text": "The subgraph's context dimensions (aquifer on e003 and e010; canal on e006, e009 and e015) define the strata in which e027 is estimated.",
+   "kg": [
+    "e003",
+    "e010",
+    "e006",
+    "e015"
+   ]
+  },
+  {
+   "id": "S5",
+   "kind": "compute",
+   "title": "Same indicators, two periods",
+   "text": "CoRE Lens's annual data for 2013-17 and 2018-22; forest share, storage change per unit rainfall, cropping intensity, hill share and the context indicators from their registry expressions.",
+   "kg": [
+    "f_forest",
+    "dg_share",
+    "ci_mean",
+    "f_hill",
+    "o033"
+   ],
+   "corelens": [
+    "aoi.mws.between(...).annual"
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "compute",
+   "title": "Estimate e027 in each stratum",
+   "text": "Within each stratum, ranks of forest share and storage balance with cropping intensity and hill share removed; then CoRE Lens's correlate with group_by=stratum gives one correlation per aquifer and canal combination and period. CoRE Lens's correlate has no controls, so the residuals are computed first (I6).",
+   "kg": [
+    "e027",
+    "e006"
+   ],
+   "corelens": [
+    "kg.as_result(table).stats.correlate(group_by='stratum')"
+   ]
+  },
+  {
+   "id": "S7",
+   "kind": "compute",
+   "title": "Has it changed?",
+   "text": "CoRE Lens's trend (change, TREND) gives each micro-watershed's slope of tree area and of storage change over 2013-22; correlate the two slopes within each aquifer class.",
+   "kg": [
+    "o044",
+    "o031",
+    "e003",
+    "e010"
+   ],
+   "corelens": [
+    "annual.stats.change(method=TREND)",
+    "stats.correlate(group_by='ctx_aquifer')"
+   ]
+  },
+  {
+   "id": "S8",
+   "kind": "answer",
+   "title": "Read as evidence about e027",
+   "text": "The KG sign is unclear, so the result is evidence, not a check. A consistent sign within an aquifer or canal setting, in both periods, is what would justify splitting e027 by that context.",
+   "kg": [
+    "e027"
+   ]
+  }
  ],
  "baseline_differences": [
-  {"text": "Correlates forest share with raw storage change, which also moves with rainfall; the KG's indicator divides by rainfall.", "kg": ["o033", "e002"]},
-  {"text": "Pools hard rock with alluvium and canal commands with rainfed areas, where the KG says storage responds differently.", "kg": ["e003", "e015", "e089"]},
-  {"text": "Does not control for extraction, the largest outflow in most places.", "kg": ["e007", "e006"]},
-  {"text": "Reads a higher correlation as 'forests now support recharge more', although the KG records the sign as unknown and a pooled correlation cannot separate natural forest from plantations.", "kg": ["e027"]}
+  {
+   "text": "Correlates forest share with raw storage change, which also moves with rainfall; the KG's indicator divides by rainfall.",
+   "kg": [
+    "o033",
+    "e002"
+   ]
+  },
+  {
+   "text": "Pools hard rock with alluvium and canal commands with rainfed areas, where the KG says storage responds differently.",
+   "kg": [
+    "e003",
+    "e015",
+    "e089"
+   ]
+  },
+  {
+   "text": "Does not control for extraction, the largest outflow in most places.",
+   "kg": [
+    "e007",
+    "e006"
+   ]
+  },
+  {
+   "text": "Reads a higher correlation as 'forests now support recharge more', although the KG records the sign as unknown and a pooled correlation cannot separate natural forest from plantations.",
+   "kg": [
+    "e027"
+   ]
+  }
  ],
  "gaps": [
-  {"text": "Recharge has no indicator of its own.", "kg": ["groundwater_recharge"]},
-  {"text": "Terrain to recharge is not a KG edge, although terrain shapes infiltration and runoff.", "kg": ["terrain"]},
-  {"text": "Natural forest and plantations are one concept (tree cover); the unclear sign of e027 may come from mixing them.", "kg": ["tree_cover", "e027"]}
+  {
+   "text": "Recharge has no indicator of its own.",
+   "kg": [
+    "groundwater_recharge"
+   ]
+  },
+  {
+   "text": "Terrain to recharge is not a KG edge, although terrain shapes infiltration and runoff.",
+   "kg": [
+    "terrain"
+   ]
+  },
+  {
+   "text": "Natural forest and plantations are one concept (tree cover); the unclear sign of e027 may come from mixing them.",
+   "kg": [
+    "tree_cover",
+    "e027"
+   ]
+  }
  ],
  "reading": "A table of partial correlations by aquifer, canal setting and period. Read the sign and its stability, not the size: e027 should be split only where a sign holds in both periods with enough micro-watersheds."
 }

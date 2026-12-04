@@ -1225,6 +1225,11 @@
    "date": "2026-12-04",
    "seft_commit": "a77407d",
    "change": "Moved into the grounded-knowledge-graphs repository: the grounded KG is in grounded-kg/, derived rules and signals in derived/, instance records in entity-data/, and the two scripts with the mapping spec in code/. Both scripts now take the path to a SEFT checkout (--seft). Content unchanged."
+  },
+  {
+   "date": "2026-12-04",
+   "seft_commit": "a77407d",
+   "change": "Added an 'aliases' field to concepts (schema v0.1, Variables > Identity): other names people, agencies and datasets use for a concept, including common Hindi terms, hand-authored in code/seft_to_grounded_kg/aliases.json for all 78 concepts. Aliases help find a concept from a phrase (kglens suggest); they do not establish identity. Concepts and edges are otherwise unchanged."
   }
  ]
 }

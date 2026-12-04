@@ -1,27 +1,109 @@
 {
  "id": "e5_luni_similar_recovery",
- "queries": ["E5"],
+ "queries": [
+  "E5"
+ ],
  "tier": "Tier 3 — Expert",
  "title": "Recovered micro-watersheds similar to the Luni basin",
  "query": "We are planning a watershed restoration project in the Luni basin. Find microwatersheds in other basins that have similar terrain and hydrological characteristics but have shown recovery in groundwater levels, so we can learn from their interventions.",
  "research_area": "C (contexts that change how the system responds)",
  "why_kg": "'Similar' should mean similar in what changes how groundwater responds. The KG names those contexts on the edges into storage and recharge (aquifer and canal), which are categorical switches to match exactly, and the continuous drivers of those edges, on which distance is measured.",
  "steps": [
-  {"id": "S1", "kind": "retrieve", "title": "Which contexts switch the edges", "text": "Read the applies_in and context effects on the edges into storage and recharge: aquifer and canal. Aquifer also changes how steeply levels respond to storage loss.", "kg": ["e003", "e006", "e009", "e015", "e010", "e089"]},
-  {"id": "S2", "kind": "retrieve", "title": "The continuous drivers", "text": "Rainfall (e002), evapotranspiration relative to rainfall (e009) and cropping intensity as extraction pressure (e006), each through its indicator. Terrain is matched because the user asked, and flagged: terrain to recharge is not a KG edge.", "kg": ["e002", "o002", "o040", "o020"]},
-  {"id": "S3", "kind": "decide", "title": "What 'recovery' means", "text": "Storage that was falling early in the record and has risen over the last three years (o031, o032). Modelled storage change leans negative, so a positive late mean is a strong sign.", "kg": ["o031", "o032"]},
-  {"id": "S4", "kind": "compute", "title": "Targets and candidates", "text": "Targets are the Luni micro-watersheds; candidates are recovered micro-watersheds in other basins.", "kg": []},
-  {"id": "S5", "kind": "compute", "title": "Match, then measure distance", "text": "Exact match on aquifer, canal and terrain class; distance on the standardised drivers; three nearest per target. Targets with no match are reported.", "kg": ["e003", "e006"]},
-  {"id": "S6", "kind": "answer", "title": "What to look up next", "text": "The interventions in the matched places are not in the KG or the micro-watershed data; the answer names where to look.", "kg": []}
+  {
+   "id": "S1",
+   "kind": "traverse",
+   "title": "Which contexts switch the edges",
+   "text": "kg.suggest() maps the query to groundwater storage (alias 'groundwater depletion'); kg.upstream(storage, hops=2) gives the edges into storage and recharge, and its context_dims() the contexts that switch them: aquifer and canal. Aquifer also changes how steeply levels respond to storage loss (e089).",
+   "kg": [
+    "e003",
+    "e006",
+    "e009",
+    "e015",
+    "e010",
+    "e089"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "retrieve",
+   "title": "The continuous drivers",
+   "text": "Rainfall (e002), ET relative to rainfall (e009) and cropping intensity as extraction pressure (e006), each through its indicator; the code checks they are in the subgraph. Terrain is matched because the user asked, and flagged: terrain to recharge is not a KG edge.",
+   "kg": [
+    "e002",
+    "o002",
+    "o040",
+    "o020"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "decide",
+   "title": "What 'recovery' means",
+   "text": "Storage that was falling early in the record and has risen over the last three years (o031, o032). Modelled storage change leans negative, so a positive late mean is a strong sign.",
+   "kg": [
+    "o031",
+    "o032"
+   ]
+  },
+  {
+   "id": "S4",
+   "kind": "compute",
+   "title": "Targets and candidates",
+   "text": "Targets are the Luni micro-watersheds; candidates are recovered micro-watersheds in other basins.",
+   "kg": []
+  },
+  {
+   "id": "S5",
+   "kind": "compute",
+   "title": "Match, then rank with CoRE Lens",
+   "text": "Exact match on aquifer, canal and terrain class; within each target's stratum CoRE Lens's similarity ranks the candidates on the standardised drivers and keeps three. CoRE Lens's similarity takes one target and no match keys, so each target runs on its own stratum (I7). Targets with no match are reported.",
+   "kg": [
+    "e003",
+    "e006"
+   ],
+   "corelens": [
+    "kg.as_result(stratum).stats.similarity(method=EUCLIDEAN, top_n=3)"
+   ]
+  },
+  {
+   "id": "S6",
+   "kind": "answer",
+   "title": "What to look up next",
+   "text": "The interventions in the matched places are not in the KG or the micro-watershed data; the answer names where to look.",
+   "kg": []
+  }
  ],
  "baseline_differences": [
-  {"text": "Measures similarity on rainfall and ET alone, so a canal-fed alluvial match can be offered for a hard-rock target; the KG says groundwater responds differently there.", "kg": ["e003", "e015", "e089"]},
-  {"text": "Uses one representative Luni micro-watershed as the target.", "kg": []},
-  {"text": "Calls any positive trend 'recovery' without asking whether storage was falling before.", "kg": ["o032"]}
+  {
+   "text": "Measures similarity on rainfall and ET alone, so a canal-fed alluvial match can be offered for a hard-rock target; the KG says groundwater responds differently there.",
+   "kg": [
+    "e003",
+    "e015",
+    "e089"
+   ]
+  },
+  {
+   "text": "Uses one representative Luni micro-watershed as the target.",
+   "kg": []
+  },
+  {
+   "text": "Calls any positive trend 'recovery' without asking whether storage was falling before.",
+   "kg": [
+    "o032"
+   ]
+  }
  ],
  "gaps": [
-  {"text": "Terrain to recharge is not a KG edge.", "kg": ["terrain"]},
-  {"text": "Interventions and their effects are not in the KG; works data (such as MGNREGA assets) has indicators in SEFT but no KG concept.", "kg": []}
+  {
+   "text": "Terrain to recharge is not a KG edge.",
+   "kg": [
+    "terrain"
+   ]
+  },
+  {
+   "text": "Interventions and their effects are not in the KG; works data (such as MGNREGA assets) has indicators in SEFT but no KG concept.",
+   "kg": []
+  }
  ],
  "reading": "For each Luni micro-watershed, up to three recovered micro-watersheds elsewhere with the same aquifer, canal and terrain context, ranked by distance on the drivers, with their early and late storage change."
 }
