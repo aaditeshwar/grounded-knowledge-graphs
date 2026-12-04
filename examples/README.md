@@ -22,6 +22,8 @@ Each folder has:
 
 **The baselines are not reference answers.** They show what changes when the KG is used. Neither version is ground truth: judging them needs reference answers written by people who know these places, which is helper problem H5 (an evaluation benchmark).
 
+How `kglens.py` works (loading, citing, indicators, contexts, rules, checks, limits): [KGLENS.md](KGLENS.md).
+
 ## Running
 
 ```sh
