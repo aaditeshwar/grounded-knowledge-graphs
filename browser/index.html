@@ -120,7 +120,7 @@ div.ex{background:var(--bg);border:1px solid var(--line);border-radius:5px;paddi
 <header>
  <h1>CoRE knowledge graph browser</h1>
  <p class="sub" id="sub">Loading the graph files…</p>
- <p class="sub" id="dl" style="margin-top:-6px">Downloads: <a class="lk" href="/_blob/848eb3c86e29a28b2b461aea1380ace7" data-dl="seft-kg-v0.3.zip">seft-kg-v0.3.zip</a> (snapshot of the <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs" target="_blank" rel="noopener">grounded-knowledge-graphs</a> repository: grounded KG, derived rules and signals, entity data, code, browser, docs) · <a class="lk" href="downloads/CHANGELOG.md" data-dl="CHANGELOG.md">CHANGELOG.md</a> · <a class="lk" href="/_blob/e594f968b922c58cd588abd99a8b148a" data-dl="Grounded-KG-Research-Area-v1.1.pdf">Research area document v1.1 (PDF)</a> · <a class="lk" href="/_blob/09def115e79a20eb7b68c30cac1c0e1e" data-dl="CoRE-KG-Schema-v0.1.pdf">Schema v0.1 (PDF)</a></p>
+ <p class="sub" id="dl" style="margin-top:-6px">Source and downloads on GitHub: <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs" target="_blank" rel="noopener">grounded-knowledge-graphs</a> (grounded KG, derived rules and signals, entity data, code, browser, docs) · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/archive/refs/heads/main.zip" target="_blank" rel="noopener">repository zip</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/grounded-kg/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/docs/research-area-v1.1.pdf" target="_blank" rel="noopener">Research area document v1.1 (PDF)</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/docs/schema-v0.1.pdf" target="_blank" rel="noopener">Schema v0.1 (PDF)</a></p>
  <nav id="tabs">
   <a href="#mws" data-v="mws">MWS graph</a>
   <a href="#waterbody" data-v="waterbody">Waterbody graph</a>
@@ -648,7 +648,6 @@ async function load() {
  // grounded KG, derived artefacts, entity data and the mapping spec in their own folders beside browser/.
  let repo = false; try { repo = !(await fetch('data/concepts.json', {method: 'HEAD'})).ok; } catch (e) { repo = true; }
  const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') ? '../' + p : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
- if (repo) document.getElementById('dl')?.remove();
  const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p); return p.endsWith('.md') ? r.text() : r.json(); };
  D.files = {};
  await Promise.all(FILES.map(async ([p]) => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p); } }));
@@ -711,17 +710,6 @@ async function load() {
  route();
 }
 
-/* ---------- downloads (through the viewer's downloads capability) ---------- */
-document.querySelectorAll('a[data-dl]').forEach(a => a.addEventListener('click', async ev => {
- ev.preventDefault();
- const old = a.textContent;
- try {
-  const dl = await window.claude?.use?.('downloads');
-  if (!dl) { a.textContent = old + ' (download not available in this view)'; return; }
-  const r = await fetch(a.getAttribute('href')); if (!r.ok) throw new Error('fetch ' + r.status);
-  await dl.save({filename: a.dataset.dl, data: await r.blob()});
- } catch (e) { console.warn('download', e); }
-}));
 load().catch(e => { $('#sub').textContent = 'Could not load the graph files: ' + e.message; });
 const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'); setHH();
 addEventListener('resize', () => { setHH(); const v = (location.hash || '#mws').slice(1); views[v]?.resize(); });
