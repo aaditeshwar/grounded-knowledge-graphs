@@ -133,6 +133,15 @@ button.kgc:focus-visible{outline:2px solid var(--accent)}
 span.kgid.kgc-concept{border-bottom-color:var(--stock)}span.kgid.kgc-edge{border-bottom-color:var(--mechanism)}span.kgid.kgc-obs{border-bottom-color:var(--observation)}span.kgid.kgc-rule{border-bottom-color:var(--condition)}span.kgid.kgc-signal{border-bottom-color:var(--signal)}span.kgid.kgc-indicator{border-bottom-color:var(--indicator)}
 .cglegend{display:flex;flex-wrap:wrap;gap:4px}.cglegend .kgc{cursor:default}
 .cgdiff{padding:8px 12px}.cgdiff h3{font-size:12px;color:var(--muted);margin:12px 0 4px}.cgdiff .lnk{border-bottom:0;padding:4px 0 4px 10px;border-left:3px solid var(--line);margin:6px 0;font-size:13.5px}
+.llmpipe{overflow:auto;flex:1;min-height:0;padding-bottom:20px}.llmsteps{padding:0 14px}
+.llmstage{border-top:1px solid var(--line);padding:8px 0 10px}.llmstage h3{font-size:14px;margin:6px 0}.llmstage .sid{color:var(--accent);font-weight:700;margin-right:4px}
+.llmcall{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;background:var(--bg)}
+.llmpre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 8px;margin:6px 0;max-height:420px;overflow:auto}
+.llmpre.llmnote{max-height:300px;background:var(--bg)}
+.llmdet{margin:4px 0}.llmdet summary{cursor:pointer;font-size:13px;color:var(--accent)}
+table.llmq,table.llmcmp{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}table.llmq td,table.llmq th,table.llmcmp td,table.llmcmp th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
+.llmload{display:block;margin-top:12px}.llmload input{display:block;margin-top:4px;font-size:12px;max-width:100%}
 @media(max-width:1100px){.cgwrap{grid-template-columns:200px minmax(0,1fr);height:auto}.cgright{grid-column:1/-1;max-height:none}.cgcode{max-height:70vh}.cgmid{min-height:80vh}}
 @media(max-width:640px){.cgwrap{grid-template-columns:minmax(0,1fr)}.cglist{border-right:0;border-bottom:1px solid var(--line)}}
 .illus{background:var(--hi);padding:2px 8px;border-radius:5px;font-size:12.5px}
@@ -153,6 +162,7 @@ span.kgid.kgc-concept{border-bottom-color:var(--stock)}span.kgid.kgc-edge{border
   <a href="#waterbody" data-v="waterbody">Waterbody graph</a>
   <a href="#rules" data-v="rules">Rules and signals</a>
   <a href="#codegen" data-v="codegen">Code generation</a>
+  <a href="#llm" data-v="llm">LLM loop</a>
   <a href="#indicators" data-v="indicators">Indicators</a>
   <a href="#instances" data-v="instances">Instance records</a>
   <a href="#spec" data-v="spec">JSON files</a>
@@ -164,6 +174,7 @@ span.kgid.kgc-concept{border-bottom-color:var(--stock)}span.kgid.kgc-edge{border
 <section class="view" id="v-waterbody"></section>
 <section class="view" id="v-rules"></section>
 <section class="view" id="v-codegen"></section>
+<section class="view" id="v-llm"></section>
 <section class="view" id="v-indicators"><div class="page">
  <div class="bar"><input type="search" id="ind-q" placeholder="Search indicators" aria-label="Search indicators"><select id="ind-ent" aria-label="Entity type"><option value="">All entity types</option><option>mws</option><option>waterbody</option></select><label class="chk" style="flex:none"><input type="checkbox" id="ind-used"> Only indicators that observe a concept</label><span class="count" id="ind-n"></span></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Indicator</th><th>Entity</th><th>Label</th><th>Unit</th><th>Expression</th><th>Observes</th></tr></thead><tbody id="ind-body"></tbody></table></div>
@@ -215,6 +226,7 @@ const FILES = [
  ['derived/waterbody/rules.json','Derived waterbody rules.'],
  ['derived/waterbody/signals.json','Derived waterbody signals.'],
  ['examples/index.json','Code generation examples: queries, reasoning steps with KG references, KG-guided and baseline CoRE Lens code.'],
+ ['llm/log.json','LLM loop log: for each question, the planning prompt and response, the KGLens queries and answers, the clarification, and the code written without and with it.'],
  ['instances/labels_seft_groundtruth.json','SEFT ground truth as label records.'],
  ['instances/community_answers.example.json','Format example for community answers (illustrative).'],
  ['instances/community_statements.example.json','Format example for community statements (illustrative).']
@@ -741,6 +753,108 @@ function CodegenView(root, o) {
  return {render() { if (!st.sel && ex.length) show(ex[0].id); }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }};
 }
 
+function LlmLogView(root, o) {
+ // The logged loop: question -> LLM plans KGLens queries -> KGLens answers -> LLM writes code without and with the answers.
+ let log = o.log;
+ const st = {sel: null, tab: 'kg'};
+ const cById = new Map(o.concepts.map(c => [c.id, c])), eById = new Map(o.edges.map(e => [e.id, e]));
+ const rById = new Map(o.rules.map(r => [r.id, r])), iById = new Map(o.indicators.map(i => [i.id, i]));
+ const kindOf = r => rById.has(r) ? 'rule' : eById.has(r) ? (eById.get(r).kind === 'observation' ? 'obs' : 'edge') : cById.has(r) ? 'concept' : iById.has(r) ? 'indicator' : 'unknown';
+ const clab = id => cById.get(id)?.label || id;
+ const sgn = s => s === '+' ? '+' : s === '-' ? '−' : '?';
+ const summary = r => {
+  const k = kindOf(r);
+  if (k === 'rule') { const x = rById.get(r); return `${x.label}: derived rule; grounding ${x.grounding}`; }
+  if (k === 'edge') { const e = eById.get(r); return `${clab(e.from)} ${sgn(e.sign)}→ ${clab(e.to)} (${e.kind})${e.applies_in ? '; only where ' + e.applies_in : ''}${e.mechanism ? '. ' + e.mechanism : ''}`; }
+  if (k === 'obs') { const e = eById.get(r); return `${clab(e.from)} is observed by ${e.to} (sign ${sgn(e.sign)})${e.note ? '. ' + e.note : ''}`; }
+  if (k === 'concept') { const c = cById.get(r); return `${c.label}: ${c.kind.replace('_', ' ')}${(c.aliases || []).length ? '; also called ' + c.aliases.slice(0, 4).join(', ') : ''}`; }
+  if (k === 'indicator') { const i = iById.get(r); return `${i.label || r} = ${i.expr || ''}`; }
+  return r;
+ };
+ const chip = r => `<button class="kgc kgc-${kindOf(r)}" data-ref="${esc(r)}" title="${esc(summary(r))}">${esc(r)}</button>`;
+ const tok = n => n == null ? '?' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+ const pre = (t, cls = '') => `<pre class="llmpre ${cls}">${esc(t || '')}</pre>`;
+ const det = (title, body, open) => `<details class="llmdet"${open ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+
+ root.innerHTML = `<div class="cgwrap llmwrap"><aside class="filters cglist"><h3>Questions in this run</h3><div class="rlist"></div>
+  <h3>Run</h3><div class="llmrun sub"></div>
+  <label class="sub llmload">Load another run's log.json <input type="file" accept=".json,application/json"></label>
+  <p class="sub" style="margin-top:10px">Prompts and responses are shown exactly as sent and received. Token counts are estimates (4 characters per token).</p></aside>
+  <section class="cgmid"><div class="llmpipe"></div></section>
+  <section class="cgright"><div class="seg cgtabs"><button data-t="base">Code without KG</button><button data-t="kg" class="on">Code with KG clarification</button><button data-t="cmp">Compare</button></div>
+  <div class="cgref"></div><div class="cgcode"></div></section></div>`;
+ const list = root.querySelector('.rlist'), pipe = root.querySelector('.llmpipe'), code = root.querySelector('.cgcode'), refBox = root.querySelector('.cgref'), runBox = root.querySelector('.llmrun');
+ root.querySelectorAll('.cgtabs button').forEach(b => b.onclick = () => { st.tab = b.dataset.t; root.querySelectorAll('.cgtabs button').forEach(x => x.classList.toggle('on', x === b)); renderCode(); });
+ root.querySelector('.llmload input').onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => { try { log = JSON.parse(rd.result); st.sel = null; init(); } catch (e) { runBox.textContent = 'That file is not a run log: ' + e.message; } }; rd.readAsText(f);
+ };
+ function showRef(r) { refBox.innerHTML = `<div class="note"><b class="mono">${esc(r)}</b> <span class="kgc kgc-${kindOf(r)}" style="cursor:default">${esc(kindOf(r))}</span><div style="margin-top:4px">${esc(summary(r))}</div></div>`; }
+ function wire(scope) { scope.querySelectorAll('[data-ref]').forEach(b => b.onclick = ev => { ev.stopPropagation(); showRef(b.dataset.ref); }); }
+ const known = q => new Set((q.kg_calls || []).flatMap(c => c.elements || []));
+ const idsIn = (src, q) => { const k = known(q); const all = new Set(); (src || '').replace(/\b([eow]\d{3}|[a-z][a-z0-9_]*(?:\.[a-z_]+)?)\b/g, m => { if (eById.has(m) || rById.has(m) || (k.has(m) && (cById.has(m) || iById.has(m)))) all.add(m); return m; }); return [...all]; };
+ const statsIn = src => [...new Set([...(src || '').matchAll(/\.stats\.(\w+)/g)].map(m => m[1]))];
+ function codeHtml(src, q) {
+  const k = new Set(idsIn(src, q));
+  return (src || '(no code yet)').split('\n').map((line, i) => {
+   const h = esc(line).replace(/\b([eow]\d{3}|[a-z][a-z0-9_]*(?:\.[a-z_]+)?)\b/g, m => k.has(m) ? `<span class="kgid kgc-${kindOf(m)}" data-ref="${m}">${m}</span>` : m);
+   return `<div class="cl${/^\s*#/.test(line) ? ' cm' : ''}"><span class="no">${i + 1}</span><span class="tx">${h || ' '}</span></div>`;
+  }).join('');
+ }
+ function renderCode() {
+  const q = log.questions.find(x => x.id === st.sel); if (!q) return;
+  if (st.tab === 'cmp') {
+   const rows = [['Lines', 'code_baseline', s => (s || '').split('\n').length], ['KG ids cited', null, null], ['CoRE Lens stats methods', null, null]];
+   const b = q.code_baseline, g = q.code_kg, ib = idsIn(b, q), ig = idsIn(g, q);
+   code.innerHTML = `<div class="cgdiff"><table class="llmcmp"><tr><th></th><th>Without KG</th><th>With KG clarification</th></tr>
+    <tr><td>Lines of code</td><td>${(b || '').split('\n').length}</td><td>${(g || '').split('\n').length}</td></tr>
+    <tr><td>Prompt (est. tokens)</td><td>${tok(q.stages.find(s => s.stage === 'code_baseline')?.prompt_tokens_est)}</td><td>${tok(q.stages.find(s => s.stage === 'code_kg')?.prompt_tokens_est)}</td></tr>
+    <tr><td>CoRE Lens stats methods</td><td>${statsIn(b).join(', ') || '—'}</td><td>${statsIn(g).join(', ') || '—'}</td></tr>
+    <tr><td>KG edges and rules cited</td><td>${ib.filter(r => eById.has(r) || rById.has(r)).map(chip).join(' ') || '—'}</td><td>${ig.filter(r => eById.has(r) || rById.has(r)).map(chip).join(' ') || '—'}</td></tr>
+    <tr><td>KG concepts and indicators named</td><td>${ib.filter(r => !eById.has(r) && !rById.has(r)).map(chip).join(' ') || '—'}</td><td>${ig.filter(r => !eById.has(r) && !rById.has(r)).map(chip).join(' ') || '—'}</td></tr>
+    <tr><td>Context classes used</td><td>${['hard_rock', 'alluvium', 'no_canal', 'canal_present', 'semi_arid'].filter(c => (b || '').includes(c)).join(', ') || '—'}</td><td>${['hard_rock', 'alluvium', 'no_canal', 'canal_present', 'semi_arid'].filter(c => (g || '').includes(c)).join(', ') || '—'}</td></tr></table>
+    <p class="sub">These are surface measures. Whether either script answers the question correctly needs reference answers from people who know these places (helper problem H5), and a run on real CoRE Lens data.</p></div>`;
+   wire(code); return;
+  }
+  const src = st.tab === 'kg' ? q.code_kg : q.code_baseline;
+  code.innerHTML = `<div class="codebox mono">${codeHtml(src, q)}</div>`;
+  wire(code);
+ }
+ function show(id) {
+  const q = log.questions.find(x => x.id === id); if (!q) return;
+  st.sel = id;
+  list.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  const stage = n => q.stages.find(s => s.stage === n);
+  const plan = stage('plan'), cb = stage('code_baseline'), ck = stage('code_kg');
+  const pq = plan?.parsed?.queries || [];
+  let h = `<div class="cghead"><span class="flag">${esc(q.model)}</span> <span class="flag">plan: ${esc(q.plan_mode || '?')}</span> <span class="flag">${esc(q.status)}</span>
+   <h2>${esc(q.id)}</h2><blockquote>${esc(q.question)}</blockquote></div><div class="llmsteps">`;
+  h += `<div class="llmstage"><h3><span class="sid">1</span> The LLM plans KGLens queries</h3>
+   ${pq.length ? `<table class="llmq"><tr><th>Query</th><th>Parameters</th><th>Why</th></tr>${pq.map(x => `<tr><td class="mono">${esc(x.type)}</td><td class="mono">${esc(JSON.stringify(x.params || '(filled by string matching)'))}</td><td>${esc(x.why || '')}</td></tr>`).join('')}</table>` : '<p class="sub">No plan yet.</p>'}
+   ${q.plan_fallback ? `<div class="note">${esc(q.plan_fallback)}</div>` : ''}
+   ${plan ? det(`System prompt`, pre(plan.system)) + det(`Prompt sent (≈${tok(plan.prompt_tokens_est)} tokens)`, pre(plan.prompt)) + det('Raw response', pre(plan.response || '(pending)')) : ''}</div>`;
+  h += `<div class="llmstage"><h3><span class="sid">2</span> KGLens answers</h3>${(q.kg_calls || []).map(c => `<div class="llmcall">
+   <div><b class="mono">${esc(c.type)}</b> <span class="mono sub">${esc(JSON.stringify(c.params))}</span> <span class="flag">params: ${esc(c.params_filled_by)}</span></div>
+   ${c.why ? `<p class="sub">${esc(c.why)}</p>` : ''}${(c.warnings || []).length ? `<div class="note">${esc(c.warnings.join('; '))}</div>` : ''}
+   ${pre(c.note, 'llmnote')}<div>${(c.elements || []).slice(0, 60).map(chip).join(' ')}${(c.elements || []).length > 60 ? ` <span class="sub">and ${c.elements.length - 60} more</span>` : ''}</div>
+   ${det('Subgraph as JSON', pre(JSON.stringify(c.subgraph, null, 1)))}</div>`).join('') || '<p class="sub">No KGLens calls yet.</p>'}</div>`;
+  h += `<div class="llmstage"><h3><span class="sid">3</span> Clarification added to the KG-guided prompt <span class="sub">≈${tok(q.clarification_tokens_est)} tokens</span></h3>${q.clarification ? det('Show the clarification', pre(q.clarification)) : '<p class="sub">Not built yet.</p>'}</div>`;
+  h += `<div class="llmstage"><h3><span class="sid">4</span> The LLM writes CoRE Lens code, twice</h3><p class="sub">Same system prompt, CoRE Lens reference, column list and question; the KG-guided prompt adds only the clarification and one instruction to use it.</p>
+   ${cb ? det(`Prompt without KG (≈${tok(cb.prompt_tokens_est)} tokens)`, pre(cb.system + '\n\n' + cb.prompt)) + det('Raw response without KG', pre(cb.response || '(pending)')) : ''}
+   ${ck ? det(`Prompt with KG clarification (≈${tok(ck.prompt_tokens_est)} tokens)`, pre(ck.system + '\n\n' + ck.prompt)) + det('Raw response with KG', pre(ck.response || '(pending)')) : ''}</div></div>`;
+  pipe.innerHTML = h; wire(pipe);
+  refBox.innerHTML = '<p class="sub" style="margin:6px 2px">Click a KG id in the answers or the code to see what it is.</p>';
+  renderCode();
+ }
+ function init() {
+  runBox.innerHTML = `${esc(log.run)} · ${esc(log.model)}<br>plan mode ${esc(log.plan_mode)} · context ${tok(log.context_tokens)} tokens<br>started ${esc(log.started || '')}${log.note ? '<br>' + esc(log.note) : ''}`;
+  list.innerHTML = log.questions.map(q => `<button data-id="${esc(q.id)}"><span>${esc(q.question.slice(0, 70))}${q.question.length > 70 ? '…' : ''}</span><span class="flag">${(q.kg_calls || []).length} calls</span><span class="rid">${esc(q.id)}</span></button>`).join('');
+  list.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.id));
+  if (log.questions.length) show(log.questions[0].id);
+ }
+ return {render() { if (!st.sel) init(); }, resize() {}};
+}
+
 /* ---------- JSON tree ---------- */
 function jnode(key, val, open) {
  const k = key === null ? '' : `<span class="k">${esc(key)}</span>: `;
@@ -795,7 +909,7 @@ function md(src) {
 const views = {};
 function route() {
  const v = (location.hash || '#mws').slice(1);
- const name = ['mws','waterbody','rules','codegen','indicators','instances','spec','changelog'].includes(v) ? v : 'mws';
+ const name = ['mws','waterbody','rules','codegen','llm','indicators','instances','spec','changelog'].includes(v) ? v : 'mws';
  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === name));
  if (views[name]) { views[name].render(); requestAnimationFrame(() => views[name].resize()); }
@@ -807,7 +921,7 @@ async function load() {
  // Two layouts: the published artifact serves everything under data/; the GitHub repository keeps the
  // grounded KG, derived artefacts, entity data and the mapping spec in their own folders beside browser/.
  let repo = false; try { repo = !(await fetch('data/concepts.json', {method: 'HEAD'})).ok; } catch (e) { repo = true; }
- const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') || p.startsWith('examples/') ? '../' + p : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
+ const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') || p.startsWith('examples/') ? '../' + p : p === 'llm/log.json' ? '../examples/llm/runs/demo/log.json' : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
  const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p); return p.endsWith('.md') ? r.text() : r.json(); };
  D.files = {};
  await Promise.all(FILES.map(async ([p]) => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p); } }));
@@ -830,6 +944,8 @@ async function load() {
  if (F['derived/rules.json']) views.rules = DerivedView($('#v-rules'), {rules: F['derived/rules.json'].rules, wrules: F['derived/waterbody/rules.json']?.rules || [], signals: F['derived/signals.json'].signals, wsignals: F['derived/waterbody/signals.json']?.signals || [], concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], overlay: h => { views.mws.highlight(h); location.hash = '#mws'; route(); }});
  // Code generation examples
  if (F['examples/index.json']) views.codegen = CodegenView($('#v-codegen'), {examples: F['examples/index.json'].examples, meta: F['examples/index.json']._meta, concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], rules: F['derived/rules.json']?.rules || [], signals: F['derived/signals.json']?.signals || [], indicators: inds});
+ // LLM loop log
+ if (F['llm/log.json']) views.llm = LlmLogView($('#v-llm'), {log: F['llm/log.json'], concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], rules: F['derived/rules.json']?.rules || [], indicators: inds});
  // Indicators
  const obsBy = new Map();
  [...edges, ...wbe].filter(e => e.kind === 'observation').forEach(e => { if (!obsBy.has(e.to)) obsBy.set(e.to, []); obsBy.get(e.to).push(e); });

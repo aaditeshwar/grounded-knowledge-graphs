@@ -24,6 +24,10 @@ Each folder has:
 
 How `kglens.py` works (entry-point search, graph traversal, indicators, contexts, rules, checks, the bridge to CoRE Lens, limits): [KGLENS.md](KGLENS.md). What we need from CoRE Lens and what we will change when it arrives: [CORE_LENS_ISSUES.md](CORE_LENS_ISSUES.md).
 
+## KG-assisted code generation with an LLM
+
+[llm/](llm/) runs the loop *question → LLM plans KGLens queries → KGLens answers → LLM writes CoRE Lens code without and with the answers*, with Ollama, an API or hand-supplied responses, and logs every prompt and response. The demonstration run is in `llm/runs/demo/` and is shown in the browser's LLM loop tab. The query interface it uses is `kgquery.py` ([KGLENS.md](KGLENS.md), section 4a).
+
 ## Running
 
 ```sh

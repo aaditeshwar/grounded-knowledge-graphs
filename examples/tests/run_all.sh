@@ -6,6 +6,7 @@ DATA=${1:-/tmp/corelens-synthetic}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 python3 "$HERE/tests/make_synthetic_data.py" "$DATA"
 fail=0
+if python3 "$HERE/tests/test_kgquery.py"; then echo "ok    tests/test_kgquery.py"; else echo "FAIL  tests/test_kgquery.py"; fail=1; fi
 for d in "$HERE"/*/; do
   [ -f "$d/example.json" ] || continue
   for s in kg_guided baseline; do

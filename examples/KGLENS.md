@@ -159,6 +159,27 @@ Shortcuts:
 
 **Traversal does not cite; the code cites what it uses.** A traversal finds candidates, and the code then cites what it relies on, either with `sg.cite()` or with `kg.edge()` on the edges it picks. The examples also check their explicit choices against the traversal, for example `assert {"e003", "e006", "e009"} <= set(causes.edges)`. If the KG changes so that a chosen edge is no longer on the path, the run stops instead of citing a stale reason.
 
+## 4a. A query interface for LLMs: `kgquery.ask`
+
+The calls above are for code that already knows what it wants. When an LLM sits between the user and the KG, it needs fewer, named queries with forgiving parameters, and answers it can read. `kgquery.py` gives it that:
+
+```python
+from kgquery import ask, compose_clarification
+a = ask(kg, {"type": "enumerate_causes", "params": {"concept": "wells drying up", "context": "hard rock, no canal", "hops": 3}})
+a.note          # Markdown: causes hop by hop, with signs, mechanisms, contexts, net sign per cause, what cannot be measured
+a.edges         # the subgraph as JSON-ready records; also a.concepts, a.indicators, a.rules, a.contexts, a.gaps
+a.resolved      # {'concept': {'input': 'wells drying up', 'id': 'well_failure', 'how': "matched concept ... on alias 'wells drying up'"}}
+```
+
+There are nine queries: `find_concepts`, `enumerate_causes`, `enumerate_outcomes`, `explain_link`, `find_confounders`, `how_to_measure`, `list_conditions`, `describe_condition` and `describe_contexts`. The interface was designed with these choices:
+
+- **Phrases or ids.** The LLM does not need the KG's ids. Phrases are matched through labels and aliases, and the answer says what each phrase was read as and what the alternatives were. That lets a reader, or a second LLM call, catch a wrong match.
+- **Notes that stand alone.** Each answer has a note an LLM can read without the KG. `compose_clarification()` appends, once, the expression of every indicator the answers mention, the definition of every context class they need, and a legend of the expression language. A code-writing model can then compute everything from CoRE Stack fields.
+- **The KG says what not to do.** Notes say which concepts have no indicator, which edges hold only in some contexts ("test them only in micro-watersheds of that class"), which signs are unclear ("evidence, not a test"), and that accumulation edges compare a flow with a stock's trend.
+- **Sized for small models.** `catalog_text()` and `vocabulary_text()` give the query catalogue and a trimmed concept list with aliases, about 2.4k tokens together. Planners with less context can name query types only, and `heuristic_params()` fills the parameters by string matching.
+
+`llm/kg_assist.py` runs the whole loop with an LLM and logs it; see [llm/README.md](llm/README.md).
+
 ## 5. From CoRE Lens data to KG indicators
 
 ```python

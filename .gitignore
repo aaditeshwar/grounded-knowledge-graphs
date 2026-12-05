@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .DS_Store
 examples/*/briefing_*.md
+
+examples/llm/runs/*
+!examples/llm/runs/demo/
+examples/llm/__pycache__/
