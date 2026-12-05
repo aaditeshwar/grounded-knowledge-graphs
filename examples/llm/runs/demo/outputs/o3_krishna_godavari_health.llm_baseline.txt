@@ -1,0 +1,139 @@
+# o3_krishna_godavari_health.baseline.py on real CoRE Stack data
+# Krishna = real Pune tehsils. STAND-IN: Godda district (Jharkhand, Ganga basin) is labelled as the Godavari basin.
+# exit 0, 2.2 s
+
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+Krishna: 412 MWS, 494,063 ha, years 2017-2024
+Godavari: 109 MWS, 133,079 ha, years 2017-2024
+
+=== 1. Indicator comparison (per-MWS medians; Mann-Whitney test between basins) ===
+shape: (13, 6)
+┌───────────────────┬────────────────┬─────────────────┬───────────────────┬───────┬───────────────┐
+│ indicator         ┆ Krishna_median ┆ Godavari_median ┆ effect_rank_biser ┆ p     ┆ more_stressed │
+│ ---               ┆ ---            ┆ ---             ┆ ial               ┆ ---   ┆ ---           │
+│ str               ┆ f64            ┆ f64             ┆ ---               ┆ f64   ┆ str           │
+│                   ┆                ┆                 ┆ f64               ┆       ┆               │
+╞═══════════════════╪════════════════╪═════════════════╪═══════════════════╪═══════╪═══════════════╡
+│ P_mm              ┆ 638.717        ┆ 1013.472        ┆ -1.000            ┆ 0.000 ┆ Krishna       │
+│ precipitation_tre ┆ 12.942         ┆ -68.127         ┆ 1.000             ┆ 0.000 ┆ Godavari      │
+│ nd                ┆                ┆                 ┆                   ┆       ┆               │
+│ ET_over_P         ┆ 1.058          ┆ 0.807           ┆ 0.998             ┆ 0.000 ┆ Krishna       │
+│ Q_over_P          ┆ 0.188          ┆ 0.128           ┆ 0.990             ┆ 0.000 ┆ -             │
+│ dG_mm             ┆ -172.136       ┆ 77.125          ┆ -1.000            ┆ 0.000 ┆ Krishna       │
+│ share_deficit_yea ┆ 1.000          ┆ 0.375           ┆ 0.996             ┆ 0.000 ┆ Krishna       │
+│ rs                ┆                ┆                 ┆                   ┆       ┆               │
+│ gw_trend_mm_yr    ┆ -0.337         ┆ -0.252          ┆ -0.429            ┆ 0.000 ┆ Krishna       │
+│ drought_weeks     ┆ 2.875          ┆ 3.125           ┆ -0.077            ┆ 0.215 ┆ Godavari      │
+│ rabi_sw_retention ┆ 0.998          ┆ 0.991           ┆ 0.206             ┆ 0.001 ┆ Godavari      │
+│ zaid_sw_retention ┆ 0.714          ┆ 0.678           ┆ -0.005            ┆ 0.941 ┆ Godavari      │
+│ CI                ┆ 1.250          ┆ 1.660           ┆ -0.398            ┆ 0.000 ┆ Godavari      │
+│ cropping_intensit ┆ 0.000          ┆ -0.047          ┆ 0.766             ┆ 0.000 ┆ Krishna       │
+│ y_trend           ┆                ┆                 ┆                   ┆       ┆               │
+│ soge_dev          ┆ 61.140         ┆ 14.970          ┆ 0.901             ┆ 0.000 ┆ Krishna       │
+└───────────────────┴────────────────┴─────────────────┴───────────────────┴───────┴───────────────┘
+
+Indicators on which each basin is worse:
+shape: (2, 2)
+┌───────────────┬─────┐
+│ more_stressed ┆ len │
+│ ---           ┆ --- │
+│ str           ┆ u32 │
+╞═══════════════╪═════╡
+│ Krishna       ┆ 7   │
+│ Godavari      ┆ 5   │
+└───────────────┴─────┘
+
+=== 2. Share of MWS with falling groundwater storage, and CGWB category mix ===
+shape: (2, 4)
+┌──────────┬───────┬──────────────────┬────────────────────────┐
+│ basin    ┆ n_mws ┆ share_gw_falling ┆ share_mean_dG_negative │
+│ ---      ┆ ---   ┆ ---              ┆ ---                    │
+│ str      ┆ u32   ┆ f64              ┆ f64                    │
+╞══════════╪═══════╪══════════════════╪════════════════════════╡
+│ Krishna  ┆ 412   ┆ 0.988            ┆ 1.000                  │
+│ Godavari ┆ 109   ┆ 0.743            ┆ 0.064                  │
+└──────────┴───────┴──────────────────┴────────────────────────┘
+shape: (6, 4)
+┌──────────┬───────────────┬────────────┬────────────┐
+│ basin    ┆ class_name    ┆ area_ha    ┆ share_area │
+│ ---      ┆ ---           ┆ ---        ┆ ---        │
+│ str      ┆ str           ┆ f64        ┆ f64        │
+╞══════════╪═══════════════╪════════════╪════════════╡
+│ Godavari ┆ Safe          ┆ 130833.190 ┆ 0.983      │
+│ Godavari ┆ Semi Critical ┆ 2246.290   ┆ 0.017      │
+│ Krishna  ┆ null          ┆ 2163.440   ┆ 0.004      │
+│ Krishna  ┆ Critical      ┆ 17542.500  ┆ 0.036      │
+│ Krishna  ┆ Safe          ┆ 335900.930 ┆ 0.680      │
+│ Krishna  ┆ Semi Critical ┆ 138456.530 ┆ 0.280      │
+└──────────┴───────────────┴────────────┴────────────┘
+
+=== 3. Basin water balance per year (area-weighted, mm) ===
+shape: (8, 7)
+┌──────┬────────────────┬───────────────┬────────────┬─────────────┬───────────────┬───────────────┐
+│ year ┆ precipitation_ ┆ precipitation ┆ et_Krishna ┆ et_Godavari ┆ delta_g_Krish ┆ delta_g_Godav │
+│ ---  ┆ Krishna        ┆ _Godavari     ┆ ---        ┆ ---         ┆ na            ┆ ari           │
+│ i32  ┆ ---            ┆ ---           ┆ f64        ┆ f64         ┆ ---           ┆ ---           │
+│      ┆ f64            ┆ f64           ┆            ┆             ┆ f64           ┆ f64           │
+╞══════╪════════════════╪═══════════════╪════════════╪═════════════╪═══════════════╪═══════════════╡
+│ 2017 ┆ 705.726        ┆ 1403.513      ┆ 683.627    ┆ 919.976     ┆ -111.352      ┆ 234.280       │
+│ 2018 ┆ 343.236        ┆ 830.872       ┆ 538.924    ┆ 934.394     ┆ -243.985      ┆ -148.754      │
+│ 2019 ┆ 774.998        ┆ 1310.831      ┆ 719.660    ┆ 925.357     ┆ -87.414       ┆ 199.875       │
+│ 2020 ┆ 903.626        ┆ 1308.003      ┆ 805.078    ┆ 869.953     ┆ -154.745      ┆ 225.281       │
+│ 2021 ┆ 603.340        ┆ 824.801       ┆ 750.017    ┆ 797.808     ┆ -248.026      ┆ -17.216       │
+│ 2022 ┆ 681.561        ┆ 621.938       ┆ 738.744    ┆ 668.527     ┆ -180.883      ┆ -65.590       │
+│ 2023 ┆ 587.133        ┆ 976.814       ┆ 702.715    ┆ 708.776     ┆ -248.349      ┆ 99.105        │
+│ 2024 ┆ 749.198        ┆ 864.186       ┆ 762.975    ┆ 700.231     ┆ -198.643      ┆ 44.743        │
+└──────┴────────────────┴───────────────┴────────────┴─────────────┴───────────────┴───────────────┘
+
+=== 4. Why: is the difference in groundwater trend explained by rainfall, aquifer or cropping? ===
+Aquifer class mix (share of MWS):
+shape: (4, 4)
+┌──────────┬───────────────┬─────┬───────┐
+│ basin    ┆ aquifer_class ┆ len ┆ share │
+│ ---      ┆ ---           ┆ --- ┆ ---   │
+│ str      ┆ str           ┆ u32 ┆ f64   │
+╞══════════╪═══════════════╪═════╪═══════╡
+│ Godavari ┆ Alluvium      ┆ 44  ┆ 0.404 │
+│ Godavari ┆ Hard Rock     ┆ 65  ┆ 0.596 │
+│ Krishna  ┆ null          ┆ 3   ┆ 0.007 │
+│ Krishna  ┆ Hard Rock     ┆ 409 ┆ 0.993 │
+└──────────┴───────────────┴─────┴───────┘
+
+Groundwater trend within the same rainfall band (and aquifer class): if the gap between basins persists,
+rainfall/geology alone does not explain it.
+shape: (5, 4)
+┌───────────┬───────────────┬──────────┬─────────┐
+│ rain_band ┆ aquifer_class ┆ Godavari ┆ Krishna │
+│ ---       ┆ ---           ┆ ---      ┆ ---     │
+│ cat       ┆ str           ┆ f64      ┆ f64     │
+╞═══════════╪═══════════════╪══════════╪═════════╡
+│ P_q1 dry  ┆ Hard Rock     ┆ null     ┆ -0.315  │
+│ P_q2      ┆ Hard Rock     ┆ null     ┆ -0.236  │
+│ P_q3      ┆ Hard Rock     ┆ null     ┆ -0.597  │
+│ P_q4 wet  ┆ Alluvium      ┆ -0.303   ┆ null    │
+│ P_q4 wet  ┆ Hard Rock     ┆ -0.055   ┆ -0.693  │
+└───────────┴───────────────┴──────────┴─────────┘
+
+OLS: groundwater trend (mm/yr) ~ basin + drivers (standardised). Compare is_Krishna with the raw median gap in section 1:
+shape: (8, 4)
+┌────────────────────────────┬────────┬───────┬────────┐
+│ term                       ┆ coef   ┆ se    ┆ t      │
+│ ---                        ┆ ---    ┆ ---   ┆ ---    │
+│ str                        ┆ f64    ┆ f64   ┆ f64    │
+╞════════════════════════════╪════════╪═══════╪════════╡
+│ intercept                  ┆ 0.396  ┆ 0.101 ┆ 3.930  │
+│ is_Krishna                 ┆ -1.177 ┆ 0.125 ┆ -9.429 │
+│ z_P_mm                     ┆ -0.236 ┆ 0.039 ┆ -6.116 │
+│ z_precipitation_trend      ┆ 0.151  ┆ 0.053 ┆ 2.839  │
+│ z_ET_over_P                ┆ 0.034  ┆ 0.015 ┆ 2.218  │
+│ z_CI                       ┆ -0.000 ┆ 0.012 ┆ -0.013 │
+│ z_cropping_intensity_trend ┆ -0.039 ┆ 0.012 ┆ -3.349 │
+│ aq_Hard Rock               ┆ 0.207  ┆ 0.041 ┆ 5.070  │
+└────────────────────────────┴────────┴───────┴────────┘
+
+
+--- stderr ---
+/home/claude/grounded-knowledge-graphs/examples/llm/runs/demo/code/o3_krishna_godavari_health.baseline.py:170: DeprecationWarning: `qcut` is deprecated; use `bin_quantiles` or `bin_ranks` instead
+  banded = mws.with_columns(pl.col("P_mm").qcut(4, labels=["P_q1 dry", "P_q2", "P_q3", "P_q4 wet"],

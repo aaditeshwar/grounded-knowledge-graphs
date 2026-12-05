@@ -1,0 +1,66 @@
+# o1_landuse_water.baseline.py on real CoRE Stack data
+# Real data for all seven cached tehsils; scripts that keep only peninsular states use the three Pune tehsils. No stand-in.
+# exit 1, 1.2 s
+
+Checking columns
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+
+412 MWS in 9 states; years 2017-2024
+
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/home/claude/grounded-knowledge-graphs/examples/llm/runs/demo/code/o1_landuse_water.baseline.py", line 220, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/grounded-knowledge-graphs/examples/llm/runs/demo/code/o1_landuse_water.baseline.py", line 115, in main
+    trends = annual.group_by("mws_id").agg([ols_slope(c) for c in trend_cols],
+                                           pl.col("delta_g").mean().alias("dG_mean_mm"),
+                                           pl.col("precipitation").mean().alias("P_mean_mm"))
+  File "/usr/local/lib/python3.13/site-packages/polars/dataframe/group_by.py", line 373, in agg
+    self._lgb()
+    ~~~~~~~~~~~
+    .agg(*aggs, **named_aggs)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/polars/lazyframe/group_by.py", line 189, in agg
+    pyexprs = parse_into_list_of_expressions(*aggs, **named_aggs)
+  File "/usr/local/lib/python3.13/site-packages/polars/_utils/parse/expr.py", line 149, in parse_into_list_of_expressions
+    exprs = _parse_positional_inputs(inputs)  # type: ignore[arg-type]
+  File "/usr/local/lib/python3.13/site-packages/polars/_utils/parse/expr.py", line 260, in _parse_positional_inputs
+    parse_into_expression(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        e,
+        ^^
+        structify=structify,
+        ^^^^^^^^^^^^^^^^^^^^
+        require_selector=require_selectors,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/polars/_utils/parse/expr.py", line 113, in parse_into_expression
+    expr = F.lit(input, dtype=dtype)
+  File "/usr/local/lib/python3.13/site-packages/polars/functions/lit.py", line 202, in lit
+    pl.Series("literal", [value], dtype=dtype)._s,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/polars/series/series.py", line 326, in __init__
+    self._s = sequence_to_pyseries(
+              ~~~~~~~~~~~~~~~~~~~~^
+        name,
+        ^^^^^
+    ...<3 lines>...
+        nan_to_null=nan_to_null,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/polars/_utils/construction/series.py", line 332, in sequence_to_pyseries
+    return PySeries.new_from_any_values(name, values, strict=strict)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: not yet implemented: Nested object types
+
+This error occurred with the following context stack:
+	[1] while constructing Series 'literal'
+
+
+Hint: Try setting `strict=False` to allow passing data with mixed types.

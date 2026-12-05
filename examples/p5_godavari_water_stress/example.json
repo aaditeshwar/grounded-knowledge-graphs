@@ -89,7 +89,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Equates water stress with ET minus rainfall in each calendar season. Kharif stress in the KG is about soil moisture during the crop, rabi stress about stored water, summer stress about water left for people and animals; one deficit measure cannot show these.",
    "kg": [

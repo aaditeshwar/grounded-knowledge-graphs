@@ -271,7 +271,7 @@ print(kg.explain("groundwater.over_extraction", ["s_gw_deficit"]))
 
 ```sh
 python examples/tests/make_synthetic_data.py /tmp/synth   # synthetic CoRE Lens data root
-bash examples/tests/run_all.sh                            # all 9 kg_guided.py and 9 baseline.py
+bash examples/tests/run_all.sh                            # the KGLens query test and all 9 kg_guided.py
 python examples/build_index.py                            # examples/index.json for the browser; checks KG ids and step markers
 ```
 

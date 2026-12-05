@@ -141,7 +141,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Uses calendar 2022 rainfall. The wells failed before the 2022 monsoon, so the rainfall that mattered was 2021's (the KG's lag from recharge to storage within the agricultural year).",
    "kg": [

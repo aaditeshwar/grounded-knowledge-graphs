@@ -83,7 +83,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Correlates every land-use trend with every water trend, without saying which links are plausible; spurious and real associations look the same.",
    "kg": [

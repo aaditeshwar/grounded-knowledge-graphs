@@ -354,7 +354,13 @@ def main() -> None:
                 (run_dir / "code" / f"{q['id']}.{k.replace('code_', '')}.py").write_text(rec[k], encoding="utf-8")
         print(f"   status {rec['status']}; plan {rec.get('plan_mode')}; {len(rec['kg_calls'])} KGLens calls; "
               f"clarification ~{rec.get('clarification_tokens_est', 0)} tokens" + (f"; waiting for {len(rec['pending'])} responses" if rec.get("pending") else ""))
-    (run_dir / "log.json").write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
+    old = run_dir / "log.json"                  # keep outputs recorded by realdata/run_outputs.py
+    if old.exists():
+        prev = {q["id"]: q for q in json.loads(old.read_text()).get("questions", [])}
+        for q in log["questions"]:
+            if "outputs" in prev.get(q["id"], {}) and q.get("status") == "done":
+                q["outputs"] = prev[q["id"]]["outputs"]
+    old.write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
     pend = sum(len(r.get("pending", [])) for r in log["questions"])
     print(f"log: {run_dir / 'log.json'}" + (f"  ({pend} responses pending in {run_dir / 'llm'})" if pend else ""))
 

@@ -67,7 +67,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Compares basin means of rainfall, ET, storage change and surface water; averages hide whether stress is widespread or concentrated.",
    "kg": []

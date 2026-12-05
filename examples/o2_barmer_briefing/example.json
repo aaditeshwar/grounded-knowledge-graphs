@@ -73,7 +73,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Reports a groundwater trend, a rainfall mean and a surface-water mean, but no conditions, so the officer gets numbers without a diagnosis.",
    "kg": [

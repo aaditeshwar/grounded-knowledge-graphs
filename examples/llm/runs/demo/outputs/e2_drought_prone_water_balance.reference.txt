@@ -1,0 +1,177 @@
+# kg_guided.py on real CoRE Stack data
+# Real data for all seven cached tehsils (Pune, Maharashtra; Godda, Jharkhand). No stand-in.
+# exit 0, 1.4 s
+
+[KG suggest] 'drought-prone regions' -> drought (concept, 1.00: id 'drought'; label 'Agricultural drought'), drought.kharif_drought (concept, 0.92: id 'drought kharif drought'; label 'Recurrent kharif drought'), flood_exposure (concept, 0.21: alias 'flood-prone')
+[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- 'drought-prone' is this condition
+     grounding partly grounded; gaps:
+      - ctx_dry_year: context precip_min not in KG
+      - ctx_headwater: context n_upstream not in KG
+      - ctx_low_kharif_rain: context concept rainfall has no path to drought.kharif_drought
+      - ctx_runoff_loss: context runoff_ratio not in KG
+      - ctx_semi_arid: context ctx.rainfall == 'semi_arid' not in KG
+      - s_drought_worst: evidence signal not linked to drought.kharif_drought (indicator unobserved)
+      - s_drought_years: evidence signal not linked to drought.kharif_drought (indicator unobserved)
+      - s_dry_spells: evidence signal not linked to drought.kharif_drought (indicator unobserved)
+[KG suggest] 'water balance' -> groundwater.water_balance_deficit (concept, 1.00: id 'groundwater water balance deficit'; label 'Water use exceeds rainfall'), groundwater_storage (concept, 0.29: alias 'groundwater balance'), surface_water_storage (concept, 0.24: id 'surface water storage'; label 'Surface water storage')
+[KG] groundwater_storage: Groundwater storage [stock, mws]  <- the stock whose balance is asked about
+[KG traverse] up from ['groundwater_storage'], 2 hops: 12 concepts, 12 edges, 0 dropped
+  hop 1 e007: Groundwater extraction --(-)--> Groundwater storage
+  hop 1 e009: Evapotranspiration --(-)--> Groundwater storage  [only where ctx.canal == 'no_canal']
+  hop 1 e088: Groundwater recharge --(+)--> Groundwater storage
+  hop 2 e002: Rainfall --(+)--> Groundwater recharge
+  hop 2 e003: Monsoon variability --(-)--> Groundwater recharge  [only where ctx.aquifer == 'hard_rock']
+  hop 2 e005: Market and policy pull toward water-intensive and cash crops --(+)--> Groundwater extraction
+  hop 2 e006: Cropping intensity --(+)--> Groundwater extraction  [only where ctx.canal == 'no_canal']
+  hop 2 e008: Groundwater extraction --(+)--> Evapotranspiration
+  hop 2 e015: Canal and field seepage --(+)--> Groundwater recharge  [only where ctx.canal == 'canal_present']
+  hop 2 e017: Canal irrigation applied --(+)--> Evapotranspiration  [only where ctx.canal == 'canal_present']
+  hop 2 e027: Tree and forest cover --(unclear)--> Groundwater recharge
+  hop 2 w003: Water held in the waterbody --(+)--> Groundwater recharge
+[KG] e007: Groundwater extraction --(-)--> Groundwater storage [accumulation]  <- terms of the balance
+[KG] e009: Evapotranspiration --(-)--> Groundwater storage [mechanism]; ctx.canal == 'no_canal'  <- terms of the balance
+[KG] e088: Groundwater recharge --(+)--> Groundwater storage [accumulation]  <- terms of the balance
+[KG] e005: Market and policy pull toward water-intensive and cash crops --(+)--> Groundwater extraction [mechanism]  <- terms of the balance
+[KG] e006: Cropping intensity --(+)--> Groundwater extraction [mechanism]; ctx.canal == 'no_canal'  <- terms of the balance
+[KG] e008: Groundwater extraction --(+)--> Evapotranspiration [mechanism]  <- terms of the balance
+[KG] e017: Canal irrigation applied --(+)--> Evapotranspiration [mechanism]; ctx.canal == 'canal_present'  <- terms of the balance
+[KG] e002: Rainfall --(+)--> Groundwater recharge [mechanism]  <- terms of the balance
+[KG] e003: Monsoon variability --(-)--> Groundwater recharge [mechanism]; ctx.aquifer == 'hard_rock'  <- terms of the balance
+[KG] e015: Canal and field seepage --(+)--> Groundwater recharge [mechanism]; ctx.canal == 'canal_present'  <- terms of the balance
+[KG] e027: Tree and forest cover --(unclear)--> Groundwater recharge [mechanism]  <- terms of the balance
+[KG] w003: Water held in the waterbody --(+)--> Groundwater recharge [mechanism]  <- terms of the balance
+[KG] e045: Evapotranspiration --(+)--> Water use exceeds rainfall [definitional]  <- ET exceeding rainfall defines the water-balance-deficit condition
+[KG] o001: Rainfall is observed by indicator precip_mean (sign +, scale native)  <- how Rainfall is measured
+[KG] o002: Rainfall is observed by indicator rain_norm (sign +, scale native)  <- how Rainfall is measured
+[KG] o040: Evapotranspiration is observed by indicator et_p_ratio (sign +, scale native)  <- how Evapotranspiration is measured
+[KG] o041: Evapotranspiration is observed by indicator et_slope (sign +, scale native)  <- how Evapotranspiration is measured
+[KG] o031: Groundwater storage is observed by indicator dg_mean (sign +, scale native)  <- how Groundwater storage is measured
+[KG] o032: Groundwater storage is observed by indicator dg_late_mean (sign +, scale native)  <- how Groundwater storage is measured
+[KG] o033: Groundwater storage is observed by indicator dg_share (sign +, scale native)  <- how Groundwater storage is measured
+[KG] o034: Groundwater storage is observed by indicator dg_neg_frac (sign -, scale native)  <- how Groundwater storage is measured
+[KG] o017: Groundwater extraction is observed by indicator irr_share (sign +, scale native)  <- how Groundwater extraction is measured
+[not in KG] runoff: SEFT's runoff_ratio indicator has no concept; it is reported as the residual's partner
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+[KG] dr_modsev_max: Worst year moderate+severe weeks = max(drought.moderate + drought.severe)  <- computed from its registry expression
+[KG] dr_modsev_mean: Moderate+severe drought weeks (mean) = mean(drought.moderate + drought.severe)  <- computed from its registry expression
+[KG] dr_years_modsev4: Years with >=4 moderate+severe weeks = count(drought.moderate + drought.severe >= 4)  <- computed from its registry expression
+[KG] dry_spell_years3: Years with >=3 dry-spell weeks = count(drought.dry_spell >= 3)  <- computed from its registry expression
+[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- computed from its registry expression
+[KG] kharif_rain_share: Share of annual rainfall falling in kharif = div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))  <- computed from its registry expression
+[KG] n_canals: Canals intersecting MWS = canal.n  <- computed from its registry expression
+[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- computed from its registry expression
+[KG] precip_min: Driest year's rainfall (rescaled to district normal) = min(hydro.precipitation) * rain_factor  <- computed from its registry expression
+[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- computed from its registry expression
+[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- computed from its registry expression
+[KG] precip_mean: Precipitation (mean) = mean(hydro.precipitation)  <- computed from its registry expression
+[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- computed from its registry expression
+[KG] irr_share: Non-kharif cropped share of cropland = mean(div(irr_ts, crop_ts))  <- computed from its registry expression
+[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- computed from its registry expression
+[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- computed from its registry expression
+[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- computed from its registry expression
+[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- computed from its registry expression
+[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- computed from its registry expression
+[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
+[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
+[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
+[KG] context ctx.canal: classes ['canal_present', 'no_canal']
+[KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
+[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
+[KG gap] drought.kharif_drought: signal sys_cropland not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_rainfed_dryland', 'share_rainfed_rice_subhumid', 'share_tank_irrigated']
+[KG gap] drought.kharif_drought: system gate 'sys_cropland' not applied (archetype shares are SEFT definitions not yet in the KG)
+[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
+[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
+[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
+[KG] e089: Groundwater storage --(-)--> Depth to groundwater [definitional]; amplifies where ctx.aquifer == 'hard_rock'  <- hard rock amplifies the response of water levels to storage loss
+aquifer=hard_rock: {'method': 'mann-whitney', 'p_value': 9.267621798084392e-10, 'significant': True}
+shape: (2, 5)
+┌───────┬─────┬───────────┬──────────┬───────────┐
+│ group ┆ n   ┆ mean      ┆ std      ┆ median    │
+│ ---   ┆ --- ┆ ---       ┆ ---      ┆ ---       │
+│ str   ┆ i64 ┆ f64       ┆ f64      ┆ f64       │
+╞═══════╪═════╪═══════════╪══════════╪═══════════╡
+│ False ┆ 133 ┆ -0.289567 ┆ 0.169297 ┆ -0.330634 │
+│ True  ┆ 341 ┆ -0.201816 ┆ 0.153053 ┆ -0.223416 │
+└───────┴─────┴───────────┴──────────┴───────────┘
+aquifer=alluvium: {'method': 'mann-whitney', 'p_value': 0.10958757995527303, 'significant': False}
+shape: (2, 5)
+┌───────┬─────┬──────────┬──────────┬──────────┐
+│ group ┆ n   ┆ mean     ┆ std      ┆ median   │
+│ ---   ┆ --- ┆ ---      ┆ ---      ┆ ---      │
+│ str   ┆ i64 ┆ f64      ┆ f64      ┆ f64      │
+╞═══════╪═════╪══════════╪══════════╪══════════╡
+│ False ┆ 14  ┆ 0.057716 ┆ 0.042224 ┆ 0.084595 │
+│ True  ┆ 30  ┆ 0.089258 ┆ 0.0569   ┆ 0.089799 │
+└───────┴─────┴──────────┴──────────┴──────────┘
+shape: (5, 8)
+┌─────────────┬─────────────┬─────┬───────────┬────────────┬───────────┬─────────────┬─────────────┐
+│ ctx_aquifer ┆ drought_pro ┆ n   ┆ P         ┆ et_p_ratio ┆ dg_share  ┆ dg_neg_frac ┆ share_defic │
+│ ---         ┆ ne          ┆ --- ┆ ---       ┆ ---        ┆ ---       ┆ ---         ┆ it          │
+│ str         ┆ ---         ┆ u32 ┆ f64       ┆ f64        ┆ f64       ┆ f64         ┆ ---         │
+│             ┆ bool        ┆     ┆           ┆            ┆           ┆             ┆ f64         │
+╞═════════════╪═════════════╪═════╪═══════════╪════════════╪═══════════╪═════════════╪═════════════╡
+│ null        ┆ false       ┆ 3   ┆ null      ┆ null       ┆ null      ┆ null        ┆ null        │
+│ alluvium    ┆ false       ┆ 14  ┆ 989.07875 ┆ 0.760218   ┆ 0.084595  ┆ 0.375       ┆ 0.0         │
+│ alluvium    ┆ true        ┆ 30  ┆ 989.6     ┆ 0.759997   ┆ 0.089799  ┆ 0.375       ┆ 0.0         │
+│ hard_rock   ┆ false       ┆ 133 ┆ 743.91625 ┆ 1.129548   ┆ -0.330634 ┆ 1.0         ┆ 0.676692    │
+│ hard_rock   ┆ true        ┆ 341 ┆ 635.96375 ┆ 1.031391   ┆ -0.223416 ┆ 1.0         ┆ 0.357771    │
+└─────────────┴─────────────┴─────┴───────────┴────────────┴───────────┴─────────────┴─────────────┘
+
+122 drought-prone micro-watersheds also use more water than falls as rain.
+shape: (20, 8)
+┌──────────┬────────────┬────────────┬───────────┬───────────┬────────────┬───────────┬────────────┐
+│ mws_id   ┆ ctx_aquife ┆ ctx_rainfa ┆ P         ┆ ET        ┆ et_p_ratio ┆ dg_share  ┆ residual   │
+│ ---      ┆ r          ┆ ll         ┆ ---       ┆ ---       ┆ ---        ┆ ---       ┆ ---        │
+│ str      ┆ ---        ┆ ---        ┆ f64       ┆ f64       ┆ f64        ┆ f64       ┆ f64        │
+│          ┆ str        ┆ str        ┆           ┆           ┆            ┆           ┆            │
+╞══════════╪════════════╪════════════╪═══════════╪═══════════╪════════════╪═══════════╪════════════╡
+│ 18_67003 ┆ hard_rock  ┆ semi_arid  ┆ 722.86625 ┆ 883.68625 ┆ 1.222475   ┆ -0.433132 ┆ 5.6843e-14 │
+│ 18_61352 ┆ hard_rock  ┆ semi_arid  ┆ 609.79375 ┆ 740.2125  ┆ 1.213874   ┆ -0.420624 ┆ 0.0        │
+│ 18_59695 ┆ hard_rock  ┆ semi_arid  ┆ 769.74875 ┆ 928.515   ┆ 1.206257   ┆ -0.377383 ┆ 0.0        │
+│ 18_49655 ┆ hard_rock  ┆ semi_arid  ┆ 643.3225  ┆ 770.97375 ┆ 1.198425   ┆ -0.384894 ┆ -2.8422e-1 │
+│          ┆            ┆            ┆           ┆           ┆            ┆           ┆ 4          │
+│ 18_54146 ┆ hard_rock  ┆ semi_arid  ┆ 623.30625 ┆ 744.1725  ┆ 1.193912   ┆ -0.403624 ┆ -8.5265e-1 │
+│          ┆            ┆            ┆           ┆           ┆            ┆           ┆ 4          │
+│ …        ┆ …          ┆ …          ┆ …         ┆ …         ┆ …          ┆ …         ┆ …          │
+│ 18_52405 ┆ hard_rock  ┆ semi_arid  ┆ 631.20375 ┆ 731.48875 ┆ 1.158879   ┆ -0.372792 ┆ 0.0        │
+│ 18_50647 ┆ hard_rock  ┆ semi_arid  ┆ 628.42125 ┆ 727.8175  ┆ 1.158168   ┆ -0.385977 ┆ 2.8422e-14 │
+│ 18_77731 ┆ hard_rock  ┆ semi_arid  ┆ 631.6725  ┆ 731.48875 ┆ 1.158019   ┆ -0.355867 ┆ 0.0        │
+│ 18_57893 ┆ hard_rock  ┆ semi_arid  ┆ 612.77625 ┆ 709.44625 ┆ 1.157757   ┆ -0.349561 ┆ 2.8422e-14 │
+│ 18_55395 ┆ hard_rock  ┆ semi_arid  ┆ 633.13125 ┆ 731.48875 ┆ 1.155351   ┆ -0.346656 ┆ 0.0        │
+└──────────┴────────────┴────────────┴───────────┴───────────┴────────────┴───────────┴────────────┘
+
+KG elements this answer relied on:
+shape: (45, 4)
+┌────────────────────────────┬───────────┬────────────────────────────┬────────────────────────────┐
+│ ref                        ┆ kind      ┆ summary                    ┆ why                        │
+│ ---                        ┆ ---       ┆ ---                        ┆ ---                        │
+│ str                        ┆ str       ┆ str                        ┆ str                        │
+╞════════════════════════════╪═══════════╪════════════════════════════╪════════════════════════════╡
+│ drought.kharif_drought     ┆ rule      ┆ Recurrent kharif drought   ┆ 'drought-prone' is this    │
+│                            ┆           ┆ (deri…                     ┆ condit…                    │
+│ groundwater_storage        ┆ concept   ┆ Groundwater storage        ┆ the stock whose balance is │
+│                            ┆           ┆ [stock, mw…                ┆ ask…                       │
+│ e007                       ┆ edge      ┆ Groundwater extraction     ┆ terms of the balance       │
+│                            ┆           ┆ --(-)--…                   ┆                            │
+│ e009                       ┆ edge      ┆ Evapotranspiration         ┆ terms of the balance       │
+│                            ┆           ┆ --(-)--> Gr…               ┆                            │
+│ e088                       ┆ edge      ┆ Groundwater recharge       ┆ terms of the balance       │
+│                            ┆           ┆ --(+)--> …                 ┆                            │
+│ …                          ┆ …         ┆ …                          ┆ …                          │
+│ f_hill                     ┆ indicator ┆ Hill-slope + ridge share = ┆ computed from its registry │
+│                            ┆           ┆ div…                       ┆ exp…                       │
+│ f_plain                    ┆ indicator ┆ Plain share =              ┆ computed from its registry │
+│                            ┆           ┆ div(terrain.plai…          ┆ exp…                       │
+│ soge_class                 ┆ indicator ┆ Groundwater assessment     ┆ computed from its registry │
+│                            ┆           ┆ categor…                   ┆ exp…                       │
+│ groundwater.water_balance_ ┆ rule      ┆ Water use exceeds rainfall ┆ rule defines the condition │
+│ defi…                      ┆           ┆ (de…                       ┆                            │
+│ e089                       ┆ edge      ┆ Groundwater storage        ┆ hard rock amplifies the    │
+│                            ┆           ┆ --(-)--> D…                ┆ respon…                    │
+└────────────────────────────┴───────────┴────────────────────────────┴────────────────────────────┘
+
+
+--- stderr ---
+

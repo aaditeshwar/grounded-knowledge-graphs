@@ -1,0 +1,84 @@
+# kg_guided.py on real CoRE Stack data
+# STAND-IN: Godda district (Jharkhand) is labelled as the Luni basin in Rajasthan; candidates are the real Pune (Krishna) micro-watersheds.
+# exit 0, 0.8 s
+
+[KG suggest] 'Which micro-watersheds in other basins that have recovered from groundwater depletion are most similar to the Luni basin micro-watersheds in terms of rainfall, aquifer and terrain?' -> groundwater_storage (concept, 1.00: id 'groundwater storage'; label 'Groundwater storage'), rainfall (concept, 0.51: id 'rainfall'; label 'Rainfall'), aquifer_type (concept, 0.50: id 'aquifer type'; label 'Aquifer type and quality'), terrain (concept, 0.43: id 'terrain'; label 'Slope and terrain')
+[KG] e007: Groundwater extraction --(-)--> Groundwater storage [accumulation]  <- what similarity must hold fixed
+[KG] e009: Evapotranspiration --(-)--> Groundwater storage [mechanism]; ctx.canal == 'no_canal'  <- what similarity must hold fixed
+[KG] e088: Groundwater recharge --(+)--> Groundwater storage [accumulation]  <- what similarity must hold fixed
+[KG] e005: Market and policy pull toward water-intensive and cash crops --(+)--> Groundwater extraction [mechanism]  <- what similarity must hold fixed
+[KG] e006: Cropping intensity --(+)--> Groundwater extraction [mechanism]; ctx.canal == 'no_canal'  <- what similarity must hold fixed
+[KG] e008: Groundwater extraction --(+)--> Evapotranspiration [mechanism]  <- what similarity must hold fixed
+[KG] e017: Canal irrigation applied --(+)--> Evapotranspiration [mechanism]; ctx.canal == 'canal_present'  <- what similarity must hold fixed
+[KG] e002: Rainfall --(+)--> Groundwater recharge [mechanism]  <- what similarity must hold fixed
+[KG] e003: Monsoon variability --(-)--> Groundwater recharge [mechanism]; ctx.aquifer == 'hard_rock'  <- what similarity must hold fixed
+[KG] e015: Canal and field seepage --(+)--> Groundwater recharge [mechanism]; ctx.canal == 'canal_present'  <- what similarity must hold fixed
+[KG] e027: Tree and forest cover --(unclear)--> Groundwater recharge [mechanism]  <- what similarity must hold fixed
+[KG] w003: Water held in the waterbody --(+)--> Groundwater recharge [mechanism]  <- what similarity must hold fixed
+contexts that switch an edge on or off: ['aquifer', 'canal']
+[KG] e089: Groundwater storage --(-)--> Depth to groundwater [definitional]; amplifies where ctx.aquifer == 'hard_rock'  <- aquifer also changes how steeply levels respond to storage loss
+[KG] o001: Rainfall is observed by indicator precip_mean (sign +, scale native)  <- how Rainfall is measured
+[KG] o002: Rainfall is observed by indicator rain_norm (sign +, scale native)  <- how Rainfall is measured
+[KG] o040: Evapotranspiration is observed by indicator et_p_ratio (sign +, scale native)  <- how Evapotranspiration is measured
+[KG] o041: Evapotranspiration is observed by indicator et_slope (sign +, scale native)  <- how Evapotranspiration is measured
+[KG] o020: Cropping intensity is observed by indicator ci_mean (sign +, scale native)  <- how Cropping intensity is measured
+[KG] o021: Cropping intensity is observed by indicator double_slope_pp (sign +, scale native)  <- how Cropping intensity is measured
+[KG] o022: Cropping intensity is observed by indicator ci_slope (sign +, scale native)  <- how Cropping intensity is measured
+[not in KG] terrain -> recharge: terrain class is used as a third match key because the user asked for it, and flagged
+[KG] o031: Groundwater storage is observed by indicator dg_mean (sign +, scale native)
+[KG] o032: Groundwater storage is observed by indicator dg_late_mean (sign +, scale native)  <- late mean storage change marks recovery
+[KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- computed from its registry expression
+[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- computed from its registry expression
+[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- computed from its registry expression
+[KG] dg_mean: Groundwater storage change (mean) = mean(hydro.delta_g)  <- computed from its registry expression
+[KG] dg_late_mean: Groundwater change, last 3 years = late(hydro.delta_g, 3)  <- computed from its registry expression
+[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- computed from its registry expression
+[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- computed from its registry expression
+[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- computed from its registry expression
+[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- computed from its registry expression
+[KG] n_canals: Canals intersecting MWS = canal.n  <- computed from its registry expression
+[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- computed from its registry expression
+[KG] dg_mean: Groundwater storage change (mean) = mean(hydro.delta_g)  <- early-period storage change
+[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
+[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
+[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
+[KG] context ctx.canal: classes ['canal_present', 'no_canal']
+109 target micro-watersheds; 0 recovered candidates elsewhere
+shape: (0, 2)
+┌────────┬───────┐
+│ mws_id ┆ match │
+│ ---    ┆ ---   │
+│ str    ┆ str   │
+╞════════╪═══════╡
+└────────┴───────┘
+
+109 Luni micro-watersheds have no recovered match with the same aquifer, canal and terrain context.
+[KG gap] interventions and their effects are not in the KG; look up works in the matched micro-watersheds next
+
+KG elements this answer relied on:
+shape: (33, 4)
+┌───────────────┬───────────┬─────────────────────────────────┬─────────────────────────────────┐
+│ ref           ┆ kind      ┆ summary                         ┆ why                             │
+│ ---           ┆ ---       ┆ ---                             ┆ ---                             │
+│ str           ┆ str       ┆ str                             ┆ str                             │
+╞═══════════════╪═══════════╪═════════════════════════════════╪═════════════════════════════════╡
+│ e007          ┆ edge      ┆ Groundwater extraction --(-)--… ┆ what similarity must hold fixe… │
+│ e009          ┆ edge      ┆ Evapotranspiration --(-)--> Gr… ┆ what similarity must hold fixe… │
+│ e088          ┆ edge      ┆ Groundwater recharge --(+)--> … ┆ what similarity must hold fixe… │
+│ e005          ┆ edge      ┆ Market and policy pull toward … ┆ what similarity must hold fixe… │
+│ e006          ┆ edge      ┆ Cropping intensity --(+)--> Gr… ┆ what similarity must hold fixe… │
+│ …             ┆ …         ┆ …                               ┆ …                               │
+│ aquifer_class ┆ indicator ┆ Aquifer class = aquifer.aquife… ┆ computed from its registry exp… │
+│ f_hill        ┆ indicator ┆ Hill-slope + ridge share = div… ┆ computed from its registry exp… │
+│ f_plain       ┆ indicator ┆ Plain share = div(terrain.plai… ┆ computed from its registry exp… │
+│ n_canals      ┆ indicator ┆ Canals intersecting MWS = cana… ┆ computed from its registry exp… │
+│ soge_class    ┆ indicator ┆ Groundwater assessment categor… ┆ computed from its registry exp… │
+└───────────────┴───────────┴─────────────────────────────────┴─────────────────────────────────┘
+
+
+--- stderr ---
+

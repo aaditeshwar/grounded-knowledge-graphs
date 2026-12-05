@@ -1,7 +1,7 @@
 """Bundle the examples into examples/index.json for the KG browser, and check their KG references.
 
-For each example folder: example.json (query, reasoning steps, baseline differences, gaps),
-kg_guided.py and baseline.py. Each reasoning step S<n> is linked to the code lines marked
+For each example folder: example.json (query, reasoning steps, pitfalls, gaps),
+and kg_guided.py, the reference code. Each reasoning step S<n> is linked to the code lines marked
 "# [S<n>]"; every KG id named in the steps or the code is checked against grounded-kg/ and
 derived/. Unknown ids stop the build.
 
@@ -42,7 +42,6 @@ out, problems = [], []
 for d in sorted(p for p in HERE.iterdir() if (p / "example.json").exists()):
     ex = load(d / "example.json")
     kgc = (d / "kg_guided.py").read_text(encoding="utf-8")
-    base = (d / "baseline.py").read_text(encoding="utf-8")
     lines = kgc.splitlines()
     marks = {}
     for i, line in enumerate(lines, 1):
@@ -59,14 +58,14 @@ for d in sorted(p for p in HERE.iterdir() if (p / "example.json").exists()):
         start = marks[s["id"]]
         nxt = [ln for _, ln in order if ln > start]
         s["lines"] = [start, (nxt[0] - 1) if nxt else len(lines)]
-    refs_steps = sorted({r for s in ex["steps"] for r in s.get("kg", [])} | {r for b in ex.get("baseline_differences", []) for r in b.get("kg", [])}
+    refs_steps = sorted({r for s in ex["steps"] for r in s.get("kg", [])} | {r for b in ex.get("pitfalls", []) for r in b.get("kg", [])}
                         | {r for g in ex.get("gaps", []) for r in g.get("kg", [])})
     refs_code = code_refs(kgc)
     for r in refs_steps + refs_code:
         if r not in KNOWN:
             problems.append(f"{d.name}: unknown KG id {r!r} in example.json")
     ex["kg_refs"] = {r: kind(r) for r in sorted(set(refs_steps) | set(refs_code))}
-    ex["code_kg"], ex["code_baseline"] = kgc, base
+    ex["code_kg"] = kgc
     ex["folder"] = f"examples/{d.name}"
     out.append(ex)
 
@@ -77,8 +76,10 @@ order = ["o5_krishna_wells_2022", "e3_godavari_forest_recharge", "o4_nashik_rech
          "p5_godavari_water_stress", "e2_drought_prone_water_balance", "e5_luni_similar_recovery", "o2_barmer_briefing",
          "o3_krishna_godavari_health"]
 out.sort(key=lambda e: order.index(e["id"]) if e["id"] in order else 99)
-meta = {"about": "CoRE Lens code generated with and without the grounded KG for queries that need the KG to decide what to compute. "
-                 "The no-KG versions are comparison baselines, not reference answers.",
-        "columns_status": load(HERE / "columns.json")["status"]}
+meta = {"about": "Reference CoRE Lens code written with the grounded KG for queries that need the KG to decide what to compute, "
+                 "to compare with code an LLM writes with and without KGLens's answers. The reference is not ground truth.",
+        "columns_status": load(HERE / "columns.json")["status"],
+        "methodology_reference": (HERE / "METHODOLOGY.md").read_text(encoding="utf-8"),
+        "methodology_llm": (HERE / "llm" / "METHODOLOGY.md").read_text(encoding="utf-8")}
 (HERE / "index.json").write_text(json.dumps({"_meta": meta, "examples": out}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 print(f"index.json: {len(out)} examples, {sum(len(e['kg_refs']) for e in out)} KG references, all known")

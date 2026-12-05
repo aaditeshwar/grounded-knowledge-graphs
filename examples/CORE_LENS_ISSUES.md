@@ -20,6 +20,7 @@ This file lists what the KG-guided examples need from CoRE Lens and what got in 
 | I11 | Year selection for annual data, and what the annual `year` label means | medium (correctness) | O5, E3, O3 |
 | I12 | Irrigation-source shares (archetype inputs) as columns | medium | O2, O4, P5 |
 | I13 | Upstream and downstream micro-watersheds on the drainage network | later | none yet |
+| I14 | The bbox index file is written inside the static directory and then read back as data | high (crashes) | E2 and any bbox AoI |
 
 ## I1. A `Result` from a DataFrame, and filter or join on a `Result`
 
@@ -160,3 +161,14 @@ Dropping prefixes risks collisions. For example, a canal count and an NREGA work
 **Ask.** `aoi.mws.upstream_of(id, hops=...)` and `downstream_of`, or an edge list.
 
 **We will change.** `kg.neighbourhood` will gain a spatial step that can cross to neighbouring micro-watersheds.
+
+## I14. The bbox index is read back as data
+
+**Issue.** An `AoI(..., bbox=...)` builds a bbox index. `_bbox_sidecar_path` writes it inside the static directory when that directory is writable (`static.bbox_index.parquet`). Static scans then glob `**/*.parquet` and pick the index up as data, failing with `SchemaError: extra column in file outside of expected schema: minx`. Every later scan of that data root fails too, including scans by other scripts, until the file is deleted. Found when running the examples on real data (`realdata/run_outputs.py`).
+
+**Now.** The runner makes the static directory read-only, which sends the index to `~/.cache/core_lens/`. `tests/run_all.sh` deletes the file before each script.
+
+**Ask.** Always write the sidecar outside the dataset directory, for example in `~/.cache/core_lens/`, or exclude `*.bbox_index.parquet` from the scan glob.
+
+**We will change.** Remove the workarounds.
+

@@ -1,0 +1,290 @@
+# kg_guided.py on real CoRE Stack data
+# STAND-IN: Pune district (Baramati, Bhor, Daund) is labelled as Nashik district (both Maharashtra, hard-rock Deccan basalt).
+# exit 0, 2.1 s
+
+[KG suggest] 'The district government of Nashik has funding for groundwater recharge work in 50 micro-watersheds. Which ones should it prioritise?' -> groundwater_recharge (concept, 1.00: id 'groundwater recharge'; label 'Groundwater recharge'), groundwater.recharge_opportunity (concept, 0.81: id 'groundwater recharge opportunity'; label 'Groundwater recharge opportunity'), n_upstream (indicator, 0.25: label 'Number of upstream micro-watersheds'), groundwater_storage (concept, 0.22: id 'groundwater storage'; label 'Groundwater storage')
+[KG traverse] down from ['groundwater_recharge'], 1 hops: 3 concepts, 2 edges, 0 dropped
+  hop 1 e088: Groundwater recharge --(+)--> Groundwater storage
+  hop 1 e091: Groundwater recharge --(-)--> Stage of groundwater extraction
+[KG] e088: Groundwater recharge --(+)--> Groundwater storage [accumulation]  <- recharge interventions act on this flow
+rules about what recharge reaches: ['groundwater.over_extraction', 'groundwater.irrigation_expansion', 'groundwater.recharge_opportunity', 'irrigation.rabi_water_shortfall', 'irrigation.waterlogging', 'drinking_water.scarcity', 'productivity.declining_intensity']
+[KG] e045: Evapotranspiration --(+)--> Water use exceeds rainfall [definitional]  <- ET exceeding rainfall defines the water-balance deficit
+[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- criterion
+     grounding: partly grounded; gaps: 2
+[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- criterion
+     grounding: grounded; gaps: 0
+[KG] groundwater.recharge_opportunity: Groundwater recharge opportunity (derived rule; asserts groundwater.recharge_opportunity; grounding: ungrounded)  <- criterion
+     grounding: ungrounded; gaps: 3
+indicators: ['aquifer_class', 'ci_mean', 'dg_neg_frac', 'dg_share', 'et_p_ratio', 'n_canals', 'n_upstream', 'river_present', 'runoff_ratio', 'soge_class', 'soge_stage'] contexts: ['aquifer']
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- computed from its registry expression
+[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- computed from its registry expression
+[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- computed from its registry expression
+[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- computed from its registry expression
+[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- computed from its registry expression
+[KG] n_canals: Canals intersecting MWS = canal.n  <- computed from its registry expression
+[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- computed from its registry expression
+[KG] river_present: A mapped river flows through the MWS = (1.0 if river.n > 0 else 0.0) if known(river.n) else nan  <- computed from its registry expression
+[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- computed from its registry expression
+[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- computed from its registry expression
+[KG] soge_stage: Stage of groundwater extraction = soge.soge_dev  <- computed from its registry expression
+[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- computed from its registry expression
+[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- computed from its registry expression
+[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- computed from its registry expression
+[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
+[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
+[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
+[KG] context ctx.canal: classes ['canal_present', 'no_canal']
+[KG caveat] o018: scale block_to_mws
+[KG caveat] o018: Block-level CGWB value assigned to every MWS in the block.
+[KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
+[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
+[KG gap] groundwater.over_extraction: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
+[KG gap] groundwater.over_extraction: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
+[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
+[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
+[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
+[KG] groundwater.recharge_opportunity: Groundwater recharge opportunity (derived rule; asserts groundwater.recharge_opportunity; grounding: ungrounded)  <- rule defines the condition
+[KG gap] groundwater.recharge_opportunity: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
+[KG gap] groundwater.recharge_opportunity: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
+
+298 micro-watersheds meet a need criterion; the top 50 are recommended.
+shape: (50, 8)
+┌──────────┬───────┬─────────────┬────────────┬─────────────┬────────────┬────────────┬────────────┐
+│ mws_id   ┆ need  ┆ opportunity ┆ dg_trend   ┆ ctx_aquifer ┆ ctx_canal  ┆ groundwate ┆ groundwate │
+│ ---      ┆ ---   ┆ ---         ┆ ---        ┆ ---         ┆ ---        ┆ r.over_ext ┆ r.water_ba │
+│ str      ┆ f64   ┆ bool        ┆ f64        ┆ str         ┆ str        ┆ raction__h ┆ lance_defi │
+│          ┆       ┆             ┆            ┆             ┆            ┆ …          ┆ …          │
+│          ┆       ┆             ┆            ┆             ┆            ┆ ---        ┆ ---        │
+│          ┆       ┆             ┆            ┆             ┆            ┆ bool       ┆ bool       │
+╞══════════╪═══════╪═════════════╪════════════╪═════════════╪════════════╪════════════╪════════════╡
+│ 18_58814 ┆ 100.0 ┆ true        ┆ -13.185238 ┆ hard_rock   ┆ no_canal   ┆ true       ┆ true       │
+│ 18_59156 ┆ 100.0 ┆ true        ┆ -5.907976  ┆ hard_rock   ┆ no_canal   ┆ true       ┆ true       │
+│ 18_54316 ┆ 100.0 ┆ true        ┆ -5.88869   ┆ hard_rock   ┆ no_canal   ┆ true       ┆ true       │
+│ 18_77947 ┆ 100.0 ┆ true        ┆ -4.944167  ┆ hard_rock   ┆ canal_pres ┆ true       ┆ true       │
+│          ┆       ┆             ┆            ┆             ┆ ent        ┆            ┆            │
+│ 18_59399 ┆ 100.0 ┆ true        ┆ -4.63869   ┆ hard_rock   ┆ no_canal   ┆ true       ┆ false      │
+│ …        ┆ …     ┆ …           ┆ …          ┆ …           ┆ …          ┆ …          ┆ …          │
+│ 18_64648 ┆ 100.0 ┆ false       ┆ -18.012262 ┆ hard_rock   ┆ no_canal   ┆ true       ┆ true       │
+│ 18_53241 ┆ 100.0 ┆ false       ┆ -18.002024 ┆ hard_rock   ┆ no_canal   ┆ true       ┆ true       │
+│ 18_63119 ┆ 100.0 ┆ false       ┆ -17.893929 ┆ hard_rock   ┆ canal_pres ┆ true       ┆ true       │
+│          ┆       ┆             ┆            ┆             ┆ ent        ┆            ┆            │
+│ 18_64037 ┆ 100.0 ┆ false       ┆ -17.74119  ┆ hard_rock   ┆ canal_pres ┆ true       ┆ true       │
+│          ┆       ┆             ┆            ┆             ┆ ent        ┆            ┆            │
+│ 18_63485 ┆ 100.0 ┆ false       ┆ -17.426905 ┆ hard_rock   ┆ canal_pres ┆ true       ┆ true       │
+│          ┆       ┆             ┆            ┆             ┆ ent        ┆            ┆            │
+└──────────┴───────┴─────────────┴────────────┴─────────────┴────────────┴────────────┴────────────┘
+[KG] o033: Groundwater storage is observed by indicator dg_share (sign +, scale native)  <- check that the picks have lower storage balance than the rest
+shape: (2, 5)
+┌───────┬─────┬───────────┬──────────┬───────────┐
+│ group ┆ n   ┆ mean      ┆ std      ┆ median    │
+│ ---   ┆ --- ┆ ---       ┆ ---      ┆ ---       │
+│ str   ┆ i64 ┆ f64       ┆ f64      ┆ f64       │
+╞═══════╪═════╪═══════════╪══════════╪═══════════╡
+│ False ┆ 359 ┆ -0.251502 ┆ 0.086137 ┆ -0.250617 │
+│ True  ┆ 50  ┆ -0.438555 ┆ 0.108537 ┆ -0.408737 │
+└───────┴─────┴───────────┴──────────┴───────────┘ {'method': 'mann-whitney', 'p_value': 9.650947619821085e-25, 'significant': True}
+
+18_58814  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_59156  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_54316  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept, no path to the condition
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_77947  need 100  aquifer hard_rock  canal canal_present
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No river flows through the MWS (ctx_no_river): context not in KG
+   - High cropping intensity (ctx_high_ci): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept, no path to the condition
+  Water use exceeds rainfall (grounded):
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_59399  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_50647  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept, no path to the condition
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_50170  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept, no path to the condition
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_52405  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept with a path to the condition
+   - High cropping intensity (ctx_high_ci): context concept, no path to the condition
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+  Groundwater recharge opportunity (ungrounded):
+   - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+   - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
+   - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+
+18_70332  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - No river flows through the MWS (ctx_no_river): context not in KG
+   - Headwater MWS (no upstream inflow) (ctx_headwater): context not in KG
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+
+18_72963  need 100  aquifer hard_rock  canal no_canal
+  Groundwater over-extraction (partly grounded):
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
+   - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
+   - Hard-rock aquifer (ctx_hard_rock): context on derivation path
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - No river flows through the MWS (ctx_no_river): context not in KG
+  Water use exceeds rainfall (grounded):
+   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+   - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
+[KG gap] groundwater.over_extraction: ctx_headwater: context n_upstream not in KG
+[KG gap] groundwater.over_extraction: ctx_no_river: context river_present not in KG
+[KG gap] groundwater.recharge_opportunity: ctx_headwater: context n_upstream not in KG
+[KG gap] groundwater.recharge_opportunity: s_runoff_available: evidence signal not linked to groundwater.recharge_opportunity (indicator unobserved)
+[KG gap] groundwater.recharge_opportunity: s_soge_stage: evidence signal not linked to groundwater.recharge_opportunity (observes stage_of_extraction)
+
+KG elements this answer relied on:
+shape: (20, 4)
+┌────────────────────────────┬───────────┬────────────────────────────┬────────────────────────────┐
+│ ref                        ┆ kind      ┆ summary                    ┆ why                        │
+│ ---                        ┆ ---       ┆ ---                        ┆ ---                        │
+│ str                        ┆ str       ┆ str                        ┆ str                        │
+╞════════════════════════════╪═══════════╪════════════════════════════╪════════════════════════════╡
+│ e088                       ┆ edge      ┆ Groundwater recharge       ┆ recharge interventions act │
+│                            ┆           ┆ --(+)--> …                 ┆ on …                       │
+│ e045                       ┆ edge      ┆ Evapotranspiration         ┆ ET exceeding rainfall      │
+│                            ┆           ┆ --(+)--> Wa…               ┆ defines …                  │
+│ groundwater.over_extractio ┆ rule      ┆ Groundwater                ┆ criterion                  │
+│ n                          ┆           ┆ over-extraction (d…        ┆                            │
+│ groundwater.water_balance_ ┆ rule      ┆ Water use exceeds rainfall ┆ criterion                  │
+│ defi…                      ┆           ┆ (de…                       ┆                            │
+│ groundwater.recharge_oppor ┆ rule      ┆ Groundwater recharge       ┆ criterion                  │
+│ tuni…                      ┆           ┆ opportuni…                 ┆                            │
+│ …                          ┆ …         ┆ …                          ┆ …                          │
+│ soge_stage                 ┆ indicator ┆ Stage of groundwater       ┆ computed from its registry │
+│                            ┆           ┆ extractio…                 ┆ exp…                       │
+│ f_hill                     ┆ indicator ┆ Hill-slope + ridge share = ┆ computed from its registry │
+│                            ┆           ┆ div…                       ┆ exp…                       │
+│ f_plain                    ┆ indicator ┆ Plain share =              ┆ computed from its registry │
+│                            ┆           ┆ div(terrain.plai…          ┆ exp…   
+[... 527 more characters ...]
+
+--- stderr ---
+

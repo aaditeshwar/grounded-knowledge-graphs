@@ -1,0 +1,92 @@
+# e5_luni_similar_recovery.baseline.py on real CoRE Stack data
+# STAND-IN: Godda district (Jharkhand) is labelled as the Luni basin in Rajasthan; candidates are the real Pune (Krishna) micro-watersheds.
+# exit 0, 1.0 s
+
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+loaded Mahi: 0 MWS
+loaded Sabarmati: 0 MWS
+loaded Banas: 0 MWS
+loaded Chambal: 0 MWS
+loaded Narmada: 0 MWS
+loaded Tapi: 0 MWS
+loaded Godavari: 0 MWS
+loaded Krishna: 412 MWS
+loaded Pennar: 0 MWS
+loaded Cauvery: 0 MWS
+loaded Kutch and Saurashtra: 0 MWS
+
+Target (Luni median), aquifer class = Hard Rock
+shape: (7, 4)
+┌────────────────┬───────────┬───────────┬────────────┐
+│ feature        ┆ target    ┆ luni_p25  ┆ luni_p75   │
+│ ---            ┆ ---       ┆ ---       ┆ ---        │
+│ str            ┆ f64       ┆ f64       ┆ f64        │
+╞════════════════╪═══════════╪═══════════╪════════════╡
+│ plain_pct      ┆ 6.598665  ┆ 3.353011  ┆ 9.66804    │
+│ slopy_pct      ┆ 0.416061  ┆ 0.028423  ┆ 1.439887   │
+│ hill_slope_pct ┆ 0.091037  ┆ 0.00063   ┆ 0.575812   │
+│ ridge_pct      ┆ 0.543796  ┆ 0.378815  ┆ 1.003385   │
+│ P_mm           ┆ 1013.4725 ┆ 989.45375 ┆ 1044.79125 │
+│ ET_over_P      ┆ 0.806834  ┆ 0.762241  ┆ 0.836311   │
+│ Q_over_P       ┆ 0.127635  ┆ 0.10912   ┆ 0.147334   │
+└────────────────┴───────────┴───────────┴────────────┘
+Luni: 109 MWS; share with rising groundwater (recent slope>0): 0.60
+
+Candidates with groundwater recovery (and same aquifer class): 0 of 412
+
+=== Top 25 similar MWS with groundwater recovery (smaller distance = more similar) ===
+shape: (0, 15)
+┌─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬────────┬───────┬───────┬───────┐
+│ ran ┆ mws ┆ bas ┆ dis ┆ dis ┆ pla ┆ slo ┆ hil ┆ rid ┆ P_m ┆ ET_ ┆ Q_over ┆ dG_ea ┆ dG_re ┆ welld │
+│ k   ┆ _id ┆ in  ┆ tri ┆ tan ┆ in_ ┆ py_ ┆ l_s ┆ ge_ ┆ m   ┆ ove ┆ _P     ┆ rly_m ┆ cent_ ┆ epth_ │
+│ --- ┆ --- ┆ --- ┆ ct  ┆ ce  ┆ pct ┆ pct ┆ lop ┆ pct ┆ --- ┆ r_P ┆ ---    ┆ m     ┆ mm    ┆ slope │
+│ i64 ┆ str ┆ str ┆ --- ┆ --- ┆ --- ┆ --- ┆ e_p ┆ --- ┆ f64 ┆ --- ┆ f64    ┆ ---   ┆ ---   ┆ _rece │
+│     ┆     ┆     ┆ str ┆ f64 ┆ f64 ┆ f64 ┆ ct  ┆ f64 ┆     ┆ f64 ┆        ┆ f64   ┆ f64   ┆ nt    │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆ --- ┆     ┆     ┆     ┆        ┆       ┆       ┆ ---   │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆ f64 ┆     ┆     ┆     ┆        ┆       ┆       ┆ f64   │
+╞═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪════════╪═══════╪═══════╪═══════╡
+└─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴────────┴───────┴───────┴───────┘
+
+=== NREGA works in these MWS (total over all years) vs Luni median MWS ===
+shape: (0, 10)
+┌──────┬────────┬───────┬──────────┬──────────┬──────────┬──────────┬──────────┬─────────┬─────────┐
+│ rank ┆ mws_id ┆ basin ┆ soil_and ┆ irrigati ┆ land_res ┆ plantati ┆ communit ┆ other_f ┆ off_far │
+│ ---  ┆ ---    ┆ ---   ┆ _water_c ┆ on_on_fa ┆ toration ┆ ons      ┆ y_assets ┆ arm_wor ┆ m_livel │
+│ i64  ┆ str    ┆ str   ┆ onservat ┆ rms      ┆ ---      ┆ ---      ┆ ---      ┆ ks      ┆ ihood_a │
+│      ┆        ┆       ┆ ion      ┆ ---      ┆ f64      ┆ f64      ┆ f64      ┆ ---     ┆ ssets   │
+│      ┆        ┆       ┆ ---      ┆ f64      ┆          ┆          ┆          ┆ f64     ┆ ---     │
+│      ┆        ┆       ┆ f64      ┆          ┆          ┆          ┆          ┆         ┆ f64     │
+╞══════╪════════╪═══════╪══════════╪══════════╪══════════╪══════════╪══════════╪═════════╪═════════╡
+└──────┴────────┴───────┴──────────┴──────────┴──────────┴──────────┴──────────┴─────────┴─────────┘
+shape: (7, 5)
+┌─────────────────────┬────────────────────┬─────────────┬────────────────────┬────────────────────┐
+│ work                ┆ matched_recovered_ ┆ luni_median ┆ all_recovered_medi ┆ non_recovered_medi │
+│ ---                 ┆ median             ┆ ---         ┆ an                 ┆ an                 │
+│ str                 ┆ ---                ┆ f64         ┆ ---                ┆ ---                │
+│                     ┆ null               ┆             ┆ null               ┆ f64                │
+╞═════════════════════╪════════════════════╪═════════════╪════════════════════╪════════════════════╡
+│ soil_and_water_cons ┆ null               ┆ 9.00        ┆ null               ┆ 0.00               │
+│ ervation            ┆                    ┆             ┆                    ┆                    │
+│ irrigation_on_farms ┆ null               ┆ 57.00       ┆ null               ┆ 2.00               │
+│ land_restoration    ┆ null               ┆ 0.00        ┆ null               ┆ 0.00               │
+│ plantations         ┆ null               ┆ 0.00        ┆ null               ┆ 0.00               │
+│ community_assets    ┆ null               ┆ 52.00       ┆ null               ┆ 2.00               │
+│ other_farm_works    ┆ null               ┆ 0.00        ┆ null               ┆ 0.00               │
+│ off_farm_livelihood ┆ null               ┆ 5.00        ┆ null               ┆ 0.00               │
+│ _assets             ┆                    ┆             ┆                    ┆                    │
+└─────────────────────┴────────────────────┴─────────────┴────────────────────┴────────────────────┘
+
+Basin mix of the top matches:
+shape: (0, 2)
+┌───────┬─────┐
+│ basin ┆ n   │
+│ ---   ┆ --- │
+│ str   ┆ u32 │
+╞═══════╪═════╡
+└───────┴─────┘
+
+
+--- stderr ---
+

@@ -1,0 +1,61 @@
+# e5_luni_similar_recovery.kg.py on real CoRE Stack data
+# STAND-IN: Godda district (Jharkhand) is labelled as the Luni basin in Rajasthan; candidates are the real Pune (Krishna) micro-watersheds.
+# exit 0, 0.9 s
+
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+===============================================================================================
+Target Luni: 109 MWS, years 2017-2024
+Context mix in Luni:
+   terrain {'plain': 74, 'hilly': 20, 'undulating': 15}
+   aquifer {'hard_rock': 65, 'alluvium': 44}
+   rainfall {'humid': 109}
+   canal {'no_canal': 85, 'canal_present': 24}
+Luni median drivers: {'rain_norm': 1530.343, 'precip_cv': 0.286, 'runoff_ratio': 0.128, 'et_p_ratio': 0.807, 'f_hill': 0.077, 'f_plain': 0.869}
+Luni storage: median dg_share=0.075, dg_neg_frac=0.38, median dg_change=-78.0 mm/yr
+
+Candidates in other basins sharing Luni's dominant contexts {'terrain': 'plain', 'aquifer': 'hard_rock', 'rainfall': 'humid', 'canal': 'no_canal'}: 0 of 412
+  few exact-context matches; relaxing terrain (keeping aquifer and rainfall, which gate e003/e002)
+
+Similar MWS (closest 25% on ['rain_norm', 'precip_cv', 'runoff_ratio', 'et_p_ratio', 'f_hill', 'f_plain']): 0
+Recovered = dg_change (mean delta_g [2022, 2023, 2024] minus [2017, 2018, 2019]) >= pool 75th pct (-38.7 mm/yr) and positive delta_g trend: 0
+  of which late window was >10% wetter (recovery may be rainfall, e002): 0
+
+Top 25 analogues (not rain-explained first, then most similar):
+shape: (0, 20)
+┌─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┐
+│ mws ┆ bas ┆ sta ┆ dis ┆ dis ┆ dg_ ┆ dg_ ┆ dg_ ┆ p_c ┆ dg_ ┆ et_ ┆ run ┆ ci_ ┆ sog ┆ nre ┆ nre ┆ nre ┆ wid ┆ mos ┆ pro │
+│ _id ┆ in_ ┆ te  ┆ tri ┆ tan ┆ ear ┆ lat ┆ cha ┆ han ┆ neg ┆ p_r ┆ off ┆ mea ┆ e_d ┆ ga_ ┆ ga_ ┆ ga_ ┆ e_s ┆ aic ┆ tec │
+│ --- ┆ nam ┆ --- ┆ ct  ┆ ce  ┆ ly  ┆ e_m ┆ nge ┆ ge_ ┆ _fr ┆ ati ┆ _ra ┆ n   ┆ ev  ┆ wat ┆ lan ┆ pla ┆ cal ┆ _re ┆ tio │
+│ str ┆ e   ┆ str ┆ --- ┆ --- ┆ --- ┆ ean ┆ --- ┆ pct ┆ ac  ┆ o   ┆ tio ┆ --- ┆ --- ┆ er_ ┆ d_r ┆ nta ┆ e_r ┆ sto ┆ n_a │
+│     ┆ --- ┆     ┆ str ┆ f64 ┆ f64 ┆ --- ┆ f64 ┆ --- ┆ --- ┆ --- ┆ --- ┆ f64 ┆ f64 ┆ wor ┆ est ┆ tio ┆ est ┆ rat ┆ rea │
+│     ┆ str ┆     ┆     ┆     ┆     ┆ f64 ┆     ┆ f64 ┆ f64 ┆ f64 ┆ f64 ┆     ┆     ┆ ks_ ┆ ora ┆ ns  ┆ ora ┆ ion ┆ --- │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆ per ┆ tio ┆ --- ┆ tio ┆ _ar ┆ f64 │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆ _10 ┆ n   ┆ f64 ┆ n_a ┆ ea  ┆     │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆ 00h ┆ --- ┆     ┆ rea ┆ --- ┆     │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆ a   ┆ f64 ┆     ┆ --- ┆ f64 ┆     │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆ --- ┆     ┆     ┆ f64 ┆     ┆     │
+│     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆     ┆ f64 ┆     ┆     ┆     ┆     ┆     │
+╞═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╡
+└─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┘
+
+Recovered vs non-recovered similar MWS (medians) - candidate levers:
+shape: (0, 10)
+┌──────────┬─────┬──────────┬─────────┬──────────┬─────────┬─────────┬─────────┬─────────┬─────────┐
+│ recovere ┆ n   ┆ et_p_rat ┆ ci_mean ┆ runoff_r ┆ p_chang ┆ soge_de ┆ nrega_w ┆ nrega_l ┆ nrega_p │
+│ d        ┆ --- ┆ io       ┆ ---     ┆ atio     ┆ e_pct   ┆ v       ┆ ater_wo ┆ and_res ┆ lantati │
+│ ---      ┆ u32 ┆ ---      ┆ f64     ┆ ---      ┆ ---     ┆ ---     ┆ rks_per ┆ toratio ┆ ons     │
+│ bool     ┆     ┆ f64      ┆         ┆ f64      ┆ f64     ┆ f64     ┆ _1000ha ┆ n       ┆ ---     │
+│          ┆     ┆          ┆         ┆          ┆         ┆         ┆ ---     ┆ ---     ┆ f64     │
+│          ┆     ┆          ┆         ┆          ┆         ┆         ┆ f64     ┆ f64     ┆         │
+╞══════════╪═════╪══════════╪═════════╪══════════╪═════════╪═════════╪═════════╪═════════╪═════════╡
+└──────────┴─────┴──────────┴─────────┴──────────┴─────────┴─────────┴─────────┴─────────┴─────────┘
+KG expectation: lower et_p_ratio / ci_mean (less extraction, e006/e007/e009) should go with recovery.
+
+NOT MEASURABLE: groundwater recharge, canal seepage, market/policy pull (no KG indicator). Waterbody storage and actual intervention siting are not observed; NREGA counts are leads only. System gate sys_gw_users skipped (no irrigation-source shares).
+
+
+--- stderr ---
+/home/claude/grounded-knowledge-graphs/examples/llm/runs/demo/code/e5_luni_similar_recovery.kg.py:147: UserWarning: Comparisons with None always result in null. Consider using `.is_null()` or `.is_not_null()`.
+  similar = cand.filter(pl.col("distance") <= cand["distance"].quantile(0.25))   # closest quarter

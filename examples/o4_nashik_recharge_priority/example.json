@@ -115,7 +115,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Adds equally weighted z-scores of whatever columns look relevant; nothing says why those columns, or how they combine.",
    "kg": [

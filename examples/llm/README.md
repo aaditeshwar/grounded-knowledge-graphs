@@ -7,7 +7,7 @@ This folder sets up a comparison:
 3. KGLens answers with concepts, subgraphs and a note written in plain language.
 4. An LLM writes CoRE Lens code twice, once without the KG's answer and once with it as clarification.
 
-The two scripts can then be compared. Everything sent to and received from the LLM is logged, and the log is shown in the KG browser's **LLM loop** tab.
+The two scripts can then be compared. Everything sent to and received from the LLM is logged, and the log is shown in the KG browser's **Code generation** tab, beside the reference code.
 
 ```
 question ──▶ [LLM] plan ──▶ JSON: [{"type": "enumerate_causes", "params": {"concept": "well_failure", "hops": 3}}, ...]
@@ -23,7 +23,8 @@ question ──▶ [LLM] plan ──▶ JSON: [{"type": "enumerate_causes", "par
 | `kg_assist.py` | The helper script: the LLM backends, the three stages and the log |
 | `corelens_api.md` | The short CoRE Lens reference included in both code prompts |
 | `../kgquery.py` | The KGLens query interface: `ask()`, the query catalogue, concept vocabulary, clarification composer |
-| `runs/demo/` | The demonstration run described below: `log.json`, one Markdown file per question with every prompt and response, `llm/` (the prompt and response files) and `code/` (the generated scripts) |
+| `runs/demo/` | The demonstration run described below: `log.json`, one Markdown file per question with every prompt and response, `llm/` (the prompt and response files), `code/` (the generated scripts) and `outputs/` (what the reference and both LLM scripts printed on real CoRE Stack data) |
+| `METHODOLOGY.md` | How the loop was run and how to compare its results |
 
 ## KGLens queries
 
@@ -105,6 +106,6 @@ There was no API key in this environment, so the run used the `files` backend. E
 
 Each instance was told to use only the prompt files, and not to read the repository, the KG or the example code. Within a role, one instance answered all 9 prompts, so it saw the other questions of the same role. Across roles nothing was shared: the coder without the KG never saw a plan or a clarification.
 
-The generated scripts were not run. They target real CoRE Lens data, and the column names in the prompts are unconfirmed (see `../CORE_LENS_ISSUES.md`, I9).
+The reference script and both LLM scripts for each question were run on real CoRE Stack data for seven tehsils (`../realdata/`), with stand-ins for places outside them; 25 of the 27 ran to completion: all nine references, 8 of 9 LLM scripts without the KG and 8 of 9 with it. The column names are this repository's conversion, not yet confirmed against CoRE Lens's own build (`../CORE_LENS_ISSUES.md`, I9).
 
-**Comparing with another model.** Run the same questions with, say, Ollama, using `--out runs/<model>`. Open the browser's LLM loop tab and load `runs/<model>/log.json` with "Load another run's log.json". The prompts are built the same way for every backend, so the comparison is like for like. For the planning stage, use `--plan-mode full` for both, or note the mode each run used.
+**Comparing with another model.** Run the same questions with, say, Ollama, using `--out runs/<model>`. Open the browser's Code generation tab and load `runs/<model>/log.json` with "Load another run's log.json". The prompts are built the same way for every backend, so the comparison is like for like. For the planning stage, use `--plan-mode full` for both, or note the mode each run used.

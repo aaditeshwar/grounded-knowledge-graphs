@@ -73,7 +73,7 @@
    "kg": []
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Measures similarity on rainfall and ET alone, so a canal-fed alluvial match can be offered for a hard-rock target; the KG says groundwater responds differently there.",
    "kg": [

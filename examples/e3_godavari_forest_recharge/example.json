@@ -115,7 +115,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Correlates forest share with raw storage change, which also moves with rainfall; the KG's indicator divides by rainfall.",
    "kg": [

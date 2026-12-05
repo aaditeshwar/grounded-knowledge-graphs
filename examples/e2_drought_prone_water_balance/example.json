@@ -90,7 +90,7 @@
    ]
   }
  ],
- "baseline_differences": [
+ "pitfalls": [
   {
    "text": "Takes 'drought-prone' to mean a list of dry states, which includes wet districts and misses dry pockets elsewhere.",
    "kg": [

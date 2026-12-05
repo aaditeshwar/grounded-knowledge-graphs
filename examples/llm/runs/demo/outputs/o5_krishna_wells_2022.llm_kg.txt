@@ -1,0 +1,40 @@
+# o5_krishna_wells_2022.kg.py on real CoRE Stack data
+# Real data for the Krishna basin: Baramati, Bhor and Daund tehsils (Pune; Bhima sub-basin). No stand-in.
+# exit 1, 0.7 s
+
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/home/claude/grounded-knowledge-graphs/examples/llm/runs/demo/code/o5_krishna_wells_2022.kg.py", line 191, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/grounded-knowledge-graphs/examples/llm/runs/demo/code/o5_krishna_wells_2022.kg.py", line 73, in main
+    ctx = st.select(["mws_id"]).with_columns(
+        aquifer=(pl.when(soge_cls.is_in(["Saline", "Salinity"])).then(pl.lit("saline"))
+    ...<4 lines>...
+               if canal_col else pl.lit("unknown")),
+    )
+  File "/usr/local/lib/python3.13/site-packages/polars/dataframe/frame.py", line 10890, in with_columns
+    ._collect_eager(optimizations=QueryOptFlags._eager())
+     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/polars/lazyframe/frame.py", line 1954, in _collect_eager
+    return _eager_engine().collect(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        self, optimizations=optimizations, background=False
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/polars/lazyframe/engine.py", line 410, in collect
+    return wrap_df(ldf.collect(self.name, callback))
+                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+polars.exceptions.ColumnNotFoundError: unable to find column "class_name"; valid columns: ["mws_id"]
+
+This error occurred in the following expression:
+	col("class_name")
+while evaluating this larger expression:
+	.when(col("class_name").is_in([["Saline", "Salinity"]])).then("saline").otherwise(.when([(col("aquifer_class")) == ("Alluvium")]).then("alluvium").otherwise(.when([(col("aquifer_class")) == ("Hard Rock")]).then("hard_rock").otherwise("other"))).alias("aquifer")
+

@@ -1,0 +1,64 @@
+# e3_godavari_forest_recharge.baseline.py on real CoRE Stack data
+# STAND-IN: Godda district (Jharkhand, Ganga basin) is labelled as the Godavari basin; no Godavari data is cached.
+# exit 0, 1.4 s
+
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+Godavari: 109 MWS, years 2017-2024
+
+=== 1b. Recharge by forest-cover quintile (decade means per MWS, medians) ===
+shape: (5, 7)
+┌─────────────────┬───────┬────────────┬───────────────┬────────┬──────────────┬───────────────────┐
+│ forest_quintile ┆ n_mws ┆ forest_pct ┆ precipitation ┆ dG_mm  ┆ recharge_eff ┆ share_positive_dG │
+│ ---             ┆ ---   ┆ ---        ┆ ---           ┆ ---    ┆ ---          ┆ ---               │
+│ cat             ┆ u32   ┆ f64        ┆ f64           ┆ f64    ┆ f64          ┆ f64               │
+╞═════════════════╪═══════╪════════════╪═══════════════╪════════╪══════════════╪═══════════════════╡
+│ Q1 low          ┆ 22    ┆ 3.460      ┆ 986.696       ┆ 81.728 ┆ 0.053        ┆ 0.909             │
+│ Q2              ┆ 22    ┆ 8.502      ┆ 997.974       ┆ 88.779 ┆ 0.062        ┆ 1.000             │
+│ Q3              ┆ 21    ┆ 25.805     ┆ 1018.683      ┆ 76.585 ┆ 0.049        ┆ 0.905             │
+│ Q4              ┆ 22    ┆ 67.438     ┆ 1042.279      ┆ 46.075 ┆ 0.013        ┆ 0.909             │
+│ Q5 high         ┆ 22    ┆ 91.325     ┆ 1047.856      ┆ 72.669 ┆ 0.036        ┆ 0.955             │
+└─────────────────┴───────┴────────────┴───────────────┴────────┴──────────────┴───────────────────┘
+forest% vs dG: rho=-0.166 (p=0.084, n=109); controlling rainfall: rho=0.175 (p=0.069); forest% vs dG/P: rho=-0.205 (p=0.033)
+
+=== 1c. Within aquifer classes (decade means) ===
+shape: (2, 5)
+┌───────────────┬───────┬───────┬───────┬──────────────────┐
+│ aquifer_class ┆ n_mws ┆ rho   ┆ p     ┆ partial_rho_rain │
+│ ---           ┆ ---   ┆ ---   ┆ ---   ┆ ---              │
+│ str           ┆ i64   ┆ f64   ┆ f64   ┆ f64              │
+╞═══════════════╪═══════╪═══════╪═══════╪══════════════════╡
+│ Hard Rock     ┆ 65    ┆ 0.018 ┆ 0.886 ┆ 0.167            │
+│ Alluvium      ┆ 44    ┆ 0.414 ┆ 0.005 ┆ 0.396            │
+└───────────────┴───────┴───────┴───────┴──────────────────┘
+
+=== 2. Cross-sectional Spearman(forest %, delta_g) per year ===
+shape: (8, 8)
+┌──────┬───────┬───────────────┬───────┬────────────────┬───────────┬────────────────┬─────────────┐
+│ year ┆ n_mws ┆ rho_forest_dG ┆ p     ┆ partial_rho_ra ┆ partial_p ┆ median_forest_ ┆ median_P_mm │
+│ ---  ┆ ---   ┆ ---           ┆ ---   ┆ in             ┆ ---       ┆ pct            ┆ ---         │
+│ i64  ┆ i64   ┆ f64           ┆ f64   ┆ ---            ┆ f64       ┆ ---            ┆ f64         │
+│      ┆       ┆               ┆       ┆ f64            ┆           ┆ f64            ┆             │
+╞══════╪═══════╪═══════════════╪═══════╪════════════════╪═══════════╪════════════════╪═════════════╡
+│ 2017 ┆ 109   ┆ -0.734        ┆ 0.000 ┆ -0.657         ┆ 0.000     ┆ 17.446         ┆ 1389.360    │
+│ 2018 ┆ 109   ┆ -0.742        ┆ 0.000 ┆ -0.765         ┆ 0.000     ┆ 24.012         ┆ 829.060     │
+│ 2019 ┆ 109   ┆ 0.790         ┆ 0.000 ┆ 0.461          ┆ 0.000     ┆ 23.491         ┆ 1352.040    │
+│ 2020 ┆ 109   ┆ 0.676         ┆ 0.000 ┆ 0.400          ┆ 0.000     ┆ 23.995         ┆ 1292.290    │
+│ 2021 ┆ 109   ┆ 0.418         ┆ 0.000 ┆ 0.160          ┆ 0.096     ┆ 25.493         ┆ 822.270     │
+│ 2022 ┆ 109   ┆ 0.106         ┆ 0.274 ┆ -0.312         ┆ 0.001     ┆ 25.964         ┆ 604.890     │
+│ 2023 ┆ 109   ┆ 0.760         ┆ 0.000 ┆ 0.512          ┆ 0.000     ┆ 26.861         ┆ 975.310     │
+│ 2024 ┆ 109   ┆ -0.430        ┆ 0.000 ┆ 0.082          ┆ 0.397     ┆ 28.632         ┆ 858.380     │
+└──────┴───────┴───────────────┴───────┴────────────────┴───────────┴────────────────┴─────────────┘
+Trend in yearly rho: +0.0872/yr (p=0.43); rain-controlled: +0.1071/yr (p=0.19)
+
+=== 3. Early vs late period ===
+early 2017-2020: rho=-0.407 (p=1.1e-05, n=109)
+late  2021-2024: rho=0.426 (p=3.8e-06, n=109)
+Fisher z for change in rho: z=6.46, p=1.1e-10 (approximate: Fisher z assumes Pearson-like sampling)
+Change in forest % vs change in dG (late minus early): rho=0.008 (p=0.93, n=109)
+
+
+--- stderr ---
+/home/claude/grounded-knowledge-graphs/examples/llm/runs/demo/code/e3_godavari_forest_recharge.baseline.py:113: DeprecationWarning: `qcut` is deprecated; use `bin_quantiles` or `bin_ranks` instead
+  q = mws_mean.with_columns(pl.col("forest_pct").qcut(5, labels=["Q1 low", "Q2", "Q3", "Q4", "Q5 high"],

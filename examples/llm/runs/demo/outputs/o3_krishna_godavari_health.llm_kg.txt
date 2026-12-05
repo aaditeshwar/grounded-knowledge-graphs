@@ -1,0 +1,107 @@
+# o3_krishna_godavari_health.kg.py on real CoRE Stack data
+# Krishna = real Pune tehsils. STAND-IN: Godda district (Jharkhand, Ganga basin) is labelled as the Godavari basin.
+# exit 0, 1.6 s
+
+==================================================
+GPU : None found. Running in CPU mode.
+==================================================
+===============================================================================================
+Krishna vs Godavari, years 2017-2024; MWS: {'Krishna': 412, 'Godavari': 109}
+NOTE: System gates (sys_irrigated, sys_gw_users) skipped: irrigation-source shares not in CoRE Stack.
+NOT MEASURABLE (no KG indicator): groundwater recharge, canal seepage, market/policy pull.
+Pooled thresholds: dg_share <= -0.315 (severe -0.384); dg_neg_frac >= 1.00 (severe 1.00)
+
+[1] Stress conditions by basin (area-weighted shares use MWS area)
+shape: (2, 7)
+┌──────────┬─────┬────────────────┬────────────────┬───────────────┬───────────────┬───────────────┐
+│ basin    ┆ n   ┆ wb_deficit_pct ┆ over_extractio ┆ over_extracti ┆ severe_any_pc ┆ stress_int_me │
+│ ---      ┆ --- ┆ ---            ┆ n_pct          ┆ on_area_pct   ┆ t             ┆ an            │
+│ str      ┆ u32 ┆ f64            ┆ ---            ┆ ---           ┆ ---           ┆ ---           │
+│          ┆     ┆                ┆ f64            ┆ f64           ┆ f64           ┆ f64           │
+╞══════════╪═════╪════════════════╪════════════════╪═══════════════╪═══════════════╪═══════════════╡
+│ Godavari ┆ 109 ┆ 0.0            ┆ 1.834862       ┆ 1.687931      ┆ 0.0           ┆ 0.984098      │
+│ Krishna  ┆ 412 ┆ 52.184466      ┆ 58.009709      ┆ 54.321731     ┆ 33.737864     ┆ 52.847128     │
+└──────────┴─────┴────────────────┴────────────────┴───────────────┴───────────────┴───────────────┘
+  Mann-Whitney on stress intensity: p=2.8e-33
+
+[2] Health indicators by basin (medians)
+shape: (2, 15)
+┌─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬────────┬───────┬───────┬───────┐
+│ bas ┆ pre ┆ rai ┆ pre ┆ dg_ ┆ dg_ ┆ dg_ ┆ dg_ ┆ et_ ┆ et_ ┆ ci_ ┆ ci_slo ┆ irr_s ┆ soge_ ┆ f_for │
+│ in  ┆ cip ┆ n_n ┆ cip ┆ mea ┆ sha ┆ neg ┆ lat ┆ p_r ┆ slo ┆ mea ┆ pe     ┆ hare  ┆ dev   ┆ est   │
+│ --- ┆ _me ┆ orm ┆ _cv ┆ n   ┆ re  ┆ _fr ┆ e_m ┆ ati ┆ pe  ┆ n   ┆ ---    ┆ ---   ┆ ---   ┆ ---   │
+│ str ┆ an  ┆ --- ┆ --- ┆ --- ┆ --- ┆ ac  ┆ ean ┆ o   ┆ --- ┆ --- ┆ f64    ┆ f64   ┆ f64   ┆ f64   │
+│     ┆ --- ┆ f64 ┆ f64 ┆ f64 ┆ f64 ┆ --- ┆ --- ┆ --- ┆ f64 ┆ f64 ┆        ┆       ┆       ┆       │
+│     ┆ f64 ┆     ┆     ┆     ┆     ┆ f64 ┆ f64 ┆ f64 ┆     ┆     ┆        ┆       ┆       ┆       │
+╞═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪═════╪════════╪═══════╪═══════╪═══════╡
+│ God ┆ 101 ┆ 153 ┆ 0.2 ┆ 77. ┆ 0.0 ┆ 0.3 ┆ 22. ┆ 0.8 ┆ -41 ┆ 1.6 ┆ -0.047 ┆ 0.809 ┆ 14.97 ┆ 0.258 │
+│ ava ┆ 3.4 ┆ 0.3 ┆ 863 ┆ 125 ┆ 748 ┆ 75  ┆ 23  ┆ 068 ┆ .54 ┆ 6   ┆ 024    ┆ 654   ┆       ┆ 052   │
+│ ri  ┆ 725 ┆ 434 ┆ 64  ┆     ┆ 58  ┆     ┆     ┆ 34  ┆ 464 ┆     ┆        ┆       ┆       ┆       │
+│     ┆     ┆ 75  ┆     ┆     ┆     ┆     ┆     ┆     ┆ 3   ┆     ┆        ┆       ┆       ┆       │
+│ Kri ┆ 638 ┆ 638 ┆ 0.2 ┆ -17 ┆ -0. ┆ 1.0 ┆ -19 ┆ 1.0 ┆ 16. ┆ 1.2 ┆ 0.0    ┆ 0.629 ┆ 61.14 ┆ 0.148 │
+│ shn ┆ .71 ┆ .71 ┆ 589 ┆ 2.1 ┆ 269 ┆     ┆ 2.2 ┆ 585 ┆ 574 ┆ 5   ┆        ┆ 242   ┆       ┆ 666   │
+│ a   ┆ 75  ┆ 75  ┆ 11  ┆ 362 ┆ 684 ┆     ┆ 1   ┆ 52  ┆ 643 ┆     ┆        ┆       ┆       ┆       │
+│     ┆     ┆     ┆     ┆ 5   ┆     ┆     ┆     ┆     ┆     ┆     ┆        ┆       ┆       ┆       │
+└─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴─────┴────────┴───────┴───────┴───────┘
+  CGWB block categories (% of MWS):
+shape: (6, 4)
+┌──────────┬───────────────┬─────┬───────────┐
+│ basin    ┆ gw_category   ┆ len ┆ pct       │
+│ ---      ┆ ---           ┆ --- ┆ ---       │
+│ str      ┆ str           ┆ u32 ┆ f64       │
+╞══════════╪═══════════════╪═════╪═══════════╡
+│ Godavari ┆ safe          ┆ 107 ┆ 98.165138 │
+│ Godavari ┆ semi critical ┆ 2   ┆ 1.834862  │
+│ Krishna  ┆ safe          ┆ 267 ┆ 64.805825 │
+│ Krishna  ┆ semi critical ┆ 128 ┆ 31.067961 │
+│ Krishna  ┆ critical      ┆ 14  ┆ 3.398058  │
+│ Krishna  ┆ null          ┆ 3   ┆ 0.728155  │
+└──────────┴───────────────┴─────┴───────────┘
+
+[3] Trend over the decade: median delta_g, ET and share of MWS losing storage per year
+shape: (8, 7)
+┌──────┬───────────────┬──────────────┬─────────────┬────────────┬────────────────┬────────────────┐
+│ year ┆ rain_Godavari ┆ rain_Krishna ┆ dg_Godavari ┆ dg_Krishna ┆ losing_Godavar ┆ losing_Krishna │
+│ ---  ┆ ---           ┆ ---          ┆ ---         ┆ ---        ┆ i              ┆ ---            │
+│ i64  ┆ f64           ┆ f64          ┆ f64         ┆ f64        ┆ ---            ┆ f64            │
+│      ┆               ┆              ┆             ┆            ┆ f64            ┆                │
+╞══════╪═══════════════╪══════════════╪═════════════╪════════════╪════════════════╪════════════════╡
+│ 2017 ┆ 1389.36       ┆ 697.8        ┆ 222.64      ┆ -108.04    ┆ 0.0            ┆ 0.892421       │
+│ 2018 ┆ 829.06        ┆ 324.07       ┆ -151.81     ┆ -200.78    ┆ 0.926606       ┆ 1.0            │
+│ 2019 ┆ 1352.04       ┆ 688.26       ┆ 209.27      ┆ -88.95     ┆ 0.06422        ┆ 0.91198        │
+│ 2020 ┆ 1292.29       ┆ 866.42       ┆ 228.32      ┆ -151.52    ┆ 0.009174       ┆ 0.96577        │
+│ 2021 ┆ 822.27        ┆ 602.13       ┆ -17.52      ┆ -229.19    ┆ 0.706422       ┆ 1.0            │
+│ 2022 ┆ 604.89        ┆ 661.04       ┆ -68.54      ┆ -175.82    ┆ 0.954128       ┆ 1.0            │
+│ 2023 ┆ 975.31        ┆ 582.47       ┆ 85.03       ┆ -220.55    ┆ 0.073394       ┆ 1.0            │
+│ 2024 ┆ 858.38        ┆ 719.8        ┆ 47.36       ┆ -173.0     ┆ 0.174312       ┆ 1.0            │
+└──────┴───────────────┴──────────────┴─────────────┴────────────┴────────────────┴────────────────┘
+
+[4] WHY: compare drivers within the contexts where each KG edge holds
+  context mix:
+shape: (7, 5)
+┌──────────┬───────────┬───────────────┬─────┬───────────┐
+│ basin    ┆ aquifer   ┆ canal         ┆ len ┆ pct       │
+│ ---      ┆ ---       ┆ ---           ┆ --- ┆ ---       │
+│ str      ┆ str       ┆ str           ┆ u32 ┆ f64       │
+╞══════════╪═══════════╪═══════════════╪═════╪═══════════╡
+│ Godavari ┆ hard_rock ┆ no_canal      ┆ 60  ┆ 55.045872 │
+│ Godavari ┆ alluvium  ┆ no_canal      ┆ 25  ┆ 22.93578  │
+│ Godavari ┆ alluvium  ┆ canal_present ┆ 19  ┆ 17.431193 │
+│ Godavari ┆ hard_rock ┆ canal_present ┆ 5   ┆ 4.587156  │
+│ Krishna  ┆ hard_rock ┆ no_canal      ┆ 245 ┆ 59.466019 │
+│ Krishna  ┆ hard_rock ┆ canal_present ┆ 164 ┆ 39.805825 │
+│ Krishna  ┆ other     ┆ no_canal      ┆ 3   ┆ 0.728155  │
+└──────────┴───────────┴───────────────┴─────┴───────────┘
+  e002 rainfall (+)                                  | Krishna: median 638.717, rho(dg_share)=-0.18, n=409 | Godavari: median 1013.472, rho(dg_share)=-0.38, n=109
+  e003 monsoon variability (-) [hard rock]           | Krishna: median 0.259, rho(dg_share)=-0.01, n=409 | Godavari: median 0.294, rho(dg_share)=-0.37, n=65
+  e006>e007 cropping intensity (-) [no canal]        | Krishna: median 1.151, rho(dg_share)=-0.35, n=245 | Godavari: median 1.640, rho(dg_share)=+0.19, n=85
+  e009 ET/P (-) [no canal]                           | Krishna: median 1.067, rho(dg_share)=-0.87, n=245 | Godavari: median 0.815, rho(dg_share)=-0.85, n=85
+  e017 ET/P with canal (raises ET, not storage loss) | Krishna: median 1.046, rho(dg_share)=-0.87, n=164 | Godavari: median 0.765, rho(dg_share)=-0.79, n=24
+  Expected KG signs on storage: rainfall +, variability - (hard rock), cropping intensity - (no canal), ET/P - (no canal).
+
+[5] Verdict inputs
+  Higher mean stress intensity: Krishna. Read [4] for which drivers differ in the relevant contexts.
+
+
+--- stderr ---
+
