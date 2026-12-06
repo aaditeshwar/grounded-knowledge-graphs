@@ -1,7 +1,9 @@
-# kg_guided.py on real CoRE Stack data
-# STAND-IN: Godda district (Jharkhand, Ganga basin) is labelled as the Godavari basin; no Godavari data is cached.
-# exit 0, 0.8 s
+# kg_guided.py
+# core-seft Session.data() on SEFT example tehsils (Godda, Pune); fetch=False.
+# exit 0, 4.2 s
 
+Data: STAND-IN: Godda (Ganga) labelled as the place named in the question.
+[data] no sub-annual P−ET series; seasons come from which condition holds.
 [KG suggest] 'How does water stress vary by season across micro-watersheds in the Godavari basin, and which are most stressed?' -> groundwater.water_balance_deficit (concept, 1.00: id 'groundwater water balance deficit'; label 'Water use exceeds rainfall'), livestock_water_fodder_stress (concept, 0.69: id 'livestock water fodder stress'; label 'Livestock water and fodder stress'), irrigation.rabi_water_shortfall (concept, 0.48: id 'irrigation rabi water shortfall'; label 'Rabi irrigation water falling short'), surface_water_storage (concept, 0.34: id 'surface water storage'; label 'Surface water storage'), drought.unstable_sowing (concept, 0.33: alias 'kharif sown area varies'), livestock_water_scarcity (concept, 0.31: id 'livestock water scarcity'; label 'Water scarcity for livestock')
 [KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- kharif water stress
 [KG] e046: Kharif soil moisture --(-)--> Recurrent kharif drought [definitional]  <- ties drought.kharif_drought to the kharif season
@@ -17,178 +19,88 @@
 [KG] e083: Surface water storage --(-)--> Drinking water scarcity [mechanism]  <- ties drinking_water.scarcity to the summer season
 [KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- annual water stress
 [KG] e045: Evapotranspiration --(+)--> Water use exceeds rainfall [definitional]  <- ties groundwater.water_balance_deficit to the annual season
-==================================================
-GPU : None found. Running in CPU mode.
-==================================================
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- computed from its registry expression
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- computed from its registry expression
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- computed from its registry expression
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- computed from its registry expression
-[KG] double_share: Double/triple cropped share of cropland = mean(div(dbl_ts, crop_ts))  <- computed from its registry expression
-[KG] dr_modsev_max: Worst year moderate+severe weeks = max(drought.moderate + drought.severe)  <- computed from its registry expression
-[KG] dr_modsev_mean: Moderate+severe drought weeks (mean) = mean(drought.moderate + drought.severe)  <- computed from its registry expression
-[KG] dr_years_modsev4: Years with >=4 moderate+severe weeks = count(drought.moderate + drought.severe >= 4)  <- computed from its registry expression
-[KG] dry_spell_years3: Years with >=3 dry-spell weeks = count(drought.dry_spell >= 3)  <- computed from its registry expression
-[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- computed from its registry expression
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- computed from its registry expression
-[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- computed from its registry expression
-[KG] kharif_cv: Kharif cropped area CV = cv(drought.kharif_cropped)  <- computed from its registry expression
-[KG] kharif_min_ratio: Worst-year kharif area / best-year = div(min(drought.kharif_cropped), max(drought.kharif_cropped))  <- computed from its registry expression
-[KG] kharif_rain_share: Share of annual rainfall falling in kharif = div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))  <- computed from its registry expression
-[KG] n_canals: Canals intersecting MWS = canal.n  <- computed from its registry expression
-[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- computed from its registry expression
-[KG] nrega_water_per_1000ha: NREGA irrigation and soil-water conservation works per 1000 ha, 2017–24 = div(sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.soil_and_water_conservation)), area / 1000)  <- computed from its registry expression
-[KG] piped_water_coverage: Households with a piped water connection = div(anty.total_hhd_having_piped_water_connection, anty.total_hhd)  <- computed from its registry expression
-[data] piped_water_coverage not computed: "CoRE field 'anty.total_hhd_having_piped_water_connection' is needed but none of ['total_hhd_having_piped_water_connection', 'anty_total_hhd_having_piped_water_connection', 'anty.total_hhd_having_piped_water_connection'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] precip_min: Driest year's rainfall (rescaled to district normal) = min(hydro.precipitation) * rain_factor  <- computed from its registry expression
-[KG] rabi_kharif_water: Rabi water-body area over kharif water-body area (mean of years) = mean(div(swb.rabi_area, swb.kharif_area))  <- computed from its registry expression
-[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- computed from its registry expression
-[KG] river_present: A mapped river flows through the MWS = (1.0 if river.n > 0 else 0.0) if known(river.n) else nan  <- computed from its registry expression
-[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- computed from its registry expression
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- computed from its registry expression
-[KG] soge_stage: Stage of groundwater extraction = soge.soge_dev  <- computed from its registry expression
-[KG] swb_rabi_slope_pct: Trend in rabi water-body area (relative) = div(slope(swb.rabi_area), mean(swb.rabi_area)) * 100  <- computed from its registry expression
-[KG] swb_slope_pct: Trend in water-body area (relative) = div(slope(swb.total_area), mean(swb.total_area)) * 100  <- computed from its registry expression
-[KG] swb_zaid_persist0: Water spread surviving into summer (0 where no water body) = div(sum(swb.zaid_area), sum(swb.total_area), 0)  <- computed from its registry expression
-[KG] tlu_per_ha: Livestock density = div(tlu, vill.area_livestock)  <- computed from its registry expression
-[data] tlu_per_ha not computed: "CoRE field 'vill.cattle' is needed but none of ['cattle', 'vill_cattle', 'vill.cattle'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] kharif_sown_share: Kharif area sown (mean, % of cropland) = div(mean(drought.kharif_cropped) * 10000, f_crop * area)  <- computed from its registry expression
-[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG] context ctx.cropping: classes ['intensive', 'under_sown', 'single_season', 'moderate']
 [KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
 [KG caveat] o018: scale block_to_mws
 [KG caveat] o018: Block-level CGWB value assigned to every MWS in the block.
 [KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
-[KG gap] drought.kharif_drought: signal sys_cropland not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_rainfed_dryland', 'share_rainfed_rice_subhumid', 'share_tank_irrigated']
-[KG gap] drought.kharif_drought: system gate 'sys_cropland' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] drought.unstable_sowing: Unstable kharif sowing (derived rule; asserts drought.unstable_sowing; grounding: partly grounded)  <- rule defines the condition
-[KG gap] drought.unstable_sowing: signal sys_rainfed not evaluated, missing ['share_rainfed_dryland', 'share_rainfed_rice_subhumid']
-[KG gap] drought.unstable_sowing: system gate 'sys_rainfed' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
 [KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
-[KG gap] groundwater.over_extraction: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.over_extraction: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] livestock_water_scarcity: Water scarcity for livestock (derived rule; asserts livestock_water_scarcity; grounding: partly grounded)  <- rule defines the condition
-[KG gap] livestock_water_scarcity: signal sys_pastoral not evaluated, missing ['share_pastoral']
-[KG gap] livestock_water_scarcity: system gate 'sys_pastoral' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
 [KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
-[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
-shape: (20, 10)
-┌───────────┬───────────┬───────────┬───────────┬───┬───────────┬───────────┬───────────┬──────────┐
-│ mws_id    ┆ seasons_s ┆ stress_kh ┆ stress_ra ┆ … ┆ why_khari ┆ why_rabi  ┆ why_summe ┆ why_annu │
-│ ---       ┆ tressed   ┆ arif      ┆ bi        ┆   ┆ f         ┆ ---       ┆ r         ┆ al       │
-│ str       ┆ ---       ┆ ---       ┆ ---       ┆   ┆ ---       ┆ list[str] ┆ ---       ┆ ---      │
-│           ┆ i64       ┆ f64       ┆ f64       ┆   ┆ list[str] ┆           ┆ list[str] ┆ list[str │
-│           ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆ ]        │
-╞═══════════╪═══════════╪═══════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪══════════╡
-│ 12_308856 ┆ 3         ┆ 80.0      ┆ 100.0     ┆ … ┆ ["drought ┆ ["groundw ┆ ["drinkin ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ater.over ┆ g_water.s ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ _extracti ┆ carcity"] ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ on"…      ┆           ┆          │
-│ 12_337786 ┆ 2         ┆ 70.0      ┆ 100.0     ┆ … ┆ ["drought ┆ ["irrigat ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ion.rabi_ ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ water_sho ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ rtf…      ┆           ┆          │
-│ 12_323914 ┆ 2         ┆ 62.5      ┆ 100.0     ┆ … ┆ ["drought ┆ ["groundw ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ater.over ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ _extracti ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ on"…      ┆           ┆          │
-│ 12_307448 ┆ 2         ┆ 60.0      ┆ 100.0     ┆ … ┆ ["drought ┆ ["irrigat ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ion.rabi_ ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ water_sho ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ rtf…      ┆           ┆          │
-│ 12_331482 ┆ 2         ┆ 60.0      ┆ 100.0     ┆ … ┆ ["drought ┆ ["irrigat ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ion.rabi_ ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ water_sho ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ rtf…      ┆           ┆          │
-│ …         ┆ …         ┆ …         ┆ …         ┆ … ┆ …         ┆ …         ┆ …         ┆ …        │
-│ 12_318774 ┆ 2         ┆ 80.0      ┆ 56.691584 ┆ … ┆ ["drought ┆ ["irrigat ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ion.rabi_ ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ water_sho ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ rtf…      ┆           ┆          │
-│ 12_337642 ┆ 2         ┆ 80.0      ┆ 50.0      ┆ … ┆ ["drought ┆ ["groundw ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ater.over ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ _extracti ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ on"…      ┆           ┆          │
-│ 12_336302 ┆ 2         ┆ 75.0      ┆ 54.692767 ┆ … ┆ ["drought ┆ ["irrigat ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ion.rabi_ ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ water_sho ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ rtf…      ┆           ┆          │
-│ 12_337509 ┆ 2         ┆ 75.0      ┆ 53.479353 ┆ … ┆ ["drought ┆ ["irrigat ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ion.rabi_ ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ water_sho ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ rtf…      ┆           ┆          │
-│ 12_335920 ┆ 2         ┆ 75.0      ┆ 52.620886 ┆ … ┆ ["drought ┆ ["irrigat ┆ []        ┆ []       │
-│           ┆           ┆           ┆           ┆   ┆ .kharif_d ┆ ion.rabi_ ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆ rought"]  ┆ water_sho ┆           ┆          │
-│           ┆           ┆           ┆           ┆   ┆           ┆ rtf…      ┆           ┆          │
-└───────────┴───────────┴───────────┴───────────┴───┴───────────┴───────────┴───────────┴──────────┘
-kharif  stressed in 75% of micro-watersheds; conditions: {'drought.kharif_drought': 'partly grounded', 'drought.unstable_sowing': 'partly grounded'}
-shape: (2, 2)
-┌──────────┬─────────────┐
-│ stressed ┆ median P-ET │
-│ ---      ┆ ---         │
-│ bool     ┆ f64         │
-╞══════════╪═════════════╡
-│ false    ┆ 96.4475     │
-│ true     ┆ 86.394375   │
-└──────────┴─────────────┘
-rabi    stressed in 39% of micro-watersheds; conditions: {'irrigation.rabi_water_shortfall': 'partly grounded', 'groundwater.over_extraction': 'partly grounded'}
-shape: (2, 2)
-┌──────────┬─────────────┐
-│ stressed ┆ median P-ET │
-│ ---      ┆ ---         │
-│ bool     ┆ f64         │
-╞══════════╪═════════════╡
-│ false    ┆ 28.96375    │
-│ true     ┆ 12.535      │
-└──────────┴─────────────┘
-summer  stressed in 1% of micro-watersheds; conditions: {'livestock_water_scarcity': 'partly grounded', 'drinking_water.scarcity': 'partly grounded'}
-shape: (2, 2)
-┌──────────┬─────────────┐
-│ stressed ┆ median P-ET │
-│ ---      ┆ ---         │
-│ bool     ┆ f64         │
-╞══════════╪═════════════╡
-│ false    ┆ 88.010625   │
-│ true     ┆ 57.84625    │
-└──────────┴─────────────┘
-annual  stressed in 0% of micro-watersheds; conditions: {'groundwater.water_balance_deficit': 'grounded'}
+shape: (9, 6)
+┌────────────┬───────────┬───────────────┬─────────────┬───────────────┬───────────────┐
+│ statistic  ┆ mws_id    ┆ stress_kharif ┆ stress_rabi ┆ stress_summer ┆ stress_annual │
+│ ---        ┆ ---       ┆ ---           ┆ ---         ┆ ---           ┆ ---           │
+│ str        ┆ str       ┆ f64           ┆ f64         ┆ f64           ┆ f64           │
+╞════════════╪═══════════╪═══════════════╪═════════════╪═══════════════╪═══════════════╡
+│ count      ┆ 243       ┆ 243.0         ┆ 243.0       ┆ 243.0         ┆ 243.0         │
+│ null_count ┆ 0         ┆ 0.0           ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ mean       ┆ null      ┆ 57.770062     ┆ 27.56642    ┆ 17.194396     ┆ 0.0           │
+│ std        ┆ null      ┆ 32.496117     ┆ 34.692891   ┆ 34.240572     ┆ 0.0           │
+│ min        ┆ 12_301208 ┆ 0.0           ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 25%        ┆ null      ┆ 50.0          ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 50%        ┆ null      ┆ 62.5          ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 75%        ┆ null      ┆ 80.0          ┆ 52.444444   ┆ 0.0           ┆ 0.0           │
+│ max        ┆ 12_364991 ┆ 100.0         ┆ 100.0       ┆ 100.0         ┆ 0.0           │
+└────────────┴───────────┴───────────────┴─────────────┴───────────────┴───────────────┘
+share holding by season:
+  kharif drought.kharif_drought: 79%
+  kharif drought.unstable_sowing: 0%
+  rabi irrigation.rabi_water_shortfall: 33%
+  rabi groundwater.over_extraction: 18%
+  summer livestock_water_scarcity: 0%
+  summer drinking_water.scarcity: 21%
+  annual groundwater.water_balance_deficit: 0%
+shape: (15, 7)
+┌───────────┬─────────────┬───────┬───────────────┬─────────────┬───────────────┬───────────────┐
+│ mws_id    ┆ ctx_aquifer ┆ worst ┆ stress_kharif ┆ stress_rabi ┆ stress_summer ┆ stress_annual │
+│ ---       ┆ ---         ┆ ---   ┆ ---           ┆ ---         ┆ ---           ┆ ---           │
+│ str       ┆ str         ┆ f64   ┆ f64           ┆ f64         ┆ f64           ┆ f64           │
+╞═══════════╪═════════════╪═══════╪═══════════════╪═════════════╪═══════════════╪═══════════════╡
+│ 12_332893 ┆ alluvium    ┆ 100.0 ┆ 100.0         ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 12_333040 ┆ alluvium    ┆ 100.0 ┆ 100.0         ┆ 50.262626   ┆ 0.0           ┆ 0.0           │
+│ 12_301208 ┆ hard_rock   ┆ 100.0 ┆ 100.0         ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 12_337786 ┆ hard_rock   ┆ 100.0 ┆ 70.0          ┆ 75.0        ┆ 100.0         ┆ 0.0           │
+│ 12_323518 ┆ hard_rock   ┆ 100.0 ┆ 100.0         ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ …         ┆ …           ┆ …     ┆ …             ┆ …           ┆ …             ┆ …             │
+│ 12_321718 ┆ hard_rock   ┆ 100.0 ┆ 100.0         ┆ 52.393939   ┆ 0.0           ┆ 0.0           │
+│ 12_335087 ┆ hard_rock   ┆ 100.0 ┆ 100.0         ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 12_312474 ┆ alluvium    ┆ 100.0 ┆ 100.0         ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 12_335783 ┆ alluvium    ┆ 100.0 ┆ 100.0         ┆ 0.0         ┆ 0.0           ┆ 0.0           │
+│ 12_328759 ┆ hard_rock   ┆ 100.0 ┆ 100.0         ┆ 50.0        ┆ 81.499051     ┆ 0.0           │
+└───────────┴─────────────┴───────┴───────────────┴─────────────┴───────────────┴───────────────┘
 
 KG elements this answer relied on:
-shape: (45, 4)
-┌────────────────────────────┬───────────┬────────────────────────────┬────────────────────────────┐
-│ ref                        ┆ kind      ┆ summary                    ┆ why                        │
-│ ---                        ┆ ---       ┆ ---                        ┆ ---                        │
-│ str                        ┆ str       ┆ str                        ┆ str                        │
-╞════════════════════════════╪═══════════╪════════════════════════════╪════════════════════════════╡
-│ drought.kharif_drought     ┆ rule      ┆ Recurrent kharif drought   ┆ kharif water stress        │
-│                            ┆           ┆ (deri…                     ┆                            │
-│ e046                       ┆ edge      ┆ Kharif soil moisture       ┆ ties                       │
-│                            ┆           ┆ --(-)--> …                 ┆ drought.kharif_drought to… │
-│ drought.unstable_sowing    ┆ rule      ┆ Unstable kharif sowing     ┆ kharif water stress        │
-│                            ┆           ┆ (derive…                   ┆                            │
-│ e047                       ┆ edge      ┆ Kharif soil moisture       ┆ ties                       │
-│                            ┆           ┆ --(-)--> …                 ┆ drought.unstable_sowing t… │
-│ irrigation.rabi_water_shor ┆ rule      ┆ Rabi irrigation water      ┆ rabi water stress          │
-│ tfal…                      ┆           ┆ falling …                  ┆                            │
-│ …                          ┆ …         ┆ …                          ┆ …                          │
-│ swb_rabi_slope_pct         ┆ indicator ┆ Trend in rabi water-body   ┆ computed from its registry │
-│                            ┆           ┆ area …                     ┆ exp…                       │
-│ swb_slope_pct              ┆ indicator ┆ Trend in water-body area   ┆ computed from its registry │
-│                            ┆           ┆ (rela…                     ┆ exp…                       │
-│ swb_zaid_persist0          ┆ indicator ┆ Water spread surviving     ┆ computed from its registry │
-│                            ┆           ┆ into su…                   ┆ exp…                       │
-│ tlu_per_ha                 ┆ indicator ┆ Livestock density =        ┆ computed from its registry │
-│                            ┆           ┆ div(tlu, v…                ┆ exp…                       │
-│ kharif_sown_share          ┆ indicator ┆ Kharif area sown (mean, %  ┆ computed from its registry │
-│                            ┆           ┆ of c…                      ┆ exp…                       │
-└────────────────────────────┴───────────┴────────────────────────────┴────────────────────────────┘
+shape: (14, 4)
+┌──────────────────────────────┬──────┬──────────────────────────────┬─────────────────────────────┐
+│ ref                          ┆ kind ┆ summary                      ┆ why                         │
+│ ---                          ┆ ---  ┆ ---                          ┆ ---                         │
+│ str                          ┆ str  ┆ str                          ┆ str                         │
+╞══════════════════════════════╪══════╪══════════════════════════════╪═════════════════════════════╡
+│ drought.kharif_drought       ┆ rule ┆ Recurrent kharif drought     ┆ kharif water stress         │
+│                              ┆      ┆ (deri…                       ┆                             │
+│ e046                         ┆ edge ┆ Kharif soil moisture         ┆ ties drought.kharif_drought │
+│                              ┆      ┆ --(-)--> …                   ┆ to…                         │
+│ drought.unstable_sowing      ┆ rule ┆ Unstable kharif sowing       ┆ kharif water stress         │
+│                              ┆      ┆ (derive…                     ┆                             │
+│ e047                         ┆ edge ┆ Kharif soil moisture         ┆ ties                        │
+│                              ┆      ┆ --(-)--> …                   ┆ drought.unstable_sowing t…  │
+│ irrigation.rabi_water_shortf ┆ rule ┆ Rabi irrigation water        ┆ rabi water stress           │
+│ al…                          ┆      ┆ falling …                    ┆                             │
+│ …                            ┆ …    ┆ …                            ┆ …                           │
+│ e068                         ┆ edge ┆ Surface water storage        ┆ ties                        │
+│                              ┆      ┆ --(-)-->…                    ┆ livestock_water_scarcity …  │
+│ drinking_water.scarcity      ┆ rule ┆ Drinking water scarcity      ┆ summer water stress         │
+│                              ┆      ┆ (deriv…                      ┆                             │
+│ e083                         ┆ edge ┆ Surface water storage        ┆ ties                        │
+│                              ┆      ┆ --(-)-->…                    ┆ drinking_water.scarcity t…  │
+│ groundwater.water_balance_de ┆ rule ┆ Water use exceeds rainfall   ┆ annual water stress         │
+│ fi…                          ┆      ┆ (de…                         ┆                             │
+│ e045                         ┆ edge ┆ Evapotranspiration --(+)-->  ┆ ties                        │
+│                              ┆      ┆ Wa…                          ┆ groundwater.water_balance…  │
+└──────────────────────────────┴──────┴──────────────────────────────┴─────────────────────────────┘
 
 
 --- stderr ---

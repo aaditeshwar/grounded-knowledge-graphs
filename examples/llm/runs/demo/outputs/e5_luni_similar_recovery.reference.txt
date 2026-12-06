@@ -1,7 +1,8 @@
-# kg_guided.py on real CoRE Stack data
-# STAND-IN: Godda district (Jharkhand) is labelled as the Luni basin in Rajasthan; candidates are the real Pune (Krishna) micro-watersheds.
-# exit 0, 0.8 s
+# kg_guided.py
+# core-seft Session.data() on SEFT example tehsils (Godda, Pune); fetch=False.
+# exit 0, 3.7 s
 
+Data: Godda as Luni stand-in; Pune as other-basin candidates.
 [KG suggest] 'Which micro-watersheds in other basins that have recovered from groundwater depletion are most similar to the Luni basin micro-watersheds in terms of rainfall, aquifer and terrain?' -> groundwater_storage (concept, 1.00: id 'groundwater storage'; label 'Groundwater storage'), rainfall (concept, 0.51: id 'rainfall'; label 'Rainfall'), aquifer_type (concept, 0.50: id 'aquifer type'; label 'Aquifer type and quality'), terrain (concept, 0.43: id 'terrain'; label 'Slope and terrain')
 [KG] e007: Groundwater extraction --(-)--> Groundwater storage [accumulation]  <- what similarity must hold fixed
 [KG] e009: Evapotranspiration --(-)--> Groundwater storage [mechanism]; ctx.canal == 'no_canal'  <- what similarity must hold fixed
@@ -24,60 +25,48 @@ contexts that switch an edge on or off: ['aquifer', 'canal']
 [KG] o020: Cropping intensity is observed by indicator ci_mean (sign +, scale native)  <- how Cropping intensity is measured
 [KG] o021: Cropping intensity is observed by indicator double_slope_pp (sign +, scale native)  <- how Cropping intensity is measured
 [KG] o022: Cropping intensity is observed by indicator ci_slope (sign +, scale native)  <- how Cropping intensity is measured
-[not in KG] terrain -> recharge: terrain class is used as a third match key because the user asked for it, and flagged
 [KG] o031: Groundwater storage is observed by indicator dg_mean (sign +, scale native)
 [KG] o032: Groundwater storage is observed by indicator dg_late_mean (sign +, scale native)  <- late mean storage change marks recovery
 [KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
-==================================================
-GPU : None found. Running in CPU mode.
-==================================================
-[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- computed from its registry expression
-[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- computed from its registry expression
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- computed from its registry expression
-[KG] dg_mean: Groundwater storage change (mean) = mean(hydro.delta_g)  <- computed from its registry expression
-[KG] dg_late_mean: Groundwater change, last 3 years = late(hydro.delta_g, 3)  <- computed from its registry expression
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- computed from its registry expression
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- computed from its registry expression
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- computed from its registry expression
-[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- computed from its registry expression
-[KG] n_canals: Canals intersecting MWS = canal.n  <- computed from its registry expression
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- computed from its registry expression
-[KG] dg_mean: Groundwater storage change (mean) = mean(hydro.delta_g)  <- early-period storage change
-[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-109 target micro-watersheds; 0 recovered candidates elsewhere
-shape: (0, 2)
-┌────────┬───────┐
-│ mws_id ┆ match │
-│ ---    ┆ ---   │
-│ str    ┆ str   │
-╞════════╪═══════╡
-└────────┴───────┘
-
-109 Luni micro-watersheds have no recovered match with the same aquifer, canal and terrain context.
-[KG gap] interventions and their effects are not in the KG; look up works in the matched micro-watersheds next
+243 target micro-watersheds; 29 recovered candidates elsewhere
+shape: (15, 6)
+┌───────────┬───────────┬────────────┬─────────────┬───────────┬─────────────┐
+│ target    ┆ match     ┆ distance   ┆ ctx_aquifer ┆ ctx_canal ┆ ctx_terrain │
+│ ---       ┆ ---       ┆ ---        ┆ ---         ┆ ---       ┆ ---         │
+│ str       ┆ str       ┆ f64        ┆ str         ┆ str       ┆ str         │
+╞═══════════╪═══════════╪════════════╪═════════════╪═══════════╪═════════════╡
+│ 12_336194 ┆ 18_75175  ┆ 118.316035 ┆ hard_rock   ┆ no_canal  ┆ plain       │
+│ 12_336194 ┆ 18_76347  ┆ 120.221838 ┆ hard_rock   ┆ no_canal  ┆ plain       │
+│ 12_336194 ┆ 18_50169  ┆ 120.373671 ┆ hard_rock   ┆ no_canal  ┆ plain       │
+│ 12_301208 ┆ 18_110021 ┆ 18.810579  ┆ hard_rock   ┆ no_canal  ┆ hilly       │
+│ 12_301208 ┆ 25_20724  ┆ 18.844482  ┆ hard_rock   ┆ no_canal  ┆ hilly       │
+│ …         ┆ …         ┆ …          ┆ …           ┆ …         ┆ …           │
+│ 12_337642 ┆ 18_109863 ┆ 405.174854 ┆ hard_rock   ┆ no_canal  ┆ undulating  │
+│ 12_337642 ┆ 25_24071  ┆ 408.147949 ┆ hard_rock   ┆ no_canal  ┆ undulating  │
+│ 12_336657 ┆ 18_110021 ┆ 16.732131  ┆ hard_rock   ┆ no_canal  ┆ hilly       │
+│ 12_336657 ┆ 25_20724  ┆ 16.766034  ┆ hard_rock   ┆ no_canal  ┆ hilly       │
+│ 12_336657 ┆ 25_29307  ┆ 17.128991  ┆ hard_rock   ┆ no_canal  ┆ hilly       │
+└───────────┴───────────┴────────────┴─────────────┴───────────┴─────────────┘
 
 KG elements this answer relied on:
-shape: (33, 4)
-┌───────────────┬───────────┬─────────────────────────────────┬─────────────────────────────────┐
-│ ref           ┆ kind      ┆ summary                         ┆ why                             │
-│ ---           ┆ ---       ┆ ---                             ┆ ---                             │
-│ str           ┆ str       ┆ str                             ┆ str                             │
-╞═══════════════╪═══════════╪═════════════════════════════════╪═════════════════════════════════╡
-│ e007          ┆ edge      ┆ Groundwater extraction --(-)--… ┆ what similarity must hold fixe… │
-│ e009          ┆ edge      ┆ Evapotranspiration --(-)--> Gr… ┆ what similarity must hold fixe… │
-│ e088          ┆ edge      ┆ Groundwater recharge --(+)--> … ┆ what similarity must hold fixe… │
-│ e005          ┆ edge      ┆ Market and policy pull toward … ┆ what similarity must hold fixe… │
-│ e006          ┆ edge      ┆ Cropping intensity --(+)--> Gr… ┆ what similarity must hold fixe… │
-│ …             ┆ …         ┆ …                               ┆ …                               │
-│ aquifer_class ┆ indicator ┆ Aquifer class = aquifer.aquife… ┆ computed from its registry exp… │
-│ f_hill        ┆ indicator ┆ Hill-slope + ridge share = div… ┆ computed from its registry exp… │
-│ f_plain       ┆ indicator ┆ Plain share = div(terrain.plai… ┆ computed from its registry exp… │
-│ n_canals      ┆ indicator ┆ Canals intersecting MWS = cana… ┆ computed from its registry exp… │
-│ soge_class    ┆ indicator ┆ Groundwater assessment categor… ┆ computed from its registry exp… │
-└───────────────┴───────────┴─────────────────────────────────┴─────────────────────────────────┘
+shape: (22, 4)
+┌──────┬──────┬─────────────────────────────────┬─────────────────────────────────┐
+│ ref  ┆ kind ┆ summary                         ┆ why                             │
+│ ---  ┆ ---  ┆ ---                             ┆ ---                             │
+│ str  ┆ str  ┆ str                             ┆ str                             │
+╞══════╪══════╪═════════════════════════════════╪═════════════════════════════════╡
+│ e007 ┆ edge ┆ Groundwater extraction --(-)--… ┆ what similarity must hold fixe… │
+│ e009 ┆ edge ┆ Evapotranspiration --(-)--> Gr… ┆ what similarity must hold fixe… │
+│ e088 ┆ edge ┆ Groundwater recharge --(+)--> … ┆ what similarity must hold fixe… │
+│ e005 ┆ edge ┆ Market and policy pull toward … ┆ what similarity must hold fixe… │
+│ e006 ┆ edge ┆ Cropping intensity --(+)--> Gr… ┆ what similarity must hold fixe… │
+│ …    ┆ …    ┆ …                               ┆ …                               │
+│ o020 ┆ edge ┆ Cropping intensity is observed… ┆ how Cropping intensity is meas… │
+│ o021 ┆ edge ┆ Cropping intensity is observed… ┆ how Cropping intensity is meas… │
+│ o022 ┆ edge ┆ Cropping intensity is observed… ┆ how Cropping intensity is meas… │
+│ o031 ┆ edge ┆ Groundwater storage is observe… ┆                                 │
+│ o032 ┆ edge ┆ Groundwater storage is observe… ┆ late mean storage change marks… │
+└──────┴──────┴─────────────────────────────────┴─────────────────────────────────┘
 
 
 --- stderr ---

@@ -5,7 +5,7 @@ This folder sets up a comparison:
 1. A user asks a question.
 2. An LLM turns it into queries to KGLens, the query interface over the grounded KG.
 3. KGLens answers with concepts, subgraphs and a note written in plain language.
-4. An LLM writes CoRE Lens code twice, once without the KG's answer and once with it as clarification.
+4. An LLM writes core-seft `Session.data()` analysis code twice, once without the KG's answer and once with it as clarification.
 
 The two scripts can then be compared. Everything sent to and received from the LLM is logged, and the log is shown in the KG browser's **Code generation** tab, beside the reference code.
 
@@ -21,7 +21,7 @@ question ──▶ [LLM] plan ──▶ JSON: [{"type": "enumerate_causes", "par
 | File | What it is |
 |---|---|
 | `kg_assist.py` | The helper script: the LLM backends, the three stages and the log |
-| `corelens_api.md` | The short CoRE Lens reference included in both code prompts |
+| `coreseft_api.md` | The short core-seft `.data()` reference included in both code prompts |
 | `../kgquery.py` | The KGLens query interface: `ask()`, the query catalogue, concept vocabulary, clarification composer |
 | `runs/demo/` | The demonstration run described below: `log.json`, one Markdown file per question with every prompt and response, `llm/` (the prompt and response files), `code/` (the generated scripts) and `outputs/` (what the reference and both LLM scripts printed on real CoRE Stack data) |
 | `METHODOLOGY.md` | How the loop was run and how to compare its results |

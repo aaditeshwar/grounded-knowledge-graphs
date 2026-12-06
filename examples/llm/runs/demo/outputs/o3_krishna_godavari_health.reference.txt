@@ -1,7 +1,10 @@
-# kg_guided.py on real CoRE Stack data
-# Krishna = real Pune tehsils. STAND-IN: Godda district (Jharkhand, Ganga basin) is labelled as the Godavari basin.
-# exit 0, 1.6 s
+# kg_guided.py
+# core-seft Session.data() on SEFT example tehsils (Godda, Pune); fetch=False.
+# exit 0, 5.9 s
 
+Data Krishna: Pune tehsils (Bhima / Krishna); not the whole basin.
+Data Godavari: STAND-IN: Godda (Ganga) labelled as the place named in the question.
+[data] one scored window, not 2014–18 vs 2019–23.
 [KG suggest] 'hydrological health of the Krishna and Godavari basins' -> multidimensional_vulnerability (concept, 1.00: alias 'hydrological health'), soil_health (concept, 0.34: id 'soil health'; alias 'soil health'), soil_nutrients (concept, 0.18: alias 'soil health card')
 [KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- part of 'hydrological health'
 [KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- part of 'hydrological health'
@@ -9,238 +12,76 @@
 [KG] waterbody_shrinkage: Tanks and ponds shrinking or drying early (derived rule; asserts waterbody_shrinkage; grounding: partly grounded)  <- part of 'hydrological health'
 [KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- part of 'hydrological health'
 [KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- part of 'hydrological health'
-==================================================
-GPU : None found. Running in CPU mode.
-==================================================
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- Krishna 2014-18
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- Krishna 2014-18
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- Krishna 2014-18
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- Krishna 2014-18
-[KG] double_share: Double/triple cropped share of cropland = mean(div(dbl_ts, crop_ts))  <- Krishna 2014-18
-[KG] dr_modsev_max: Worst year moderate+severe weeks = max(drought.moderate + drought.severe)  <- Krishna 2014-18
-[KG] dr_modsev_mean: Moderate+severe drought weeks (mean) = mean(drought.moderate + drought.severe)  <- Krishna 2014-18
-[KG] dr_years_modsev4: Years with >=4 moderate+severe weeks = count(drought.moderate + drought.severe >= 4)  <- Krishna 2014-18
-[KG] dry_spell_years3: Years with >=3 dry-spell weeks = count(drought.dry_spell >= 3)  <- Krishna 2014-18
-[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- Krishna 2014-18
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- Krishna 2014-18
-[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- Krishna 2014-18
-[KG] f_sloping: Sloping land share (hill slope + ridge + gentle slope) = f_hill + f_slopy  <- Krishna 2014-18
-[KG] kharif_rain_share: Share of annual rainfall falling in kharif = div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))  <- Krishna 2014-18
-[KG] n_canals: Canals intersecting MWS = canal.n  <- Krishna 2014-18
-[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- Krishna 2014-18
-[KG] nrega_water_per_1000ha: NREGA irrigation and soil-water conservation works per 1000 ha, 2017–24 = div(sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.soil_and_water_conservation)), area / 1000)  <- Krishna 2014-18
-[KG] piped_water_coverage: Households with a piped water connection = div(anty.total_hhd_having_piped_water_connection, anty.total_hhd)  <- Krishna 2014-18
-[data] piped_water_coverage not computed: "CoRE field 'anty.total_hhd_having_piped_water_connection' is needed but none of ['total_hhd_having_piped_water_connection', 'anty_total_hhd_having_piped_water_connection', 'anty.total_hhd_having_piped_water_connection'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] precip_min: Driest year's rainfall (rescaled to district normal) = min(hydro.precipitation) * rain_factor  <- Krishna 2014-18
-[KG] rabi_kharif_water: Rabi water-body area over kharif water-body area (mean of years) = mean(div(swb.rabi_area, swb.kharif_area))  <- Krishna 2014-18
-[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- Krishna 2014-18
-[KG] river_present: A mapped river flows through the MWS = (1.0 if river.n > 0 else 0.0) if known(river.n) else nan  <- Krishna 2014-18
-[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- Krishna 2014-18
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- Krishna 2014-18
-[KG] soge_stage: Stage of groundwater extraction = soge.soge_dev  <- Krishna 2014-18
-[KG] swb_frac: Surface water-body share (mean) = mean(div(swb.total_area, area))  <- Krishna 2014-18
-[KG] swb_rabi_persist: Water-body persistence into rabi = div(sum(swb.rabi_area), sum(swb.total_area))  <- Krishna 2014-18
-[KG] swb_rabi_slope_pct: Trend in rabi water-body area (relative) = div(slope(swb.rabi_area), mean(swb.rabi_area)) * 100  <- Krishna 2014-18
-[KG] swb_slope_pct: Trend in water-body area (relative) = div(slope(swb.total_area), mean(swb.total_area)) * 100  <- Krishna 2014-18
-[KG] swb_zaid_persist0: Water spread surviving into summer (0 where no water body) = div(sum(swb.zaid_area), sum(swb.total_area), 0)  <- Krishna 2014-18
-[KG] kharif_sown_share: Kharif area sown (mean, % of cropland) = div(mean(drought.kharif_cropped) * 10000, f_crop * area)  <- Krishna 2014-18
-[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG] context ctx.cropping: classes ['intensive', 'under_sown', 'single_season', 'moderate']
-[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
-[KG gap] groundwater.over_extraction: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.over_extraction: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
-[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
-[KG] waterbody_shrinkage: Tanks and ponds shrinking or drying early (derived rule; asserts waterbody_shrinkage; grounding: partly grounded)  <- rule defines the condition
-[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
-[KG gap] drought.kharif_drought: signal sys_cropland not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_rainfed_dryland', 'share_rainfed_rice_subhumid', 'share_tank_irrigated']
-[KG gap] drought.kharif_drought: system gate 'sys_cropland' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- Krishna 2019-23
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- Krishna 2019-23
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- Krishna 2019-23
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- Krishna 2019-23
-[KG] double_share: Double/triple cropped share of cropland = mean(div(dbl_ts, crop_ts))  <- Krishna 2019-23
-[KG] dr_modsev_max: Worst year moderate+severe weeks = max(drought.moderate + drought.severe)  <- Krishna 2019-23
-[KG] dr_modsev_mean: Moderate+severe drought weeks (mean) = mean(drought.moderate + drought.severe)  <- Krishna 2019-23
-[KG] dr_years_modsev4: Years with >=4 moderate+severe weeks = count(drought.moderate + drought.severe >= 4)  <- Krishna 2019-23
-[KG] dry_spell_years3: Years with >=3 dry-spell weeks = count(drought.dry_spell >= 3)  <- Krishna 2019-23
-[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- Krishna 2019-23
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- Krishna 2019-23
-[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- Krishna 2019-23
-[KG] f_sloping: Sloping land share (hill slope + ridge + gentle slope) = f_hill + f_slopy  <- Krishna 2019-23
-[KG] kharif_rain_share: Share of annual rainfall falling in kharif = div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))  <- Krishna 2019-23
-[KG] n_canals: Canals intersecting MWS = canal.n  <- Krishna 2019-23
-[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- Krishna 2019-23
-[KG] nrega_water_per_1000ha: NREGA irrigation and soil-water conservation works per 1000 ha, 2017–24 = div(sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.soil_and_water_conservation)), area / 1000)  <- Krishna 2019-23
-[KG] piped_water_coverage: Households with a piped water connection = div(anty.total_hhd_having_piped_water_connection, anty.total_hhd)  <- Krishna 2019-23
-[data] piped_water_coverage not computed: "CoRE field 'anty.total_hhd_having_piped_water_connection' is needed but none of ['total_hhd_having_piped_water_connection', 'anty_total_hhd_having_piped_water_connection', 'anty.total_hhd_having_piped_water_connection'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] precip_min: Driest year's rainfall (rescaled to district normal) = min(hydro.precipitation) * rain_factor  <- Krishna 2019-23
-[KG] rabi_kharif_water: Rabi water-body area over kharif water-body area (mean of years) = mean(div(swb.rabi_area, swb.kharif_area))  <- Krishna 2019-23
-[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- Krishna 2019-23
-[KG] river_present: A mapped river flows through the MWS = (1.0 if river.n > 0 else 0.0) if known(river.n) else nan  <- Krishna 2019-23
-[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- Krishna 2019-23
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- Krishna 2019-23
-[KG] soge_stage: Stage of groundwater extraction = soge.soge_dev  <- Krishna 2019-23
-[KG] swb_frac: Surface water-body share (mean) = mean(div(swb.total_area, area))  <- Krishna 2019-23
-[KG] swb_rabi_persist: Water-body persistence into rabi = div(sum(swb.rabi_area), sum(swb.total_area))  <- Krishna 2019-23
-[KG] swb_rabi_slope_pct: Trend in rabi water-body area (relative) = div(slope(swb.rabi_area), mean(swb.rabi_area)) * 100  <- Krishna 2019-23
-[KG] swb_slope_pct: Trend in water-body area (relative) = div(slope(swb.total_area), mean(swb.total_area)) * 100  <- Krishna 2019-23
-[KG] swb_zaid_persist0: Water spread surviving into summer (0 where no water body) = div(sum(swb.zaid_area), sum(swb.total_area), 0)  <- Krishna 2019-23
-[KG] kharif_sown_share: Kharif area sown (mean, % of cropland) = div(mean(drought.kharif_cropped) * 10000, f_crop * area)  <- Krishna 2019-23
-[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG] context ctx.cropping: classes ['intensive', 'under_sown', 'single_season', 'moderate']
-[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
-[KG gap] groundwater.over_extraction: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.over_extraction: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
-[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
-[KG] waterbody_shrinkage: Tanks and ponds shrinking or drying early (derived rule; asserts waterbody_shrinkage; grounding: partly grounded)  <- rule defines the condition
-[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
-[KG gap] drought.kharif_drought: signal sys_cropland not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_rainfed_dryland', 'share_rainfed_rice_subhumid', 'share_tank_irrigated']
-[KG gap] drought.kharif_drought: system gate 'sys_cropland' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- Godavari 2014-18
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- Godavari 2014-18
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- Godavari 2014-18
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- Godavari 2014-18
-[KG] double_share: Double/triple cropped share of cropland = mean(div(dbl_ts, crop_ts))  <- Godavari 2014-18
-[KG] dr_modsev_max: Worst year moderate+severe weeks = max(drought.moderate + drought.severe)  <- Godavari 2014-18
-[KG] dr_modsev_mean: Moderate+severe drought weeks (mean) = mean(drought.moderate + drought.severe)  <- Godavari 2014-18
-[KG] dr_years_modsev4: Years with >=4 moderate+severe weeks = count(drought.moderate + drought.severe >= 4)  <- Godavari 2014-18
-[KG] dry_spell_years3: Years with >=3 dry-spell weeks = count(drought.dry_spell >= 3)  <- Godavari 2014-18
-[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- Godavari 2014-18
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- Godavari 2014-18
-[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- Godavari 2014-18
-[KG] f_sloping: Sloping land share (hill slope + ridge + gentle slope) = f_hill + f_slopy  <- Godavari 2014-18
-[KG] kharif_rain_share: Share of annual rainfall falling in kharif = div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))  <- Godavari 2014-18
-[KG] n_canals: Canals intersecting MWS = canal.n  <- Godavari 2014-18
-[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- Godavari 2014-18
-[KG] nrega_water_per_1000ha: NREGA irrigation and soil-water conservation works per 1000 ha, 2017–24 = div(sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.soil_and_water_conservation)), area / 1000)  <- Godavari 2014-18
-[KG] piped_water_coverage: Households with a piped water connection = div(anty.total_hhd_having_piped_water_connection, anty.total_hhd)  <- Godavari 2014-18
-[data] piped_water_coverage not computed: "CoRE field 'anty.total_hhd_having_piped_water_connection' is needed but none of ['total_hhd_having_piped_water_connection', 'anty_total_hhd_having_piped_water_connection', 'anty.total_hhd_having_piped_water_connection'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] precip_min: Driest year's rainfall (rescaled to district normal) = min(hydro.precipitation) * rain_factor  <- Godavari 2014-18
-[KG] rabi_kharif_water: Rabi water-body area over kharif water-body area (mean of years) = mean(div(swb.rabi_area, swb.kharif_area))  <- Godavari 2014-18
-[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- Godavari 2014-18
-[KG] river_present: A mapped river flows through the MWS = (1.0 if river.n > 0 else 0.0) if known(river.n) else nan  <- Godavari 2014-18
-[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- Godavari 2014-18
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- Godavari 2014-18
-[KG] soge_stage: Stage of groundwater extraction = soge.soge_dev  <- Godavari 2014-18
-[KG] swb_frac: Surface water-body share (mean) = mean(div(swb.total_area, area))  <- Godavari 2014-18
-[KG] swb_rabi_persist: Water-body persistence into rabi = div(sum(swb.rabi_area), sum(swb.total_area))  <- Godavari 2014-18
-[KG] swb_rabi_slope_pct: Trend in rabi water-body area (relative) = div(slope(swb.rabi_area), mean(swb.rabi_area)) * 100  <- Godavari 2014-18
-[KG] swb_slope_pct: Trend in water-body area (relative) = div(slope(swb.total_area), mean(swb.total_area)) * 100  <- Godavari 2014-18
-[KG] swb_zaid_persist0: Water spread surviving into summer (0 where no water body) = div(sum(swb.zaid_area), sum(swb.total_area), 0)  <- Godavari 2014-18
-[KG] kharif_sown_share: Kharif area sown (mean, % of cropland) = div(mean(drought.kharif_cropped) * 10000, f_crop * area)  <- Godavari 2014-18
-[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG] context ctx.cropping: classes ['intensive', 'under_sown', 'single_season', 'moderate']
-[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
-[KG gap] groundwater.over_extraction: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.over_extraction: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
-[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
-[KG] waterbody_shrinkage: Tanks and ponds shrinking or drying early (derived rule; asserts waterbody_shrinkage; grounding: partly grounded)  <- rule defines the condition
-[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
-[KG gap] drought.kharif_drought: signal sys_cropland not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_rainfed_dryland', 'share_rainfed_rice_subhumid', 'share_tank_irrigated']
-[KG gap] drought.kharif_drought: system gate 'sys_cropland' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- Godavari 2019-23
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- Godavari 2019-23
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- Godavari 2019-23
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- Godavari 2019-23
-[KG] double_share: Double/triple cropped share of cropland = mean(div(dbl_ts, crop_ts))  <- Godavari 2019-23
-[KG] dr_modsev_max: Worst year moderate+severe weeks = max(drought.moderate + drought.severe)  <- Godavari 2019-23
-[KG] dr_modsev_mean: Moderate+severe drought weeks (mean) = mean(drought.moderate + drought.severe)  <- Godavari 2019-23
-[KG] dr_years_modsev4: Years with >=4 moderate+severe weeks = count(drought.moderate + drought.severe >= 4)  <- Godavari 2019-23
-[KG] dry_spell_years3: Years with >=3 dry-spell weeks = count(drought.dry_spell >= 3)  <- Godavari 2019-23
-[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- Godavari 2019-23
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- Godavari 2019-23
-[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- Godavari 2019-23
-[KG] f_sloping: Sloping land share (hill slope + ridge + gentle slope) = f_hill + f_slopy  <- Godavari 2019-23
-[KG] kharif_rain_share: Share of annual rainfall falling in kharif = div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))  <- Godavari 2019-23
-[KG] n_canals: Canals intersecting MWS = canal.n  <- Godavari 2019-23
-[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- Godavari 2019-23
-[KG] nrega_water_per_1000ha: NREGA irrigation and soil-water conservation works per 1000 ha, 2017–24 = div(sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.soil_and_water_conservation)), area / 1000)  <- Godavari 2019-23
-[KG] piped_water_coverage: Households with a piped water connection = div(anty.total_hhd_having_piped_water_connection, anty.total_hhd)  <- Godavari 2019-23
-[data] piped_water_coverage not computed: "CoRE field 'anty.total_hhd_having_piped_water_connection' is needed but none of ['total_hhd_having_piped_water_connection', 'anty_total_hhd_having_piped_water_connection', 'anty.total_hhd_having_piped_water_connection'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] precip_min: Driest year's rainfall (rescaled to district normal) = min(hydro.precipitation) * rain_factor  <- Godavari 2019-23
-[KG] rabi_kharif_water: Rabi water-body area over kharif water-body area (mean of years) = mean(div(swb.rabi_area, swb.kharif_area))  <- Godavari 2019-23
-[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- Godavari 2019-23
-[KG] river_present: A mapped river flows through the MWS = (1.0 if river.n > 0 else 0.0) if known(river.n) else nan  <- Godavari 2019-23
-[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- Godavari 2019-23
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- Godavari 2019-23
-[KG] soge_stage: Stage of groundwater extraction = soge.soge_dev  <- Godavari 2019-23
-[KG] swb_frac: Surface water-body share (mean) = mean(div(swb.total_area, area))  <- Godavari 2019-23
-[KG] swb_rabi_persist: Water-body persistence into rabi = div(sum(swb.rabi_area), sum(swb.total_area))  <- Godavari 2019-23
-[KG] swb_rabi_slope_pct: Trend in rabi water-body area (relative) = div(slope(swb.rabi_area), mean(swb.rabi_area)) * 100  <- Godavari 2019-23
-[KG] swb_slope_pct: Trend in water-body area (relative) = div(slope(swb.total_area), mean(swb.total_area)) * 100  <- Godavari 2019-23
-[KG] swb_zaid_persist0: Water spread surviving into summer (0 where no water body) = div(sum(swb.zaid_area), sum(swb.total_area), 0)  <- Godavari 2019-23
-[KG] kharif_sown_share: Kharif area sown (mean, % of cropland) = div(mean(drought.kharif_cropped) * 10000, f_crop * area)  <- Godavari 2019-23
-[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG] context ctx.cropping: classes ['intensive', 'under_sown', 'single_season', 'moderate']
-[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
-[KG gap] groundwater.over_extraction: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.over_extraction: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
-[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
-[KG] waterbody_shrinkage: Tanks and ponds shrinking or drying early (derived rule; asserts waterbody_shrinkage; grounding: partly grounded)  <- rule defines the condition
-[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
-[KG gap] drought.kharif_drought: signal sys_cropland not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_rainfed_dryland', 'share_rainfed_rice_subhumid', 'share_tank_irrigated']
-[KG gap] drought.kharif_drought: system gate 'sys_cropland' not applied (archetype shares are SEFT definitions not yet in the KG)
-[KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
 [KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
 [KG caveat] o018: scale block_to_mws
 [KG caveat] o018: Block-level CGWB value assigned to every MWS in the block.
-shape: (4, 8)
-┌──────────┬─────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┐
-│ basin    ┆ period  ┆ groundwate ┆ groundwate ┆ irrigation ┆ waterbody_ ┆ drought.kh ┆ drinking_w │
-│ ---      ┆ ---     ┆ r.over_ext ┆ r.water_ba ┆ .rabi_wate ┆ shrinkage  ┆ arif_droug ┆ ater.scarc │
-│ str      ┆ str     ┆ raction    ┆ lance_defi ┆ r_shortfal ┆ ---        ┆ ht         ┆ ity        │
-│          ┆         ┆ ---        ┆ …          ┆ …          ┆ f64        ┆ ---        ┆ ---        │
-│          ┆         ┆ f64        ┆ ---        ┆ ---        ┆            ┆ f64        ┆ f64        │
-│          ┆         ┆            ┆ f64        ┆ f64        ┆            ┆            ┆            │
-╞══════════╪═════════╪════════════╪════════════╪════════════╪════════════╪════════════╪════════════╡
-│ Godavari ┆ 2014-18 ┆ 0.275229   ┆ 0.055046   ┆ 0.477064   ┆ 0.119266   ┆ 0.87156    ┆ 0.155963   │
-│ Godavari ┆ 2019-23 ┆ 0.256881   ┆ 0.0        ┆ 0.293578   ┆ 0.082569   ┆ 0.119266   ┆ 0.018349   │
-│ Krishna  ┆ 2014-18 ┆ 0.550971   ┆ 0.699029   ┆ 0.135922   ┆ 0.140777   ┆ 0.856796   ┆ 0.109223   │
-│ Krishna  ┆ 2019-23 ┆ 0.512136   ┆ 0.475728   ┆ 0.063107   ┆ 0.126214   ┆ 0.337379   ┆ 0.065534   │
-└──────────┴─────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┘
+[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
+[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
+[KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
+[KG] waterbody_shrinkage: Tanks and ponds shrinking or drying early (derived rule; asserts waterbody_shrinkage; grounding: partly grounded)  <- rule defines the condition
+[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
+[KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
+[KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
+[KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
+[KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
+[KG] waterbody_shrinkage: Tanks and ponds shrinking or drying early (derived rule; asserts waterbody_shrinkage; grounding: partly grounded)  <- rule defines the condition
+[KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
+[KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
+shape: (2, 7)
+┌──────────┬──────────────┬──────────────┬──────────────┬──────────────┬─────────────┬─────────────┐
+│ basin    ┆ groundwater. ┆ groundwater. ┆ irrigation.r ┆ waterbody_sh ┆ drought.kha ┆ drinking_wa │
+│ ---      ┆ over_extract ┆ water_balanc ┆ abi_water_sh ┆ rinkage      ┆ rif_drought ┆ ter.scarcit │
+│ str      ┆ ion          ┆ e_defi…      ┆ ortfal…      ┆ ---          ┆ ---         ┆ y           │
+│          ┆ ---          ┆ ---          ┆ ---          ┆ f64          ┆ f64         ┆ ---         │
+│          ┆ f64          ┆ f64          ┆ f64          ┆              ┆             ┆ f64         │
+╞══════════╪══════════════╪══════════════╪══════════════╪══════════════╪═════════════╪═════════════╡
+│ Godavari ┆ 0.176955     ┆ 0.0          ┆ 0.333333     ┆ 0.012346     ┆ 0.794239    ┆ 0.205761    │
+│ Krishna  ┆ 0.385278     ┆ 0.385278     ┆ 0.136257     ┆ 0.002349     ┆ 0.485513    ┆ 0.362569    │
+└──────────┴──────────────┴──────────────┴──────────────┴──────────────┴─────────────┴─────────────┘
 
-More micro-watersheds under stress, summed over conditions, in 2019-23: Krishna
+More micro-watersheds under stress, summed over conditions: Krishna
 
-Water use exceeds rainfall (grounded): Krishna minus Godavari = +48%
-  s_et_excess: fires in 48% (Krishna) vs 0% (Godavari). Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
-  ctx_no_canal: fires in 60% (Krishna) vs 78% (Godavari). No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
+Water use exceeds rainfall (grounded): Krishna minus Godavari = +39%
+  sys_irrigated: fires in 66% (Krishna) vs 55% (Godavari). Irrigated farming or orchards hold ≥ 10% (sys_irrigated): applies to systems
+  s_et_excess: fires in 58% (Krishna) vs 0% (Godavari). Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
 
-Groundwater over-extraction (partly grounded): Krishna minus Godavari = +26%
-  s_soge_stage: fires in 35% (Krishna) vs 2% (Godavari). Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
-  s_dg_neg_years: fires in 91% (Krishna) vs 71% (Godavari). Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
-  ctx_hard_rock: fires in 100% (Krishna) vs 60% (Godavari). Hard-rock aquifer (ctx_hard_rock): context on derivation path
-  ctx_no_canal: fires in 60% (Krishna) vs 78% (Godavari). No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
-  ctx_high_ci: fires in 37% (Krishna) vs 74% (Godavari). High cropping intensity (ctx_high_ci): context concept with a path to the condition
+Recurrent kharif drought (partly grounded): Krishna minus Godavari = -31%
+  s_drought_weeks: fires in 13% (Krishna) vs 63% (Godavari). Moderate+severe kharif drought weeks (s_drought_weeks): observes Agricultural drought, a cause of Recurrent kharif drought in the KG (path e094, sign agrees)
+  s_drought_worst: fires in 51% (Krishna) vs 79% (Godavari). A severe drought season (s_drought_worst): NOT linked to Recurrent kharif drought in the KG (no concept); SEFT's rule uses it anyway
+  ctx_semi_arid: fires in 92% (Krishna) vs 0% (Godavari). Semi-arid rainfall regime (ctx_semi_arid): context not in KG
+  ctx_runoff_loss: fires in 47% (Krishna) vs 0% (Godavari). Much of the rain runs off (ctx_runoff_loss): context not in KG
+  ctx_dry_year: fires in 43% (Krishna) vs 0% (Godavari). At least one very dry year (< 400 mm) (ctx_dry_year): context not in KG
+shape: (2, 4)
+┌──────────┬───────────┬──────────┬───────────┐
+│ basin    ┆ hard_rock ┆ no_canal ┆ semi_arid │
+│ ---      ┆ ---       ┆ ---      ┆ ---       │
+│ str      ┆ f64       ┆ f64      ┆ f64       │
+╞══════════╪═══════════╪══════════╪═══════════╡
+│ Krishna  ┆ 1.0       ┆ 0.631167 ┆ 0.917127  │
+│ Godavari ┆ 0.596708  ┆ 0.728395 ┆ 0.0       │
+└──────────┴───────────┴──────────┴───────────┘
 
-Contexts the KG's edges de
-[... 4989 more characters ...]
+KG elements this answer relied on:
+shape: (6, 4)
+┌─────────────────────────────────┬──────┬─────────────────────────────────┬───────────────────────┐
+│ ref                             ┆ kind ┆ summary                         ┆ why                   │
+│ ---                             ┆ ---  ┆ ---                             ┆ ---                   │
+│ str                             ┆ str  ┆ str                             ┆ str                   │
+╞═════════════════════════════════╪══════╪═════════════════════════════════╪═══════════════════════╡
+│ groundwater.over_extraction     ┆ rule ┆ Groundwater over-extraction (d… ┆ part of 'hydrological │
+│                                 ┆      ┆                                 ┆ health'               │
+│ groundwater.water_balance_defi… ┆ rule ┆ Water use exceeds rainfall (de… ┆ part of 'hydrological │
+│                                 ┆      ┆                                 ┆ health'               │
+│ irrigation.rabi_water_shortfal… ┆ rule ┆ Rabi irrigation water falling … ┆ part of 'hydrological │
+│                                 ┆      ┆                                 ┆ health'               │
+│ waterbody_shrinkage             ┆ rule ┆ Tanks and ponds shrinking or d… ┆ part of 'hydrological │
+│                                 ┆      ┆                                 ┆ health'               │
+│ drought.kharif_drought          ┆ rule ┆ Recurrent kharif drought (deri… ┆ part of 'hydrological │
+│                                 ┆      ┆                                 ┆ health'               │
+│ drinking_water.scarcity         ┆ rule ┆ Drinking water scarcity (deriv… ┆ part of 'hydrological │
+│                                 ┆      ┆                                 ┆ health'               │
+└─────────────────────────────────┴──────┴─────────────────────────────────┴───────────────────────┘
+
 
 --- stderr ---
 

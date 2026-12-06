@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+.env
 examples/*/briefing_*.md
 
 examples/llm/runs/*

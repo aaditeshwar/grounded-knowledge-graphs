@@ -15,7 +15,7 @@ The repository keeps data apart from code, and the graph apart from what is deri
 | [`entity-data/`](entity-data/) | **Instance records** about named CoRE Stack entities and time periods: SEFT's ground-truth labels, and format examples for community answers and statements. Linked to the graph by id. |
 | [`code/seft_to_grounded_kg/`](code/seft_to_grounded_kg/) | SEFT causal graph → grounded KG: `transform_seft.py` and its hand-authored spec `mapping.json`. |
 | [`code/seft_rules_to_derived/`](code/seft_rules_to_derived/) | SEFT signals and rules → derived artefacts linked to the grounded KG: `derive_rules.py`. |
-| [`examples/`](examples/) | **CoRE Lens code generation guided by the KG.** Nine queries from the CoRE query list that need the KG, each with KG-guided code, a no-KG baseline, and the step-by-step reasoning with every KG element it cites. `kglens.py` reads the KG: entry-point search over concept aliases, graph traversal, SEFT's rules compiled to Polars, and a bridge to CoRE Lens's stats ([KGLENS.md](examples/KGLENS.md)). `kgquery.py` is a query interface for LLMs, and [`examples/llm/`](examples/llm/) runs and logs the loop in which an LLM plans KGLens queries and writes code without and with the answers. Column names in `columns.json` are not yet confirmed against CoRE Lens; needs are listed in [CORE_LENS_ISSUES.md](examples/CORE_LENS_ISSUES.md). |
+| [`examples/`](examples/) | **Code generation guided by the KG.** Nine queries that need the KG, each with KG-guided `Session.data()` / Polars code. `kglens.py` and `kgquery.py` query the KG; [`examples/llm/`](examples/llm/) runs the LLM loop. Column names: [`examples/llm/coreseft_columns.md`](examples/llm/coreseft_columns.md). |
 | [`browser/`](browser/) | The KG browser: graph views, rules and signals traced into the KG, code generation examples, the LLM loop log, indicators, instance records, JSON files, changelog. |
 | [`docs/`](docs/) | The research-area document (v1.1) and the schema (v0.1), as PDF and Markdown. The diagrams are in the PDFs. |
 
@@ -38,11 +38,42 @@ python code/seft_rules_to_derived/derive_rules.py --seft ../seft     # writes de
 
 `transform_seft.py` stops with a list of errors if a SEFT node or edge has no mapping, an override matches nothing, or an accumulation edge does not run from a flow to a stock. When SEFT changes, extend `mapping.json` and re-run.
 
+## Install
+
+```powershell
+python -m pip install -r requirements.txt
+copy .env.example .env   # then edit paths
+```
+
+Environment (`.env` at the repository root; `python-dotenv` loads it):
+
+| Variable | Role |
+| --- | --- |
+| `CORE_SEFT_DATA` | core-seft cache (`store/`, `computed/`, `registries/`). Default: sibling `social-ecological-functional-types/v2-reconciled/data`. |
+| `CORE_SEFT_SRC` | Directory that contains the `core_seft` package if it is newer than the pip wheel (`Session.data(..., detail=True)`). |
+| `OLLAMA_URL` | Ollama chat endpoint for live chat / `kg_assist.py`. |
+| `OLLAMA_MODEL` | Model name (e.g. `qwen2.5:14b`). |
+| `OLLAMA_NUM_CTX` | Context window requested from Ollama (default 16384). |
+| `PLAN_MODE` | KGLens planner: `auto`, `full`, `types`, or `match`. |
+| `RUN_TIMEOUT` | Seconds allowed for each generated analysis script. |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Optional if `--backend` is not Ollama. |
+
+`Session.data()` scalars use SEFT `variables.json` ids. `detail=True` adds yearly series under the same names as SEFT expressions (`drought.moderate`, `hydro.precipitation`); use `coredata.mws_year_table()`.
+
 ## Browse
+
+Graph tabs only:
 
 ```sh
 python -m http.server 8000      # from the repository root
 # open http://localhost:8000/browser/
+```
+
+Live chat (and the same browser) via FastAPI:
+
+```powershell
+python examples/llm/serve.py
+# open http://127.0.0.1:8080/browser/#live
 ```
 
 The browser reads the folders above directly. A published copy is at <https://claude.ai/artifact/XpduBJ1sAMAmeUw5QuGZG7>.

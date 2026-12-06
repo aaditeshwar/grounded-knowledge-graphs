@@ -1,7 +1,9 @@
-# kg_guided.py on real CoRE Stack data
-# Real data for the Krishna basin: Baramati, Bhor and Daund tehsils (Pune; Bhima sub-basin). No stand-in.
-# exit 0, 1.7 s
+# kg_guided.py
+# core-seft Session.data() on SEFT example tehsils (Godda, Pune); fetch=False.
+# exit 0, 4.0 s
 
+Data: Pune tehsils (Bhima / Krishna); not the whole basin.
+[data] .data() is a scored snapshot, not year 2022 vs a baseline; hypotheses use long-run indicators.
 [KG suggest] 'Several farmers in the Krishna basin have reported that their wells dried up unusually early in 2022 despite normal rainfall. Can the CoreStack data help explain what happened?' -> well_failure (concept, 1.00: id 'well failure'; label 'Well failure'), rainfall (concept, 0.39: id 'rainfall'; label 'Rainfall'), household_debt (concept, 0.31: label 'Household debt from well investment'; alias 'farmer debt'), rainfall_variability (concept, 0.22: id 'rainfall variability'; alias 'rainfall variability'), urban_conversion (concept, 0.22: label 'Conversion to built-up'; alias 'built-up expansion')
 [KG] well_failure: Well failure [event, mws]  <- 'wells dried up early' is a well-failure event
 [KG gap] well_failure (Well failure) has no indicator in the KG
@@ -37,101 +39,81 @@
 [KG] e027: Tree and forest cover --(unclear)--> Groundwater recharge [mechanism]  <- candidate cause of well failure
 [KG] w003: Water held in the waterbody --(+)--> Groundwater recharge [mechanism]  <- candidate cause of well failure
 [KG gap] concepts on the causal chain with no indicator: ['well_failure', 'groundwater.over_extraction', 'groundwater_recharge', 'market_policy_pull', 'canal_seepage']
-==================================================
-GPU : None found. Running in CPU mode.
-==================================================
+[KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
+[KG caveat] o018: scale block_to_mws
+[KG caveat] o018: Block-level CGWB value assigned to every MWS in the block.
 [KG] o001: Rainfall is observed by indicator precip_mean (sign +, scale native)  <- indicator used for this cause
 [KG] o004: Dry spell is observed by indicator dry_spell_mean (sign +, scale native)  <- indicator used for this cause
 [KG] o020: Cropping intensity is observed by indicator ci_mean (sign +, scale native)  <- indicator used for this cause
 [KG] o040: Evapotranspiration is observed by indicator et_p_ratio (sign +, scale native)  <- indicator used for this cause
 [KG] o031: Groundwater storage is observed by indicator dg_mean (sign +, scale native)  <- indicator used for this cause
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- computed from its registry expression
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- computed from its registry expression
-[KG] n_canals: Canals intersecting MWS = canal.n  <- computed from its registry expression
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- computed from its registry expression
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
-[KG caveat] o018: scale block_to_mws
-[KG caveat] o018: Block-level CGWB value assigned to every MWS in the block.
-[CoRE Lens] anomaly('precipitation') dropped 412 micro-watersheds (too few baseline years); computing the MAD score directly
-[CoRE Lens] anomaly('dry_spell') dropped 412 micro-watersheds (too few baseline years); computing the MAD score directly
-[CoRE Lens] anomaly('cropping_intensity') dropped 412 micro-watersheds (too few baseline years); computing the MAD score directly
-[CoRE Lens] anomaly('et') dropped 412 micro-watersheds (too few baseline years); computing the MAD score directly
-[CoRE Lens] anomaly('delta_g') dropped 412 micro-watersheds (too few baseline years); computing the MAD score directly
 [KG] o034: Groundwater storage is observed by indicator dg_neg_frac (sign -, scale native)  <- H3 uses the share of years with falling storage
-[KG check] ci_score vs 2021 storage anomaly: observed 0.104, KG sign - along e006-e007 -> disagrees with the KG
-[KG check] et_score vs 2021 storage anomaly: observed 0.402, KG sign - along e009 -> disagrees with the KG
+[KG check] ci_mean vs dg_share: observed -0.199, KG sign - along e006-e007 -> agrees with the KG
+[KG check] et_p_ratio vs dg_share: observed -0.807, KG sign - along e009 -> agrees with the KG
 
-286 of 288 micro-watersheds with normal rainfall lost storage in 2021.
+1211 of 1267 micro-watersheds with near-normal rainfall totals have negative dg_share.
 shape: (1, 4)
 ┌──────────────────────┬────────────────────┬─────────────────────────┬──────────────┐
 │ H1_rain_distribution ┆ H2_more_extraction ┆ H3_antecedent_depletion ┆ H4_higher_et │
 │ ---                  ┆ ---                ┆ ---                     ┆ ---          │
 │ u32                  ┆ u32                ┆ u32                     ┆ u32          │
 ╞══════════════════════╪════════════════════╪═════════════════════════╪══════════════╡
-│ 0                    ┆ 18                 ┆ 274                     ┆ 2            │
+│ 356                  ┆ 309                ┆ 1201                    ┆ 394          │
 └──────────────────────┴────────────────────┴─────────────────────────┴──────────────┘
-shape: (25, 11)
-┌──────────┬───────────┬───────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-│ mws_id   ┆ ctx_aquif ┆ ctx_canal ┆ rain_scor ┆ … ┆ H1_rain_d ┆ H2_more_e ┆ H3_antece ┆ H4_higher │
-│ ---      ┆ er        ┆ ---       ┆ e         ┆   ┆ istributi ┆ xtraction ┆ dent_depl ┆ _et       │
-│ str      ┆ ---       ┆ str       ┆ ---       ┆   ┆ on        ┆ ---       ┆ etion     ┆ ---       │
-│          ┆ str       ┆           ┆ f64       ┆   ┆ ---       ┆ bool      ┆ ---       ┆ bool      │
-│          ┆           ┆           ┆           ┆   ┆ bool      ┆           ┆ bool      ┆           │
-╞══════════╪═══════════╪═══════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪═══════════╡
-│ 18_65210 ┆ hard_rock ┆ no_canal  ┆ -0.980653 ┆ … ┆ false     ┆ true      ┆ true      ┆ false     │
-│ 18_53240 ┆ hard_rock ┆ no_canal  ┆ -0.933862 ┆ … ┆ false     ┆ true      ┆ true      ┆ false     │
-│ 18_76845 ┆ hard_rock ┆ canal_pre ┆ -0.41332  ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
-│          ┆           ┆ sent      ┆           ┆   ┆           ┆           ┆           ┆           │
-│ 18_71955 ┆ hard_rock ┆ no_canal  ┆ -0.909717 ┆ … ┆ false     ┆ true      ┆ true      ┆ false     │
-│ 18_77710 ┆ hard_rock ┆ canal_pre ┆ -0.357457 ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
-│          ┆           ┆ sent      ┆           ┆   ┆           ┆           ┆           ┆           │
-│ …        ┆ …         ┆ …         ┆ …         ┆ … ┆ …         ┆ …         ┆ …         ┆ …         │
-│ 18_67845 ┆ hard_rock ┆ no_canal  ┆ -0.554431 ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
-│ 18_77282 ┆ hard_rock ┆ canal_pre ┆ -0.388836 ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
-│          ┆           ┆ sent      ┆           ┆   ┆           ┆           ┆           ┆           │
-│ 18_77714 ┆ hard_rock ┆ canal_pre ┆ -0.362695 ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
-│          ┆           ┆ sent      ┆           ┆   ┆           ┆           ┆           ┆           │
-│ 18_68755 ┆ hard_rock ┆ canal_pre ┆ -0.562567 ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
-│          ┆           ┆ sent      ┆           ┆   ┆           ┆           ┆           ┆           │
-│ 18_77949 ┆ hard_rock ┆ canal_pre ┆ -0.432197 ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
-│          ┆           ┆ sent      ┆           ┆   ┆           ┆           ┆           ┆           │
-└──────────┴───────────┴───────────┴───────────┴───┴───────────┴───────────┴───────────┴───────────┘
+shape: (25, 9)
+┌───────────┬────────────┬───────────┬─────────┬───┬───────────┬───────────┬───────────┬───────────┐
+│ mws_id    ┆ ctx_aquife ┆ ctx_canal ┆ ci_mean ┆ … ┆ H1_rain_d ┆ H2_more_e ┆ H3_antece ┆ H4_higher │
+│ ---       ┆ r          ┆ ---       ┆ ---     ┆   ┆ istributi ┆ xtraction ┆ dent_depl ┆ _et       │
+│ str       ┆ ---        ┆ str       ┆ f64     ┆   ┆ on        ┆ ---       ┆ etion     ┆ ---       │
+│           ┆ str        ┆           ┆         ┆   ┆ ---       ┆ bool      ┆ ---       ┆ bool      │
+│           ┆            ┆           ┆         ┆   ┆ bool      ┆           ┆ bool      ┆           │
+╞═══════════╪════════════╪═══════════╪═════════╪═══╪═══════════╪═══════════╪═══════════╪═══════════╡
+│ 18_50218  ┆ hard_rock  ┆ no_canal  ┆ 1.6     ┆ … ┆ false     ┆ true      ┆ true      ┆ false     │
+│ 25_14072  ┆ hard_rock  ┆ no_canal  ┆ 1.05    ┆ … ┆ false     ┆ false     ┆ true      ┆ true      │
+│ 18_60347  ┆ hard_rock  ┆ no_canal  ┆ 1.8825  ┆ … ┆ false     ┆ true      ┆ true      ┆ true      │
+│ 18_64168  ┆ hard_rock  ┆ no_canal  ┆ 1.8763  ┆ … ┆ false     ┆ true      ┆ true      ┆ true      │
+│ 18_62274  ┆ hard_rock  ┆ no_canal  ┆ 1.8187  ┆ … ┆ false     ┆ true      ┆ true      ┆ true      │
+│ …         ┆ …          ┆ …         ┆ …       ┆ … ┆ …         ┆ …         ┆ …         ┆ …         │
+│ 18_108637 ┆ hard_rock  ┆ no_canal  ┆ 1.0887  ┆ … ┆ true      ┆ false     ┆ true      ┆ false     │
+│ 18_63287  ┆ hard_rock  ┆ no_canal  ┆ 1.9487  ┆ … ┆ false     ┆ true      ┆ true      ┆ false     │
+│ 18_59156  ┆ hard_rock  ┆ no_canal  ┆ 1.3362  ┆ … ┆ false     ┆ true      ┆ true      ┆ false     │
+│ 18_109801 ┆ hard_rock  ┆ no_canal  ┆ 1.0038  ┆ … ┆ true      ┆ false     ┆ true      ┆ false     │
+│ 18_68999  ┆ hard_rock  ┆ canal_pre ┆ 1.9087  ┆ … ┆ false     ┆ false     ┆ true      ┆ false     │
+│           ┆            ┆ sent      ┆         ┆   ┆           ┆           ┆           ┆           │
+└───────────┴────────────┴───────────┴─────────┴───┴───────────┴───────────┴───────────┴───────────┘
 
-Unexplained (no hypothesis holds): candidates for field checks and for new KG edges.
-shape: (5, 4)
-┌──────────┬─────────────┬───────────────┬───────────┐
-│ mws_id   ┆ ctx_aquifer ┆ ctx_canal     ┆ dg_score  │
-│ ---      ┆ ---         ┆ ---           ┆ ---       │
-│ str      ┆ str         ┆ str           ┆ f64       │
-╞══════════╪═════════════╪═══════════════╪═══════════╡
-│ 18_76392 ┆ hard_rock   ┆ no_canal      ┆ -0.699179 │
-│ 18_63506 ┆ hard_rock   ┆ no_canal      ┆ -0.721357 │
-│ 18_64944 ┆ hard_rock   ┆ no_canal      ┆ -0.963105 │
-│ 18_66232 ┆ hard_rock   ┆ canal_present ┆ -0.534877 │
-│ 18_57206 ┆ hard_rock   ┆ no_canal      ┆ -0.514188 │
-└──────────┴─────────────┴───────────────┴───────────┘
+Unexplained (no hypothesis holds):
+shape: (4, 4)
+┌───────────┬─────────────┬───────────────┬──────────┐
+│ mws_id    ┆ ctx_aquifer ┆ ctx_canal     ┆ dg_share │
+│ ---       ┆ ---         ┆ ---           ┆ ---      │
+│ str       ┆ str         ┆ str           ┆ f64      │
+╞═══════════╪═════════════╪═══════════════╪══════════╡
+│ 25_14507  ┆ hard_rock   ┆ no_canal      ┆ -0.0771  │
+│ 18_108916 ┆ hard_rock   ┆ no_canal      ┆ -0.0418  │
+│ 25_14656  ┆ hard_rock   ┆ no_canal      ┆ -0.0125  │
+│ 25_8730   ┆ hard_rock   ┆ canal_present ┆ -0.0252  │
+└───────────┴─────────────┴───────────────┴──────────┘
 
 KG elements this answer relied on:
-shape: (26, 4)
-┌───────────────┬───────────┬─────────────────────────────────┬─────────────────────────────────┐
-│ ref           ┆ kind      ┆ summary                         ┆ why                             │
-│ ---           ┆ ---       ┆ ---                             ┆ ---                             │
-│ str           ┆ str       ┆ str                             ┆ str                             │
-╞═══════════════╪═══════════╪═════════════════════════════════╪═════════════════════════════════╡
-│ well_failure  ┆ concept   ┆ Well failure [event, mws]       ┆ 'wells dried up early' is a we… │
-│ e010          ┆ edge      ┆ Groundwater storage --(-)--> W… ┆ candidate cause of well failur… │
-│ e054          ┆ edge      ┆ Groundwater over-extraction --… ┆ candidate cause of well failur… │
-│ e007          ┆ edge      ┆ Groundwater extraction --(-)--… ┆ candidate cause of well failur… │
-│ e009          ┆ edge      ┆ Evapotranspiration --(-)--> Gr… ┆ candidate cause of well failur… │
-│ …             ┆ …         ┆ …                               ┆ …                               │
-│ dg_neg_frac   ┆ indicator ┆ Years with net groundwater los… ┆ computed from its registry exp… │
-│ aquifer_class ┆ indicator ┆ Aquifer class = aquifer.aquife… ┆ computed from its registry exp… │
-│ n_canals      ┆ indicator ┆ Canals intersecting MWS = cana… ┆ computed from its registry exp… │
-│ soge_class    ┆ indicator ┆ Groundwater assessment categor… ┆ computed from its registry exp… │
-│ o034          ┆ edge      ┆ Groundwater storage is observe… ┆ H3 uses the share of years wit… │
-└───────────────┴───────────┴─────────────────────────────────┴─────────────────────────────────┘
+shape: (22, 4)
+┌──────────────┬─────────┬─────────────────────────────────┬─────────────────────────────────┐
+│ ref          ┆ kind    ┆ summary                         ┆ why                             │
+│ ---          ┆ ---     ┆ ---                             ┆ ---                             │
+│ str          ┆ str     ┆ str                             ┆ str                             │
+╞══════════════╪═════════╪═════════════════════════════════╪═════════════════════════════════╡
+│ well_failure ┆ concept ┆ Well failure [event, mws]       ┆ 'wells dried up early' is a we… │
+│ e010         ┆ edge    ┆ Groundwater storage --(-)--> W… ┆ candidate cause of well failur… │
+│ e054         ┆ edge    ┆ Groundwater over-extraction --… ┆ candidate cause of well failur… │
+│ e007         ┆ edge    ┆ Groundwater extraction --(-)--… ┆ candidate cause of well failur… │
+│ e009         ┆ edge    ┆ Evapotranspiration --(-)--> Gr… ┆ candidate cause of well failur… │
+│ …            ┆ …       ┆ …                               ┆ …                               │
+│ o004         ┆ edge    ┆ Dry spell is observed by indic… ┆ indicator used for this cause   │
+│ o020         ┆ edge    ┆ Cropping intensity is observed… ┆ indicator used for this cause   │
+│ o040         ┆ edge    ┆ Evapotranspiration is observed… ┆ indicator used for this cause   │
+│ o031         ┆ edge    ┆ Groundwater storage is observe… ┆ indicator used for this cause   │
+│ o034         ┆ edge    ┆ Groundwater storage is observe… ┆ H3 uses the share of years wit… │
+└──────────────┴─────────┴─────────────────────────────────┴─────────────────────────────────┘
 
 
 --- stderr ---

@@ -1,7 +1,9 @@
-# kg_guided.py on real CoRE Stack data
-# STAND-IN: Godda district (Jharkhand, Ganga basin) is labelled as the Godavari basin; no Godavari data is cached.
-# exit 0, 1.8 s
+# kg_guided.py
+# core-seft Session.data() on SEFT example tehsils (Godda, Pune); fetch=False.
+# exit 0, 4.4 s
 
+Data: STAND-IN: Godda (Ganga) labelled as the place named in the question.
+[data] one scored window, not 2013–17 vs 2018–22.
 [KG suggest] 'In the Godavari basin, do microwatersheds with more forest cover show better groundwater recharge?' -> groundwater_recharge (concept, 1.00: id 'groundwater recharge'; label 'Groundwater recharge'), tree_cover (concept, 0.62: id 'tree cover'; label 'Tree and forest cover'), groundwater.recharge_opportunity (concept, 0.36: id 'groundwater recharge opportunity'; label 'Groundwater recharge opportunity'), forest.tree_cover_loss (concept, 0.24: id 'forest tree cover loss'; label 'Net loss of tree cover')
 [KG] e027: Tree and forest cover --(unclear)--> Groundwater recharge [mechanism]  <- 'does more forest mean better recharge' is this edge
 [KG] o042: Tree and forest cover is observed by indicator f_forest (sign +, scale native)  <- how Tree and forest cover is measured
@@ -9,7 +11,7 @@
 [KG] o044: Tree and forest cover is observed by indicator tree_slope_pp (sign +, scale native)  <- how Tree and forest cover is measured
 [KG gap] groundwater_recharge (Groundwater recharge) has no indicator in the KG
 [KG] e088: Groundwater recharge --(+)--> Groundwater storage [accumulation]  <- recharge is seen through the storage it fills
-[KG] o033: Groundwater storage is observed by indicator dg_share (sign +, scale native)  <- storage change divided by rainfall removes rainfall's direct effect (e002)
+[KG] o033: Groundwater storage is observed by indicator dg_share (sign +, scale native)  <- storage change divided by rainfall
 [KG traverse] up from ['groundwater_storage'], 2 hops: 12 concepts, 12 edges, 0 dropped
   hop 1 e007: Groundwater extraction --(-)--> Groundwater storage
   hop 1 e009: Evapotranspiration --(-)--> Groundwater storage  [only where ctx.canal == 'no_canal']
@@ -35,77 +37,34 @@
 [KG] e015: Canal and field seepage --(+)--> Groundwater recharge [mechanism]; ctx.canal == 'canal_present'  <- other inflows and outflows of storage: control or stratify
 [KG] e027: Tree and forest cover --(unclear)--> Groundwater recharge [mechanism]  <- other inflows and outflows of storage: control or stratify
 [KG] w003: Water held in the waterbody --(+)--> Groundwater recharge [mechanism]  <- other inflows and outflows of storage: control or stratify
-[not in KG] terrain -> recharge: forests sit on hills, so hill share is added as a control and flagged
-==================================================
-GPU : None found. Running in CPU mode.
-==================================================
-[KG] f_forest: Tree/forest share = mean(div(lulc.tree_forest_area, area))  <- period 2013-17
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- period 2013-17
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- period 2013-17
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- period 2013-17
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- period 2013-17
-[KG] n_canals: Canals intersecting MWS = canal.n  <- period 2013-17
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- period 2013-17
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG] f_forest: Tree/forest share = mean(div(lulc.tree_forest_area, area))  <- period 2018-22
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- period 2018-22
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- period 2018-22
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- period 2018-22
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- period 2018-22
-[KG] n_canals: Canals intersecting MWS = canal.n  <- period 2018-22
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- period 2018-22
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
+[not in KG] terrain -> recharge: hill share flagged if present
 [KG caveat] o033: Mean yearly change in storage (delta G) divided by mean yearly rainfall, so a deficit counts for more where rain is scarce. Replaces the water-level trend from SEFT commit bd487f5. Modelled storage change is biased negative (CS-67); pooled percentiles only.
-shape: (6, 5)
-┌─────────┬────────────────────────┬─────────────┬──────────┬───────┐
-│ period  ┆ stratum                ┆ correlation ┆ p_value  ┆ n_obs │
-│ ---     ┆ ---                    ┆ ---         ┆ ---      ┆ ---   │
-│ str     ┆ str                    ┆ f64         ┆ f64      ┆ i64   │
-╞═════════╪════════════════════════╪═════════════╪══════════╪═══════╡
-│ 2013-17 ┆ alluvium/canal_present ┆ -0.341057   ┆ 0.153013 ┆ 19    │
-│ 2018-22 ┆ alluvium/canal_present ┆ 0.871128    ┆ 0.000001 ┆ 19    │
-│ 2013-17 ┆ alluvium/no_canal      ┆ -0.28027    ┆ 0.174786 ┆ 25    │
-│ 2018-22 ┆ alluvium/no_canal      ┆ 0.034258    ┆ 0.870859 ┆ 25    │
-│ 2013-17 ┆ hard_rock/no_canal     ┆ -0.050436   ┆ 0.701941 ┆ 60    │
-│ 2018-22 ┆ hard_rock/no_canal     ┆ 0.036109    ┆ 0.784155 ┆ 60    │
-└─────────┴────────────────────────┴─────────────┴──────────┴───────┘
-shape: (2, 4)
-┌─────────────┬─────────────┬──────────┬───────┐
-│ ctx_aquifer ┆ correlation ┆ p_value  ┆ n_obs │
-│ ---         ┆ ---         ┆ ---      ┆ ---   │
-│ str         ┆ f64         ┆ f64      ┆ u32   │
-╞═════════════╪═════════════╪══════════╪═══════╡
-│ alluvium    ┆ 0.352643    ┆ 0.018884 ┆ 44    │
-│ hard_rock   ┆ -0.31167    ┆ 0.011494 ┆ 65    │
-└─────────────┴─────────────┴──────────┴───────┘
-[KG check] e027 in alluvium/no_canal, 2013-17: observed -0.28, KG sign unclear along e027 -> KG sign unclear: the result is evidence, not a check
-[KG check] e027 in hard_rock/no_canal, 2013-17: observed -0.05, KG sign unclear along e027 -> KG sign unclear: the result is evidence, not a check
-[KG check] e027 in alluvium/canal_present, 2013-17: observed -0.341, KG sign unclear along e027 -> KG sign unclear: the result is evidence, not a check
-[KG check] e027 in alluvium/canal_present, 2018-22: observed 0.871, KG sign unclear along e027 -> KG sign unclear: the result is evidence, not a check
-[KG check] e027 in hard_rock/no_canal, 2018-22: observed 0.036, KG sign unclear along e027 -> KG sign unclear: the result is evidence, not a check
-[KG check] e027 in alluvium/no_canal, 2018-22: observed 0.034, KG sign unclear along e027 -> KG sign unclear: the result is evidence, not a check
+e027 sign is unclear in the KG; correlations below are evidence by aquifer/canal stratum.
+stratum=alluvium/no_canal n=45 corr(f_forest, dg_share)=-0.011046591419979407 corr(ci_mean, dg_share)=0.22431825067891772
+stratum=alluvium/canal_present n=53 corr(f_forest, dg_share)=0.3137741090597777 corr(ci_mean, dg_share)=0.038194008865781566
+stratum=hard_rock/no_canal n=132 corr(f_forest, dg_share)=-0.18445528958582838 corr(ci_mean, dg_share)=-0.12669943847349668
+stratum=hard_rock/canal_present n=13 corr(f_forest, dg_share)=0.24826453571257764 corr(ci_mean, dg_share)=-0.820786061537973
+[KG check] pooled f_forest vs dg_share: observed -0.015, KG sign unclear along e027 -> KG sign unclear: the result is evidence, not a check
 
 KG elements this answer relied on:
-shape: (23, 4)
-┌───────────────┬───────────┬─────────────────────────────────┬─────────────────────────────────┐
-│ ref           ┆ kind      ┆ summary                         ┆ why                             │
-│ ---           ┆ ---       ┆ ---                             ┆ ---                             │
-│ str           ┆ str       ┆ str                             ┆ str                             │
-╞═══════════════╪═══════════╪═════════════════════════════════╪═════════════════════════════════╡
-│ e027          ┆ edge      ┆ Tree and forest cover --(uncle… ┆ 'does more forest mean better … │
-│ o042          ┆ edge      ┆ Tree and forest cover is obser… ┆ how Tree and forest cover is m… │
-│ o043          ┆ edge      ┆ Tree and forest cover is obser… ┆ how Tree and forest cover is m… │
-│ o044          ┆ edge      ┆ Tree and forest cover is obser… ┆ how Tree and forest cover is m… │
-│ e088          ┆ edge      ┆ Groundwater recharge --(+)--> … ┆ recharge is seen through the s… │
-│ …             ┆ …         ┆ …                               ┆ …                               │
-│ ci_mean       ┆ indicator ┆ Cropping intensity (mean) = me… ┆ period 2013-17                  │
-│ f_hill        ┆ indicator ┆ Hill-slope + ridge share = div… ┆ period 2013-17                  │
-│ aquifer_class ┆ indicator ┆ Aquifer class = aquifer.aquife… ┆ period 2013-17                  │
-│ n_canals      ┆ indicator ┆ Canals intersecting MWS = cana… ┆ period 2013-17                  │
-│ soge_class    ┆ indicator ┆ Groundwater assessment categor… ┆ period 2013-17                  │
-└───────────────┴───────────┴─────────────────────────────────┴─────────────────────────────────┘
+shape: (16, 4)
+┌──────┬──────┬─────────────────────────────────┬─────────────────────────────────┐
+│ ref  ┆ kind ┆ summary                         ┆ why                             │
+│ ---  ┆ ---  ┆ ---                             ┆ ---                             │
+│ str  ┆ str  ┆ str                             ┆ str                             │
+╞══════╪══════╪═════════════════════════════════╪═════════════════════════════════╡
+│ e027 ┆ edge ┆ Tree and forest cover --(uncle… ┆ 'does more forest mean better … │
+│ o042 ┆ edge ┆ Tree and forest cover is obser… ┆ how Tree and forest cover is m… │
+│ o043 ┆ edge ┆ Tree and forest cover is obser… ┆ how Tree and forest cover is m… │
+│ o044 ┆ edge ┆ Tree and forest cover is obser… ┆ how Tree and forest cover is m… │
+│ e088 ┆ edge ┆ Groundwater recharge --(+)--> … ┆ recharge is seen through the s… │
+│ …    ┆ …    ┆ …                               ┆ …                               │
+│ e017 ┆ edge ┆ Canal irrigation applied --(+)… ┆ other inflows and outflows of … │
+│ e002 ┆ edge ┆ Rainfall --(+)--> Groundwater … ┆ other inflows and outflows of … │
+│ e003 ┆ edge ┆ Monsoon variability --(-)--> G… ┆ other inflows and outflows of … │
+│ e015 ┆ edge ┆ Canal and field seepage --(+)-… ┆ other inflows and outflows of … │
+│ w003 ┆ edge ┆ Water held in the waterbody --… ┆ other inflows and outflows of … │
+└──────┴──────┴─────────────────────────────────┴─────────────────────────────────┘
 
 
 --- stderr ---

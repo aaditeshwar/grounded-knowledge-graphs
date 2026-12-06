@@ -1,0 +1,15 @@
+# pip install -r requirements.txt
+# (use the project venv:  .\.venv\Scripts\Activate.ps1)
+# Copy .env.example to .env and set CORE_SEFT_DATA / OLLAMA_*.
+
+# Scored CoRE Stack rows via Session.data() (use CORE_SEFT_SRC if your checkout is newer than the wheel)
+core-seft
+python-dotenv
+
+# KG tables and example scripts
+polars
+
+# Live chat + browser API (examples/llm/serve.py)
+fastapi
+uvicorn[standard]
+pydantic

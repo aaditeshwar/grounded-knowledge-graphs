@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """KG-assisted code generation: an LLM plans KGLens queries, KGLens answers them, and an LLM
-writes CoRE Lens code twice, without and with the KG's answer as clarification.
+writes core-seft Session.data() analysis code twice, without and with the KG's answer as clarification.
 
     question ──▶ [LLM: plan]  JSON list of KGLens queries (or only their types)
              ──▶ [KGLens]     answers: notes, subgraph JSON  ──▶ clarification (Markdown)
-             ──▶ [LLM: code]  CoRE Lens code without clarification   (baseline)
-             ──▶ [LLM: code]  CoRE Lens code with clarification      (KG-guided)
+             ──▶ [LLM: code]  core-seft code without clarification   (baseline)
+             ──▶ [LLM: code]  core-seft code with clarification      (KG-guided)
+             ──▶ run scripts on example-tehsil stand-ins ──▶ [LLM: answer]  from the script output
 
 Everything sent and received is logged (log.json, plus one Markdown file per question).
 
@@ -36,14 +37,25 @@ import json
 import os
 import pathlib
 import re
+import subprocess
 import sys
 import time
+import uuid
 import urllib.request
 from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 EX = HERE.parent
+REPO = EX.parent
 sys.path.insert(0, str(EX))
+try:
+    from dotenv import load_dotenv
+    load_dotenv(REPO / ".env")
+except ImportError:
+    pass
+_src = os.environ.get("CORE_SEFT_SRC")
+if _src and _src not in sys.path:
+    sys.path.insert(0, _src)
 from kglens import KG  # noqa: E402
 from kgquery import (CATALOG, HANDLERS, PLAN_SCHEMA, ask, catalog_text, compose_clarification,  # noqa: E402
                      heuristic_params, infer_entity_type, vocabulary_text)
@@ -131,44 +143,232 @@ def plan_prompt(kg: KG, question: str, mode: str) -> str:
     return "\n\n".join(parts)
 
 
-CODE_SYSTEM = ("You are an expert Python data analyst who writes code with the CoRE Lens library and Polars to answer questions "
-               "about Indian micro-watersheds from CoRE Stack data. Write one complete, runnable Python script. Use the CoRE Lens API "
-               "as documented; do not invent other libraries or data. Explain the reasoning briefly in comments, state the assumptions "
-               "you make, and print the answer in a form a domain expert can check.")
+CODE_SYSTEM = ("You are an expert Python data analyst who writes code with coredata (core-seft) and Polars. "
+               "Write one complete, runnable Python script. Do not import core_lens. "
+               "Use only names in the column map. Call coredata.need(df, *names) before using them — if a name is "
+               "wrong, the script must fail with the mapped name, not skip the variable. "
+               "Snapshot: ctx_aquifer/ctx_canal (hard_rock, alluvium, no_canal, canal_present), soge_class not class_name, "
+               "n_canals not canal_n. Named year: mws_year_table() and drought.moderate / hydro.precipitation "
+               "(SEFT expr names), filter pl.col('year') == YYYY. State stand-ins. Print the answer for a domain expert.")
 
 
-def columns_text() -> str:
-    """Probable CoRE Lens columns by resolution and dataset, from columns.json (unconfirmed)."""
-    cols = {f: v for f, v in json.loads((EX / "columns.json").read_text())["fields"].items() if "." in f or f in ("area", "rain_factor")}
-    first = [v["candidates"][0] for v in cols.values()]
-    by: dict[tuple[str, str], list[str]] = {}
-    for f, v in cols.items():
-        ds = f.split(".")[0] if "." in f else "other"
-        name = v["candidates"][0]
-        if first.count(name) > 1 and len(v["candidates"]) > 1:      # e.g. several datasets have a field 'n'
-            name = v["candidates"][1] + " (name uncertain)"
-        by.setdefault((v.get("resolution", "?"), ds), []).append(name)
-    lines = []
-    for (res, ds), names in sorted(by.items()):
-        if ds == "soil":
-            lines.append(f"- {res} / soil: nutrient percentiles {{k,n,p}}_p{{05,10,20,...,95}}_in_kg_per_ha and oc_p{{05,...,95}}_in_percent")
-            continue
-        lines.append(f"- {res} / {ds}: {', '.join(dict.fromkeys(names))}")
-    lines.append("- sub_annual / hydro: precipitation, et, soil_moisture (column sub_annual_date)")
-    return "\n".join(lines)
-
-
-def code_prompt(question: str, clarification: str | None, data_root: str = "DATA_ROOT") -> str:
-    api = (HERE / "corelens_api.md").read_text()
-    parts = [api, columns_text(), f"Data root: read it from the command line (argparse --data, default {data_root!r})."]
+def code_prompt(question: str, clarification: str | None, data_root: str = "CORE_SEFT_DATA") -> str:
+    api = (HERE / "coreseft_api.md").read_text(encoding="utf-8")
+    cols = (HERE / "coreseft_columns.md").read_text(encoding="utf-8")
+    parts = [api, cols, f"Data directory: env {data_root} or coredata.DEFAULT_DATA. Use fetch=False."]
     if clarification:
         parts.append(clarification)
         parts.append("Use the grounded clarification above to decide what to compute, where (which contexts) and what result "
                      "to expect. Cite the KG ids (edges like e006, indicators like dg_share) in comments where the code relies on them. "
                      "Where the clarification says something cannot be measured, say so in the output instead of substituting silently.")
+    parts.append(
+        "Places named in the question that are not among the example tehsils (Godda: Basantrai, "
+        "Mahagama, Pathargama, Sundarpahari; Pune: Baramati, Bhor, Daund) must be analysed as "
+        "stand-ins via coredata.for_place (Krishna/Nashik → Pune; Godavari/Barmer/Luni → Godda). "
+        "Print the stand-in note. Do not fetch other tehsils. "
+        "coredata.need() on every column you use. Forbidden: class_name, canal_n, core_lens, view.annual, silently dropping fields."
+    )
     parts.append(f"Question: {question}")
     parts.append("Return the script in a single ```python code block, followed by at most five lines on how to read its output.")
     return "\n\n".join(parts)
+
+
+ANSWER_SYSTEM = (
+    "You answer a domain expert's question about Indian micro-watersheds. You are given the printed "
+    "output of an analysis script that ran on CoRE Stack data for a few example tehsils (Godda in "
+    "Jharkhand and/or Pune in Maharashtra). Those tehsils are stand-ins when the question names a "
+    "basin or district that is not in the cache. Write a direct answer to the original question from "
+    "that output. Say clearly when the numbers are from a stand-in. Do not invent figures that are "
+    "not in the output. If the script failed, say so and what can still be inferred from the KG note. "
+    "If stdout reports snapshot indicators (e.g. dr_modsev_mean) instead of a named year, answer with those "
+    "numbers and state the year cannot be isolated in Session.data()."
+)
+
+
+def answer_prompt(question: str, script_kind: str, run: dict, clarification: str | None) -> str:
+    cap = 12000
+    out = (run.get("stdout") or "")[:cap]
+    err = (run.get("stderr") or "")[-2000:]
+    parts = [
+        f"Original question:\n{question}",
+        f"Script that was run: {script_kind} (exit {run.get('exit')}, {run.get('seconds')} s).",
+        "Stdout:\n" + (out or "(empty)"),
+    ]
+    if err.strip():
+        parts.append("Stderr:\n" + err)
+    if clarification:
+        parts.append("KG clarification (for interpretation only; do not contradict the stdout numbers):\n" + clarification[:4000])
+    parts.append("Write the answer in at most 400 words.")
+    return "\n\n".join(parts)
+
+
+def run_script(code: str, path: pathlib.Path, timeout: int = 180) -> dict:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(code, encoding="utf-8")
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8",
+           "PYTHONPATH": str(EX) + os.pathsep + os.environ.get("PYTHONPATH", "")}
+    t0 = time.time()
+    try:
+        p = subprocess.run([sys.executable, str(path)], cwd=str(EX), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=timeout, env=env)
+        return {"exit": p.returncode, "seconds": round(time.time() - t0, 1),
+                "stdout": p.stdout or "", "stderr": (p.stderr or "")[-6000:]}
+    except subprocess.TimeoutExpired:
+        return {"exit": "timeout", "seconds": timeout, "stdout": "", "stderr": f"killed after {timeout} s"}
+
+
+def write_output_file(run_dir: pathlib.Path, qid: str, key: str, result: dict, note: str = "") -> pathlib.Path:
+    d = run_dir / "outputs"
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / f"{qid}.{key}.txt"
+    p.write_text(
+        f"# {qid} {key}\n# {note}\n# exit {result.get('exit')}, {result.get('seconds')} s\n\n"
+        f"{result.get('stdout') or ''}\n\n--- stderr ---\n{result.get('stderr') or ''}\n",
+        encoding="utf-8",
+    )
+    return p
+
+
+def load_output_file(run_dir: pathlib.Path, qid: str, key: str) -> dict | None:
+    p = run_dir / "outputs" / f"{qid}.{key}.txt"
+    if not p.exists():
+        return None
+    text = p.read_text(encoding="utf-8", errors="replace")
+    stdout, _, stderr = text.partition("\n--- stderr ---\n")
+    return {"exit": 0, "seconds": None, "stdout": stdout, "stderr": stderr, "from_file": str(p)}
+
+
+def attach_file_outputs(run_dir: pathlib.Path, rec: dict) -> dict:
+    outs = rec.setdefault("outputs", {})
+    for key in ("reference", "llm_baseline", "llm_kg"):
+        if outs.get(key) and (outs[key].get("stdout") or outs[key].get("stderr")):
+            continue
+        f = load_output_file(run_dir, rec["id"], key)
+        if f:
+            outs[key] = f
+    return rec
+
+
+def rec_for_browser(rec: dict) -> dict:
+    """Drop bulky subgraphs so the browser JSON stays parseable."""
+    out = dict(rec)
+    calls = []
+    for c in rec.get("kg_calls") or []:
+        cc = {k: v for k, v in c.items() if k != "subgraph"}
+        sg = c.get("subgraph") or {}
+        cc["subgraph_counts"] = {k: len(sg.get(k) or []) for k in
+                                 ("concepts", "edges", "indicators", "rules", "contexts", "gaps")}
+        calls.append(cc)
+    out["kg_calls"] = calls
+    return out
+
+
+def ollama_args() -> argparse.Namespace:
+    a = argparse.Namespace()
+    a.backend = "ollama"
+    a.model = os.environ.get("OLLAMA_MODEL", "qwen2.5:14b")
+    a.ollama_url = os.environ.get("OLLAMA_URL", "http://100.102.70.41:11434")
+    a.num_ctx = int(os.environ.get("OLLAMA_NUM_CTX", "16384"))
+    a.context_tokens = a.num_ctx
+    a.temperature = 0.0
+    a.max_tokens = 4096
+    a.plan_mode = os.environ.get("PLAN_MODE", "auto")
+    a.max_queries = 5
+    a.follow_up = True
+    a.api_key_env = None
+    a.base_url = None
+    a.run_timeout = int(os.environ.get("RUN_TIMEOUT", "180"))
+    return a
+
+
+def persist_question(run_dir: pathlib.Path, rec: dict, meta: dict | None = None) -> pathlib.Path:
+    run_dir.mkdir(parents=True, exist_ok=True)
+    qid = rec["id"]
+    (run_dir / f"{qid}.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False), encoding="utf-8")
+    write_markdown(rec, run_dir / f"{qid}.md")
+    for k in ("code_baseline", "code_kg"):
+        if rec.get(k):
+            (run_dir / "code").mkdir(exist_ok=True)
+            (run_dir / "code" / f"{qid}.{k.replace('code_', '')}.py").write_text(rec[k], encoding="utf-8")
+    outs = rec.get("outputs") or {}
+    note = outs.get("data") or ""
+    for key in ("reference", "llm_baseline", "llm_kg"):
+        if outs.get(key):
+            write_output_file(run_dir, qid, key, outs[key], note)
+    log_path = run_dir / "log.json"
+    log = {"run": run_dir.name, "questions": [], **(meta or {})}
+    if log_path.exists():
+        try:
+            log = json.loads(log_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    qs = [q for q in log.get("questions") or [] if q.get("id") != qid]
+    qs.append(rec_for_browser(rec))
+    log["questions"] = qs
+    log_path.write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
+    return log_path
+
+
+def load_run_log(run_dir: pathlib.Path) -> dict:
+    p = run_dir / "log.json"
+    if not p.exists():
+        return {"run": run_dir.name, "questions": []}
+    log = json.loads(p.read_text(encoding="utf-8"))
+    for q in log.get("questions") or []:
+        attach_file_outputs(run_dir, q)
+    return log
+
+
+def list_run_dirs() -> list[pathlib.Path]:
+    root = HERE / "runs"
+    if not root.exists():
+        return []
+    return sorted(
+        [p for p in root.iterdir() if p.is_dir() and ((p / "log.json").exists() or (p / "code").exists())],
+        key=lambda p: p.stat().st_mtime, reverse=True,
+    )
+
+
+def ask_question(question: str, run_dir: pathlib.Path, *, qid: str | None = None, kg: KG | None = None,
+                 args: argparse.Namespace | None = None) -> dict:
+    args = args or ollama_args()
+    run_dir.mkdir(parents=True, exist_ok=True)
+    kg = kg or KG(verbose=False)
+    qid = qid or f"live_{uuid.uuid4().hex[:8]}"
+    llm = LLM(args, run_dir)
+    rec = run_question(kg, llm, {"id": qid, "query": question}, args, run_dir)
+    rec["asked_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    rec["model"] = llm.name
+    persist_question(run_dir, rec, {"run": run_dir.name, "model": llm.name, "plan_mode": args.plan_mode,
+                                    "started": rec["asked_at"]})
+    return rec
+
+
+def script_path_for(run_dir: pathlib.Path, qid: str, key: str) -> pathlib.Path | None:
+    if key == "reference":
+        p = EX / qid / "kg_guided.py"
+        return p if p.exists() else None
+    name = "baseline" if key == "llm_baseline" else "kg"
+    p = run_dir / "code" / f"{qid}.{name}.py"
+    return p if p.exists() else None
+
+
+def rerun_script(run_dir: pathlib.Path, rec: dict, key: str, timeout: int = 180) -> dict:
+    path = script_path_for(run_dir, rec["id"], key)
+    if path is None:
+        src = rec.get("code_kg" if key == "llm_kg" else "code_baseline") if key != "reference" else None
+        if not src:
+            return {"exit": "missing", "seconds": 0, "stdout": "", "stderr": f"no script for {key}"}
+        path = run_dir / "code" / f"{rec['id']}.{key}.py"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(src, encoding="utf-8")
+    result = run_script(path.read_text(encoding="utf-8"), path, timeout)
+    rec.setdefault("outputs", {})
+    rec["outputs"][key] = result
+    rec["outputs"].setdefault("data", "core-seft Session.data() on example tehsils; fetch=False.")
+    write_output_file(run_dir, rec["id"], key, result, rec["outputs"].get("data", ""))
+    persist_question(run_dir, rec)
+    return result
 
 
 # ---------------------------------------------------------------------------- parsing
@@ -290,6 +490,27 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         rec["code_kg"] = extract_code(call("code_kg", CODE_SYSTEM, code_prompt(question, clar)))
     except Pending as p:
         rec.setdefault("pending", []).append(str(p))
+
+    # 5. Run generated code on example-tehsil stand-ins and answer the original question
+    rec.setdefault("outputs", {})
+    rec["outputs"]["data"] = ("SEFT example tehsils only (Godda: Basantrai, Mahagama, Pathargama, "
+                              "Sundarpahari; Pune: Baramati, Bhor, Daund). Other named places are stand-ins.")
+    code_dir = run_dir / "code"
+    timeout = getattr(args, "run_timeout", 180)
+    for key, field in (("llm_baseline", "code_baseline"), ("llm_kg", "code_kg")):
+        src = rec.get(field)
+        if not src:
+            continue
+        rec["outputs"][key] = run_script(src, code_dir / f"{qid}.{key.replace('llm_', '')}.py", timeout)
+        write_output_file(run_dir, qid, key, rec["outputs"][key], rec["outputs"]["data"])
+    chosen = "llm_kg" if rec.get("outputs", {}).get("llm_kg") else "llm_baseline"
+    run = (rec.get("outputs") or {}).get(chosen) or {}
+    if run and not rec.get("pending"):
+        try:
+            rec["answer"] = call("answer", ANSWER_SYSTEM, answer_prompt(question, chosen, run, clar))
+            rec["answer_from"] = chosen
+        except Pending as p:
+            rec.setdefault("pending", []).append(str(p))
     rec["status"] = "pending" if rec.get("pending") else "done"
     return rec
 
@@ -304,16 +525,18 @@ def write_markdown(rec: dict, path: pathlib.Path) -> None:
         L += [f"## KGLens call {c['n']}: {c['type']}", "", f"Parameters ({c['params_filled_by']}): `{json.dumps(c['params'], ensure_ascii=False)}`", "", c["note"], ""]
     if rec.get("clarification"):
         L += ["## Clarification sent with the KG-guided prompt", "", rec["clarification"], ""]
+    if rec.get("answer"):
+        L += ["## Answer to the original question", "", f"From `{rec.get('answer_from')}` stdout.", "", rec["answer"], ""]
     path.write_text("\n".join(L), encoding="utf-8")
 
 
-def main() -> None:
+def parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backend", choices=["ollama", "anthropic", "openai", "files"], default="files")
-    ap.add_argument("--model", default=None)
+    ap.add_argument("--model", default=os.environ.get("OLLAMA_MODEL"))
     ap.add_argument("--api-key-env", default=None, help="name of the environment variable holding the API key")
     ap.add_argument("--base-url", default=None)
-    ap.add_argument("--ollama-url", default="http://localhost:11434")
+    ap.add_argument("--ollama-url", default=os.environ.get("OLLAMA_URL", "http://localhost:11434"))
     ap.add_argument("--num-ctx", type=int, default=16384, help="Ollama context window to request")
     ap.add_argument("--context-tokens", type=int, default=None, help="the model's context window (default: --num-ctx for Ollama, else 100000)")
     ap.add_argument("--temperature", type=float, default=0.0)
@@ -325,10 +548,14 @@ def main() -> None:
     ap.add_argument("--ids", default=None, help="comma-separated question ids to run")
     ap.add_argument("--out", default=None, help="run directory (default runs/<backend>-<model>)")
     ap.add_argument("--note", default="", help="a line describing the run, shown in the log and the browser")
-    args = ap.parse_args()
+    ap.add_argument("--run-timeout", type=int, default=180, help="seconds allowed for each generated script")
+    args = ap.parse_args(argv)
     if args.context_tokens is None:
         args.context_tokens = args.num_ctx if args.backend == "ollama" else 100000
+    return args
 
+
+def load_questions(args: argparse.Namespace) -> list[dict]:
     if args.questions:
         qs = json.loads(pathlib.Path(args.questions).read_text())
     else:
@@ -337,32 +564,31 @@ def main() -> None:
     if args.ids:
         want = {x.strip().lower() for x in args.ids.split(",")}
         qs = [q for q in qs if q["id"].lower() in want]
+    return qs
+
+
+def run_batch(args: argparse.Namespace, kg: KG | None = None) -> pathlib.Path:
+    qs = load_questions(args)
     run_dir = pathlib.Path(args.out or HERE / "runs" / f"{args.backend}-{(args.model or 'manual').replace(':', '_').replace('/', '_')}")
     run_dir.mkdir(parents=True, exist_ok=True)
-    kg = KG(verbose=False)
+    kg = kg or KG(verbose=False)
     llm = LLM(args, run_dir)
-    log = {"run": run_dir.name, "model": llm.name, "plan_mode": args.plan_mode, "context_tokens": args.context_tokens,
-           "started": time.strftime("%Y-%m-%d %H:%M:%S"), "note": args.note, "kg_query_types": [c["type"] for c in CATALOG], "questions": []}
+    meta = {"run": run_dir.name, "model": llm.name, "plan_mode": args.plan_mode, "context_tokens": args.context_tokens,
+            "started": time.strftime("%Y-%m-%d %H:%M:%S"), "note": args.note, "kg_query_types": [c["type"] for c in CATALOG]}
     for q in qs:
         print(f"[{q['id']}] {q['query'][:90]}")
         rec = run_question(kg, llm, q, args, run_dir)
-        log["questions"].append(rec)
-        write_markdown(rec, run_dir / f"{q['id']}.md")
-        for k in ("code_baseline", "code_kg"):
-            if rec.get(k):
-                (run_dir / "code").mkdir(exist_ok=True)
-                (run_dir / "code" / f"{q['id']}.{k.replace('code_', '')}.py").write_text(rec[k], encoding="utf-8")
+        persist_question(run_dir, rec, meta)
         print(f"   status {rec['status']}; plan {rec.get('plan_mode')}; {len(rec['kg_calls'])} KGLens calls; "
               f"clarification ~{rec.get('clarification_tokens_est', 0)} tokens" + (f"; waiting for {len(rec['pending'])} responses" if rec.get("pending") else ""))
-    old = run_dir / "log.json"                  # keep outputs recorded by realdata/run_outputs.py
-    if old.exists():
-        prev = {q["id"]: q for q in json.loads(old.read_text()).get("questions", [])}
-        for q in log["questions"]:
-            if "outputs" in prev.get(q["id"], {}) and q.get("status") == "done":
-                q["outputs"] = prev[q["id"]]["outputs"]
-    old.write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
-    pend = sum(len(r.get("pending", [])) for r in log["questions"])
+    log = load_run_log(run_dir)
+    pend = sum(len(r.get("pending", [])) for r in log.get("questions") or [])
     print(f"log: {run_dir / 'log.json'}" + (f"  ({pend} responses pending in {run_dir / 'llm'})" if pend else ""))
+    return run_dir
+
+
+def main(argv: list[str] | None = None) -> None:
+    run_batch(parse_cli(argv))
 
 
 if __name__ == "__main__":

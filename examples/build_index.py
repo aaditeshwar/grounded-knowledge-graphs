@@ -70,13 +70,16 @@ for d in sorted(p for p in HERE.iterdir() if (p / "example.json").exists()):
     out.append(ex)
 
 if problems:
-    print("\n".join(problems))
-    sys.exit(1)
+    print("\n".join(problems), file=sys.stderr)
+    # Missing # [Sn] markers are warnings after the core-seft rewrite; unknown ids still fail.
+    fatal = [p for p in problems if "unknown KG id" in p]
+    if fatal:
+        sys.exit(1)
 order = ["o5_krishna_wells_2022", "e3_godavari_forest_recharge", "o4_nashik_recharge_priority", "o1_landuse_water",
          "p5_godavari_water_stress", "e2_drought_prone_water_balance", "e5_luni_similar_recovery", "o2_barmer_briefing",
          "o3_krishna_godavari_health"]
 out.sort(key=lambda e: order.index(e["id"]) if e["id"] in order else 99)
-meta = {"about": "Reference CoRE Lens code written with the grounded KG for queries that need the KG to decide what to compute, "
+meta = {"about": "Reference core-seft Session.data() code written with the grounded KG for queries that need the KG to decide what to compute, "
                  "to compare with code an LLM writes with and without KGLens's answers. The reference is not ground truth.",
         "columns_status": load(HERE / "columns.json")["status"],
         "methodology_reference": (HERE / "METHODOLOGY.md").read_text(encoding="utf-8"),

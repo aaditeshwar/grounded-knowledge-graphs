@@ -1,7 +1,8 @@
-# kg_guided.py on real CoRE Stack data
-# STAND-IN: Godda district (Jharkhand) is labelled as Barmer, Rajasthan. Godda is humid; Barmer is arid: read the output as a test of the code only.
-# exit 0, 1.6 s
+# kg_guided.py
+# core-seft Session.data() on SEFT example tehsils (Godda, Pune); fetch=False.
+# exit 0, 3.9 s
 
+Data: STAND-IN: Godda labelled as Barmer. Humid vs arid: test of the code only.
 [KG suggest] 'groundwater situation' -> drinking_water.salinity (rule, 1.00: label 'Saline groundwater'; description 'Groundwater unsuitable for drinking or irrigation in parts of the aquifer; rainwater harvesting and piped supply matter more.'), groundwater.over_extraction (rule, 0.70: label 'Groundwater over-extraction'), groundwater.recharge_opportunity (rule, 0.70: label 'Groundwater recharge opportunity'), drinking_water.scarcity (rule, 0.15: description 'Groundwater, the main drinking source, is under pressure and there is no reliable summer alternative.')
 [KG suggest] 'seasonal water stress drinking water livestock' -> livestock_water_scarcity (rule, 1.00: label 'Water scarcity for livestock'; description 'Many animals and little surface water in summer: herders travel far or migrate for water.'), drinking_water.scarcity (rule, 0.93: label 'Drinking water scarcity'; description 'Groundwater, the main drinking source, is under pressure and there is no reliable summer alternative.'), groundwater.water_balance_deficit (rule, 0.26: label 'Water use exceeds rainfall'; description 'The landscape evaporates more water than it receives as rain. Without canal water this means mining storage.'), fishery_potential (rule, 0.24: label 'Water bodies suited to fish culture'; description 'Water bodies hold water long enough for a fish crop; a livelihood option beyond farming.')
 [KG suggest] 'recharge opportunity' -> groundwater.recharge_opportunity (rule, 1.00: label 'Groundwater recharge opportunity'; description 'Runoff leaves the watershed while aquifers are stressed: check dams, percolation tanks and recharge shafts can help, together with demand management.'), agroforestry_opportunity (rule, 0.40: label 'Tree-based restoration opportunity'), groundwater.over_extraction (rule, 0.08: description 'Extraction exceeds or approaches recharge. Expect well failure, deeper borewells and reduced rabi area; in hard rock the fall is fast.')
@@ -13,142 +14,102 @@
 [KG] livestock_water_scarcity: Water scarcity for livestock (derived rule; asserts livestock_water_scarcity; grounding: partly grounded)  <- briefing topic
 [KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- briefing topic
 [KG] groundwater.recharge_opportunity: Groundwater recharge opportunity (derived rule; asserts groundwater.recharge_opportunity; grounding: ungrounded)  <- briefing topic
-==================================================
-GPU : None found. Running in CPU mode.
-==================================================
-[KG] aquifer_class: Aquifer class = aquifer.aquifer_class  <- computed from its registry expression
-[KG] ci_mean: Cropping intensity (mean) = mean(ci.cropping_intensity)  <- computed from its registry expression
-[KG] dg_late_mean: Groundwater change, last 3 years = late(hydro.delta_g, 3)  <- computed from its registry expression
-[KG] dg_neg_frac: Years with net groundwater loss = frac(hydro.delta_g < 0)  <- computed from its registry expression
-[KG] dg_share: Groundwater balance as a share of rainfall = div(mean(hydro.delta_g), mean(hydro.precipitation))  <- computed from its registry expression
-[KG] double_share: Double/triple cropped share of cropland = mean(div(dbl_ts, crop_ts))  <- computed from its registry expression
-[KG] double_slope_pp: Trend in double-cropped area = slope(div(dbl_ts, area)) * 100  <- computed from its registry expression
-[KG] dr_modsev_max: Worst year moderate+severe weeks = max(drought.moderate + drought.severe)  <- computed from its registry expression
-[KG] dr_modsev_mean: Moderate+severe drought weeks (mean) = mean(drought.moderate + drought.severe)  <- computed from its registry expression
-[KG] dr_years_modsev4: Years with >=4 moderate+severe weeks = count(drought.moderate + drought.severe >= 4)  <- computed from its registry expression
-[KG] dry_spell_years3: Years with >=3 dry-spell weeks = count(drought.dry_spell >= 3)  <- computed from its registry expression
-[KG] et_p_ratio: ET / precipitation = div(sum(hydro.et), sum(hydro.precipitation))  <- computed from its registry expression
-[KG] f_hill: Hill-slope + ridge share = div(terrain.hill_slope_area + terrain.ridge_area, 100)  <- computed from its registry expression
-[KG] f_plain: Plain share = div(terrain.plain_area, 100)  <- computed from its registry expression
-[KG] kharif_rain_share: Share of annual rainfall falling in kharif = div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))  <- computed from its registry expression
-[KG] n_canals: Canals intersecting MWS = canal.n  <- computed from its registry expression
-[KG] n_upstream: Number of upstream micro-watersheds = conn.n_upstream  <- computed from its registry expression
-[KG] nrega_water_per_1000ha: NREGA irrigation and soil-water conservation works per 1000 ha, 2017–24 = div(sum(nz(nrega.irrigation_on_farms)) + sum(nz(nrega.soil_and_water_conservation)), area / 1000)  <- computed from its registry expression
-[KG] piped_water_coverage: Households with a piped water connection = div(anty.total_hhd_having_piped_water_connection, anty.total_hhd)  <- computed from its registry expression
-[data] piped_water_coverage not computed: "CoRE field 'anty.total_hhd_having_piped_water_connection' is needed but none of ['total_hhd_having_piped_water_connection', 'anty_total_hhd_having_piped_water_connection', 'anty.total_hhd_having_piped_water_connection'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] precip_min: Driest year's rainfall (rescaled to district normal) = min(hydro.precipitation) * rain_factor  <- computed from its registry expression
-[KG] rabi_kharif_water: Rabi water-body area over kharif water-body area (mean of years) = mean(div(swb.rabi_area, swb.kharif_area))  <- computed from its registry expression
-[KG] rain_norm: Rainfall rescaled to district normal = precip_mean * rain_factor  <- computed from its registry expression
-[KG] river_present: A mapped river flows through the MWS = (1.0 if river.n > 0 else 0.0) if known(river.n) else nan  <- computed from its registry expression
-[KG] runoff_ratio: Runoff coefficient = div(sum(hydro.runoff), sum(hydro.precipitation))  <- computed from its registry expression
-[KG] soge_class: Groundwater assessment category (block) = soge.class_name  <- computed from its registry expression
-[KG] soge_stage: Stage of groundwater extraction = soge.soge_dev  <- computed from its registry expression
-[KG] swb_rabi_slope_pct: Trend in rabi water-body area (relative) = div(slope(swb.rabi_area), mean(swb.rabi_area)) * 100  <- computed from its registry expression
-[KG] swb_slope_pct: Trend in water-body area (relative) = div(slope(swb.total_area), mean(swb.total_area)) * 100  <- computed from its registry expression
-[KG] swb_zaid_persist0: Water spread surviving into summer (0 where no water body) = div(sum(swb.zaid_area), sum(swb.total_area), 0)  <- computed from its registry expression
-[KG] tlu_per_ha: Livestock density = div(tlu, vill.area_livestock)  <- computed from its registry expression
-[data] tlu_per_ha not computed: "CoRE field 'vill.cattle' is needed but none of ['cattle', 'vill_cattle', 'vill.cattle'] is a column of the CoRE Lens result. Add its CoRE Lens name to examples/columns.json."
-[KG] kharif_sown_share: Kharif area sown (mean, % of cropland) = div(mean(drought.kharif_cropped) * 10000, f_crop * area)  <- computed from its registry expression
-[KG] context ctx.rainfall: classes ['semi_arid', 'dry_subhumid', 'humid']
-[KG] context ctx.aquifer: classes ['saline', 'alluvium', 'hard_rock']
-[KG] context ctx.terrain: classes ['hilly', 'undulating', 'plain']
-[KG] context ctx.canal: classes ['canal_present', 'no_canal']
-[KG] context ctx.cropping: classes ['intensive', 'under_sown', 'single_season', 'moderate']
 [KG caveat] o018: scale block_to_mws
 [KG caveat] o018: Block-level CGWB value assigned to every MWS in the block.
 [KG caveat] o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.
 [KG] groundwater.over_extraction: Groundwater over-extraction (derived rule; asserts groundwater.over_extraction; grounding: partly grounded)  <- rule defines the condition
-[KG gap] groundwater.over_extraction: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.over_extraction: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] groundwater.water_balance_deficit: Water use exceeds rainfall (derived rule; asserts groundwater.water_balance_deficit; grounding: grounded)  <- rule defines the condition
-[KG gap] groundwater.water_balance_deficit: signal sys_irrigated not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.water_balance_deficit: system gate 'sys_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] groundwater.irrigation_expansion: Irrigation expanding on a depleting aquifer (derived rule; asserts groundwater.irrigation_expansion; grounding: grounded)  <- rule defines the condition
-[KG gap] groundwater.irrigation_expansion: signal sys_gw_irrigated not evaluated, missing ['share_groundwater_irrigated']
-[KG gap] groundwater.irrigation_expansion: system gate 'sys_gw_irrigated' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] drought.kharif_drought: Recurrent kharif drought (derived rule; asserts drought.kharif_drought; grounding: partly grounded)  <- rule defines the condition
-[KG gap] drought.kharif_drought: signal sys_cropland not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_rainfed_dryland', 'share_rainfed_rice_subhumid', 'share_tank_irrigated']
-[KG gap] drought.kharif_drought: system gate 'sys_cropland' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] irrigation.rabi_water_shortfall: Rabi irrigation water falling short (derived rule; asserts irrigation.rabi_water_shortfall; grounding: partly grounded)  <- rule defines the condition
 [KG] livestock_water_scarcity: Water scarcity for livestock (derived rule; asserts livestock_water_scarcity; grounding: partly grounded)  <- rule defines the condition
-[KG gap] livestock_water_scarcity: signal sys_pastoral not evaluated, missing ['share_pastoral']
-[KG gap] livestock_water_scarcity: system gate 'sys_pastoral' not applied (archetype shares are SEFT definitions not yet in the KG)
 [KG] drinking_water.scarcity: Drinking water scarcity (derived rule; asserts drinking_water.scarcity; grounding: partly grounded)  <- rule defines the condition
 [KG] groundwater.recharge_opportunity: Groundwater recharge opportunity (derived rule; asserts groundwater.recharge_opportunity; grounding: ungrounded)  <- rule defines the condition
-[KG gap] groundwater.recharge_opportunity: signal sys_gw_users not evaluated, missing ['share_canal_irrigated', 'share_groundwater_irrigated', 'share_tree_crops']
-[KG gap] groundwater.recharge_opportunity: system gate 'sys_gw_users' not applied (archetype shares are SEFT definitions not yet in the KG)
-# Water briefing: Barmer district
+# Water briefing: Barmer district (stand-in data)
 
-Based on 109 micro-watersheds in CoRE Stack. Statements marked *grounded* rest on mechanisms in the knowledge graph; *partly grounded* or *ungrounded* statements rest partly or only on SEFT's diagnostic rules and should be checked in the field.
+Based on 243 micro-watersheds. STAND-IN: Godda labelled as Barmer. Humid vs arid: test of the code only.
+Share with negative dg_share: 15%. Caveats: ['o018: scale block_to_mws', 'o018: Block-level CGWB value assigned to every MWS in the block.', 'o031: Modelled storage change is biased negative (CS-67); pooled percentiles only.']
 
 ## Groundwater situation
 
-- Storage change is trending down in 74% of micro-watersheds (CoRE Lens trend of delta G; level biased negative, direction reliable).
-- **Groundwater over-extraction** in 25% of micro-watersheds (*partly grounded*).
+- **Groundwater over-extraction** (partly grounded): holds in 18% of MWS.
+  - Groundwater-using systems hold ≥ 10% (sys_gw_users): applies to systems
+  - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Groundwater over-extraction in the KG (path e090, e007, e042, sign agrees)
   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Groundwater over-extraction in the KG (path e089, e092, e042, sign agrees)
-  - Most years with groundwater storage loss (s_dg_neg_years): observes Groundwater storage, a cause of Groundwater over-extraction in the KG (path e042, sign agrees)
-  - Hard-rock aquifer (ctx_hard_rock): context on derivation path
-- **Water use exceeds rainfall** in 0% of micro-watersheds (*grounded*).
+- **Water use exceeds rainfall** (grounded): holds in 0% of MWS.
+  - Irrigated farming or orchards hold ≥ 10% (sys_irrigated): applies to systems
+  - Evapotranspiration exceeds rainfall (s_et_excess): observes Canal irrigation applied, a cause of Water use exceeds rainfall in the KG (path e017, e045, sign agrees)
+  - Evapotranspiration exceeds rainfall (s_et_excess): observes Evapotranspiration, a cause of Water use exceeds rainfall in the KG (path e045, sign agrees)
   - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
-- **Irrigation expanding on a depleting aquifer** in 0% of micro-watersheds (*grounded*).
+- **Irrigation expanding on a depleting aquifer** (grounded): holds in 0% of MWS.
+  - Groundwater-irrigated farming holds ≥ 10% (sys_gw_irrigated): applies to systems
+  - Double cropping rising (s_dbl_rising): observes Cropping intensity, a cause of Irrigation expanding on a depleting aquifer in the KG (path e043, sign agrees)
   - Groundwater storage falling in the last 3 years (s_dg_recent_loss): observes Groundwater storage, a cause of Irrigation expanding on a depleting aquifer in the KG (path e044, sign agrees)
-  - No canal crosses the MWS (ctx_no_canal): context concept with a path to the condition
-  - Hard-rock aquifer (ctx_hard_rock): context elsewhere in KG
 
 ## Seasonal water stress
 
-- **Recurrent kharif drought** in 75% of micro-watersheds (*partly grounded*).
+- **Recurrent kharif drought** (partly grounded): holds in 79% of MWS.
+  - Farming systems hold ≥ 10% (sys_cropland): applies to systems
   - Moderate+severe kharif drought weeks (s_drought_weeks): observes Agricultural drought, a cause of Recurrent kharif drought in the KG (path e094, sign agrees)
   - Moderate+severe kharif drought weeks (s_drought_weeks): observes Kharif soil moisture, a cause of Recurrent kharif drought in the KG (path e046, sign agrees)
-  - A severe drought season (s_drought_worst): NOT linked to Recurrent kharif drought in the KG (no concept); SEFT's rule uses it anyway
-  - Rainfall-limited: low rain or little of it in kharif (ctx_low_kharif_rain): context concept, no path to the condition
-- **Rabi irrigation water falling short** in 28% of micro-watersheds (*partly grounded*).
+  - Seasons with ≥ 4 drought weeks (s_drought_years): NOT linked to Recurrent kharif drought in the KG (no concept); SEFT's rule uses it anyway
+- **Rabi irrigation water falling short** (partly grounded): holds in 33% of MWS.
   - Double or triple cropping on 40% or more of cropland (sys_irrigated_cropland): applies to systems
   - Surface water shrinks from kharif to rabi (s_rabi_water_drop): NOT linked to Rabi irrigation water falling short in the KG (no concept); SEFT's rule uses it anyway
   - Water-body area shrinking (s_swb_shrinking): NOT linked to Rabi irrigation water falling short in the KG (no concept); SEFT's rule uses it anyway
-  - Rabi water-body area shrinking (s_swb_rabi_trend): observes Surface water storage, a cause of Rabi irrigation water falling short in the KG (path e061, sign agrees)
-- **Water scarcity for livestock** in 0% of micro-watersheds (*partly grounded*).
-  - Headwater MWS (no upstream inflow) (ctx_headwater): context not in KG
-  - No river flows through the MWS (ctx_no_river): context not in KG
-  - Few NREGA water works (ctx_low_nrega_water): context not in KG
-- **Drinking water scarcity** in 1% of micro-watersheds (*partly grounded*).
+- **Water scarcity for livestock** (partly grounded): holds in 0% of MWS.
+  - Pastoral system holds ≥ 5% (sys_pastoral): applies to systems
+  - High livestock density (s_livestock_dense): observes Livestock numbers, a cause of Water scarcity for livestock in the KG (path e069, sign agrees)
+  - High livestock density (s_livestock_dense): observes Livestock water and fodder stress, a effect of Water scarcity for livestock in the KG (path e070, sign agrees)
+  - Little surface water left in summer (s_summer_water_low): NOT linked to Water scarcity for livestock in the KG (no concept); SEFT's rule uses it anyway
+- **Drinking water scarcity** (partly grounded): holds in 21% of MWS.
   - Socio-economic system (every MWS) (sys_socio): applies to systems
+  - Block stage of groundwater extraction (s_soge_stage): observes Stage of groundwater extraction, a shared cause of Drinking water scarcity in the KG (path e090, e007, e082, sign agrees)
   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater storage, a cause of Drinking water scarcity in the KG (path e082, sign agrees)
   - Groundwater balance in deficit (modelled) (s_gw_deficit): observes Groundwater surplus (shallow or rising water table), a shared cause of Drinking water scarcity in the KG (path e089, e092, e082, sign agrees)
-  - Hard-rock aquifer (ctx_hard_rock): context on derivation path
 
-... written to briefing_barmer.md
+## Where intervention can work
+
+- **Groundwater recharge opportunity** (ungrounded): holds in 0% of MWS.
+  - Groundwater-using systems hold ≥ 10% (sys_gw_users): applies to systems
+  - Runoff available for recharge (s_runoff_available): NOT linked to Groundwater recharge opportunity in the KG (no concept); SEFT's rule uses it anyway
+  - Block stage of groundwater extraction (s_soge_stage): NOT linked to Groundwater recharge opportunity in the KG (no path); SEFT's rule uses it anyway
+
+## Priority micro-watersheds
+
+- `12_332893` intensity 100 aquifer alluvium canal canal_present
+- `12_333040` intensity 100 aquifer alluvium canal no_canal
+- `12_301208` intensity 100 aquifer hard_rock canal no_canal
+- `12_337786` intensity 100 aquifer hard_rock canal no_canal
+- `12_323518` intensity 100 aquifer hard_rock canal no_canal
+- `12_335202` intensity 100 aquifer hard_rock canal no_canal
+- `12_326362` intensity 100 aquifer hard_rock canal no_canal
+- `12_326765` intensity 100 aquifer hard_rock canal no_canal
+- `12_327003` intensity 100 aquifer hard_rock canal canal_present
+- `12_327837` intensity 100 aquifer alluvium canal canal_present
+- `12_321718` intensity 100 aquifer hard_rock canal no_canal
+- `12_335087` intensity 100 aquifer hard_rock canal canal_present
+- `12_312474` intensity 100 aquifer alluvium canal canal_present
+- `12_335783` intensity 100 aquifer alluvium canal canal_present
+- `12_328759` intensity 100 aquifer hard_rock canal no_canal
 
 KG elements this answer relied on:
-shape: (39, 4)
-┌────────────────────────────┬───────────┬────────────────────────────┬────────────────────────────┐
-│ ref                        ┆ kind      ┆ summary                    ┆ why                        │
-│ ---                        ┆ ---       ┆ ---                        ┆ ---                        │
-│ str                        ┆ str       ┆ str                        ┆ str                        │
-╞════════════════════════════╪═══════════╪════════════════════════════╪════════════════════════════╡
-│ groundwater.over_extractio ┆ rule      ┆ Groundwater                ┆ briefing topic             │
-│ n                          ┆           ┆ over-extraction (d…        ┆                            │
-│ groundwater.water_balance_ ┆ rule      ┆ Water use exceeds rainfall ┆ briefing topic             │
-│ defi…                      ┆           ┆ (de…                       ┆                            │
-│ groundwater.irrigation_exp ┆ rule      ┆ Irrigation expanding on a  ┆ briefing topic             │
-│ ansi…                      ┆           ┆ depl…                      ┆                            │
-│ drought.kharif_drought     ┆ rule      ┆ Recurrent kharif drought   ┆ briefing topic             │
-│                            ┆           ┆ (deri…                     ┆                            │
-│ irrigation.rabi_water_shor ┆ rule      ┆ Rabi irrigation water      ┆ briefing topic             │
-│ tfal…                      ┆           ┆ falling …                  ┆                            │
-│ …                          ┆ …         ┆ …                          ┆ …                          │
-│ swb_rabi_slope_pct         ┆ indicator ┆ Trend in rabi water-body   ┆ computed from its registry │
-│                            ┆           ┆ area …                     ┆ exp…                       │
-│ swb_slope_pct              ┆ indicator ┆ Trend in water-body area   ┆ computed from its registry │
-│                            ┆           ┆ (rela…                     ┆ exp…                       │
-│ swb_zaid_persist0          ┆ indicator ┆ Water spread surviving     ┆ computed from its registry │
-│                            ┆           ┆ into su…                   ┆ exp…                       │
-│ tlu_per_ha                 ┆ indicator ┆ Livestock density =        ┆ computed from its registry │
-│                            ┆           ┆ div(tlu, v…                ┆ exp…                       │
-│ kharif_sown_share          ┆ indicator ┆ Kharif area sown (mean, %  ┆ computed from its registry │
-│                            ┆           ┆ of c…                      ┆ exp…                       │
-└────────────────────────────┴───────────┴────────────────────────────┴────────────────────────────┘
+shape: (8, 4)
+┌─────────────────────────────────┬──────┬─────────────────────────────────┬────────────────┐
+│ ref                             ┆ kind ┆ summary                         ┆ why            │
+│ ---                             ┆ ---  ┆ ---                             ┆ ---            │
+│ str                             ┆ str  ┆ str                             ┆ str            │
+╞═════════════════════════════════╪══════╪═════════════════════════════════╪════════════════╡
+│ groundwater.over_extraction     ┆ rule ┆ Groundwater over-extraction (d… ┆ briefing topic │
+│ groundwater.water_balance_defi… ┆ rule ┆ Water use exceeds rainfall (de… ┆ briefing topic │
+│ groundwater.irrigation_expansi… ┆ rule ┆ Irrigation expanding on a depl… ┆ briefing topic │
+│ drought.kharif_drought          ┆ rule ┆ Recurrent kharif drought (deri… ┆ briefing topic │
+│ irrigation.rabi_water_shortfal… ┆ rule ┆ Rabi irrigation water falling … ┆ briefing topic │
+│ livestock_water_scarcity        ┆ rule ┆ Water scarcity for livestock (… ┆ briefing topic │
+│ drinking_water.scarcity         ┆ rule ┆ Drinking water scarcity (deriv… ┆ briefing topic │
+│ groundwater.recharge_opportuni… ┆ rule ┆ Groundwater recharge opportuni… ┆ briefing topic │
+└─────────────────────────────────┴──────┴─────────────────────────────────┴────────────────┘
 
 
 --- stderr ---

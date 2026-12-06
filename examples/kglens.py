@@ -1,20 +1,8 @@
-"""kglens: let CoRE Lens code cite, compute and check against the grounded KG.
+"""kglens: cite, compute and check against the grounded KG.
 
-The examples in this folder answer questions with CoRE Lens. Wherever the grounded
-knowledge graph decides something (which concept a phrase means, which indicator
-observes it, which edges connect it, in which context an edge holds, which sign to
-expect, which rule defines a condition), the code asks this module, and the module
-prints a citation line, so a run leaves a trace of every KG element it relied on.
-
-    kg = KG()                                  # loads grounded-kg/ and derived/
-    e = kg.edge("e027", why="does tree cover raise recharge?")
-    table = kg.indicator_table(annual, static, ["f_forest", "dg_share"])
-    flags = kg.evaluate_rule(table, "groundwater.over_extraction")
-    kg.report()                                # every KG element the run used
-
-Nothing here writes to the KG. Column names in CoRE Lens are resolved through
-columns.json, which maps CoRE Stack fields to candidate CoRE Lens column names; check
-it against your data before trusting a run.
+Entity tables come from core-seft Session.data() (see coredata.py). This module
+does not read CoRE Stack files. CoRE Lens helpers (as_result, field_column) remain
+only as unused leftovers.
 """
 from __future__ import annotations
 
@@ -66,9 +54,12 @@ class KG:
         self.indicators = {i["id"]: i for i in _load(g / "indicators.json")["indicators"]}
         self.rules = {r["id"]: r for r in _load(d / "rules.json")["rules"]}
         self.signals = {s["id"]: s for s in _load(d / "signals.json")["signals"]}
-        cols = _load(self.columns_file)
-        self.fields = cols["fields"]
-        self.scope_keys = cols.get("scope", {})
+        if self.columns_file.exists():
+            cols = _load(self.columns_file)
+            self.fields = cols.get("fields") or {}
+            self.scope_keys = cols.get("scope") or {}
+        else:
+            self.fields, self.scope_keys = {}, {}
         self.contexts = _load(self.contexts_file)["dimensions"]
 
     # ------------------------------------------------------------------ citing
