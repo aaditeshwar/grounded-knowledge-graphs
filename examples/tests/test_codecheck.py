@@ -41,3 +41,8 @@ print(f"ok: {len(iss)} issues on the bad script; references clean; dry run repor
 empty = cc.result_issues("shape: (0, 14)\n")
 assert empty and empty[0].category == "result"
 print("ok: an empty printed table is reported")
+
+lit = cc.static_check("import coredata as cd\nimport polars as pl\nt = cd.table('Pune')\n"
+                      "t = t.with_columns(pl.when(pl.col('f_hill') > 0).then('steep').otherwise('flat').alias('k'))\n")
+assert any("pl.lit('steep')" in s for i in lit for s in i.suggestions), lit
+print("ok: a string in then()/otherwise() is flagged as a column name")

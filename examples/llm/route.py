@@ -143,7 +143,7 @@ def places_text(decision: dict) -> str:
     for p in decision.get("places") or []:
         if p["resolved"]:
             used = "; ".join("/".join(u) for u in p["used"])
-            L.append(f"- {p['named']!r}: {p['kind']} -> {used}" + (f". {p['note']}" if p.get("note") else ""))
+            L.append(f"- cd.table({p['named']!r}): {p['kind']}, data of {used}" + (f". {p['note']}" if p.get("note") else ""))
         else:
             L.append(f"- {p['named']}: not available ({p['note']})")
     return "\n".join(L)

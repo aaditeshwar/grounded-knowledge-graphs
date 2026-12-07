@@ -161,7 +161,7 @@ def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
             raise UnknownPlace(f"{t} is not cached. Cached districts: "
                                + ", ".join(sorted({f"{d} ({s})" for s, d in c.select("state", "district").iter_rows()})))
         return {"asked": place, "kind": "cached", "used": [t], "note": None, "match": None}
-    key = _norm(place)
+    key = _norm(re.sub(r"\([^)]*\)", "", str(place)))      # "Amaravati district (Maharashtra, ...)" -> "amaravati"
     reg = _registered()
     if key in reg:
         r = dict(reg[key])
@@ -174,6 +174,11 @@ def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
             used = sorted({(r["state"], r["district"], r["tehsil"]) if col == "tehsil" else (r["state"], r["district"])
                            for r in hit.iter_rows(named=True)})          # a state is its cached districts
             return {"asked": place, "kind": "cached", "used": used, "note": None, "match": None}
+    for col in ("tehsil", "district"):                 # a cached name written inside a longer one ("Pune district area")
+        names = sorted({str(x) for x in c[col].drop_nulls().to_list()}, key=len, reverse=True)
+        hit_name = next((x for x in names if re.search(rf"\b{re.escape(x.lower())}\b", key)), None)
+        if hit_name and not any(re.search(rf"\b{re.escape(_norm(b))}\b", key) for b in _PLACES["basins"]):
+            return resolve_place(hit_name)
     have = {(r["state"], r["district"]) for r in c.iter_rows(named=True)}
     for b, ds in _PLACES["basins"].items():
         if key == _norm(b):

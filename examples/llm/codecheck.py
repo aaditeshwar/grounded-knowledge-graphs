@@ -159,7 +159,8 @@ class _Static(ast.NodeVisitor):
         self.places: dict[str, str] | None = None         # the question's place names (normalised -> as given)
         self.consts: dict[str, ast.AST] = {}              # NAME = {...} / [...] literals, for rename(NAME) and loops
         self.created_patterns: list[re.Pattern] = []
-        self.created_before: set[str] = set()      # alias(f"{k}_base") creates any name matching .*_base
+        self.created_before: set[str] = set()
+        self.str_values: list[tuple[ast.Call, str]] = []  # .then("x") / .otherwise("x"): Polars reads a string there as a column      # alias(f"{k}_base") creates any name matching .*_base
         self.gstack: list[tuple[str, bool] | None] = []
 
     # -- bookkeeping passes
@@ -498,6 +499,8 @@ class _Static(ast.NodeVisitor):
             self.created |= {k.arg for k in n.keywords if k.arg}
         if name in ("with_columns", "select", "agg") and isinstance(f, ast.Attribute):
             self._same_call(n)
+        if name in ("then", "otherwise") and isinstance(f, ast.Attribute):
+            self.str_values.append((n, name))
         if name == "rename" and n.args:
             d = self.consts.get(n.args[0].id) if isinstance(n.args[0], ast.Name) else n.args[0]
             if isinstance(d, ast.Dict):
@@ -556,6 +559,13 @@ class _Static(ast.NodeVisitor):
         self.generic_visit(n)
 
     def finish(self) -> None:
+        allnames = {c["name"] for g in coredata.GRAINS for c in coredata.schema(g, conditions=True)}
+        for n, meth in self.str_values:
+            for a in n.args[:1]:
+                if isinstance(a, ast.Constant) and isinstance(a.value, str) and a.value not in allnames and a.value not in self.created:
+                    self.issues.append(Issue("method", "python/polars",
+                                             f".{meth}({a.value!r}): Polars reads a string here as a column name, and there is no column {a.value!r}",
+                                             n.lineno, a.value, [f".{meth}(pl.lit({a.value!r})) for the text value"]))
         grains = self.grains or {("entity", False)}
         here = {c["name"] for g, cond in grains for c in coredata.schema(g, conditions=cond)}
         allg = {g: {c["name"] for c in coredata.schema(g, conditions=(g == "entity"))} for g in coredata.GRAINS}

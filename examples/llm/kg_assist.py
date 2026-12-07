@@ -171,7 +171,10 @@ def plan_prompt(kg: KG, question: str, mode: str) -> str:
     return "\n\n".join(parts)
 
 
-ENV_LINE = "Only Python's standard library, polars and coredata are installed: no pandas, numpy, scipy or plotting libraries."
+import polars as _pl  # noqa: E402
+
+ENV_LINE = (f"Only Python's standard library, polars {_pl.__version__} and coredata are installed: no pandas, numpy, scipy or "
+            f"plotting libraries. Write for the installed polars version's API.")
 
 CODE_SYSTEM = ("You are an expert Python data analyst. Write one complete, runnable Python script that answers the "
                "question with `import coredata as cd` and `import polars as pl`. Load data only with cd.table(...), using the "
