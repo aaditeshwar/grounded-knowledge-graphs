@@ -15,7 +15,7 @@ The repository keeps data apart from code, and the graph apart from what is deri
 | [`entity-data/`](entity-data/) | **Instance records** about named CoRE Stack entities and time periods: SEFT's ground-truth labels, and format examples for community answers and statements. Linked to the graph by id. |
 | [`code/seft_to_grounded_kg/`](code/seft_to_grounded_kg/) | SEFT causal graph → grounded KG: `transform_seft.py` and its hand-authored spec `mapping.json`. |
 | [`code/seft_rules_to_derived/`](code/seft_rules_to_derived/) | SEFT signals and rules → derived artefacts linked to the grounded KG: `derive_rules.py`. |
-| [`examples/`](examples/) | **Code generation guided by the KG.** Nine queries that need the KG, each with KG-guided `Session.data()` / Polars code. `kglens.py` and `kgquery.py` query the KG; [`examples/llm/`](examples/llm/) runs the LLM loop. Column names: [`examples/llm/coreseft_columns.md`](examples/llm/coreseft_columns.md). |
+| [`examples/`](examples/) | **Code generation guided by the KG.** Nine queries that need the KG, each with KG-guided Polars code on core-seft tables (`examples/coredata.py`). `kglens.py` and `kgquery.py` query the KG; [`examples/llm/`](examples/llm/) runs the LLM loop. Column names come from core-seft's schema (`coredata.schema()`). |
 | [`browser/`](browser/) | The KG browser: graph views, rules and signals traced into the KG, code generation examples, the LLM loop log, indicators, instance records, JSON files, changelog. |
 | [`docs/`](docs/) | The research-area document (v1.1) and the schema (v0.1), as PDF and Markdown. The diagrams are in the PDFs. |
 
@@ -50,7 +50,7 @@ Environment (`.env` at the repository root; `python-dotenv` loads it):
 | Variable | Role |
 | --- | --- |
 | `CORE_SEFT_DATA` | core-seft cache (`store/`, `computed/`, `registries/`). Default: sibling `social-ecological-functional-types/v2-reconciled/data`. |
-| `CORE_SEFT_SRC` | Directory that contains the `core_seft` package if it is newer than the pip wheel (`Session.data(..., detail=True)`). |
+| `CORE_SEFT_SRC` | Directory that contains the `core_seft` package if it is newer than the pip wheel (core-seft 0.5.5 or later: `Session.table`, `Session.schema`). |
 | `OLLAMA_URL` | Ollama chat endpoint for live chat / `kg_assist.py`. |
 | `OLLAMA_MODEL` | Model name (e.g. `qwen2.5:14b`). |
 | `OLLAMA_NUM_CTX` | Context window requested from Ollama (default 16384). |
@@ -58,7 +58,7 @@ Environment (`.env` at the repository root; `python-dotenv` loads it):
 | `RUN_TIMEOUT` | Seconds allowed for each generated analysis script. |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Optional if `--backend` is not Ollama. |
 
-`Session.data()` scalars use SEFT `variables.json` ids. `detail=True` adds yearly series under the same names as SEFT expressions (`drought.moderate`, `hydro.precipitation`); use `coredata.mws_year_table()`.
+`coredata.table(place, grain=...)` returns one Polars table: `grain='entity'` (one row per micro-watershed, SEFT indicator ids as columns), `'year'` (yearly series such as `hydro.precipitation`, `crop_ts`) or `'season'`. `coredata.schema(grain)` lists every column.
 
 ## Browse
 

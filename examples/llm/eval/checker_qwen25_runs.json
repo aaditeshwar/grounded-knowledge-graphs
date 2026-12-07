@@ -1,0 +1,1933 @@
+{
+ "summary": {
+  "scripts": 42,
+  "failed": 26,
+  "caught_static": 23,
+  "caught_static_same_line": 25,
+  "caught_static_either": 26,
+  "by_category": {
+   "grain": {
+    "failed": 6,
+    "caught_static": 6
+   },
+   "python/polars": {
+    "failed": 10,
+    "caught_static": 8
+   },
+   "place/API": {
+    "failed": 7,
+    "caught_static": 7
+   },
+   "column": {
+    "failed": 3,
+    "caught_static": 2
+   }
+  },
+  "passed": 16,
+  "passed_with_static_issues": 0,
+  "static_issue_categories_on_passed": {
+   "place/API": 0,
+   "grain": 0,
+   "column": 0,
+   "python/polars": 0
+  }
+ },
+ "rows": [
+  {
+   "run": "qwen25-14b",
+   "id": "e2_drought_prone_water_balance",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "polars.exceptions.ColumnNotFoundError: unable to find column \"hydro.precipitation\"; valid columns: [\"kind\", \"id\", \"uid\", \"state\", \"district\", \"tehsil\", \"tehsils\", \"area_ha\", \"n_villages\", \"library_ver",
+   "original_category": "grain",
+   "static_issues": [
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.precipitation' is on grain ['year'], but this table is grain ['entity']",
+     "line": 20,
+     "name": "hydro.precipitation",
+     "suggestions": [
+      "`hydro.precipitation` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`precip_mean` (Precipitation (mean)) is defined from hydro.precipitation: mean(hydro.precipitation)",
+      "`precip_cv` (Precipitation CV) is defined from hydro.precipitation: cv(hydro.precipitation)",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal)) is defined from hydro.precipitation: min(hydro.precipitation) * rain_factor",
+      "`kharif_rain_share` (Share of annual rainfall falling in kharif) is defined from hydro.precipitation: div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))",
+      "`et_p_ratio` (ET / precipitation) is defined from hydro.precipitation: div(sum(hydro.et), sum(hydro.precipitation))",
+      "`runoff_ratio` (Runoff coefficient) is defined from hydro.precipitation: div(sum(hydro.runoff), sum(hydro.precipitation))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.delta_g' is on grain ['year'], but this table is grain ['entity']",
+     "line": 20,
+     "name": "hydro.delta_g",
+     "suggestions": [
+      "`hydro.delta_g` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`dg_mean` (Groundwater storage change (mean)) is defined from hydro.delta_g: mean(hydro.delta_g)",
+      "`dg_sum` (Cumulative groundwater change 2017-24) is defined from hydro.delta_g: sum(hydro.delta_g)",
+      "`dg_neg_frac` (Years with net groundwater loss) is defined from hydro.delta_g: frac(hydro.delta_g < 0)",
+      "`dg_late_mean` (Groundwater change, last 3 years) is defined from hydro.delta_g: late(hydro.delta_g, 3)",
+      "`dg_share` (Groundwater balance as a share of rainfall) is defined from hydro.delta_g: div(mean(hydro.delta_g), mean(hydro.precipitation))",
+      "`dg_trend` (Change in the yearly groundwater balance) is defined from hydro.delta_g: slope(hydro.delta_g)"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 2,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "polars.exceptions.ColumnNotFoundError: unable to find column \"hydro.precipitation\"; valid columns: [\"mws_id\", \"state\", \"district\", \"tehsil\", \"tehsils\", \"area_ha\", \"n_villages\", \"f_crop\", \"f_forest\", \"",
+   "dry_run_category": "grain"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "e2_drought_prone_water_balance",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "e3_godavari_forest_recharge",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "coredata.UnknownColumn: 'Missing column(s). Do not drop them; use the mapped name or fix the prompt.\\n  year: not a core-seft column (see examples/llm/coreseft_columns.md)\\nColumns on this frame (firs",
+   "original_category": "grain",
+   "static_issues": [
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'year' is on grain ['year', 'season'], but this table is grain ['entity']",
+     "line": 7,
+     "name": "year",
+     "suggestions": [
+      "`year` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`year` is a column of grain='season', not 'entity': use coredata.table(..., grain='season')",
+      "`rabi_kharif_water` (Rabi water-body area over kharif water-body area (mean of years))",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal))",
+      "`kharif_min_ratio` (Worst-year kharif area / best-year)",
+      "`fire_per_100km2` (Fire detections per 100 km\u00b2 per year)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'f_forest' is on grain ['entity'], but this table is grain ['year']",
+     "line": 11,
+     "name": "f_forest",
+     "suggestions": [
+      "`f_forest` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`share_forest_fringe` (Share of Forest and forest-fringe livelihoods) is defined from f_forest: f_forest * natural_w",
+      "`share_tree_crops` (Share of Orchards, plantations and farm trees) is defined from f_forest: f_forest * (1 - natural_w)",
+      "`share_forest_fringe` (Share of Forest and forest-fringe livelihoods)",
+      "`lulc.tree_forest_area` (Land use and land cover, yearly (CoRE Stack lulc_vector): tree forest area)",
+      "`forest.tree_cover_loss__status` (forest.tree_cover_loss: status)",
+      "`forest.tree_cover_loss__severity` (forest.tree_cover_loss: severity)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'dg_share' is on grain ['entity'], but this table is grain ['year']",
+     "line": 11,
+     "name": "dg_share",
+     "suggestions": [
+      "`dg_share` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`share_tree_crops` (Share of Orchards, plantations and farm trees)",
+      "`share_tank_irrigated` (Share of Tank- and pond-irrigated farming)",
+      "`share_rainfed_rice_subhumid` (Share of Rainfed sub-humid farming (rice-based))",
+      "`share_rainfed_dryland` (Share of Rainfed dryland farming)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "undefined",
+     "category": "python/polars",
+     "message": "name 'pearson' is used but never defined or imported",
+     "line": 21,
+     "name": "pearson",
+     "suggestions": [
+      "years"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 3,
+    "column": 0,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownColumn: \"Unknown column(s):\\n  year: not a column of this table (grain='entity'). Valid alternatives: `year` is a column of grain='year', not 'entity': use coredata.table(..., grai",
+   "dry_run_category": "grain"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "e3_godavari_forest_recharge",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "TypeError: pearson() missing 1 required positional argument: 'b'",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "call",
+     "category": "place/API",
+     "message": "pearson(df: polars.dataframe.frame.DataFrame, a: str, b: str) -> float: missing a required argument: 'b'",
+     "line": 14,
+     "name": "pearson",
+     "suggestions": [],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'f_forest' is on grain ['entity'], but this table is grain ['year']",
+     "line": 19,
+     "name": "f_forest",
+     "suggestions": [
+      "`f_forest` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`share_forest_fringe` (Share of Forest and forest-fringe livelihoods) is defined from f_forest: f_forest * natural_w",
+      "`share_tree_crops` (Share of Orchards, plantations and farm trees) is defined from f_forest: f_forest * (1 - natural_w)",
+      "`share_forest_fringe` (Share of Forest and forest-fringe livelihoods)",
+      "`lulc.tree_forest_area` (Land use and land cover, yearly (CoRE Stack lulc_vector): tree forest area)",
+      "`forest.tree_cover_loss__status` (forest.tree_cover_loss: status)",
+      "`forest.tree_cover_loss__severity` (forest.tree_cover_loss: severity)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "method",
+     "category": "python/polars",
+     "message": "Polars DataFrame has no attribute 'with_column'",
+     "line": 31,
+     "name": "with_column",
+     "suggestions": [
+      "with_columns",
+      "with_columns_seq",
+      "iter_columns"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 1,
+    "column": 0,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "TypeError: pearson() missing 1 required positional argument: 'b'",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "e5_luni_similar_recovery",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "coredata.UnknownColumn: 'Missing column(s). Do not drop them; use the mapped name or fix the prompt.\\n  hydro.precipitation: not a core-seft column (see examples/llm/coreseft_columns.md)\\n  hydro.delt",
+   "original_category": "grain",
+   "static_issues": [
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.precipitation' is on grain ['year'], but this table is grain ['entity']",
+     "line": 7,
+     "name": "hydro.precipitation",
+     "suggestions": [
+      "`hydro.precipitation` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`precip_mean` (Precipitation (mean)) is defined from hydro.precipitation: mean(hydro.precipitation)",
+      "`precip_cv` (Precipitation CV) is defined from hydro.precipitation: cv(hydro.precipitation)",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal)) is defined from hydro.precipitation: min(hydro.precipitation) * rain_factor",
+      "`kharif_rain_share` (Share of annual rainfall falling in kharif) is defined from hydro.precipitation: div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))",
+      "`et_p_ratio` (ET / precipitation) is defined from hydro.precipitation: div(sum(hydro.et), sum(hydro.precipitation))",
+      "`runoff_ratio` (Runoff coefficient) is defined from hydro.precipitation: div(sum(hydro.runoff), sum(hydro.precipitation))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.delta_g' is on grain ['year'], but this table is grain ['entity']",
+     "line": 7,
+     "name": "hydro.delta_g",
+     "suggestions": [
+      "`hydro.delta_g` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`dg_mean` (Groundwater storage change (mean)) is defined from hydro.delta_g: mean(hydro.delta_g)",
+      "`dg_sum` (Cumulative groundwater change 2017-24) is defined from hydro.delta_g: sum(hydro.delta_g)",
+      "`dg_neg_frac` (Years with net groundwater loss) is defined from hydro.delta_g: frac(hydro.delta_g < 0)",
+      "`dg_late_mean` (Groundwater change, last 3 years) is defined from hydro.delta_g: late(hydro.delta_g, 3)",
+      "`dg_share` (Groundwater balance as a share of rainfall) is defined from hydro.delta_g: div(mean(hydro.delta_g), mean(hydro.precipitation))",
+      "`dg_trend` (Change in the yearly groundwater balance) is defined from hydro.delta_g: slope(hydro.delta_g)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Luni') is neither cached nor a stand-in",
+     "line": 13,
+     "name": "('Rajasthan', 'Luni')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'dg_share' is on grain ['entity'], but this table is grain ['year']",
+     "line": 14,
+     "name": "dg_share",
+     "suggestions": [
+      "`dg_share` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`share_tree_crops` (Share of Orchards, plantations and farm trees)",
+      "`share_tank_irrigated` (Share of Tank- and pond-irrigated farming)",
+      "`share_rainfed_rice_subhumid` (Share of Rainfed sub-humid farming (rice-based))",
+      "`share_rainfed_dryland` (Share of Rainfed dryland farming)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 'year.max - year.min > 5' is not on any grain of the data",
+     "line": 19,
+     "name": "year.max - year.min > 5",
+     "suggestions": [
+      "`year` (Agricultural year (first calendar year))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 'dg_share.mean > 0' is not on any grain of the data",
+     "line": 19,
+     "name": "dg_share.mean > 0",
+     "suggestions": [
+      "`share_tree_crops` (Share of Orchards, plantations and farm trees)",
+      "`share_tank_irrigated` (Share of Tank- and pond-irrigated farming)",
+      "`share_rainfed_rice_subhumid` (Share of Rainfed sub-humid farming (rice-based))",
+      "`share_rainfed_dryland` (Share of Rainfed dryland farming)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Godavari') is neither cached nor a stand-in",
+     "line": 27,
+     "name": "('Rajasthan', 'Godavari')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Barmer') is neither cached nor a stand-in",
+     "line": 27,
+     "name": "('Rajasthan', 'Barmer')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Krishna') is neither cached nor a stand-in",
+     "line": 27,
+     "name": "('Rajasthan', 'Krishna')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Maharashtra', 'Nashik') is neither cached nor a stand-in",
+     "line": 27,
+     "name": "('Maharashtra', 'Nashik')",
+     "suggestions": [
+      "Maharashtra",
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 5,
+    "grain": 3,
+    "column": 2,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownColumn: \"Unknown column(s):\\n  hydro.precipitation: not a column of this table (grain='entity'). Valid alternatives: `hydro.precipitation` is a column of grain='year', not 'entity'",
+   "dry_run_category": "grain"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "e5_luni_similar_recovery",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "core_seft.errors.CacheMiss: nothing cached for Godda/Godda",
+   "original_category": "place/API",
+   "static_issues": [
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Godda', 'Godda') is neither cached nor a stand-in",
+     "line": 31,
+     "name": "('Godda', 'Godda')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownPlace: \"('Godda', 'Godda') is not a (state, district) with micro-watershed data in the cache. Did you mean ('Jharkhand', 'Godda')? Cached: Jharkhand/Godda, Maharashtra/Pune. Sessio",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o1_landuse_water",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o1_landuse_water",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "AttributeError: 'str' object has no attribute 'columns'",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "call",
+     "category": "place/API",
+     "message": "need: argument df must be a DataFrame, but snap is a str",
+     "line": 10,
+     "name": "need",
+     "suggestions": [
+      "need(df: 'pl.DataFrame', *names: 'str', grain: 'str | None' = None) -> 'None'"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Pune', 'Pune') is neither cached nor a stand-in",
+     "line": 23,
+     "name": "('Pune', 'Pune')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'f_forest' is on grain ['entity'], but this table is grain ['year']",
+     "line": 24,
+     "name": "f_forest",
+     "suggestions": [
+      "`f_forest` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`share_forest_fringe` (Share of Forest and forest-fringe livelihoods) is defined from f_forest: f_forest * natural_w",
+      "`share_tree_crops` (Share of Orchards, plantations and farm trees) is defined from f_forest: f_forest * (1 - natural_w)",
+      "`share_forest_fringe` (Share of Forest and forest-fringe livelihoods)",
+      "`lulc.tree_forest_area` (Land use and land cover, yearly (CoRE Stack lulc_vector): tree forest area)",
+      "`forest.tree_cover_loss__status` (forest.tree_cover_loss: status)",
+      "`forest.tree_cover_loss__severity` (forest.tree_cover_loss: severity)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "call",
+     "category": "place/API",
+     "message": "pearson: argument df must be a DataFrame, but snap is a str",
+     "line": 36,
+     "name": "pearson",
+     "suggestions": [
+      "pearson(df: polars.dataframe.frame.DataFrame, a: str, b: str) -> float"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 3,
+    "grain": 1,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": false,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "TypeError: need() takes a polars DataFrame as its first argument, not str",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o2_barmer_briefing",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "core_seft.errors.CacheMiss: nothing cached for Rajasthan/Barmer",
+   "original_category": "place/API",
+   "static_issues": [
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Barmer') is neither cached nor a stand-in",
+     "line": 13,
+     "name": "('Rajasthan', 'Barmer')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownPlace: \"('Rajasthan', 'Barmer') is not a (state, district) with micro-watershed data in the cache. Cached: Jharkhand/Godda, Maharashtra/Pune. Session.places() lists every cached te",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o2_barmer_briefing",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "NameError: name 'pl' is not defined",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "undefined",
+     "category": "python/polars",
+     "message": "name 'pl' is used but never defined or imported",
+     "line": 10,
+     "name": "pl",
+     "suggestions": [
+      "import polars as pl"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Barmer') is neither cached nor a stand-in",
+     "line": 17,
+     "name": "('Rajasthan', 'Barmer')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "NameError: name 'pl' is not defined",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o3_krishna_godavari_health",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "coredata.UnknownColumn: 'Missing column(s). Do not drop them; use the mapped name or fix the prompt.\\n  hydro.precipitation: not a core-seft column (see examples/llm/coreseft_columns.md)\\n  hydro.delt",
+   "original_category": "grain",
+   "static_issues": [
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.precipitation' is on grain ['year'], but this table is grain ['entity']",
+     "line": 11,
+     "name": "hydro.precipitation",
+     "suggestions": [
+      "`hydro.precipitation` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`precip_mean` (Precipitation (mean)) is defined from hydro.precipitation: mean(hydro.precipitation)",
+      "`precip_cv` (Precipitation CV) is defined from hydro.precipitation: cv(hydro.precipitation)",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal)) is defined from hydro.precipitation: min(hydro.precipitation) * rain_factor",
+      "`kharif_rain_share` (Share of annual rainfall falling in kharif) is defined from hydro.precipitation: div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))",
+      "`et_p_ratio` (ET / precipitation) is defined from hydro.precipitation: div(sum(hydro.et), sum(hydro.precipitation))",
+      "`runoff_ratio` (Runoff coefficient) is defined from hydro.precipitation: div(sum(hydro.runoff), sum(hydro.precipitation))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.delta_g' is on grain ['year'], but this table is grain ['entity']",
+     "line": 11,
+     "name": "hydro.delta_g",
+     "suggestions": [
+      "`hydro.delta_g` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`dg_mean` (Groundwater storage change (mean)) is defined from hydro.delta_g: mean(hydro.delta_g)",
+      "`dg_sum` (Cumulative groundwater change 2017-24) is defined from hydro.delta_g: sum(hydro.delta_g)",
+      "`dg_neg_frac` (Years with net groundwater loss) is defined from hydro.delta_g: frac(hydro.delta_g < 0)",
+      "`dg_late_mean` (Groundwater change, last 3 years) is defined from hydro.delta_g: late(hydro.delta_g, 3)",
+      "`dg_share` (Groundwater balance as a share of rainfall) is defined from hydro.delta_g: div(mean(hydro.delta_g), mean(hydro.precipitation))",
+      "`dg_trend` (Change in the yearly groundwater balance) is defined from hydro.delta_g: slope(hydro.delta_g)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.runoff' is on grain ['year'], but this table is grain ['entity']",
+     "line": 11,
+     "name": "hydro.runoff",
+     "suggestions": [
+      "`hydro.runoff` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`runoff_ratio` (Runoff coefficient) is defined from hydro.runoff: div(sum(hydro.runoff), sum(hydro.precipitation))",
+      "`runoff_ratio` (Runoff coefficient)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.welldepth' is on grain ['year'], but this table is grain ['entity']",
+     "line": 11,
+     "name": "hydro.welldepth",
+     "suggestions": [
+      "`hydro.welldepth` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`wl_cum` (Cumulative water-level change 2017-24) is defined from hydro.welldepth: sum(hydro.welldepth)",
+      "`wl_trend` (Water-level trend) is defined from hydro.welldepth: slope(cumsum(hydro.welldepth))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Andhra Pradesh', 'Krishna') is neither cached nor a stand-in",
+     "line": 15,
+     "name": "('Andhra Pradesh', 'Krishna')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Telangana', 'Godavari') is neither cached nor a stand-in",
+     "line": 15,
+     "name": "('Telangana', 'Godavari')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 2,
+    "grain": 4,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownColumn: \"Unknown column(s):\\n  hydro.precipitation: not a column of this table (grain='entity'). Valid alternatives: `hydro.precipitation` is a column of grain='year', not 'entity'",
+   "dry_run_category": "grain"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o3_krishna_godavari_health",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o4_nashik_recharge_priority",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o4_nashik_recharge_priority",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "AttributeError: 'DataFrame' object has no attribute 'with_column'. Did you mean: 'with_columns'?",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "method",
+     "category": "python/polars",
+     "message": "Polars DataFrame has no attribute 'with_column'",
+     "line": 17,
+     "name": "with_column",
+     "suggestions": [
+      "with_columns",
+      "with_columns_seq",
+      "iter_columns"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 's_soge_stage' is not on any grain of the data",
+     "line": 18,
+     "name": "s_soge_stage",
+     "suggestions": [
+      "`soge_stage` (Stage of groundwater extraction)",
+      "`soge_class` (Groundwater assessment category (block))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 's_gw_deficit' is not on any grain of the data",
+     "line": 18,
+     "name": "s_gw_deficit",
+     "suggestions": [
+      "`groundwater.water_balance_deficit__status` (groundwater.water_balance_deficit: status)",
+      "`groundwater.water_balance_deficit__severity` (groundwater.water_balance_deficit: severity)",
+      "`groundwater.water_balance_deficit__posterior` (groundwater.water_balance_deficit: posterior)",
+      "`groundwater.water_balance_deficit__intensity` (groundwater.water_balance_deficit: intensity)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 's_dg_neg_years' is not on any grain of the data",
+     "line": 18,
+     "name": "s_dg_neg_years",
+     "suggestions": [
+      "`dg_neg_frac` (Years with net groundwater loss)",
+      "`dry_spell_years3` (Years with >=3 dry-spell weeks)",
+      "`rabi_kharif_water` (Rabi water-body area over kharif water-body area (mean of years))",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal))",
+      "`kharif_min_ratio` (Worst-year kharif area / best-year)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 'ctx_hard_rock' is not on any grain of the data",
+     "line": 18,
+     "name": "ctx_hard_rock",
+     "suggestions": [
+      "`ctx_terrain` (Terrain)",
+      "`ctx_rainfall` (Rainfall regime (rain_norm: CoRE precipitation rescaled to the district normal))",
+      "`ctx_gw_category` (Groundwater assessment category (block, CGWB))",
+      "`ctx_cropping` (Cropping regime (cropping intensity and kharif sowing))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 'ctx_high_ci' is not on any grain of the data",
+     "line": 18,
+     "name": "ctx_high_ci",
+     "suggestions": [
+      "`soil_p_below_high_frac` (Share of cropped area with phosphorus below the high class (< 25 kg/ha))",
+      "`soil_k_below_high_frac` (Share of cropped area with potassium below the high class (< 280 kg/ha))",
+      "`ctx_terrain` (Terrain)",
+      "`ctx_rainfall` (Rainfall regime (rain_norm: CoRE precipitation rescaled to the district normal))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 'ctx_headwater' is not on any grain of the data",
+     "line": 18,
+     "name": "ctx_headwater",
+     "suggestions": [
+      "`ctx_gw_category` (Groundwater assessment category (block, CGWB))",
+      "`ctx_terrain` (Terrain)",
+      "`ctx_rainfall` (Rainfall regime (rain_norm: CoRE precipitation rescaled to the district normal))",
+      "`ctx_cropping` (Cropping regime (cropping intensity and kharif sowing))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Maharashtra', 'Nashik') is neither cached nor a stand-in",
+     "line": 28,
+     "name": "('Maharashtra', 'Nashik')",
+     "suggestions": [
+      "Maharashtra",
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'n_canals' is on grain ['entity'], but this table is grain ['year']",
+     "line": 29,
+     "name": "n_canals",
+     "suggestions": [
+      "`n_canals` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`ctx_canal` (Canal access) is defined from n_canals: canal_present: n_canals >= 1; no_canal: n_canals == 0",
+      "`ctx_canal` (Canal access)",
+      "`share_canal_irrigated` (Share of Canal-irrigated farming)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'soge_class' is on grain ['entity'], but this table is grain ['year']",
+     "line": 29,
+     "name": "soge_class",
+     "suggestions": [
+      "`soge_class` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`ctx_aquifer` (Aquifer) is defined from soge_class: saline: (soge_class == 'Saline' or soge_class == 'Salinity'); alluvium: aquifer_class == 'Alluvium'; hard_rock: aquifer_class == 'Hard Rock'",
+      "`ctx_gw_category` (Groundwater assessment category (block, CGWB)) is defined from soge_class: over_exploited: (soge_class == 'Over Exploited' or soge_class == 'Over-Exploited'); critical: soge_class == 'Critical'; semi_critical: (soge_class == 'Semi-Critical' or soge_class == 'Semi Critical'); safe: soge_class == 'Safe'; saline_gw: (soge_class == 'Saline' or soge_class == 'Salinity')"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'ci_mean' is on grain ['entity'], but this table is grain ['year']",
+     "line": 29,
+     "name": "ci_mean",
+     "suggestions": [
+      "`ci_mean` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`ctx_cropping` (Cropping regime (cropping intensity and kharif sowing)) is defined from ci_mean: intensive: ci_mean >= 1.5; under_sown: ci_mean < 1.5 and kharif_sown_share < 85; single_season: ci_mean < 1.2 and kharif_sown_share >= 85; moderate: ci_mean >= 1.2 and ci_mean < 1.5 and kharif_sown_share >= 85"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 3,
+    "column": 6,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "AttributeError: 'DataFrame' object has no attribute 'with_column'. Did you mean: 'with_columns'?",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o5_krishna_wells_2022",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "coredata.UnknownColumn: 'Missing column(s). Do not drop them; use the mapped name or fix the prompt.\\n  hydro.precipitation: not a core-seft column (see examples/llm/coreseft_columns.md)\\n  hydro.delt",
+   "original_category": "grain",
+   "static_issues": [
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.precipitation' is on grain ['year'], but this table is grain ['entity']",
+     "line": 7,
+     "name": "hydro.precipitation",
+     "suggestions": [
+      "`hydro.precipitation` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`precip_mean` (Precipitation (mean)) is defined from hydro.precipitation: mean(hydro.precipitation)",
+      "`precip_cv` (Precipitation CV) is defined from hydro.precipitation: cv(hydro.precipitation)",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal)) is defined from hydro.precipitation: min(hydro.precipitation) * rain_factor",
+      "`kharif_rain_share` (Share of annual rainfall falling in kharif) is defined from hydro.precipitation: div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))",
+      "`et_p_ratio` (ET / precipitation) is defined from hydro.precipitation: div(sum(hydro.et), sum(hydro.precipitation))",
+      "`runoff_ratio` (Runoff coefficient) is defined from hydro.precipitation: div(sum(hydro.runoff), sum(hydro.precipitation))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.delta_g' is on grain ['year'], but this table is grain ['entity']",
+     "line": 7,
+     "name": "hydro.delta_g",
+     "suggestions": [
+      "`hydro.delta_g` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`dg_mean` (Groundwater storage change (mean)) is defined from hydro.delta_g: mean(hydro.delta_g)",
+      "`dg_sum` (Cumulative groundwater change 2017-24) is defined from hydro.delta_g: sum(hydro.delta_g)",
+      "`dg_neg_frac` (Years with net groundwater loss) is defined from hydro.delta_g: frac(hydro.delta_g < 0)",
+      "`dg_late_mean` (Groundwater change, last 3 years) is defined from hydro.delta_g: late(hydro.delta_g, 3)",
+      "`dg_share` (Groundwater balance as a share of rainfall) is defined from hydro.delta_g: div(mean(hydro.delta_g), mean(hydro.precipitation))",
+      "`dg_trend` (Change in the yearly groundwater balance) is defined from hydro.delta_g: slope(hydro.delta_g)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Andhra Pradesh', 'Krishna') is neither cached nor a stand-in",
+     "line": 10,
+     "name": "('Andhra Pradesh', 'Krishna')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 2,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownColumn: \"Unknown column(s):\\n  hydro.precipitation: not a column of this table (grain='entity'). Valid alternatives: `hydro.precipitation` is a column of grain='year', not 'entity'",
+   "dry_run_category": "grain"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "o5_krishna_wells_2022",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "coredata.UnknownColumn: 'Missing column(s). Do not drop them; use the mapped name or fix the prompt.\\n  hydro.delta_g: not a core-seft column (see examples/llm/coreseft_columns.md)\\nColumns on this fr",
+   "original_category": "grain",
+   "static_issues": [
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.delta_g' is on grain ['year'], but this table is grain ['entity']",
+     "line": 7,
+     "name": "hydro.delta_g",
+     "suggestions": [
+      "`hydro.delta_g` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`dg_mean` (Groundwater storage change (mean)) is defined from hydro.delta_g: mean(hydro.delta_g)",
+      "`dg_sum` (Cumulative groundwater change 2017-24) is defined from hydro.delta_g: sum(hydro.delta_g)",
+      "`dg_neg_frac` (Years with net groundwater loss) is defined from hydro.delta_g: frac(hydro.delta_g < 0)",
+      "`dg_late_mean` (Groundwater change, last 3 years) is defined from hydro.delta_g: late(hydro.delta_g, 3)",
+      "`dg_share` (Groundwater balance as a share of rainfall) is defined from hydro.delta_g: div(mean(hydro.delta_g), mean(hydro.precipitation))",
+      "`dg_trend` (Change in the yearly groundwater balance) is defined from hydro.delta_g: slope(hydro.delta_g)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Andhra Pradesh', 'Krishna') is neither cached nor a stand-in",
+     "line": 14,
+     "name": "('Andhra Pradesh', 'Krishna')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'n_canals' is on grain ['entity'], but this table is grain ['year']",
+     "line": 15,
+     "name": "n_canals",
+     "suggestions": [
+      "`n_canals` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`ctx_canal` (Canal access) is defined from n_canals: canal_present: n_canals >= 1; no_canal: n_canals == 0",
+      "`ctx_canal` (Canal access)",
+      "`share_canal_irrigated` (Share of Canal-irrigated farming)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'irr_share' is on grain ['entity'], but this table is grain ['year']",
+     "line": 15,
+     "name": "irr_share",
+     "suggestions": [
+      "`irr_share` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')",
+      "`share_groundwater_irrigated` (Share of Groundwater-irrigated farming (wells and borewells)) is defined from irr_share: f_crop * irr_share * gw_w",
+      "`share_canal_irrigated` (Share of Canal-irrigated farming) is defined from irr_share: f_crop * irr_share * canal_w",
+      "`share_tank_irrigated` (Share of Tank- and pond-irrigated farming) is defined from irr_share: f_crop * irr_share * tank_w",
+      "`irr_ts` (Area cropped outside kharif (series))",
+      "`share_tree_crops` (Share of Orchards, plantations and farm trees)",
+      "`share_tank_irrigated` (Share of Tank- and pond-irrigated farming)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'et_p_ratio' is on grain ['entity'], but this table is grain ['year']",
+     "line": 15,
+     "name": "et_p_ratio",
+     "suggestions": [
+      "`et_p_ratio` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'precip_mean' is on grain ['entity'], but this table is grain ['year']",
+     "line": 15,
+     "name": "precip_mean",
+     "suggestions": [
+      "`precip_mean` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'precip_cv' is on grain ['entity'], but this table is grain ['year']",
+     "line": 15,
+     "name": "precip_cv",
+     "suggestions": [
+      "`precip_cv` is a column of grain='entity', not 'year': use coredata.table(..., grain='entity')"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 6,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownColumn: \"Unknown column(s):\\n  hydro.delta_g: not a column of this table (grain='entity'). Valid alternatives: `hydro.delta_g` is a column of grain='year', not 'entity': use coreda",
+   "dry_run_category": "grain"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "p5_godavari_water_stress",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "core_seft.errors.CacheMiss: nothing cached for Andhra Pradesh/Godavari",
+   "original_category": "place/API",
+   "static_issues": [
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Andhra Pradesh', 'Godavari') is neither cached nor a stand-in",
+     "line": 13,
+     "name": "('Andhra Pradesh', 'Godavari')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownPlace: \"('Andhra Pradesh', 'Godavari') is not a (state, district) with micro-watershed data in the cache. Cached: Jharkhand/Godda, Maharashtra/Pune. Session.places() lists every ca",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b",
+   "id": "p5_godavari_water_stress",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "AttributeError: 'DataFrame' object has no attribute 'with_column'. Did you mean: 'with_columns'?",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "method",
+     "category": "python/polars",
+     "message": "Polars DataFrame has no attribute 'with_column'",
+     "line": 16,
+     "name": "with_column",
+     "suggestions": [
+      "with_columns",
+      "with_columns_seq",
+      "iter_columns"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "AttributeError: 'DataFrame' object has no attribute 'with_column'. Did you mean: 'with_columns'?",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "e2_drought_prone_water_balance",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "e2_drought_prone_water_balance",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "e3_godavari_forest_recharge",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "NameError: name 'pearson' is not defined",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "undefined",
+     "category": "python/polars",
+     "message": "name 'pearson' is used but never defined or imported",
+     "line": 19,
+     "name": "pearson",
+     "suggestions": [
+      "years"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Bihar', 'Godda') is neither cached nor a stand-in",
+     "line": 23,
+     "name": "('Bihar', 'Godda')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "module_attr",
+     "category": "python/polars",
+     "message": "pl.pearson_corr does not exist",
+     "line": 29,
+     "name": "pearson_corr",
+     "suggestions": [
+      "rolling_corr"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 2
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "NameError: name 'pearson' is not defined",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "e3_godavari_forest_recharge",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "e5_luni_similar_recovery",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "e5_luni_similar_recovery",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 1,
+   "dry_run_error": "TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o1_landuse_water",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "NameError: name 'pearson' is not defined",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "undefined",
+     "category": "python/polars",
+     "message": "name 'pearson' is used but never defined or imported",
+     "line": 22,
+     "name": "pearson",
+     "suggestions": [
+      "years"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.precipitation' is on grain ['year'], but this table is grain ['entity']",
+     "line": 29,
+     "name": "hydro.precipitation",
+     "suggestions": [
+      "`hydro.precipitation` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`precip_mean` (Precipitation (mean)) is defined from hydro.precipitation: mean(hydro.precipitation)",
+      "`precip_cv` (Precipitation CV) is defined from hydro.precipitation: cv(hydro.precipitation)",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal)) is defined from hydro.precipitation: min(hydro.precipitation) * rain_factor",
+      "`kharif_rain_share` (Share of annual rainfall falling in kharif) is defined from hydro.precipitation: div(mean(hseas.precipitation_kharif), mean(hydro.precipitation))",
+      "`et_p_ratio` (ET / precipitation) is defined from hydro.precipitation: div(sum(hydro.et), sum(hydro.precipitation))",
+      "`runoff_ratio` (Runoff coefficient) is defined from hydro.precipitation: div(sum(hydro.runoff), sum(hydro.precipitation))"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "grain",
+     "category": "grain",
+     "message": "column 'hydro.delta_g' is on grain ['year'], but this table is grain ['entity']",
+     "line": 30,
+     "name": "hydro.delta_g",
+     "suggestions": [
+      "`hydro.delta_g` is a column of grain='year', not 'entity': use coredata.table(..., grain='year')",
+      "`dg_mean` (Groundwater storage change (mean)) is defined from hydro.delta_g: mean(hydro.delta_g)",
+      "`dg_sum` (Cumulative groundwater change 2017-24) is defined from hydro.delta_g: sum(hydro.delta_g)",
+      "`dg_neg_frac` (Years with net groundwater loss) is defined from hydro.delta_g: frac(hydro.delta_g < 0)",
+      "`dg_late_mean` (Groundwater change, last 3 years) is defined from hydro.delta_g: late(hydro.delta_g, 3)",
+      "`dg_share` (Groundwater balance as a share of rainfall) is defined from hydro.delta_g: div(mean(hydro.delta_g), mean(hydro.precipitation))",
+      "`dg_trend` (Change in the yearly groundwater balance) is defined from hydro.delta_g: slope(hydro.delta_g)"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 2,
+    "column": 0,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "NameError: name 'pearson' is not defined",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o1_landuse_water",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "NameError: name 'pearson' is not defined",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "undefined",
+     "category": "python/polars",
+     "message": "name 'pearson' is used but never defined or imported",
+     "line": 42,
+     "name": "pearson",
+     "suggestions": [
+      "years"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "NameError: name 'pearson' is not defined",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o2_barmer_briefing",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "core_seft.errors.CacheMiss: nothing cached for Rajasthan/Barmer",
+   "original_category": "place/API",
+   "static_issues": [
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Barmer') is neither cached nor a stand-in",
+     "line": 13,
+     "name": "('Rajasthan', 'Barmer')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownPlace: \"('Rajasthan', 'Barmer') is not a (state, district) with micro-watershed data in the cache. Cached: Jharkhand/Godda, Maharashtra/Pune. Session.places() lists every cached te",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o2_barmer_briefing",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "coredata.UnknownColumn: 'Missing column(s). Do not drop them; use the mapped name or fix the prompt.\\n  canal_present: not a core-seft column (see examples/llm/coreseft_columns.md)\\nColumns on this fr",
+   "original_category": "column",
+   "static_issues": [
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 'canal_present' is not on any grain of the data",
+     "line": 7,
+     "name": "canal_present",
+     "suggestions": [
+      "`canal_present` is a value of `ctx_canal`: filter pl.col('ctx_canal') == 'canal_present'",
+      "`ctx_canal` (Canal access) is defined from canal_present: canal_present: n_canals >= 1; no_canal: n_canals == 0",
+      "`river_present` (A mapped river flows through the MWS)",
+      "`share_canal_irrigated` (Share of Canal-irrigated farming)",
+      "`n_canals` (Canals intersecting MWS)",
+      "`ctx_canal` (Canal access)"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Rajasthan', 'Barmer') is neither cached nor a stand-in",
+     "line": 14,
+     "name": "('Rajasthan', 'Barmer')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 1,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownColumn: \"Unknown column(s):\\n  canal_present: not a column of this table (grain='entity'). Valid alternatives: `canal_present` is a value of `ctx_canal`: filter pl.col('ctx_canal')",
+   "dry_run_category": "column"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o3_krishna_godavari_health",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "core_seft.errors.CacheMiss: nothing cached for Pune/Pune",
+   "original_category": "place/API",
+   "static_issues": [
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Pune', 'Pune') is neither cached nor a stand-in",
+     "line": 19,
+     "name": "('Pune', 'Pune')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Godda', 'Godda') is neither cached nor a stand-in",
+     "line": 21,
+     "name": "('Godda', 'Godda')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 2,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownPlace: \"('Pune', 'Pune') is not a (state, district) with micro-watershed data in the cache. Did you mean ('Maharashtra', 'Pune')? Cached: Jharkhand/Godda, Maharashtra/Pune. Session",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o3_krishna_godavari_health",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "AttributeError: 'tuple' object has no attribute 'columns'",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "call",
+     "category": "place/API",
+     "message": "need: argument df must be a DataFrame, but krishna is a tuple",
+     "line": 10,
+     "name": "need",
+     "suggestions": [
+      "need(df: 'pl.DataFrame', *names: 'str', grain: 'str | None' = None) -> 'None'"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "call",
+     "category": "place/API",
+     "message": "need: argument df must be a DataFrame, but godavari is a tuple",
+     "line": 15,
+     "name": "need",
+     "suggestions": [
+      "need(df: 'pl.DataFrame', *names: 'str', grain: 'str | None' = None) -> 'None'"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 2,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": false,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "TypeError: need() takes a polars DataFrame as its first argument, not tuple",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o4_nashik_recharge_priority",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o4_nashik_recharge_priority",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "polars.exceptions.ColumnNotFoundError: unable to find column \"abs_dg_mean\"; valid columns: [\"kind\", \"id\", \"uid\", \"state\", \"district\", \"tehsil\", \"tehsils\", \"area_ha\", \"n_villages\", \"library_version\", \"",
+   "original_category": "column",
+   "static_issues": [
+    {
+     "kind": "method",
+     "category": "python/polars",
+     "message": "'drought_intensity' is created and read in the same .with_columns() call; Polars evaluates every expression of one call on the input table",
+     "line": 18,
+     "name": "drought_intensity",
+     "suggestions": [
+      "create 'drought_intensity' in one .with_columns() call and use it in a later call"
+     ],
+     "stage": "static"
+    },
+    {
+     "kind": "method",
+     "category": "python/polars",
+     "message": "'abs_dg_mean' is created and read in the same .with_columns() call; Polars evaluates every expression of one call on the input table",
+     "line": 18,
+     "name": "abs_dg_mean",
+     "suggestions": [
+      "create 'abs_dg_mean' in one .with_columns() call and use it in a later call"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 2
+   },
+   "caught_before_running": false,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "polars.exceptions.ColumnNotFoundError: unable to find column \"abs_dg_mean\"; valid columns: [\"mws_id\", \"state\", \"district\", \"tehsil\", \"tehsils\", \"area_ha\", \"n_villages\", \"f_crop\", \"f_forest\", \"forest_a",
+   "dry_run_category": "column"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o5_krishna_wells_2022",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "core_seft.errors.CacheMiss: nothing cached for Andhra Pradesh/Krishna",
+   "original_category": "place/API",
+   "static_issues": [
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Andhra Pradesh', 'Krishna') is neither cached nor a stand-in",
+     "line": 12,
+     "name": "('Andhra Pradesh', 'Krishna')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownPlace: \"('Andhra Pradesh', 'Krishna') is not a (state, district) with micro-watershed data in the cache. Cached: Jharkhand/Godda, Maharashtra/Pune. Session.places() lists every cac",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "o5_krishna_wells_2022",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "p5_godavari_water_stress",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "core_seft.errors.CacheMiss: nothing cached for Andhra Pradesh/Godavari",
+   "original_category": "place/API",
+   "static_issues": [
+    {
+     "kind": "place",
+     "category": "place/API",
+     "message": "place ('Andhra Pradesh', 'Godavari') is neither cached nor a stand-in",
+     "line": 19,
+     "name": "('Andhra Pradesh', 'Godavari')",
+     "suggestions": [
+      "cached: Godda, Pune districts and their tehsils; stand-ins: Krishna, Godavari, Nashik, Barmer, Luni"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 1,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "coredata_new.UnknownPlace: \"('Andhra Pradesh', 'Godavari') is not a (state, district) with micro-watershed data in the cache. Cached: Jharkhand/Godda, Maharashtra/Pune. Session.places() lists every ca",
+   "dry_run_category": "place/API"
+  },
+  {
+   "run": "qwen25-14b-ctx",
+   "id": "p5_godavari_water_stress",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "polars.exceptions.InvalidOperationError: `month` operation not supported for dtype `i64`",
+   "original_category": "python/polars",
+   "static_issues": [
+    {
+     "kind": "method",
+     "category": "python/polars",
+     "message": "pl.col('year').dt: column 'year' is int64, which has no .dt namespace",
+     "line": 24,
+     "name": "year",
+     "suggestions": [
+      "'year' (Agricultural year (first calendar year)) is int64: use it as a int64 value"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 1
+   },
+   "caught_before_running": true,
+   "caught_same_line": true,
+   "dry_run_exit": 1,
+   "dry_run_error": "polars.exceptions.InvalidOperationError: `month` operation not supported for dtype `i64`",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "live",
+   "id": "live_766aa69e",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 1,
+   "dry_run_error": "ModuleNotFoundError: No module named 'core_seft'",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "live",
+   "id": "live_766aa69e",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 1,
+   "original_error": "polars.exceptions.ColumnNotFoundError: unable to find column \"rainfall\"; valid columns: [\"kind\", \"id\", \"uid\", \"state\", \"district\", \"tehsil\", \"tehsils\", \"area_ha\", \"n_villages\", \"library_version\", \"kno",
+   "original_category": "column",
+   "static_issues": [
+    {
+     "kind": "column",
+     "category": "column",
+     "message": "column 'rainfall' is not on any grain of the data",
+     "line": 34,
+     "name": "rainfall",
+     "suggestions": [
+      "`ctx_rainfall` (Rainfall regime (rain_norm: CoRE precipitation rescaled to the district normal))",
+      "`rain_factor` ()",
+      "`rain_trend` (Rainfall trend)",
+      "`rain_norm` (Rainfall rescaled to district normal)",
+      "`precip_min` (Driest year's rainfall (rescaled to district normal))",
+      "`kharif_rain_share` (Share of annual rainfall falling in kharif)"
+     ],
+     "stage": "static"
+    }
+   ],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 1,
+    "python/polars": 0
+   },
+   "caught_before_running": true,
+   "caught_same_line": false,
+   "dry_run_exit": 1,
+   "dry_run_error": "ModuleNotFoundError: No module named 'core_seft'",
+   "dry_run_category": "python/polars"
+  },
+  {
+   "run": "live",
+   "id": "live_8b6c5d91",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "live",
+   "id": "live_8b6c5d91",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "live",
+   "id": "live_6512f2a8",
+   "script": "llm_baseline",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  },
+  {
+   "run": "live",
+   "id": "live_6512f2a8",
+   "script": "llm_kg",
+   "legacy_api": true,
+   "original_exit": 0,
+   "original_error": null,
+   "original_category": null,
+   "static_issues": [],
+   "static_categories": {
+    "place/API": 0,
+    "grain": 0,
+    "column": 0,
+    "python/polars": 0
+   },
+   "caught_before_running": null,
+   "caught_same_line": null,
+   "dry_run_exit": 0,
+   "dry_run_error": null,
+   "dry_run_category": null
+  }
+ ]
+}

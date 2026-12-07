@@ -5,13 +5,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import polars as pl
-from coredata import mws_table, pearson
+import coredata as cd
 from kglens import KG, _ctx_dims
 
 kg = KG()
 QUERY = "Is there a relationship between land use change and water availability across micro-watersheds in peninsular India?"
-table = mws_table().filter(pl.col("state") == "Maharashtra")
-print("Data: Pune example tehsils (peninsular India stand-in; Karnataka–Kerala not in cache).")
+table = cd.table("Pune")
+print("Data: Pune tehsils stand in for peninsular India (Karnataka and Kerala are not in the cache).")
 
 kg.suggest("land use change", k=6)
 kg.suggest("water availability", k=4)
@@ -38,17 +38,18 @@ rows = []
 for eid, e in edges_on_paths.items():
     x = pick.get(e["from"])
     y = (trend.get(e["to"]) or pick.get(e["to"])) if e["kind"] == "accumulation" else pick.get(e["to"])
-    if not x or not y or x not in table.columns or y not in table.columns:
+    if not x or not y:
         rows.append({"edge": eid, "context": "-", "n": 0, "r": None, "verdict": "untestable: no column for " + (e["from"] if not x else e["to"])})
         continue
     sign_x = next(o for o in obs[e["from"]] if o["to"] == x)["sign"]
     sign_y = next((o for o in obs[e["to"]] if o["to"] == y), {"sign": "+"})["sign"]
     flip = (1 if sign_x == "+" else -1) * (1 if sign_y == "+" else -1)
-    edge_dims = [f"ctx_{d}" for d in _ctx_dims(" ".join(kg.contexts_of(e))) if f"ctx_{d}" in table.columns]
+    edge_dims = [f"ctx_{d}" for d in _ctx_dims(" ".join(kg.contexts_of(e)))]
+    cd.need(table, x, y, *edge_dims)
     groups = table.partition_by(edge_dims) if edge_dims else [table]
     for g in groups:
         ctx = "/".join(str(g[d][0]) for d in edge_dims) if edge_dims else "all"
-        r = pearson(g, x, y)
+        r = cd.corr(g, x, y)
         adj = None if r is None else r * flip
         rows.append({"edge": eid, "context": ctx, "n": g.height, "r": adj,
                      "verdict": kg.check_sign(adj, e, label=f"{eid} {ctx}")})

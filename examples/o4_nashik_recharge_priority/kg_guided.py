@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import polars as pl
-from coredata import for_place, mws_table, pearson
+import coredata as cd
 from kglens import KG
 
 ap = argparse.ArgumentParser()
@@ -15,8 +15,7 @@ args = ap.parse_args()
 kg = KG()
 QUERY = ("The district government of Nashik has funding for groundwater recharge work in 50 micro-watersheds. "
          "Which ones should it prioritise?")
-table, note = for_place("Nashik", mws_table())
-print("Data:", note)
+table = cd.table("Nashik")
 
 kg.suggest(QUERY, k=4)
 effect = kg.downstream("groundwater_recharge", hops=1)
@@ -50,9 +49,10 @@ print(pick.select("mws_id", "need", "opportunity", "dg_trend", "ctx_aquifer", "c
 if pick.height >= 3 and table.height - pick.height >= 3:
     kg.edge("o033", why="check that the picks have lower storage balance than the rest")
     tagged = table.with_columns(pl.col("mws_id").is_in(pick["mws_id"].implode()).cast(pl.Float64).alias("picked"))
-    print("corr(picked, dg_share)", pearson(tagged, "picked", "dg_share"))
+    print("corr(picked, dg_share)", cd.corr(tagged, "picked", "dg_share"))
 
-sig_cols = [s for r in NEED + [OPP] for v in kg.rules[r]["signals"].values() for s in v if s in table.columns]
+sig_cols = [s for r in NEED + [OPP] for v in kg.rules[r]["signals"].values() for s in v]
+cd.need(table, *sig_cols)
 for row in pick.head(10).iter_rows(named=True):
     print(f"\n{row['mws_id']}  need {row['need']:.0f}  aquifer {row['ctx_aquifer']}  canal {row['ctx_canal']}")
     for rid in NEED + [OPP]:

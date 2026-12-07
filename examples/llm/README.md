@@ -5,23 +5,47 @@ This folder sets up a comparison:
 1. A user asks a question.
 2. An LLM turns it into queries to KGLens, the query interface over the grounded KG.
 3. KGLens answers with concepts, subgraphs and a note written in plain language.
-4. An LLM writes core-seft `Session.data()` analysis code twice, once without the KG's answer and once with it as clarification.
+4. An LLM writes analysis code on core-seft tables (`import coredata as cd`) twice, once without the KG's answer and once with it as clarification. Each time it first declares the tables, grains and columns it will use (JSON, column names limited to the schema), then writes the script.
+5. Each script is checked (static check and a dry run) and repaired up to twice with the exact errors and valid alternatives.
 
 The two scripts can then be compared. Everything sent to and received from the LLM is logged, and the log is shown in the KG browser's **Code generation** tab, beside the reference code.
 
 ```
 question ──▶ [LLM] plan ──▶ JSON: [{"type": "enumerate_causes", "params": {"concept": "well_failure", "hops": 3}}, ...]
          ──▶ [KGLens] ask() ──▶ notes + subgraph JSON ──▶ clarification (Markdown, with indicator and context definitions)
-         ──▶ [LLM] code, without clarification   ──▶ code/<id>.baseline.py
-         ──▶ [LLM] code, with clarification      ──▶ code/<id>.kg.py
+         ──▶ [LLM] declare (JSON; columns from an enum of the schema) ──▶ [LLM] code, without clarification ──▶ code/<id>.baseline.py
+         ──▶ [LLM] declare ──▶ [LLM] code, with clarification ──▶ code/<id>.kg.py
+         ──▶ codecheck: static check + dry run ──▶ up to 2 repair rounds ──▶ outputs/<id>.llm_*.txt
 ```
+
+## What the model is told about the data
+
+Nothing in the prompts is written by hand about column names, and there is no list of forbidden names:
+
+- `datadoc.api_text()`: the docstrings and signatures of `coredata.table / places / schema / need / corr / stand_in`, the cached places and stand-ins, and one example.
+- `datadoc.columns_text()`: every column of each grain from `coredata.schema()` (name, unit, label, category values); condition rules one per line.
+- The KGLens clarification names data only through the schema binding in `kgquery.py` (see `../KGLENS.md`).
+- After the declaration step, the full schema entries of the declared columns (`datadoc.columns_detail`).
+
+`python audit_prompts.py` checks that every name in backticks in these prompts is a column, a category value or an API function (0 unknown names for the nine examples; the old KG-guided prompts had 836 such mentions, 82 distinct names).
+
+## Checks and repair (`codecheck.py`)
+
+Static check (ast, nothing run): undefined names; attributes of `pl`, `cd` and Polars objects (DataFrame, Expr, Series, GroupBy, namespaces), introspected from the installed libraries; calls to `cd.*` and `pl.*` bound to their signatures, including a DataFrame argument given a string or a tuple; column strings in `pl.col`, `cd.need`, `df[...]` and column-taking methods, against the schema of the grain each table was loaded at, minus names the script creates; places passed to `cd.table`; a name created and read in the same `with_columns`; `.dt` / `.str` on a column of another dtype. Then a dry run (the cache is fast) turns the traceback into an issue. Every issue carries valid alternatives: the other grain, a category value, columns whose definition uses the name, close spellings, label words (`coredata.suggest`).
+
+Issues are counted in four categories (logged per round in `checks`): `place/API`, `grain` (snapshot vs year), `column` (on no grain) and `python/polars`.
+
+`python eval_checker.py runs/qwen25-14b/log.json runs/qwen25-14b-ctx runs/live/log.json` re-checks logged scripts. Scripts written for the old API are checked against `legacy/coredata.py`, which maps the old functions onto the new tables, so the evaluation measures their own mistakes.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `kg_assist.py` | The helper script: the LLM backends, the three stages and the log |
-| `coreseft_api.md` | The short core-seft `.data()` reference included in both code prompts |
+| `datadoc.py` | Prompt text about the data, generated from coredata's docstrings and core-seft's schema |
+| `codecheck.py` | Static check, dry run, suggestions and failure categories for generated scripts |
+| `eval_checker.py`, `legacy/` | Re-check logged scripts and summarise what the checker catches |
+| `audit_prompts.py` | Check that the prompts name no column that is not in the schema |
 | `../kgquery.py` | The KGLens query interface: `ask()`, the query catalogue, concept vocabulary, clarification composer |
 | `runs/demo/` | The demonstration run described below: `log.json`, one Markdown file per question with every prompt and response, `llm/` (the prompt and response files), `code/` (the generated scripts) and `outputs/` (what the reference and both LLM scripts printed on real CoRE Stack data) |
 | `METHODOLOGY.md` | How the loop was run and how to compare its results |
@@ -54,7 +78,7 @@ Parameters are lenient, because an LLM fills them:
 - A list of concepts runs one query per item and merges the answers.
 - Unknown query names close to a real one are mapped (`causes` → `enumerate_causes`).
 
-`compose_clarification()` joins the answers into one note. Every indicator expression and context-class definition the answers mention is appended once, with a legend for SEFT's expression language. The code-writing model can then compute everything from CoRE Stack fields without access to the KG.
+`compose_clarification()` joins the answers into one note. Every indicator and context the answers mention is appended once, named as its data column (or as not in the data), and the note ends with which grain holds each name.
 
 ## Running it
 
@@ -78,6 +102,7 @@ Options:
 | `--questions my.json` | use your own questions, as `[{"id": ..., "query": ...}]` |
 | `--plan-mode` | choose how planning is done (below) |
 | `--context-tokens` | the model's context window, used to choose the planning mode and cap the clarification |
+| `--repair-rounds` | repair rounds after the code check (default 2; 0 = check and log only) |
 | `--max-queries` | the most KGLens queries to run per question (default 5) |
 
 **Planning modes**, for models of different sizes:

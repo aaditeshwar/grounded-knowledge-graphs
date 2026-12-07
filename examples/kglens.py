@@ -1,6 +1,6 @@
 """kglens: cite, compute and check against the grounded KG.
 
-Entity tables come from core-seft Session.data() (see coredata.py). This module
+Entity tables come from core-seft Session.table() (see coredata.py). This module
 does not import core_lens. SEFT expressions compile to Polars in `_Compiler`
 (indicator_table, row). That compiler is the small evaluator both this module and
 core-seft can share; it does not need CoRE Lens Result / stats.
@@ -339,7 +339,7 @@ class KG:
                 return c
         raise KGColumnError(
             f"Field {field_name!r} is needed but none of {cands} is a column on this table. "
-            f"Use mws_year_table() for dotted names, or the snapshot indicator id (precip_mean, dg_mean).")
+            f"Dotted series names are columns of coredata.table(..., grain='year'); the entity grain has their summaries (see coredata.suggest).")
 
     # ------------------------------------------------------------------ indicators
 

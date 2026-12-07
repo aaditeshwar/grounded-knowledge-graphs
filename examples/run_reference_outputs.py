@@ -37,7 +37,7 @@ def main() -> None:
     run_dir = pathlib.Path(a.run)
     log = json.loads((run_dir / "log.json").read_text(encoding="utf-8"))
     (run_dir / "outputs").mkdir(exist_ok=True)
-    note = "core-seft Session.data() on SEFT example tehsils (Godda, Pune); fetch=False."
+    note = "core-seft tables (coredata.table) for the cached tehsils (Godda, Pune); other places are stand-ins."
     for q in log["questions"]:
         if a.ids and q["id"] not in a.ids.split(","):
             continue

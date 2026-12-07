@@ -1,21 +1,27 @@
-"""Load scored CoRE Stack entities through core-seft Session.data().
+"""coredata: the data API for analysis scripts, on core-seft's public tables (core-seft >= 0.5.5).
 
-Default .data() is one scalar dict per MWS (variables.json ids, ctx_*, share_*).
-.data(..., detail=True) adds yearly series (aligned with `years`), seasonal
-hseas series, and dataset namespaces (drought, hydro, …) using the same names
-as SEFT rule/signal expressions (drought.moderate, hydro.precipitation).
+Generated and reference scripts use only these functions:
 
-Cache: env CORE_SEFT_DATA, else the sibling SEFT checkout
-social-ecological-functional-types/v2-reconciled/data.
+    table(place, grain="entity", conditions=False)   one Polars table for one place or a list of places
+    places()                                          the places that can be asked for, with basin and stand-ins
+    schema(grain="entity", conditions=False)          every column: name, unit, label, categories, definition
+    need(df, *names)                                  stop with valid alternatives if a name is not a column
+
+Everything about columns comes from core-seft's `Session.schema()`, built from the data; nothing
+here lists names by hand. The only hand-kept knowledge is which cached data stands in for a place
+outside the cache, and the basin of each cached district (core-seft has no basin).
+
+Cache: env CORE_SEFT_DATA (a core-seft data folder); env CORE_SEFT_SRC puts a core-seft checkout first
+on sys.path. Both can be set in the repository's .env.
 """
 from __future__ import annotations
 
-import ast
+import difflib
 import os
 import pathlib
 import re
 import sys
-from typing import Any, Iterable
+from typing import Iterable
 
 import polars as pl
 
@@ -24,365 +30,209 @@ REPO = HERE.parent
 
 
 def _load_env() -> None:
-    src = os.environ.get("CORE_SEFT_SRC")
     env_path = REPO / ".env"
-    try:
-        from dotenv import load_dotenv
-        load_dotenv(env_path)
-    except ImportError:
-        if env_path.exists():
-            for line in env_path.read_text(encoding="utf-8").splitlines():
-                s = line.strip()
-                if not s or s.startswith("#") or "=" not in s:
-                    continue
+    if env_path.exists():
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            s = line.strip()
+            if s and not s.startswith("#") and "=" in s:
                 k, _, v = s.partition("=")
                 os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-    src = os.environ.get("CORE_SEFT_SRC", src)
-    if src:
-        p = str(pathlib.Path(src))
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    src = os.environ.get("CORE_SEFT_SRC")
+    if src and src not in sys.path:
+        sys.path.insert(0, src)
 
 
 _load_env()
 from core_seft import Session  # noqa: E402
+from core_seft.errors import CacheMiss  # noqa: E402
 
-DEFAULT_DATA = pathlib.Path(
-    os.environ.get(
-        "CORE_SEFT_DATA",
-        str(REPO.parent / "social-ecological-functional-types" / "v2-reconciled" / "data"),
-    )
-)
+DATA_DIR = pathlib.Path(os.environ.get("CORE_SEFT_DATA",
+                                       str(REPO.parent / "social-ecological-functional-types" / "v2-reconciled" / "data")))
+__all__ = ["table", "places", "schema", "need", "corr", "stand_in", "suggest", "UnknownColumn", "UnknownPlace", "GRAINS"]
+GRAINS = ("entity", "year", "season")
 
-EXAMPLE_TEHSILS = [
-    ("Jharkhand", "Godda", "Basantrai"),
-    ("Jharkhand", "Godda", "Mahagama"),
-    ("Jharkhand", "Godda", "Pathargama"),
-    ("Jharkhand", "Godda", "Sundarpahari"),
-    ("Maharashtra", "Pune", "Baramati"),
-    ("Maharashtra", "Pune", "Bhor"),
-    ("Maharashtra", "Pune", "Daund"),
-]
+# Basin of each cached district (core-seft does not carry basin).
+BASIN = {("Maharashtra", "Pune"): "Krishna", ("Jharkhand", "Godda"): "Ganga"}
 
-STAND_IN = {
-    "Krishna": ("Maharashtra", "Pune", "Pune tehsils (Bhima / Krishna); not the whole basin."),
-    "Godavari": ("Jharkhand", "Godda", "STAND-IN: Godda (Ganga) labelled as the place named in the question."),
-    "Nashik": ("Maharashtra", "Pune", "STAND-IN: Pune tehsils labelled as Nashik (both Maharashtra hard-rock Deccan)."),
-    "Barmer": ("Jharkhand", "Godda", "STAND-IN: Godda labelled as Barmer. Humid vs arid: test of the code only."),
-    "Luni": ("Jharkhand", "Godda", "STAND-IN: Godda labelled as Luni; Pune rows are the other-basin candidates."),
-    "Pune": ("Maharashtra", "Pune", "Real Pune example tehsils."),
-    "Godda": ("Jharkhand", "Godda", "Real Godda example tehsils."),
-}
-
-# Canonical forbidden Polars / API names (audit_script, catalog_text, LLM prompts).
-# Human copy of the same table: examples/llm/coreseft_columns.md § Forbidden.
-FORBIDDEN = {
-    "class_name": "soge_class (snapshot) or ctx_gw_category (safe/semi_critical/critical)",
-    "canal_n": "n_canals or ctx_canal (no_canal / canal_present)",
-    "rainfall": "ctx_rainfall (semi_arid/dry_subhumid/humid), not pl.col('rainfall'); mm on snapshot is precip_mean",
-    "core_lens": "coredata.mws_table / mws_year_table (core-seft Session.data)",
-    "AoI": "coredata.mws_table / mws_year_table",
-    "MWSEntity": "coredata.mws_table",
-    "view.annual": "mws_year_table() (Session.data detail=True)",
-}
-COLUMN_ALIASES = {
-    **FORBIDDEN,
-    "aquifer_class == 'Hard Rock'": "ctx_aquifer == 'hard_rock' (or aquifer_class == 'Hard Rock' on the snapshot row, never after .select(['mws_id'])).",
-    "moderate": "On the snapshot: dr_modsev_mean. For a year: drought.moderate from detail=True (list aligned with years).",
-    "precipitation": "On the snapshot: precip_mean. For a year: hydro.precipitation from detail=True.",
-    "delta_g": "On the snapshot: dg_mean / dg_share. For a year: hydro.delta_g from detail=True.",
-    "et": "On the snapshot: et_mean / et_p_ratio. For a year: hydro.et from detail=True.",
-    "dry_spell": "On the snapshot: dry_spell_mean. For a year: drought.dry_spell from detail=True.",
-    "cropping_intensity": "ci_mean (snapshot) or ci['cropping_intensity'] (detail, yearly).",
+# Places outside the cache that example questions name, and the cached data that stands in for them.
+# A stand-in makes code run on real numbers; it does not answer the question for the place named.
+STAND_INS = {
+    "krishna": (("Maharashtra", "Pune"), "Pune district (Bhima sub-basin of the Krishna) stands in for the Krishna basin."),
+    "godavari": (("Jharkhand", "Godda"), "STAND-IN: Godda district (Jharkhand, Ganga basin) stands in for the Godavari basin."),
+    "nashik": (("Maharashtra", "Pune"), "STAND-IN: Pune district stands in for Nashik district (both Maharashtra, Deccan basalt)."),
+    "barmer": (("Jharkhand", "Godda"), "STAND-IN: Godda district (humid) stands in for Barmer (arid): a test of the code only."),
+    "luni": (("Jharkhand", "Godda"), "STAND-IN: Godda district stands in for the Luni basin; Pune rows are other-basin candidates."),
 }
 
 _SESSION: Session | None = None
-_TABLE: pl.DataFrame | None = None
+_SCHEMA: dict[tuple, list[dict]] = {}
+_NOTED: set[str] = set()
 
 
 class UnknownColumn(KeyError):
-    """A name is not on this table. Use COLUMN_ALIASES / coreseft_columns.md; do not drop it silently."""
+    """A name is not a column of the table. The message lists valid alternatives from the schema."""
 
 
-def session(data_dir: str | pathlib.Path | None = None) -> Session:
+class UnknownPlace(KeyError):
+    """A place is neither cached nor a known stand-in. The message lists what can be asked for."""
+
+
+def session() -> Session:
     global _SESSION
-    path = pathlib.Path(data_dir or DEFAULT_DATA)
-    if _SESSION is None or pathlib.Path(_SESSION.data_dir) != path:
-        _SESSION = Session(data_dir=str(path))
+    if _SESSION is None:
+        _SESSION = Session(data_dir=str(DATA_DIR))
     return _SESSION
 
 
-def mws_ids(state: str, district: str, tehsil: str | None = None, *, fetch: bool = False) -> list[tuple[str, str]]:
-    s = session()
-    recs, *_ = s._district_mws(state, district)
-    out = []
-    for r in recs:
-        t = r.get("tehsil")
-        if tehsil and t != tehsil:
-            continue
-        out.append((t, str(r["uid"])))
-    return out
+# ----------------------------------------------------------------------------- places
+def places() -> pl.DataFrame:
+    """Every place a script can ask for: cached tehsils (with district, state and basin) and the stand-ins."""
+    cached = session().places(as_="polars").with_columns(
+        pl.struct("state", "district").map_elements(lambda r: BASIN.get((r["state"], r["district"])), return_dtype=pl.Utf8).alias("basin"),
+        pl.lit(None, pl.Utf8).alias("stands_in_for"))
+    rows = [{"state": s, "district": d, "tehsil": None, "mws": True, "waterbody": True, "basin": BASIN.get((s, d)), "stands_in_for": name.title()}
+            for name, ((s, d), _) in STAND_INS.items()]
+    return pl.concat([cached, pl.DataFrame(rows, schema=cached.schema)], how="vertical_relaxed")
 
 
-def row(kind: str, state: str, district: str, tehsil: str, eid: str, *, fetch: bool = False, detail: bool = False) -> dict:
-    return session().data(kind, state=state, district=district, tehsil=tehsil, id=eid, fetch=fetch, detail=detail)
+def _resolve(place: str | tuple) -> tuple[str | tuple, str | None]:
+    """(core-seft place, stand-in note or None)."""
+    if isinstance(place, (tuple, list)):
+        return tuple(place), None
+    key = re.sub(r"\b(basin|district|tehsil|block)\b", "", str(place).lower()).strip()
+    if key in STAND_INS:
+        return STAND_INS[key][0], STAND_INS[key][1]
+    for (s, d), b in BASIN.items():                      # a cached district's basin name
+        if key == b.lower():
+            return (s, d), f"{d} district is the cached part of the {b} basin; not the whole basin."
+    return str(place), None
 
 
-def mws_table(
-    places: Iterable[tuple[str, str]] | None = None,
-    *,
-    fetch: bool = False,
-    data_dir: str | pathlib.Path | None = None,
-    detail: bool = False,
-) -> pl.DataFrame:
-    """One row per cached MWS. Default: scalar dump_mws (same as Session.data detail=False).
+def stand_in(place: str | tuple) -> dict:
+    """{asked, used, note, basin}: which cached data table(place) uses for a place, and the note to report."""
+    target, note = _resolve(place)
+    used = target if isinstance(target, tuple) else (target,)
+    basin = BASIN.get(tuple(used[:2])) if len(used) >= 2 else None
+    if basin is None:                                    # a tehsil or district name: look it up
+        hit = session().places(as_="polars").filter((pl.col("tehsil") == str(target)) | (pl.col("district") == str(target)))
+        if hit.height:
+            basin = BASIN.get((hit["state"][0], hit["district"][0]))
+    return {"asked": place, "used": target, "note": note or f"{place}: cached data, no stand-in.", "basin": basin}
 
-    detail=True keeps nested series as object columns (use mws_year_table for a year panel).
+
+def table(place: str | tuple | Iterable[str | tuple] | None = None, grain: str = "entity", *,
+          conditions: bool = False, kind: str = "mws") -> pl.DataFrame:
+    """Rows for the place(s) a question names, as one Polars DataFrame.
+
+    place: a basin, district, tehsil or state name, a (state, district[, tehsil]) tuple, a list of these,
+      or None for every cached place. A place outside the cache uses its stand-in (printed once).
+    grain: 'entity' (one row per micro-watershed), 'year' (one row per micro-watershed and agricultural
+      year; integer column `year`, 2017 = 2017-18) or 'season' (micro-watershed, year and season:
+      kharif / rabi / zaid).
+    conditions: add SEFT condition outcomes: <condition>__holds (bool), __intensity (0-100), __status,
+      __severity, and signals_on.
+    Every row has `place` (the name asked for), `basin`, state, district, tehsil, the ctx_* contexts and share_*.
     """
-    global _TABLE
-    s = session(data_dir)
-    want = list(places) if places is not None else [("Jharkhand", "Godda"), ("Maharashtra", "Pune")]
-    if _TABLE is not None and places is None and not detail:
-        return _TABLE
-    from core_seft.present import dump_mws
-    s._activate()
-    kn = s._knowledge()
-    versions = s._versions()
-    rows = []
-    seen = set()
-    for state, district in want:
-        recs, *_ = s._district_mws(state, district)
-        for rec in recs:
-            uid = str(rec["uid"])
-            key = (state, district, uid)
-            if key in seen:
-                continue
-            seen.add(key)
-            r = dump_mws(rec, kn["V"], kn["A"], kn["C"], versions, detail=detail)
-            r["mws_id"] = r.get("id") or uid
-            rows.append(r)
-    table = pl.DataFrame(rows, infer_schema_length=None)
-    if places is None and not detail:
-        _TABLE = table
-    return table
+    if grain not in GRAINS:
+        raise ValueError(f"grain must be one of {GRAINS}, not {grain!r}")
+    asked = [None] if place is None else (list(place) if isinstance(place, list) else [place])
+    frames = []
+    for p in asked:
+        target, note = (None, None) if p is None else _resolve(p)
+        if note and str(p) not in _NOTED:
+            print(f"[data] {note}")
+            _NOTED.add(str(p))
+        try:
+            df = session().table(kind, target, grain=grain, conditions=conditions, as_="polars")
+        except CacheMiss as e:
+            raise UnknownPlace(f"{e}\nStand-ins available: {', '.join(k.title() for k in STAND_INS)}. "
+                               f"coredata.places() lists everything that can be asked for.") from None
+        label = "all cached places" if p is None else (p if isinstance(p, str) else ", ".join(p))
+        df = df.with_columns(pl.lit(label).alias("place"),
+                             pl.struct("state", "district").map_elements(lambda r: BASIN.get((r["state"], r["district"])),
+                                                                          return_dtype=pl.Utf8).alias("basin"))
+        frames.append(df)
+    return pl.concat(frames, how="diagonal_relaxed") if len(frames) > 1 else frames[0]
 
 
-def for_place(name: str, table: pl.DataFrame | None = None) -> tuple[pl.DataFrame, str]:
-    t = table if table is not None else mws_table()
-    if name not in STAND_IN:
-        return t, f"All example tehsils (Godda, Pune). Unknown place {name!r}."
-    state, district, note = STAND_IN[name]
-    return t.filter((pl.col("state") == state) & (pl.col("district") == district)), note
+# ----------------------------------------------------------------------------- schema and names
+def schema(grain: str = "entity", *, conditions: bool = False, kind: str = "mws") -> list[dict]:
+    """Every column of table(..., grain, conditions): {name, dtype, unit, label, description, group, values, expr}.
+    Adds `place` and `basin`, which coredata.table adds."""
+    key = (kind, grain, conditions)
+    if key not in _SCHEMA:
+        sc = list(session().schema(kind, grain=grain, conditions=conditions))
+        sc += [{"name": "place", "dtype": "string", "unit": None, "label": "The place name asked for in table()", "group": "identity",
+                "values": None, "expr": None, "description": None},
+               {"name": "basin", "dtype": "string", "unit": None, "label": "River basin of the district", "group": "identity",
+                "values": sorted(set(BASIN.values())), "expr": None, "description": None}]
+        _SCHEMA[key] = sc
+    return _SCHEMA[key]
 
 
-def need(df: pl.DataFrame, *names: str) -> None:
-    """Raise if any name is missing. Do not skip the variable."""
+def _all_columns(kind: str = "mws") -> dict[str, list[dict]]:
+    """grain -> schema, with conditions included on the entity grain."""
+    return {g: schema(g, conditions=(g != "season"), kind=kind) for g in GRAINS}
+
+
+def _words(s: str) -> set[str]:
+    return {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) > 2}
+
+
+def suggest(name: str, grain: str = "entity", *, kind: str = "mws", k: int = 4) -> list[str]:
+    """Valid alternatives for a name that is not a column of `grain`, best first, each with its reason.
+    Generic: other grains, category values, definitions (expr) that use the name, spelling, and label words."""
+    allc = _all_columns(kind)
+    here = {c["name"]: c for c in allc[grain]}
+    out: list[str] = []
+
+    def add(s: str) -> None:
+        if s not in out:
+            out.append(s)
+
+    for g, sc in allc.items():                               # the column lives on another grain
+        if g != grain and any(c["name"] == name for c in sc):
+            add(f"`{name}` is a column of grain='{g}', not '{grain}': use coredata.table(..., grain='{g}')")
+    for c in here.values():                                  # a category value, not a column
+        if c.get("values") and name in c["values"]:
+            add(f"`{name}` is a value of `{c['name']}`: filter pl.col('{c['name']}') == '{name}'")
+    tail = name.split(".")[-1]
+    for c in here.values():                                  # definitions that use the name
+        e = c.get("expr") or ""
+        if len(name) > 2 and (re.search(rf"(?<![\w.]){re.escape(name)}(?![\w])", e) or (len(tail) > 3 and re.search(rf"\b{re.escape(tail)}\b", e))):
+            add(f"`{c['name']}` ({c.get('label') or ''}) is defined from {name}: {e}")
+    for n in difflib.get_close_matches(name, list(here), n=k, cutoff=0.6):    # spelling
+        add(f"`{n}` ({here[n].get('label') or ''})")
+    w = _words(name.replace(".", " ").replace("_", " "))
+    if w:                                                    # label words
+        scored = sorted(((len(w & _words(f"{c['name'].replace('_', ' ')} {c.get('label') or ''}")), c["name"]) for c in here.values()),
+                        reverse=True)
+        for s, n in scored[:k]:
+            if s:
+                add(f"`{n}` ({here[n].get('label') or ''})")
+    return out[: k + 3]
+
+
+def need(df: pl.DataFrame, *names: str, grain: str | None = None) -> None:
+    """Stop with valid alternatives if any name is not a column of df. Never drop a variable silently."""
+    if not isinstance(df, pl.DataFrame):
+        raise TypeError(f"need() takes a polars DataFrame as its first argument, not {type(df).__name__}")
     missing = [n for n in names if n not in df.columns]
     if not missing:
         return
-    hints = []
-    for n in missing:
-        hint = COLUMN_ALIASES.get(n) or COLUMN_ALIASES.get(n.replace("__", "."))
-        hints.append(f"  {n}: {hint}" if hint else f"  {n}: not a core-seft column (see examples/llm/coreseft_columns.md)")
-    have = ", ".join(df.columns[:40]) + ("…" if df.width > 40 else "")
-    raise UnknownColumn(
-        "Missing column(s). Do not drop them; use the mapped name or fix the prompt.\n"
-        + "\n".join(hints)
-        + f"\nColumns on this frame (first 40): {have}"
-    )
+    g = grain or ("season" if "season" in df.columns else "year" if "year" in df.columns else "entity")
+    lines = [f"  {n}: not a column of this table (grain='{g}'). " + ("Valid alternatives: " + "; ".join(suggest(n, g)) if suggest(n, g)
+                                                                     else "No close column; coredata.schema() lists them all.")
+             for n in missing]
+    raise UnknownColumn("Unknown column(s):\n" + "\n".join(lines))
 
 
-def pearson(df: pl.DataFrame, a: str, b: str) -> float:
-    need(df, a, b)
-    if df.height < 3:
-        raise ValueError(f"pearson({a}, {b}) needs at least 3 rows, got {df.height}")
-    sub = df.select(a, b).drop_nulls()
-    if sub.height < 3:
-        raise ValueError(f"pearson({a}, {b}): fewer than 3 non-null pairs")
-    return float(sub.select(pl.corr(a, b)).item())
-
-
-def group_means(df: pl.DataFrame, col: str, group: str) -> pl.DataFrame:
-    need(df, col, group)
-    return df.group_by(group).agg(pl.len().alias("n"), pl.col(col).mean().alias("mean"), pl.col(col).median().alias("median"))
-
-
-def _as_year_list(v: Any, n: int, name: str) -> list | None:
-    if v is None or n <= 0:
+def corr(df: pl.DataFrame, x: str, y: str, *, min_n: int = 5) -> float | None:
+    """Pearson correlation of two columns over rows where both are present; None if fewer than min_n rows.
+    Same as df.select(pl.corr(x, y)) after dropping nulls, with a sample-size guard."""
+    need(df, x, y)
+    d = df.select(pl.col(x).cast(pl.Float64), pl.col(y).cast(pl.Float64)).drop_nulls().drop_nans()
+    if d.height < min_n:
         return None
-    if hasattr(v, "tolist") and not isinstance(v, (str, bytes, dict)):
-        v = v.tolist()
-    if isinstance(v, list):
-        return v if len(v) == n else None
-    if isinstance(v, str):
-        s = v.strip()
-        if s.startswith("[") and s.endswith("]"):
-            try:
-                parsed = ast.literal_eval(s.replace(" ", ", ").replace(",,", ","))
-                if isinstance(parsed, (list, tuple)) and len(parsed) == n:
-                    return list(parsed)
-            except (SyntaxError, ValueError):
-                pass
-            nums = re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", s)
-            if len(nums) == n:
-                return [float(x) for x in nums]
-        return None
-    return None
-
-
-def year_panel(detail_row: dict) -> pl.DataFrame:
-    """One row per year from a Session.data(..., detail=True) dict.
-
-    Yearly lists use SEFT expression names: drought.moderate, hydro.precipitation, hseas.et_kharif.
-    """
-    years = detail_row.get("years")
-    if not isinstance(years, list) or not years:
-        raise ValueError("detail=True dump has no years list; install the core-seft that added detail=True")
-    n = len(years)
-    data: dict[str, list] = {
-        "year": [int(y) for y in years],
-        "mws_id": [str(detail_row.get("mws_id") or detail_row.get("id"))] * n,
-        "state": [detail_row.get("state")] * n,
-        "district": [detail_row.get("district")] * n,
-        "tehsil": [detail_row.get("tehsil")] * n,
-    }
-    for ns in ("drought", "hydro", "hseas", "ci", "lulc", "swb", "nrega"):
-        block = detail_row.get(ns)
-        if not isinstance(block, dict):
-            continue
-        for k, v in block.items():
-            if k in ("n", "area", "sum_area"):
-                continue
-            series = _as_year_list(v, n, f"{ns}.{k}")
-            if series is None:
-                continue
-            data[f"{ns}.{k}"] = series
-    for helper in ("crop_ts", "irr_ts", "dbl_ts"):
-        series = _as_year_list(detail_row.get(helper), n, helper)
-        if series is not None:
-            data[helper] = series
-    for ctx in ("ctx_aquifer", "ctx_canal", "ctx_rainfall", "ctx_gw_category", "soge_class", "aquifer_class"):
-        if ctx in detail_row:
-            data[ctx] = [detail_row[ctx]] * n
-    return pl.DataFrame(data)
-
-
-def mws_year_table(
-    places: Iterable[tuple[str, str]] | None = None,
-    *,
-    data_dir: str | pathlib.Path | None = None,
-) -> pl.DataFrame:
-    """Long table (one row per MWS-year) from dump_mws(..., detail=True)."""
-    s = session(data_dir)
-    want = list(places) if places is not None else [("Jharkhand", "Godda"), ("Maharashtra", "Pune")]
-    from core_seft.present import dump_mws
-    s._activate()
-    kn = s._knowledge()
-    versions = s._versions()
-    frames: list[pl.DataFrame] = []
-    seen = set()
-    for state, district in want:
-        recs, *_ = s._district_mws(state, district)
-        for rec in recs:
-            uid = str(rec["uid"])
-            if uid in seen:
-                continue
-            seen.add(uid)
-            r = dump_mws(rec, kn["V"], kn["A"], kn["C"], versions, detail=True)
-            r["mws_id"] = r.get("id") or uid
-            frames.append(year_panel(r))
-    if not frames:
-        raise ValueError("mws_year_table: no scored MWS in " + str(want))
-    return pl.concat(frames, how="diagonal_relaxed")
-
-
-# Names and context classes the generated scripts may use. Snapshot vs year must not be mixed.
-CTX_VALUES = {
-    "ctx_aquifer": ("hard_rock", "alluvium"),
-    "ctx_canal": ("no_canal", "canal_present"),
-    "ctx_rainfall": ("semi_arid", "dry_subhumid", "humid"),
-    "ctx_terrain": ("hilly", "undulating", "plain"),
-    "ctx_gw_category": ("safe", "semi_critical", "critical", "over_exploited"),
-    "ctx_cropping": ("intensive", "under_sown", "single_season", "moderate"),
-}
-YEAR_COLUMNS = {
-    "year",
-    "drought.moderate", "drought.severe", "drought.dry_spell", "drought.mild",
-    "hydro.precipitation", "hydro.et", "hydro.delta_g", "hydro.runoff", "hydro.welldepth",
-    "hseas.precipitation_kharif", "hseas.et_kharif", "hseas.delta_g_kharif",
-    "hseas.precipitation_rabi", "hseas.et_rabi", "hseas.delta_g_rabi",
-    "hseas.precipitation_zaid", "hseas.et_zaid", "hseas.delta_g_zaid",
-    "ci.cropping_intensity", "lulc.tree_forest_area",
-}
-NAME_HINTS = {
-    **FORBIDDEN,
-    "hydro.precipitation": "only on mws_year_table(); snapshot name is precip_mean",
-    "hydro.delta_g": "only on mws_year_table(); snapshot names are dg_mean / dg_share",
-    "hydro.et": "only on mws_year_table(); snapshot names are et_mean / et_p_ratio",
-    "hydro.runoff": "only on mws_year_table(); snapshot name is runoff_ratio",
-    "hydro.welldepth": "only on mws_year_table(); snapshot names are wl_cum / wl_trend",
-    "drought.moderate": "only on mws_year_table(); snapshot name is dr_modsev_mean",
-    "year": "only on mws_year_table() (detail=True). mws_table() has no year",
-    "Hard Rock": "ctx_aquifer == 'hard_rock' (not aquifer_class after a narrow .select)",
-    "Alluvium": "ctx_aquifer == 'alluvium'",
-    "Saline": "soge_class / ctx_gw_category, never class_name",
-}
-
-
-def audit_script(src: str) -> list[dict]:
-    """Find column and class names that cannot exist on the table the script builds."""
-    issues: list[dict] = []
-    uses_year = "mws_year_table" in src or "detail=True" in src or "detail = True" in src
-    uses_snap = "mws_table" in src or "for_place" in src
-    names = set(re.findall(r"""(?:pl\.col\(|\[\s*)['\"]([^'\"]+)['\"]""", src))
-    names |= set(re.findall(r"""need\([^)]*['\"]([^'\"]+)['\"]""", src))
-    for line in src.splitlines():
-        if line.strip().startswith("# columns"):
-            names |= {p.strip() for p in line.split(":", 1)[-1].replace(",", " ").split() if p.strip()}
-    for n in sorted(names):
-        if n in ("mws_id", "state", "district", "tehsil", "id", "uid", "kind"):
-            continue
-        yearish = n in YEAR_COLUMNS or n.startswith("drought.") or n.startswith("hydro.") or n.startswith("hseas.")
-        if yearish and uses_snap and not uses_year:
-            issues.append({"name": n, "kind": "year_on_snapshot",
-                           "hint": NAME_HINTS.get(n, "Use mws_year_table() for dotted SEFT expr names.")})
-        if n in FORBIDDEN:
-            issues.append({"name": n, "kind": "forbidden", "hint": FORBIDDEN[n]})
-        if n == "year" and uses_snap and not uses_year:
-            issues.append({"name": "year", "kind": "year_on_snapshot", "hint": NAME_HINTS["year"]})
-    for m in re.finditer(r"need\(([^,]+),([^)]*)\)", src):
-        target, rest = m.group(1).strip(), m.group(2)
-        if re.search(r"year|panel|mws_year", target, re.I):
-            continue
-        for n in re.findall(r"['\"]([^'\"]+)['\"]", rest):
-            yearish = n in YEAR_COLUMNS or n.startswith("drought.") or n.startswith("hydro.") or n.startswith("hseas.")
-            if yearish:
-                issues.append({"name": n, "kind": "year_on_snapshot",
-                               "hint": NAME_HINTS.get(n, "That name is only on mws_year_table(), not on mws_table()/for_place.")})
-    for lit, hint_key in (("Hard Rock", "Hard Rock"), ("Saline", "Saline"), ("class_name", "class_name")):
-        if lit in src:
-            issues.append({"name": lit, "kind": "class", "hint": NAME_HINTS[hint_key]})
-    if re.search(r"""pl\.col\(['\"]rainfall['\"]\)""", src):
-        issues.append({"name": "rainfall", "kind": "forbidden", "hint": NAME_HINTS["rainfall"]})
-    # unique by name
-    seen: set[str] = set()
-    out = []
-    for i in issues:
-        if i["name"] in seen:
-            continue
-        seen.add(i["name"])
-        out.append(i)
-    return out
-
-
-def catalog_text() -> str:
-    cls = "; ".join(f"{k}={'|'.join(v)}" for k, v in CTX_VALUES.items())
-    years = ", ".join(sorted(YEAR_COLUMNS))
-    return (
-        "Valid context classes: " + cls + ".\n"
-        "Year-panel columns (mws_year_table only): " + years + ".\n"
-        "Forbidden names → use instead: " + "; ".join(f"{k} → {v}" for k, v in FORBIDDEN.items()) + ".\n"
-        "Snapshot uses ctx_* and indicator ids (dr_modsev_mean, precip_mean, dg_mean, soge_class, n_canals), never class_name or hydro.*.\n"
-        "Start the script with comments:\n"
-        "# columns_snapshot: …\n# columns_year: …\n# classes: ctx_aquifer=hard_rock|alluvium\n"
-    )
+    r = d.select(pl.corr(x, y)).item()
+    return None if r is None or r != r else float(r)

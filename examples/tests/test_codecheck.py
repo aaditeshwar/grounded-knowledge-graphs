@@ -1,0 +1,39 @@
+"""codecheck: finds each kind of mistake with valid alternatives, and finds nothing in the reference scripts."""
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(HERE), str(HERE / "llm")]
+import codecheck as cc  # noqa: E402
+
+BAD = '''import coredata as cd
+t = cd.table(("Andhra Pradesh", "Krishna"))
+t2 = cd.table("Pune")
+t2 = t2.with_column(pl.col("rainfall").alias("r"))
+x = t2.select(pl.col("hydro.precipitation").mean(), pl.col("canal_present"), pl.col("r"))
+y = cd.mws_table()
+print(cd.corr(t2, "ci_mean"))
+c = t2.select(pl.col("groundwater.over_extraction__holds"))
+'''
+iss = cc.static_check(BAD)
+by = {(i.kind, i.name): i for i in iss}
+assert ("place", "('Andhra Pradesh', 'Krishna')") in by
+assert "with_columns" in by[("method", "with_column")].suggestions
+assert ("undefined", "pl") in by
+assert any("ctx_rainfall" in s for s in by[("column", "rainfall")].suggestions)
+assert by[("grain", "hydro.precipitation")].category == "grain"
+assert any("value of `ctx_canal`" in s for s in by[("column", "canal_present")].suggestions)
+assert ("column", "r") not in by                                   # created by alias
+assert by[("module_attr", "mws_table")].category == "place/API"
+assert any(i.kind == "call" and i.name == "cd.corr" for i in iss)  # argument binding
+assert any(i.kind == "call" and "conditions=True" in i.message for i in iss)
+assert set(cc.categories(iss)) == set(cc.CATEGORIES)
+
+for p in sorted(HERE.glob("*/kg_guided.py")):                      # no false alarms on the references
+    found = cc.static_check(p.read_text())
+    assert not found, (p.parent.name, [i.message for i in found])
+
+r = cc.check("import coredata as cd\nt = cd.table('Pune')\nprint(t.select('rainfall'))\n", name="t_cc.py", timeout=120)
+run = [i for i in r["issues"] if i.stage == "run"]
+assert r["run"]["exit"] != 0 and run and any("ctx_rainfall" in s for s in run[0].suggestions + [run[0].message]), run
+print(f"ok: {len(iss)} issues on the bad script; references clean; dry run reports the column with alternatives")

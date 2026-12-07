@@ -3,7 +3,7 @@
 This file lists what the KG-guided examples need from CoRE Lens and what got in the way. For each item it says what `kglens.py` or an example does now, and what we will change once CoRE Lens has the feature.
 
 - **CoRE Lens version:** commit `4593e0b` (ApoorvaKashyap/core-lens).
-- **Data:** the examples were tested only on synthetic data (`tests/make_synthetic_data.py`). Items marked *verify on real data* may turn out differently on real data.
+- **Data:** these items were written when the examples ran on synthetic CoRE Lens data. The examples now run on core-seft tables for the cached Godda and Pune tehsils (`examples/coredata.py`); items marked *verify on real data* have not all been re-checked.
 
 | # | Need or issue | Severity | Examples affected |
 |---|---|---|---|

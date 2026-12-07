@@ -5,14 +5,12 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import polars as pl
-from coredata import for_place, mws_table
+import coredata as cd
 from kglens import KG
 
 kg = KG()
 QUERY = "How does water stress vary by season across micro-watersheds in the Godavari basin, and which are most stressed?"
-table, note = for_place("Godavari", mws_table())
-print("Data:", note)
-print("[data] no sub-annual P−ET series; seasons come from which condition holds.")
+table = cd.table("Godavari")
 
 kg.suggest(QUERY, k=6, kinds=("concept", "rule"))
 SEASONS = {
@@ -41,5 +39,17 @@ for season, rules in SEASONS.items():
         print(f"  {season} {r}: {table[f'{r}__holds'].fill_null(False).mean():.0%}")
 top = table.with_columns(pl.max_horizontal([f"stress_{s}" for s in SEASONS]).alias("worst")).sort("worst", descending=True)
 print(top.select("mws_id", "ctx_aquifer", "worst", *[f"stress_{s}" for s in SEASONS]).head(15))
+
+# The season grain gives the balance itself: rainfall minus evapotranspiration and storage change per season.
+kg.edge("e045", why="ET exceeding rainfall is the deficit measured per season below")
+seas = cd.table("Godavari", grain="season")
+cd.need(seas, "season", "hseas.precipitation", "hseas.et", "hseas.delta_g")
+bal = (seas.group_by("mws_id", "season")
+       .agg((pl.col("hseas.precipitation") - pl.col("hseas.et")).mean().alias("p_minus_et"),
+            pl.col("hseas.delta_g").mean().alias("dg"), (pl.col("hseas.delta_g") < 0).mean().alias("share_years_falling")))
+print(bal.group_by("season").agg(pl.col("p_minus_et").median(), pl.col("dg").median(), pl.col("share_years_falling").mean()).sort("season"))
+worst = bal.sort("p_minus_et").group_by("season", maintain_order=True).head(5)
+print("most stressed micro-watersheds by season (lowest mean P - ET):")
+print(worst)
 print("\nKG elements this answer relied on:")
 print(kg.report())

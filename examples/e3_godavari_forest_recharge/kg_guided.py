@@ -5,13 +5,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import polars as pl
-from coredata import for_place, mws_table, pearson
+import coredata as cd
 from kglens import KG
 
 kg = KG()
 QUERY = "In the Godavari basin, do microwatersheds with more forest cover show better groundwater recharge?"
-table, note = for_place("Godavari", mws_table())
-print("Data:", note)
+table = cd.table("Godavari")
+cd.need(table, "f_forest", "dg_share", "ci_mean")
 print("[data] one scored window, not 2013–17 vs 2018–22.")
 
 kg.suggest(QUERY, k=4)
@@ -32,9 +32,9 @@ table = table.with_columns(pl.concat_str([pl.col(f"ctx_{d}").fill_null("?") for 
 
 print("e027 sign is unclear in the KG; correlations below are evidence by aquifer/canal stratum.")
 for g in table.drop_nulls(["f_forest", "dg_share"]).partition_by("stratum"):
-    r = pearson(g, "f_forest", "dg_share")
-    extra = pearson(g, "ci_mean", "dg_share") if "ci_mean" in g.columns else None
+    r = cd.corr(g, "f_forest", "dg_share")
+    extra = cd.corr(g, "ci_mean", "dg_share")
     print(f"stratum={g['stratum'][0]} n={g.height} corr(f_forest, dg_share)={r} corr(ci_mean, dg_share)={extra}")
-kg.check_sign(pearson(table, "f_forest", "dg_share"), kg.edges["e027"], label="pooled f_forest vs dg_share")
+kg.check_sign(cd.corr(table, "f_forest", "dg_share"), kg.edges["e027"], label="pooled f_forest vs dg_share")
 print("\nKG elements this answer relied on:")
 print(kg.report())

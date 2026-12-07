@@ -53,12 +53,73 @@ PLAN_SCHEMA = {
     "notes": "optional: anything in the question the KG queries will not cover",
 }
 
-LEGEND = """How SEFT expressions map to core-seft Polars columns (do not copy SEFT names into pl.col):
-- Snapshot (`mws_table()`): `mean(hydro.precipitation)` → `precip_mean`; `mean(hydro.delta_g)` → `dg_mean`; `soge.class_name` → `soge_class` (never `class_name`); canal count → `n_canals` (never `canal_n`).
-- Year panel (`mws_year_table()` only): keep dotted names `hydro.precipitation`, `hydro.delta_g`, `drought.moderate` and filter `pl.col('year') == YYYY`.
-- Contexts: SEFT `ctx.rainfall == 'semi_arid'` is `pl.col('ctx_rainfall') == 'semi_arid'`. Same for `ctx_aquifer`, `ctx_canal`, `ctx_terrain`, `ctx_gw_category`, `ctx_cropping`. There is no column named `rainfall`, `aquifer`, or `canal`.
-- `mean, sum, min, max, cv` in an indicator expr are already computed on the snapshot; do not re-aggregate `hydro.*` on `mws_table()`.
-- Signals: 0 below the threshold, 0.5 at it, 1 at the severe threshold."""
+FUNCS = {"mean", "sum", "min", "max", "cv", "slope", "late", "early", "first", "last", "count", "frac", "frac_below",
+         "frac_below_nz", "nz", "div", "cumsum", "doy", "known", "if", "else", "and", "or", "not", "nan", "is_text", "True", "False"}
+
+
+class Binding:
+    """The names a note may give as data columns, from coredata.schema() (core-seft's own schema).
+
+    Every name a KGLens note presents as a column is looked up here: on the entity grain (one row per
+    micro-watershed), the year grain (yearly series) or the season grain. A name on none of them is
+    written as "not in the data", never as a column."""
+
+    def __init__(self, schemas: dict[str, list[dict]] | None):
+        self.schemas = schemas or {}
+        self.cols = {g: {c["name"]: c for c in sc} for g, sc in self.schemas.items()}
+
+    def grain_of(self, name: str) -> str | None:
+        for g in ("entity", "year", "season"):
+            if name in self.cols.get(g, {}):
+                return g
+        return None
+
+    def col(self, name: str) -> dict:
+        g = self.grain_of(name)
+        return self.cols[g][name] if g else {}
+
+    def ref(self, name: str) -> str:
+        """`name` with where it lives: 'dg_share (column)', 'hydro.et (column of grain='year')', or not in the data."""
+        g = self.grain_of(name)
+        if g == "entity":
+            return f"`{name}`"
+        if g:
+            return f"`{name}` (column of grain='{g}')"
+        return f"{name} (not in the data)"
+
+    def idents(self, expr: str) -> list[str]:
+        return [n for n in dict.fromkeys(re.findall(r"[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_0-9]+)?", re.sub(r"'[^']*'", "", expr or "")))
+                if n not in FUNCS and not n.isdigit()]
+
+    def bound(self, expr: str) -> bool:
+        """True when every name in a definition is a column, so the definition can be shown as code."""
+        return bool(self.schemas) and all(self.grain_of(n) for n in self.idents(expr))
+
+    def built_from(self, expr: str, skip: str = "") -> list[str]:
+        return [self.ref(n) for n in self.idents(expr) if n != skip and self.grain_of(n)]
+
+
+_BINDING: Binding | None = None
+
+
+def set_binding(schemas: dict[str, list[dict]] | None) -> Binding:
+    """Bind notes to a data schema: {grain: coredata.schema(grain)}. None unbinds (names are shown as KG ids)."""
+    global _BINDING
+    _BINDING = Binding(schemas)
+    return _BINDING
+
+
+def binding() -> Binding:
+    """The current binding; on first use, coredata's schema when coredata can be imported."""
+    global _BINDING
+    if _BINDING is None:
+        try:
+            import coredata
+            set_binding({g: coredata.schema(g, conditions=(g == "entity")) for g in coredata.GRAINS})
+        except Exception:                                  # no data: notes name KG ids only
+            set_binding(None)
+    return _BINDING
+
 
 ENTITY_WORDS = {"waterbody": ["waterbody", "waterbodies", "tank", "tanks", "pond", "ponds", "lake", "lakes", "reservoir"],
                 "mws": ["mws", "micro-watershed", "microwatershed", "micro watershed", "watershed"]}
@@ -199,6 +260,27 @@ def _ctx_txt(cond: str | None) -> str:
     return re.sub(r"\bctx\.([a-z_]+)\b", r"ctx_\1", t)
 
 
+def context_line(kg: KG, d: dict) -> str:
+    """A context dimension as its ctx_* column: the values present in the data, and each class's definition
+    when every name in it is a column."""
+    B = binding()
+    col = f"ctx_{d['id']}"
+    present = B.col(col).get("values")
+    parts = []
+    for c in d["classes"]:
+        if B.schemas and present is not None and c["id"] not in present:
+            continue
+        e = _ctx_txt(c.get("expr"))
+        parts.append(f"{c['id']} (`{e}`)" if e and B.bound(e) else c["id"])
+    absent = [c["id"] for c in d["classes"] if B.schemas and present is not None and c["id"] not in present]
+    s = f"`{col}` ({d.get('label')}): " + " | ".join(parts)
+    if absent:
+        s += f"; not present in the cached data: {', '.join(absent)}"
+    if B.schemas and not B.grain_of(col):
+        s = f"{col} (not in the data): " + " | ".join(c["id"] for c in d["classes"])
+    return s
+
+
 def edge_line(kg: KG, e: dict, with_mech: bool = True) -> str:
     L = kg.label
     bits = [e["kind"]]
@@ -212,30 +294,17 @@ def edge_line(kg: KG, e: dict, with_mech: bool = True) -> str:
     return s
 
 
-def _expr_to_col(expr: str) -> str:
-    e = (expr or "").strip()
-    hints = []
-    if "soge.class_name" in e:
-        hints.append("snapshot column soge_class, not class_name")
-    if "soge.soge_dev" in e:
-        hints.append("snapshot soge_stage / soge_dev")
-    if "hydro.precipitation" in e:
-        hints.append("snapshot precip_mean; year-panel hydro.precipitation")
-    if "hydro.delta_g" in e:
-        hints.append("snapshot dg_mean / dg_share; year-panel hydro.delta_g")
-    if "hydro.et" in e:
-        hints.append("snapshot et_mean; year-panel hydro.et")
-    if "drought.moderate" in e or "drought.severe" in e:
-        hints.append("snapshot dr_modsev_mean; year-panel drought.moderate / drought.severe")
-    if hints:
-        return f"`{e}` → " + "; ".join(hints)
-    return f"`{e}`"
-
-
 def indicator_line(kg: KG, iid: str) -> str:
+    """An indicator as the data has it: its column and grain, or 'not in the data'; never a raw source field."""
+    B = binding()
     i = kg.indicators.get(iid, {})
-    unit = f" ({i['unit']})" if i.get("unit") else ""
-    return f"{iid}: {i.get('label', iid)}{unit} = {_expr_to_col(i.get('expr') or '?')}"
+    c = B.col(iid)
+    unit = c.get("unit") or i.get("unit")
+    head = f"{B.ref(iid)}: {c.get('label') or i.get('label', iid)}" + (f" ({unit})" if unit else "")
+    if not B.schemas:
+        return head
+    src = B.built_from(i.get("expr") or c.get("expr") or "", skip=iid)
+    return head + (f"; built from {', '.join(src)}" if src else "")
 
 
 def measures(kg: KG, cid: str) -> list[dict]:
@@ -529,22 +598,27 @@ def q_describe_condition(kg: KG, P: dict, A: KGAnswer) -> None:
         lines.append(_resolution_txt(A.resolved))
     if r.get("interpretation"):
         lines.append(r["interpretation"])
-    lines.append(f"Holds when: `{r.get('trigger')}`")
-    lines.append(f"Intensity (0-100, severe at {r.get('severe_at')}): `{r.get('intensity')}`")
+    B = binding()
+    if B.grain_of(f"{rid}__holds"):
+        lines.append(f"In the data: `{rid}__holds` (true where it holds) and `{rid}__intensity` (0-100), columns of "
+                     f"coredata.table(place, conditions=True); `signals_on` lists the signals that fired.")
+    lines.append(f"SEFT logic, over the signal ids below (signal ids are not columns): holds when {r.get('trigger')}; "
+                 f"intensity (0-100, severe at {r.get('severe_at')}) = {r.get('intensity')}")
     lines.append("Signals:")
     for group, sids in (r.get("signals") or {}).items():
         for sid in sids:
             s = kg.signals.get(sid, {})
             A.edges += []
             if "expr" in s:
-                txt = f"`{_ctx_txt(s['expr'])}`" if s.get("kind") == "context" else f"`{s['expr']}`"
-                lines.append(f"- {sid} [{group}]: {s.get('label')} — true when {txt}")
+                e = _ctx_txt(s["expr"])
+                txt = f"`{e}`" if B.bound(e) else "a SEFT definition over source fields not in the data"
+                lines.append(f"- signal {sid} [{group}]: {s.get('label')} — true when {txt}")
             else:
                 th = "; ".join(f"{'always' if t.get('when') in ('True', None) else 'where ' + _ctx_txt(t['when'])}: fires at {t['value']}, severe at {t['severe']}"
                                for t in s.get("thresholds") or [])
                 pf = s.get("percentile_fallback") or {}
                 mode = "absolute thresholds" if s.get("use_absolute", True) is not False else f"pooled percentiles ({pf.get('pct')}th, severe {pf.get('severe_pct')}th) of the area, limited by {s.get('pool_limit')}"
-                lines.append(f"- {sid} [{group}]: {s.get('label')} — indicator {s.get('var')} (direction {s.get('direction')}); {th}; uses {mode}.")
+                lines.append(f"- signal {sid} [{group}]: {s.get('label')} — indicator {B.ref(s.get('var')) if s.get('var') else '?'} (direction {s.get('direction')}); {th}; uses {mode}.")
                 if s.get("var"):
                     A.indicators.append(s["var"])
     d = r.get("derivation") or {}
@@ -578,7 +652,7 @@ def q_describe_contexts(kg: KG, P: dict, A: KGAnswer) -> None:
         if d["id"] not in dims:
             continue
         A.contexts[d["id"]] = [{"id": c["id"], "label": c.get("label"), "expr": c.get("expr")} for c in d["classes"]]
-        lines.append(f"- ctx_{d['id']} ({d.get('label')}): " + "; ".join(f"{c['id']} if `{_ctx_txt(c.get('expr'))}`" for c in d["classes"]))
+        lines.append("- " + context_line(kg, d))
         A.indicators += sorted({n for c in d["classes"] for n in re.findall(r"[a-z_][a-z_0-9]*", c.get("expr") or "") if n in kg.indicators})
         switches = [e["id"] for e in kg.edges.values() if d["id"] in _ctx_dims(e.get("applies_in") or "")]
         if switches:
@@ -658,8 +732,7 @@ def vocabulary_text(kg: KG, aliases: int = 3, entity_type: str | None = None, ru
         for r in kg.rules.values():
             if not entity_type or r.get("entity_type") == entity_type:
                 lines.append(f"{r['id']} | {r['label']}")
-    lines.append("\nContext Polars columns (never pl.col('rainfall') / pl.col('aquifer') / pl.col('canal')): "
-                 + "; ".join(f"ctx_{d['id']}={'|'.join(c['id'] for c in d['classes'])}" for d in _dims(kg)))
+    lines.append("\nContext columns: " + "; ".join(context_line(kg, d) for d in _dims(kg)))
     return "\n".join(lines)
 
 
@@ -712,6 +785,27 @@ def heuristic_params(kg: KG, qtype: str, question: str) -> dict:
     return P
 
 
+def data_section(kg: KG, answers: list[KGAnswer]) -> list[str]:
+    """Where each name the answers rely on lives in the data, from the binding: the grain to load, or not in the data."""
+    B = binding()
+    if not B.schemas:
+        return []
+    names = list(dict.fromkeys([i for a in answers for i in a.indicators] + [f"{r['id']}__holds" for a in answers for r in a.rules]))
+    by: dict[str, list[str]] = {}
+    for n in names:
+        by.setdefault(B.grain_of(n) or "none", []).append(n)
+    out = ["\n### Where these are in the data (coredata.table)"]
+    if by.get("entity"):
+        out.append("- entity grain, coredata.table(place" + (", conditions=True" if any(n.endswith("__holds") for n in by["entity"]) else "")
+                   + "): " + ", ".join(f"`{n}`" for n in by["entity"]))
+    for g in ("year", "season"):
+        if by.get(g):
+            out.append(f"- grain='{g}', coredata.table(place, grain='{g}'): " + ", ".join(f"`{n}`" for n in by[g]))
+    if by.get("none"):
+        out.append("- not in the data (a KG indicator with no column; say so rather than substituting): " + ", ".join(by["none"]))
+    return out
+
+
 def compose_clarification(kg: KG, question: str, answers: list[KGAnswer], max_chars: int = 16000) -> str:
     """One Markdown note from several answers: each answer's note, then the definitions every
     answer needs exactly once (indicator expressions, context classes, the expression language).
@@ -721,8 +815,7 @@ def compose_clarification(kg: KG, question: str, answers: list[KGAnswer], max_ch
             "The notes below come from a curated causal knowledge graph of micro-watershed hydrology and land use. "
             "Use them to decide what to compute, in which contexts, and what sign to expect. Edge ids (e006), observation "
             "ids (o031) and indicator ids (dg_share) can be cited in code comments. "
-            "SEFT exprs (`ctx.rainfall`, `soge.class_name`, `mean(hydro.delta_g)`) are definitions, not Polars names — "
-            "use ctx_rainfall, soge_class, dg_mean as in coreseft_columns.md."]
+            "Names in backticks, like `dg_share`, are data columns of coredata.table(): on the default entity grain unless the grain is given."]
     notes = []
     for i, a in enumerate(answers, 1):
         n = f"\n### {i}. {a.type}({json.dumps(a.params, ensure_ascii=False)})\n{a.note}"
@@ -742,12 +835,12 @@ def compose_clarification(kg: KG, question: str, answers: list[KGAnswer], max_ch
     if inds:
         defs.append("\n### Indicator definitions (computed per micro-watershed over its years)")
         defs += [f"- {indicator_line(kg, i)}" for i in inds]
-    if dims:
+    if dims and not any(a.type == "describe_contexts" for a in answers):
         defs.append("\n### Context class definitions")
         for d in _dims(kg):
             if d["id"] in dims:
-                defs.append(f"- ctx_{d['id']}: " + "; ".join(f"{c['id']} if `{_ctx_txt(c.get('expr'))}`" for c in d["classes"]) + " (first match wins)")
-    defs.append("\n### " + LEGEND)
+                defs.append("- " + context_line(kg, d))
+    defs += data_section(kg, answers)
     fixed = len("\n".join(head + defs))
     budget = max_chars - fixed
     if notes and sum(len(n) for n in notes) > budget:

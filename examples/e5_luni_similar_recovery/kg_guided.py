@@ -5,14 +5,13 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import polars as pl
-from coredata import mws_table
+import coredata as cd
 from kglens import KG
 
 kg = KG()
 QUERY = ("Which micro-watersheds in other basins that have recovered from groundwater depletion are most "
          "similar to the Luni basin micro-watersheds in terms of rainfall, aquifer and terrain?")
-all_t = mws_table()
-print("Data: Godda as Luni stand-in; Pune as other-basin candidates.")
+table = cd.table(["Luni", "Krishna"])
 
 kg.suggest(QUERY, k=4)
 STOCK = "groundwater_storage"
@@ -28,23 +27,19 @@ kg.edge("o031")
 kg.edge("o032", why="late mean storage change marks recovery")
 kg.caveats("o031")
 
-table = all_t.with_columns(
-    pl.when(pl.col("district") == "Godda").then(pl.lit("Luni")).otherwise(pl.lit("Krishna")).alias("basin")
-)
-targets = table.filter(pl.col("basin") == "Luni")
-late = "dg_late_mean" if "dg_late_mean" in table.columns else "dg_share"
-cands = table.filter((pl.col("basin") != "Luni") & (pl.col(late) > 0))
+targets = table.filter(pl.col("place") == "Luni")
+cands = table.filter((pl.col("place") != "Luni") & (pl.col("dg_late_mean") > 0))
 print(f"{targets.height} target micro-watersheds; {cands.height} recovered candidates elsewhere")
 keys = [f"ctx_{d}" for d in switch_dims] + ["ctx_terrain"]
-keys = [k for k in keys if k in table.columns]
-drv = [v for v in DRIVERS.values() if v in table.columns]
+drv = list(DRIVERS.values())
+cd.need(table, *keys, *drv, "dg_late_mean")
 
 hits = []
 for tgt in targets.head(20).iter_rows(named=True):
     sub = cands
     for k in keys:
         sub = sub.filter(pl.col(k) == tgt[k])
-    if sub.height == 0 or not drv:
+    if sub.height == 0:
         continue
     dist = sum((sub[c] - tgt[c]).abs() / (sub[c].std() or 1) for c in drv)
     sub = sub.with_columns(dist.alias("distance"))

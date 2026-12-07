@@ -79,7 +79,7 @@ order = ["o5_krishna_wells_2022", "e3_godavari_forest_recharge", "o4_nashik_rech
          "p5_godavari_water_stress", "e2_drought_prone_water_balance", "e5_luni_similar_recovery", "o2_barmer_briefing",
          "o3_krishna_godavari_health"]
 out.sort(key=lambda e: order.index(e["id"]) if e["id"] in order else 99)
-meta = {"about": "Reference core-seft Session.data() code written with the grounded KG for queries that need the KG to decide what to compute, "
+meta = {"about": "Reference code on core-seft tables (coredata.table) written with the grounded KG for queries that need the KG to decide what to compute, "
                  "to compare with code an LLM writes with and without KGLens's answers. The reference is not ground truth.",
         "columns_status": load(HERE / "columns.json")["status"],
         "methodology_reference": (HERE / "METHODOLOGY.md").read_text(encoding="utf-8"),

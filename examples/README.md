@@ -1,6 +1,6 @@
 # examples/: CoRE Lens code that links back to the grounded KG
 
-Nine worked examples for ten benchmark queries, chosen because the KG has to decide what the code computes: the query names an outcome or a mechanism ("water stress", "need recharge work", "why wells dried"), not a dataset. Scripts read scored entities with core-seft `Session.data()` (see `coredata.py`).
+Nine worked examples for ten benchmark queries, chosen because the KG has to decide what the code computes: the query names an outcome or a mechanism ("water stress", "need recharge work", "why wells dried"), not a dataset. Scripts read core-seft tables through `coredata.py` (`cd.table(place, grain=...)`).
 
 | Folder | Query | What the KG decides |
 |---|---|---|
@@ -17,10 +17,10 @@ Nine worked examples for ten benchmark queries, chosen because the KG has to dec
 Each folder has:
 
 - `example.json`: the query, the reasoning steps (each citing the KG elements it uses), the pitfalls a script without the KG tends to fall into (a checklist for judging LLM-written code), the KG gaps the example exposes, and how to read the output;
-- `kg_guided.py`: the **reference** code. Every KG decision goes through `kglens.py`. Entity rows come from `coredata.mws_table()` / `Session.data()`. Comparisons use Polars (`pl.corr`) rather than CoRE Lens `stats`.
+- `kg_guided.py`: the **reference** code. Every KG decision goes through `kglens.py`. Data comes from `coredata.table()`; a missing column stops the script with valid alternatives (`cd.need`) instead of being skipped. Comparisons use Polars correlations (`cd.corr`).
 How the reference code was written: [METHODOLOGY.md](METHODOLOGY.md). The reference is the upper reference point for the LLM loop below; it is not ground truth. Judging any of the scripts needs reference answers written by people who know these places (helper problem H5). Code written without the KG now comes from the LLM loop (`llm/`), not by hand.
 
-How `kglens.py` works: [KGLENS.md](KGLENS.md). core-seft column names: [llm/coreseft_columns.md](llm/coreseft_columns.md).
+How `kglens.py` works: [KGLENS.md](KGLENS.md). Column names: `coredata.schema(grain)` (generated into the prompts by [llm/datadoc.py](llm/datadoc.py)).
 
 ## KG-assisted code generation with an LLM
 
@@ -33,7 +33,7 @@ cd examples/o5_krishna_wells_2022
 python kg_guided.py
 ```
 
-`kglens.py` compiles indicators from `grounded-kg/indicators.json` and derived rules as SEFT does. `support/contexts.json` is SEFT's context registry. Entity rows come from `coredata.mws_table()` / `mws_year_table()` (`Session.data`, including `detail=True` for years).
+`kglens.py` compiles indicators from `grounded-kg/indicators.json` and derived rules as SEFT does. `support/contexts.json` is SEFT's context registry. Rows come from `coredata.table()` at the entity, year or season grain.
 
 `tests/run_all.sh` runs every reference script on synthetic data (random values) to check that the code runs and every indicator compiles; it says nothing about results. `build_index.py` bundles the examples into `index.json` for the KG browser and checks that every KG id the examples name exists.
 

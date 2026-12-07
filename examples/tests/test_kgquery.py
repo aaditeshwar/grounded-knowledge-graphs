@@ -29,5 +29,5 @@ assert {c["type"] for c in CATALOG} == {a.type for a in answers}
 assert resolve_context(kg, "basalt aquifer without canal, semi-arid")[0] == {"aquifer": "hard_rock", "canal": "no_canal", "rainfall": "semi_arid"}
 assert heuristic_params(kg, "explain_link", "do microwatersheds with more forest cover show better groundwater recharge?")["source"] == "forest cover"
 text = compose_clarification(kg, "test", answers)
-assert "Indicator definitions" in text and "Context class definitions" in text
+assert "Indicator definitions" in text and "`ctx_aquifer`" in text and "Where these are in the data" in text
 print(f"ok: {len(answers)} queries, clarification {len(text) // 4} tokens")

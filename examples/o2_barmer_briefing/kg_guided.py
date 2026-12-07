@@ -6,15 +6,15 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import polars as pl
-from coredata import for_place, mws_table
+import coredata as cd
 from kglens import KG
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", default="briefing_barmer.md")
 args = ap.parse_args()
 kg = KG()
-table, note = for_place("Barmer", mws_table())
-print("Data:", note)
+table = cd.table("Barmer")
+note = cd.stand_in("Barmer")["note"]
 
 for phrase in ("groundwater situation", "seasonal water stress drinking water livestock", "recharge opportunity"):
     kg.suggest(phrase, k=4, kinds=("rule",))

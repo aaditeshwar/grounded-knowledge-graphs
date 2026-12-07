@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """KG-assisted code generation: an LLM plans KGLens queries, KGLens answers them, and an LLM
-writes core-seft Session.data() analysis code twice, without and with the KG's answer as clarification.
+writes analysis code on core-seft tables (coredata) twice, without and with the KG's answer as clarification.
 
     question ──▶ [LLM: plan]  JSON list of KGLens queries (or only their types)
              ──▶ [KGLens]     answers: notes, subgraph JSON  ──▶ clarification (Markdown)
-             ──▶ [LLM: code]  core-seft code without clarification   (baseline)
-             ──▶ [LLM: code]  core-seft code with clarification      (KG-guided)
+             ──▶ [LLM: declare] JSON of tables, grains, columns, filters (column names constrained to the schema)
+             ──▶ [LLM: code]  script without clarification   (baseline)
+             ──▶ [LLM: code]  script with clarification      (KG-guided)
+             ──▶ codecheck: static check + dry run; up to 2 repair rounds with the exact errors and valid alternatives
              ──▶ run scripts on example-tehsil stand-ins ──▶ [LLM: answer]  from the script output
 
 Everything sent and received is logged (log.json, plus one Markdown file per question).
@@ -48,6 +50,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 EX = HERE.parent
 REPO = EX.parent
 sys.path.insert(0, str(EX))
+sys.path.insert(0, str(HERE))
 try:
     from dotenv import load_dotenv
     load_dotenv(REPO / ".env")
@@ -59,7 +62,8 @@ if _src and _src not in sys.path:
 from kglens import KG  # noqa: E402
 from kgquery import (CATALOG, HANDLERS, PLAN_SCHEMA, ask, catalog_text, compose_clarification,  # noqa: E402
                      heuristic_params, infer_entity_type, vocabulary_text)
-from coredata import FORBIDDEN, audit_script, catalog_text as names_catalog_text  # noqa: E402
+import codecheck  # noqa: E402
+import datadoc  # noqa: E402
 
 TOK = 4  # characters per token, for estimates
 
@@ -74,14 +78,16 @@ class LLM:
         self.a, self.run_dir = args, run_dir
         self.name = f"{args.backend}:{args.model or 'manual'}"
 
-    def __call__(self, key: str, system: str, user: str, json_mode: bool = False) -> str:
+    def __call__(self, key: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None) -> str:
         b = self.a.backend
         if b == "files":
             return self._files(key, system, user)
         if b == "ollama":
             body = {"model": self.a.model, "stream": False, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                     "options": {"temperature": self.a.temperature, "num_ctx": self.a.num_ctx}}
-            if json_mode:
+            if schema:
+                body["format"] = schema                  # Ollama structured output: names limited to the enum
+            elif json_mode:
                 body["format"] = "json"
             out = _post(f"{self.a.ollama_url.rstrip('/')}/api/chat", body, {})
             return out["message"]["content"]
@@ -96,7 +102,9 @@ class LLM:
             key_ = os.environ.get(self.a.api_key_env or "OPENAI_API_KEY", "")
             body = {"model": self.a.model, "temperature": self.a.temperature, "max_tokens": self.a.max_tokens,
                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-            if json_mode:
+            if schema:
+                body["response_format"] = {"type": "json_schema", "json_schema": {"name": "declaration", "schema": schema}}
+            elif json_mode:
                 body["response_format"] = {"type": "json_object"}
             out = _post(f"{(self.a.base_url or 'https://api.openai.com/v1').rstrip('/')}/chat/completions", body,
                         {"Authorization": f"Bearer {key_}"})
@@ -144,71 +152,119 @@ def plan_prompt(kg: KG, question: str, mode: str) -> str:
     return "\n\n".join(parts)
 
 
-CODE_SYSTEM = ("You are an expert Python data analyst who writes code with coredata (core-seft) and Polars. "
-               "Write one complete, runnable Python script. Do not import core_lens. "
-               "Use only names in the column map. Call coredata.need(df, *names) before using them — if a name is "
-               "wrong, the script must fail with the mapped name, not skip the variable. "
-               "Snapshot: ctx_aquifer/ctx_canal/ctx_rainfall (hard_rock, alluvium, no_canal, canal_present, semi_arid), "
-               "soge_class not class_name, n_canals not canal_n, never pl.col('rainfall'). "
-               "Named year: mws_year_table() and drought.moderate / hydro.precipitation "
-               "(SEFT expr names), filter pl.col('year') == YYYY. Never put hydro.* or year on mws_table(). "
-               "Start with comments listing every column and class you use "
-               "(# columns_snapshot: … / # columns_year: … / # classes: ctx_aquifer=hard_rock|alluvium). "
-               "State stand-ins. Print the answer for a domain expert.")
+CODE_SYSTEM = ("You are an expert Python data analyst. Write one complete, runnable Python script that answers the "
+               "question with `import coredata as cd` and `import polars as pl`. Load data only with cd.table(...); use only "
+               "the columns listed for the grain you load, and call cd.need(df, *columns) right after loading. If a needed "
+               "quantity has no column, print that it is not in the data rather than substituting another. Print the "
+               "places used (stand-ins are printed by cd.table) and an answer a domain expert can read.")
+
+DECLARE_SYSTEM = ("You plan the data an analysis script will load, before it is written. Reply with JSON only: the tables "
+                  "(place, grain, whether condition columns are needed), every column the script will use (from the column "
+                  "list), and the filters in words or Polars (e.g. year == 2021).")
 
 
-def code_prompt(question: str, clarification: str | None, data_root: str = "CORE_SEFT_DATA") -> str:
-    api = (HERE / "coreseft_api.md").read_text(encoding="utf-8")
-    cols = (HERE / "coreseft_columns.md").read_text(encoding="utf-8")
-    parts = [api, cols, f"Data directory: env {data_root} or coredata.DEFAULT_DATA. Use fetch=False."]
+def declare_schema(names: list[str] | None = None) -> dict:
+    """JSON schema of the declaration; `columns` items are limited to the schema's column names."""
+    names = names or datadoc.all_column_names()
+    return {"type": "object", "required": ["tables", "columns"],
+            "properties": {
+                "tables": {"type": "array", "items": {"type": "object", "required": ["place", "grain"],
+                                                      "properties": {"place": {"type": "string"},
+                                                                     "grain": {"type": "string", "enum": ["entity", "year", "season"]},
+                                                                     "conditions": {"type": "boolean"}}}},
+                "columns": {"type": "array", "items": {"type": "string", "enum": names}},
+                "filters": {"type": "array", "items": {"type": "string"}},
+                "not_in_data": {"type": "array", "items": {"type": "string"},
+                                "description": "quantities the question needs that no column holds"}}}
+
+
+def data_text() -> str:
+    return datadoc.api_text() + "\n\n" + datadoc.columns_text()
+
+
+def declare_prompt(question: str, clarification: str | None) -> str:
+    parts = [data_text()]
+    if clarification:
+        parts.append(clarification)
+    parts += [f"Question: {question}",
+              "Return JSON: " + json.dumps({"tables": [{"place": "Pune", "grain": "entity", "conditions": False}],
+                                             "columns": ["..."], "filters": ["..."], "not_in_data": ["..."]})]
+    return "\n\n".join(parts)
+
+
+def check_declaration(decl: dict | None) -> dict:
+    """The declaration checked against the schema: each column placed on a declared grain, with alternatives."""
+    decl = decl or {}
+    tables = [t for t in decl.get("tables") or [] if isinstance(t, dict)]
+    grains = {(t.get("grain") or "entity", bool(t.get("conditions"))) for t in tables} or {("entity", False)}
+    out = {"tables": tables, "columns": [], "problems": [], "not_in_data": decl.get("not_in_data") or [], "filters": decl.get("filters") or []}
+    for c in dict.fromkeys(str(x) for x in decl.get("columns") or []):
+        on = [g for g, cond in grains if any(s["name"] == c for s in codecheck.coredata.schema(g, conditions=cond))]
+        if on:
+            out["columns"].append(c)
+        else:
+            out["problems"].append({"name": c, "suggestions": codecheck.coredata.suggest(c, sorted(grains)[0][0])})
+    return out
+
+
+def declaration_text(d: dict) -> str:
+    L = ["## Declared data (checked against the schema)"]
+    for t in d["tables"]:
+        L.append(f"- cd.table({t.get('place')!r}, grain={t.get('grain', 'entity')!r}" + (", conditions=True" if t.get("conditions") else "") + ")")
+    if d["columns"]:
+        L.append("Columns:\n" + datadoc.columns_detail(d["columns"]))
+    for p in d["problems"]:
+        L.append(f"- {p['name']} is not on the declared tables. Valid alternatives: " + "; ".join(p["suggestions"][:4]))
+    if d["filters"]:
+        L.append("Filters: " + "; ".join(map(str, d["filters"])))
+    if d["not_in_data"]:
+        L.append("Not in the data (say so in the output): " + "; ".join(map(str, d["not_in_data"])))
+    return "\n".join(L)
+
+
+def code_prompt(question: str, clarification: str | None, declared: str | None = None) -> str:
+    parts = [data_text()]
     if clarification:
         parts.append(clarification)
         parts.append("Use the grounded clarification above to decide what to compute, where (which contexts) and what result "
                      "to expect. Cite the KG ids (edges like e006, indicators like dg_share) in comments where the code relies on them. "
-                     "Where the clarification says something cannot be measured, say so in the output instead of substituting silently.")
-    parts.append(
-        "Places named in the question that are not among the example tehsils (Godda: Basantrai, "
-        "Mahagama, Pathargama, Sundarpahari; Pune: Baramati, Bhor, Daund) must be analysed as "
-        "stand-ins via coredata.for_place (Krishna/Nashik → Pune; Godavari/Barmer/Luni → Godda). "
-        "Print the stand-in note. Do not fetch other tehsils. "
-        "coredata.need() on every column you use. Forbidden: "
-        + ", ".join(f"{k} ({v})" for k, v in FORBIDDEN.items())
-        + ". Also forbidden: hydro.* on mws_table(), silently dropping fields. "
-        "Rainfall *regime* is ctx_rainfall (semi_arid|dry_subhumid|humid); millimetres on the snapshot are precip_mean."
-    )
-    parts.append(names_catalog_text())
+                     "Where the clarification says something is not in the data, say so in the output instead of substituting.")
+    if declared:
+        parts.append(declared)
     parts.append(f"Question: {question}")
     parts.append("Return the script in a single ```python code block, followed by at most five lines on how to read its output.")
     return "\n\n".join(parts)
 
 
-def repair_prompt(question: str, code: str, issues: list[dict]) -> str:
-    lines = [f"{i['name']}: {i['hint']}" for i in issues]
-    return (
-        "This script uses names or classes that do not exist on the table it builds.\n"
-        "Fix only those names. Keep the same analysis. Import polars as pl. Use with_columns not with_column.\n"
-        "Put hydro.* / drought.* / year only on mws_year_table(); snapshot uses precip_mean, dg_mean, dr_modsev_mean, ctx_*.\n"
-        "Start with # columns_snapshot / # columns_year / # classes comments.\n\n"
-        "Invalid names:\n- " + "\n- ".join(lines) + "\n\n"
-        f"Question: {question}\n\nCurrent script:\n```python\n{code}\n```\n"
-        "Return the full corrected script in one ```python block."
-    )
+def repair_prompt(question: str, code: str, issues: list) -> str:
+    return ("The script below was checked against the data schema and the installed Polars, then run. Fix every problem "
+            "listed, using the valid alternatives given; keep the same analysis. Return the full corrected script in one "
+            "```python block.\n\nProblems:\n" + codecheck.repair_text(issues)
+            + f"\n\nQuestion: {question}\n\nScript:\n```python\n{code}\n```")
 
 
-def maybe_repair_code(call, rec: dict, field: str, question: str) -> str:
+def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathlib.Path, timeout: int,
+                     rounds: int = 2) -> dict | None:
+    """Static check and dry run; up to `rounds` repairs with the exact errors. Returns the last run result."""
     src = rec.get(field) or ""
-    issues = audit_script(src)
-    rec.setdefault("name_audit", {})[field] = issues
-    if not issues:
-        return src
-    try:
-        fixed = extract_code(call(f"repair_{field}", CODE_SYSTEM, repair_prompt(question, src, issues)))
-        rec["name_audit"][field + "_repaired"] = audit_script(fixed)
-        rec[field] = fixed
-        return fixed
-    except Pending as p:
-        rec.setdefault("pending", []).append(str(p))
-        return src
+    log = rec.setdefault("checks", {}).setdefault(field, [])
+    key = field.replace("code_", "")
+    result = None
+    for rnd in range(rounds + 1):
+        chk = codecheck.check(src, run_dir=run_dir / "code", name=f"{rec['id']}.{key}.py", timeout=timeout)
+        result = chk["run"]
+        issues = chk["issues"]
+        log.append({"round": rnd, "issues": [i.to_dict() for i in issues], "categories": codecheck.categories(issues),
+                    "exit": result.get("exit") if result else None})
+        if not issues or rnd == rounds:
+            break
+        try:
+            src = extract_code(call(f"repair_{key}_{rnd + 1}", CODE_SYSTEM, repair_prompt(question, src, issues)))
+        except Pending as p:
+            rec.setdefault("pending", []).append(str(p))
+            break
+        rec[field] = src
+    return result
 
 
 ANSWER_SYSTEM = (
@@ -217,9 +273,7 @@ ANSWER_SYSTEM = (
     "Jharkhand and/or Pune in Maharashtra). Those tehsils are stand-ins when the question names a "
     "basin or district that is not in the cache. Write a direct answer to the original question from "
     "that output. Say clearly when the numbers are from a stand-in. Do not invent figures that are "
-    "not in the output. If the script failed, say so and what can still be inferred from the KG note. "
-    "If stdout reports snapshot indicators (e.g. dr_modsev_mean) instead of a named year, answer with those "
-    "numbers and state the year cannot be isolated in Session.data()."
+    "not in the output. If the script failed, say so and what can still be inferred from the KG note."
 )
 
 
@@ -241,19 +295,7 @@ def answer_prompt(question: str, script_kind: str, run: dict, clarification: str
 
 
 def run_script(code: str, path: pathlib.Path, timeout: int = 180) -> dict:
-    path = pathlib.Path(path).resolve()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(code, encoding="utf-8")
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8",
-           "PYTHONPATH": str(EX) + os.pathsep + os.environ.get("PYTHONPATH", "")}
-    t0 = time.time()
-    try:
-        p = subprocess.run([sys.executable, str(path)], cwd=str(EX), capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=timeout, env=env)
-        return {"exit": p.returncode, "seconds": round(time.time() - t0, 1),
-                "stdout": p.stdout or "", "stderr": (p.stderr or "")[-6000:]}
-    except subprocess.TimeoutExpired:
-        return {"exit": "timeout", "seconds": timeout, "stdout": "", "stderr": f"killed after {timeout} s"}
+    return codecheck.run(code, path, timeout)
 
 
 def write_output_file(run_dir: pathlib.Path, qid: str, key: str, result: dict, note: str = "") -> pathlib.Path:
@@ -320,6 +362,7 @@ def ollama_args() -> argparse.Namespace:
     a.api_key_env = None
     a.base_url = None
     a.run_timeout = int(os.environ.get("RUN_TIMEOUT", "180"))
+    a.repair_rounds = int(os.environ.get("REPAIR_ROUNDS", "2"))
     return a
 
 
@@ -421,7 +464,7 @@ def rerun_script(run_dir: pathlib.Path, rec: dict, key: str, timeout: int = 180)
     result = run_script(path.read_text(encoding="utf-8"), path, timeout)
     rec.setdefault("outputs", {})
     rec["outputs"][key] = result
-    rec["outputs"].setdefault("data", "core-seft Session.data() on example tehsils; fetch=False.")
+    rec["outputs"].setdefault("data", "core-seft tables for the cached tehsils; other places are stand-ins.")
     write_output_file(run_dir, rec["id"], key, result, rec["outputs"].get("data", ""))
     persist_question(run_dir, rec)
     return result
@@ -476,23 +519,47 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         if on_progress:
             on_progress(rec)
 
-    def call(stage: str, system: str, user: str, json_mode: bool = False) -> str:
+    def call(stage: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None) -> str:
         t0 = time.time()
         entry = {"stage": stage, "system": system, "prompt": user, "prompt_tokens_est": (len(system) + len(user)) // TOK}
         rec["stages"].append(entry)
-        out = llm(f"{qid}.{stage}", system, user, json_mode)
+        out = llm(f"{qid}.{stage}", system, user, json_mode, schema)
         entry.update(response=out, seconds=round(time.time() - t0, 1), response_tokens_est=len(out) // TOK)
         return out
 
+    timeout = getattr(args, "run_timeout", 180)
+    rec.setdefault("outputs", {})
+    rec["outputs"]["data"] = ("core-seft tables for the cached tehsils (Godda: Basantrai, Mahagama, Pathargama, Sundarpahari; "
+                              "Pune: Baramati, Bhor, Daund). Other named places are stand-ins.")
+
+    def generate(kind: str, clar: str | None) -> None:
+        """declare -> code -> check and repair; the last dry run is the script's output."""
+        field, key = f"code_{kind}", f"llm_{kind}"
+        progress(f"declare_{kind}")
+        declared = None
+        try:
+            raw = call(f"declare_{kind}", DECLARE_SYSTEM, declare_prompt(question, clar), json_mode=True, schema=declare_schema())
+            d = check_declaration(parse_json(raw))
+            rec.setdefault("declarations", {})[kind] = d
+            rec["stages"][-1]["parsed"] = d
+            declared = declaration_text(d)
+        except Pending as p:
+            rec.setdefault("pending", []).append(str(p))
+        progress(f"code_{kind}")
+        try:
+            rec[field] = extract_code(call(field, CODE_SYSTEM, code_prompt(question, clar, declared)))
+        except Pending as p:
+            rec.setdefault("pending", []).append(str(p))
+            return
+        progress(f"check_{kind}")
+        result = check_and_repair(call, rec, field, question, run_dir, timeout, rounds=getattr(args, "repair_rounds", 2))
+        if result:
+            rec["outputs"][key] = result
+            write_output_file(run_dir, qid, key, result, rec["outputs"]["data"])
+        progress(f"run_{key}")
+
     # 1. baseline code: does not depend on the KG, so it is requested first
-    progress("code_baseline")
-    base_prompt = code_prompt(question, None)
-    try:
-        rec["code_baseline"] = extract_code(call("code_baseline", CODE_SYSTEM, base_prompt))
-        maybe_repair_code(call, rec, "code_baseline", question)
-        progress("code_baseline_done")
-    except Pending as p:
-        rec.setdefault("pending", []).append(str(p))
+    generate("baseline", None)
 
     # 2. plan
     mode = args.plan_mode
@@ -549,34 +616,16 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
                                     "warnings": a.warnings, "note": a.note, "elements": a.element_ids(),
                                     "subgraph": {"concepts": a.concepts, "edges": a.edges, "indicators": a.indicators, "rules": a.rules,
                                                  "contexts": a.contexts, "gaps": a.gaps}})
-    max_chars = int(args.context_tokens * TOK * 0.45)
+    max_chars = int(args.context_tokens * TOK * 0.3)       # the data text takes about 0.3 of a 16k window
     clar = compose_clarification(kg, question, answers, max_chars=max_chars)
     rec["clarification"] = clar
     rec["clarification_tokens_est"] = len(clar) // TOK
     progress("clarification")
 
     # 4. KG-guided code
-    progress("code_kg")
-    try:
-        rec["code_kg"] = extract_code(call("code_kg", CODE_SYSTEM, code_prompt(question, clar)))
-        maybe_repair_code(call, rec, "code_kg", question)
-        progress("code_kg_done")
-    except Pending as p:
-        rec.setdefault("pending", []).append(str(p))
+    generate("kg", clar)
 
-    # 5. Run generated code on example-tehsil stand-ins and answer the original question
-    rec.setdefault("outputs", {})
-    rec["outputs"]["data"] = ("SEFT example tehsils only (Godda: Basantrai, Mahagama, Pathargama, "
-                              "Sundarpahari; Pune: Baramati, Bhor, Daund). Other named places are stand-ins.")
-    code_dir = run_dir / "code"
-    timeout = getattr(args, "run_timeout", 180)
-    for key, field in (("llm_baseline", "code_baseline"), ("llm_kg", "code_kg")):
-        src = rec.get(field)
-        if not src:
-            continue
-        rec["outputs"][key] = run_script(src, code_dir / f"{qid}.{key.replace('llm_', '')}.py", timeout)
-        write_output_file(run_dir, qid, key, rec["outputs"][key], rec["outputs"]["data"])
-        progress("run_" + key)
+    # 5. answer the original question from each script's output
     rec["answers"] = {}
     if not rec.get("pending"):
         for key in ("llm_baseline", "llm_kg"):
@@ -638,6 +687,7 @@ def parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--out", default=None, help="run directory (default runs/<backend>-<model>)")
     ap.add_argument("--note", default="", help="a line describing the run, shown in the log and the browser")
     ap.add_argument("--run-timeout", type=int, default=180, help="seconds allowed for each generated script")
+    ap.add_argument("--repair-rounds", type=int, default=2, help="repair rounds after the code check (0 = check only)")
     args = ap.parse_args(argv)
     if args.context_tokens is None:
         args.context_tokens = args.num_ctx if args.backend == "ollama" else 100000
