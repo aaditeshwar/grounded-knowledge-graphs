@@ -177,8 +177,8 @@ CODE_SYSTEM = ("You are an expert Python data analyst. Write one complete, runna
                "question with `import coredata as cd` and `import polars as pl`. Load data only with cd.table(...), using the "
                "place names given; use only the columns listed for the grain you load, and call cd.need(df, *columns) right "
                "after loading. If a needed quantity has no column, print that it is not in the data rather than substituting "
-               "another. Print the places used (stand-ins are printed by cd.table) and an answer a domain expert can read. "
-               + ENV_LINE)
+               "another. Print the places used (stand-ins are printed by cd.table) and an answer a domain expert can read: "
+               "aggregates, counts and the top rows of rankings rather than whole tables. " + ENV_LINE)
 
 DECLARE_SYSTEM = ("You plan the data an analysis script will load, before it is written. Reply with JSON only: the tables "
                   "(place, grain, whether condition columns are needed), the columns the script will use (from the column "
@@ -255,6 +255,20 @@ def check_declaration(decl: dict | None, places: list[str] | None = None) -> dic
     for t in tables:
         if places and t.get("place") not in places:
             out["problems"].append({"name": str(t.get("place")), "suggestions": [f"use one of the places {places}"]})
+    # a filter or column that exists only on the year or season grain moves the tables to that grain
+    # (those grains also carry every per-watershed column)
+    ent = {c["name"] for c in codecheck.coredata.schema("entity", conditions=True)}
+    yr = {c["name"] for c in codecheck.coredata.schema("year")}
+    only = {"season": {c["name"] for c in codecheck.coredata.schema("season")} - yr - ent, "year": yr - ent}
+    text = " ".join(map(str, out["filters"])) + " " + " ".join(map(str, decl.get("columns") or []))
+    for g in ("season", "year"):                         # season only for a column no other grain has
+        if any(re.search(rf"(?<![\w.]){re.escape(n)}(?![\w])", text) for n in only[g]):
+            for t in tables:
+                if (t.get("grain") or "entity") == "entity" or (g == "season" and t.get("grain") == "year"):
+                    out.setdefault("adjusted", []).append(f"{t.get('place')}: grain {t.get('grain', 'entity')} -> {g}")
+                    t["grain"] = g
+            grains = {(t.get("grain") or "entity", bool(t.get("conditions"))) for t in tables}
+            break
     for c in list(dict.fromkeys(str(x) for x in decl.get("columns") or []))[:25]:
         on = [g for g, cond in grains if any(s["name"] == c for s in codecheck.coredata.schema(g, conditions=cond))]
         if on:
@@ -334,7 +348,16 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
         ran = bool(result) and result.get("exit") == 0
         # a script that ran is repaired only for using places other than the question's; other static findings
         # on a successful run (code not reached, or a false alarm) are logged as warnings
-        issues = [i for i in found if i.kind == "place"] if ran else found
+        issues = [i for i in found if i.kind in ("place", "empty")] if ran else found
+        if decl and decl.get("tables"):
+            for i in issues:                              # a column on another grain: move the declared tables there
+                m = re.search(r"is on grain \[([^\]]+)\]", i.message or "") if i.kind == "grain" else None
+                if m:
+                    g = m.group(1).split(",")[0].strip(" '\"")
+                    for t in decl["tables"]:
+                        if t.get("grain", "entity") == "entity" and g in ("year", "season"):
+                            t["grain"] = g
+                            decl.setdefault("adjusted", []).append(f"{t.get('place')}: grain entity -> {g} after check")
         keys = {issue_key(i) for i in issues}
         repeated = bool(keys & seen)
         log.append({"round": rnd, "issues": [i.to_dict() for i in issues], "categories": codecheck.categories(issues),
@@ -379,7 +402,8 @@ def output_check(rec: dict, key: str, qid: str) -> dict:
         a, b = set(info["columns"]), set(rinfo["columns"])
         res["reference"] = {"file": ref.name, "columns": sorted(b), "column_overlap": round(len(a & b) / len(a | b), 2) if a | b else None,
                             "missing_vs_reference": sorted(b - a), "places": rinfo["places"],
-                            "same_places": sorted(map(str, info["places"])) == sorted(map(str, rinfo["places"]))}
+                            "same_places": sorted({codecheck.coredata._norm(p) for p in info["places"]})
+                                           == sorted({codecheck.coredata._norm(p) for p in rinfo["places"]})}
     return res
 
 
@@ -793,6 +817,7 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
     if q.get("expected"):
         rec["expected"] = q["expected"]
     ctx = args.context_tokens
+    timeout = getattr(args, "run_timeout", 180)
     limit = int(ctx * 0.82) - 2500             # room for the reply; the server's own count is the hard limit
     notes: list[str] = []
     rec["budget"] = {"context_tokens": ctx, "prompt_limit": limit, "notes": notes}
@@ -818,6 +843,12 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         return out
 
     def finish(status: str = "done") -> dict:
+        ref = coredata_ref(qid)
+        if ref and getattr(args, "reference", True) and rec.get("outputs", {}).get("llm_baseline") and "reference" not in rec["outputs"]:
+            progress("run_reference")                     # the example's reference script, for the browser's comparison
+            r = codecheck.run(ref.read_text(encoding="utf-8"), run_dir / "code" / f"{qid}.reference.py", timeout)
+            rec["outputs"]["reference"] = r
+            write_output_file(run_dir, qid, "reference", r, f"{ref.parent.name}/{ref.name}")
         rec["status"] = "pending" if rec.get("pending") else status
         return rec
 
@@ -847,7 +878,6 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
     for name, res in decision["env"].items():
         codecheck.coredata.register_place(name, {**res, "used": [tuple(u) for u in res["used"]]})
     places_txt = router.places_text(decision) if places else ""
-    timeout = getattr(args, "run_timeout", 180)
     rec["outputs"]["data"] = "; ".join(p.get("note") or f"{p['named']}: cached data" for p in decision["places"]) or "no data used"
 
     def generate(kind_: str, clar_versions: list[str] | None) -> None:
@@ -1049,6 +1079,7 @@ def parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--run-timeout", type=int, default=180, help="seconds allowed for each generated script")
     ap.add_argument("--repair-rounds", type=int, default=2, help="repair rounds after the code check (0 = check only)")
     ap.add_argument("--llm-timeout", type=int, default=300, help="seconds allowed for one model call")
+    ap.add_argument("--no-reference", dest="reference", action="store_false", help="do not run the example's reference script")
     ap.add_argument("--route-timeout", type=int, default=120, help="seconds allowed for the routing call (then a fallback route)")
     ap.add_argument("--declare-timeout", type=int, default=180, help="seconds allowed for the declaration (then it is skipped)")
     ap.add_argument("--set", dest="qset", choices=["all", "examples", "tests"], default="all",

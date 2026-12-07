@@ -48,7 +48,7 @@ if str(EX) not in sys.path:
     sys.path.insert(0, str(EX))
 import coredata  # noqa: E402
 
-CATEGORIES = ("place/API", "grain", "column", "python/polars")
+CATEGORIES = ("place/API", "grain", "column", "python/polars", "result")
 
 
 @dataclass
@@ -695,7 +695,20 @@ def check(src: str, *, run_dir: pathlib.Path | None = None, name: str = "script.
         ri = runtime_issue(result, str(path))
         if ri:
             issues.append(ri)
+        elif result.get("exit") == 0:
+            issues += result_issues(result.get("stdout") or "")
     return {"issues": issues, "run": result}
+
+
+def result_issues(stdout: str) -> list[Issue]:
+    """A script that ran but printed an empty table: a filter matched nothing (often a context value absent there)."""
+    n = len(re.findall(r"shape: \(0, \d+\)", stdout))
+    if not n and stdout.strip():
+        return []
+    msg = (f"{n} printed table(s) have no rows: a filter matched nothing" if n else "the script printed nothing")
+    return [Issue("empty", "result", msg, None, None,
+                  ["before filtering on a value, print df[col].value_counts() and keep only filters whose values occur; "
+                   "report an empty selection in words instead of printing an empty table"], stage="run")]
 
 
 def repair_text(issues: list[Issue]) -> str:

@@ -171,8 +171,8 @@ def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
     for col in ("tehsil", "district", "state"):
         hit = c.filter(pl.col(col).str.to_lowercase() == key)
         if hit.height:
-            used = sorted({(r["state"], r["district"], r["tehsil"]) if col == "tehsil" else (r["state"], r["district"]) if col == "district"
-                           else (r["state"],) for r in hit.iter_rows(named=True)})
+            used = sorted({(r["state"], r["district"], r["tehsil"]) if col == "tehsil" else (r["state"], r["district"])
+                           for r in hit.iter_rows(named=True)})          # a state is its cached districts
             return {"asked": place, "kind": "cached", "used": used, "note": None, "match": None}
     have = {(r["state"], r["district"]) for r in c.iter_rows(named=True)}
     for b, ds in _PLACES["basins"].items():
@@ -209,6 +209,17 @@ def stand_in(place: str | tuple) -> dict:
     return {**r, "note": r["note"] or f"{place}: cached data, no stand-in.", "basin": ", ".join(basins) or None}
 
 
+_PL_DTYPES = {"double": pl.Float64, "float": pl.Float64, "int64": pl.Int64, "string": pl.Utf8, "bool": pl.Boolean}
+
+
+def _harmonise(df: pl.DataFrame, grain: str, conditions: bool, kind: str) -> pl.DataFrame:
+    """Cast columns to the schema's dtype, so tables of different places always stack (core-seft can return Int64
+    for a double column when every value in a district is whole)."""
+    want = {c["name"]: _PL_DTYPES.get(str(c.get("dtype"))) for c in schema(grain, conditions=conditions, kind=kind)}
+    casts = [pl.col(c).cast(t, strict=False) for c, t in want.items() if t is not None and c in df.columns and df.schema[c] != t]
+    return df.with_columns(casts) if casts else df
+
+
 def _load(kind: str, target: tuple, grain: str, conditions: bool) -> pl.DataFrame:
     try:
         df = session().table(kind, target, grain=grain, conditions=(conditions and grain == "entity"), as_="polars")
@@ -216,7 +227,7 @@ def _load(kind: str, target: tuple, grain: str, conditions: bool) -> pl.DataFram
             ent = session().table(kind, target, grain="entity", conditions=conditions, as_="polars")
             ent = ent.select("mws_id", *[c for c in ent.columns if c not in df.columns])
             df = df.join(ent, on="mws_id", how="left")
-        return df
+        return _harmonise(df, grain, conditions, kind)
     except CacheMiss as e:
         raise UnknownPlace(f"{e}\ncoredata.places() lists the cached places.") from None
 

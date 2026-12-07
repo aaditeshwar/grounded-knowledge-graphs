@@ -275,7 +275,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  const list = root.querySelector('#live-list'), head = root.querySelector('#live-head');
  const mid = root.querySelector('#live-mid'), code = root.querySelector('#live-code');
  const st = {list: [], rec: null, code: 'llm_kg', view: 'answer', poll: null};
- const PHASE = {queued:'Queued',starting:'Starting',route:'Routing the question',needs_place:'Needs a place',out_of_scope:'Out of scope',declare_baseline:'Declaring tables (no KG)',code_baseline:'Writing LLM, no KG code',check_baseline:'Checking no-KG script',code_baseline_done:'Wrote LLM, no KG code',plan:'Planning KGLens queries',kglens:'Running KGLens',clarification:'Composed KG clarification',declare_kg:'Declaring tables (with KG)',code_kg:'Writing LLM, with KG code',check_kg:'Checking KG-guided script',code_kg_done:'Wrote LLM, with KG code',run_llm_baseline:'Running LLM, no KG script',run_llm_kg:'Running LLM, with KG script',answer_llm_baseline:'Answering from no-KG output',answer_llm_kg:'Answering from KG-guided output',done:'Done',error:'Failed'};
+ const PHASE = {queued:'Queued',starting:'Starting',route:'Routing the question',needs_place:'Needs a place',out_of_scope:'Out of scope',declare_baseline:'Declaring tables (no KG)',code_baseline:'Writing LLM, no KG code',check_baseline:'Checking no-KG script',code_baseline_done:'Wrote LLM, no KG code',plan:'Planning KGLens queries',kglens:'Running KGLens',clarification:'Composed KG clarification',declare_kg:'Declaring tables (with KG)',code_kg:'Writing LLM, with KG code',check_kg:'Checking KG-guided script',code_kg_done:'Wrote LLM, with KG code',run_llm_baseline:'Running LLM, no KG script',run_llm_kg:'Running LLM, with KG script',answer_llm_baseline:'Answering from no-KG output',answer_llm_kg:'Answering from KG-guided output',run_reference:'Running the reference script',done:'Done',error:'Failed'};
  const PIPE = ['route','declare_baseline','code_baseline','check_baseline','plan','kglens','clarification','declare_kg','code_kg','check_kg','answer_llm_kg'];
  const STAGE_TIP = {
   queued: 'Question is accepted and waiting to start.',
@@ -1284,6 +1284,19 @@ function CodegenView(root, o) {
    return;
   }
   const s = (e.steps || []).find(x => x.id === st.step);
+  const routeKind = q?.route?.kind;
+  if (!src && st.code !== 'ref' && routeKind && (routeKind !== 'kg_and_data') && (st.code === 'llm_kg' || routeKind !== 'data_only')) {
+   const why = {data_only: 'The question was routed as data only, so only the no-KG script is written.',
+                kg_only: 'The question was routed as KG only: it is answered from the KG note, with no code.',
+                needs_place: 'The question needs data but named no place, so no code was written.',
+                out_of_scope: 'The question was routed as out of scope.'}[routeKind] || `Route: ${routeKind}.`;
+   code.innerHTML = `<p class="sub" style="padding:10px">${esc(why)}</p>`;
+   return;
+  }
+  if (!src && st.code === 'ref') {
+   code.innerHTML = `<p class="sub" style="padding:10px">The reference script for this example was not found (${esc(e.folder || e.id)}/${esc(e.reference_file || 'kg_guided.py or reference.py')}). If the API server was started before the latest pull, restart python examples/llm/serve.py.</p>`;
+   return;
+  }
   if (!src && st.code !== 'ref') {
    if (q && q._codeTried) {
     code.innerHTML = `<p class="sub" style="padding:10px">No ${st.code === 'llm_kg' ? 'with-KG' : 'no-KG'} script found under runs/*/code/${esc(e.id)}.*.py. Restart python examples/llm/serve.py if the API is down.</p>`;

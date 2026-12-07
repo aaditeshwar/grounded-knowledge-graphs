@@ -25,6 +25,7 @@ question ──▶ [LLM] route ──▶ kg_only | data_only | kg_and_data | out
 - **Declaration.** At most 4 tables, 25 columns, 6 filters; places limited to the question's resolved places; 700 output tokens. If it times out it is skipped and the code is written without it.
 - **Time limits.** Each model call has a limit (`--llm-timeout` 300 s, `--route-timeout` 120 s, `--declare-timeout` 180 s). A routing timeout falls back to finding place names in the question; a plan timeout falls back to the keyword plan. Timeouts are logged under `timeouts`.
 - **Environment.** Every code and repair prompt says that only the standard library, polars and coredata are installed.
+- **Reference.** When the question is one of the examples, its reference script runs at the end of the question and its output is stored as `outputs.reference` (skip with `--no-reference`).
 - **Output checks** (`output_checks` per script): lines and numbers printed (`thin` when a script ran but printed little), the columns and places it used, and, when the question has a reference script, the overlap of columns with it, the reference columns it did not use, and whether it used the same places.
 
 ## What the model is told about the data
@@ -43,7 +44,7 @@ Nothing in the prompts is written by hand about column names, and there is no li
 
 Static check (ast, nothing run): undefined names; attributes of `pl`, `cd` and Polars objects (DataFrame, Expr, Series, GroupBy, namespaces), introspected from the installed libraries; calls to `cd.*` and `pl.*` bound to their signatures, including a DataFrame argument given a string or a tuple; column strings in `pl.col`, `cd.need`, `df[...]` and column-taking methods, against the schema of the grain each table was loaded at, minus names the script creates; places passed to `cd.table`, and whether they are the question's places; a name created and read in the same `with_columns`; `.dt` / `.str` on a column of another dtype. Then a dry run (the cache is fast) turns the traceback into an issue. A script that ran is repaired only if it used other places than the question's; other static findings on it are logged as warnings. For a wrong call, the first docstring example of the function is given. Every issue carries valid alternatives: the other grain, a category value, columns whose definition uses the name, close spellings, label words (`coredata.suggest`).
 
-Issues are counted in four categories (logged per round in `checks`): `place/API`, `grain` (snapshot vs year), `column` (on no grain) and `python/polars`.
+Issues are counted in five categories (logged per round in `checks`): `place/API`, `grain` (snapshot vs year), `column` (on no grain), `python/polars`, and `result`: a script that ran but printed an empty table (a filter matched nothing, often a context value absent from the place) or nothing at all, which gets a repair round too. A declaration whose filters or columns exist only on the year or season grain is moved to that grain, and a grain problem found by the check moves the declared tables before the next round.
 
 `python eval_checker.py runs/qwen25-14b/log.json runs/qwen25-14b-ctx runs/live/log.json` re-checks logged scripts. Scripts written for the old API are checked against `legacy/coredata.py`, which maps the old functions onto the new tables, so the evaluation measures their own mistakes.
 

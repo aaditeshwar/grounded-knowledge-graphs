@@ -37,3 +37,7 @@ r = cc.check("import coredata as cd\nt = cd.table('Pune')\nprint(t.select('rainf
 run = [i for i in r["issues"] if i.stage == "run"]
 assert r["run"]["exit"] != 0 and run and any("ctx_rainfall" in s for s in run[0].suggestions + [run[0].message]), run
 print(f"ok: {len(iss)} issues on the bad script; references clean; dry run reports the column with alternatives")
+
+empty = cc.result_issues("shape: (0, 14)\n")
+assert empty and empty[0].category == "result"
+print("ok: an empty printed table is reported")

@@ -43,7 +43,9 @@ ROUTE_SYSTEM = (
     "data_only: it asks for amounts, changes, comparisons, rankings or tests for places, and the quantities are named "
     "directly enough that no causal reasoning is needed to choose them. kg_and_data: it needs numbers for places, and "
     "choosing what to compute needs causal knowledge (why something happened, what is stressed, what to prioritise). "
-    "out_of_scope: neither source is about it. A place given only as an illustration ('areas like X') has role example; "
+    "out_of_scope: neither source is about it. Give each place as the question writes it (a basin stays a basin, a district a "
+    "district), not a larger or nearby cached place: the system chooses the data. A place given only as an illustration "
+    "('areas like X') has role example; "
     "a place the answer must be computed for has role subject. For each place, give the contexts you believe it has, "
     "using only the listed classes, or leave them out if unsure. Reply with JSON only."
 )
