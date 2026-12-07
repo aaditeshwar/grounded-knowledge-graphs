@@ -134,6 +134,7 @@ def chats():
             "asked_at": q.get("asked_at"),
             "status": q.get("status"),
             "phase": q.get("phase"),
+            "route": (q.get("route") or {}).get("kind"),
             "model": q.get("model"),
             "answer": (q.get("answer") or "")[:400],
         })

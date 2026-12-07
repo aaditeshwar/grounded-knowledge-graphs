@@ -384,6 +384,16 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
   const answers = rec.answers || {};
   const ans = answers[key] || (key === (rec.answer_from || 'llm_kg') ? rec.answer : '');
   const label = key === 'llm_kg' ? 'LLM, with KG' : 'LLM, no KG';
+  const rk = rec.route && rec.route.kind;
+  const noScript = !src && !run && rk && rk !== 'kg_and_data' && (key === 'llm_kg' || rk !== 'data_only');
+  if (noScript && !(st.view === 'answer' && ans)) {
+   const why = {data_only: 'This question was routed as data only, so only the no-KG script is written; there is no KG-guided code or answer.',
+                kg_only: 'This question was routed as KG only: no code was written. See the Answer view.',
+                needs_place: 'This question needs data but named no place, so no code was written.',
+                out_of_scope: 'This question was routed as out of scope.'}[rk] || `Route: ${rk}.`;
+   code.innerHTML = `<p class="sub" style="padding:10px">${esc(why)}</p>${rec.answer && rec.answer_from === 'route' ? pre(rec.answer) : ''}`;
+   return;
+  }
   if (st.view === 'code') {
    code.innerHTML = `<div class="codebox mono">${(src || '(no code)').split('\n').map((line, i) => `<div class="cl"><span class="no">${i + 1}</span><span class="tx">${esc(line) || ' '}</span></div>`).join('')}</div><p class="sub" style="padding:6px 10px">${esc(label)}</p>`;
    return;
@@ -424,7 +434,13 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  root.querySelectorAll('#live-code-tabs button').forEach(b => b.onclick = () => { st.code = b.dataset.t; root.querySelectorAll('#live-code-tabs button').forEach(x => x.classList.toggle('on', x === b)); paintPane(); });
  root.querySelectorAll('#live-view-tabs button').forEach(b => b.onclick = () => { st.view = b.dataset.v; root.querySelectorAll('#live-view-tabs button').forEach(x => x.classList.toggle('on', x === b)); paintPane(); });
  function paintList() {
-  list.innerHTML = st.list.map(q => `<button data-id="${esc(q.id)}"><span>${esc(q.question || q.id)}</span><span class="flag">${esc(PHASE[q.phase] || q.phase || q.status || '')}</span><span class="rid">${esc(q.asked_at || q.id)}</span></button>`).join('') || '<p class="sub">No saved questions yet.</p>';
+  const shortStatus = q => {
+   const running = q.status === 'running' || q.status === 'started';
+   if (running) return PHASE[q.phase] || q.phase || 'running';
+   return ({done: 'done', error: 'failed', pending: 'pending', needs_place: 'needs a place', out_of_scope: 'out of scope'})[q.status] || q.status || '';
+  };
+  const ROUTE = {kg_only: 'KG only', data_only: 'data only', kg_and_data: 'KG + data', out_of_scope: 'out of scope', needs_place: 'needs a place'};
+  list.innerHTML = st.list.map(q => `<button data-id="${esc(q.id)}" style="grid-template-columns:minmax(0,1fr)"><span>${esc(q.question || q.id)}</span><span class="rid">${esc(q.asked_at || q.id)} · ${esc(shortStatus(q))}${q.route ? ' · ' + esc(ROUTE[q.route] || q.route) : ''}</span></button>`).join('') || '<p class="sub">No saved questions yet.</p>';
   list.querySelectorAll('button').forEach(b => b.onclick = async () => {
    status.textContent = 'Loading ' + b.dataset.id + '…';
    try { const r = await fetch('/api/chats/' + encodeURIComponent(b.dataset.id)); if (!r.ok) throw new Error(await r.text()); paintRec(await r.json()); status.textContent = ''; }
