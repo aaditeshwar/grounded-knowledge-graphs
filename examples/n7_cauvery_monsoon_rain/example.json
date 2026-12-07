@@ -1,0 +1,40 @@
+{
+ "id": "n7_cauvery_monsoon_rain",
+ "queries": [
+  "N7"
+ ],
+ "tier": "Tier 1 — Novice",
+ "priority": false,
+ "title": "Monsoon rainfall in the Cauvery basin, last five years",
+ "query": "What was the average precipitation during the monsoon months in the Cauvery basin over the last five years?",
+ "route": "data_only",
+ "research_area": "none (data only: a control for routing and code generation without the KG)",
+ "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+ "tests": "Season grain and a relative time window ('last five years'), a basin with no cached district (stand-in), area weighting.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "load",
+   "title": "Seasonal water balance",
+   "text": "Season grain; kharif is read as the monsoon season.",
+   "kg": []
+  },
+  {
+   "id": "S2",
+   "kind": "filter",
+   "title": "Last five years",
+   "text": "The five most recent agricultural years that have data.",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "aggregate",
+   "title": "Area-weighted mean",
+   "text": "Kharif precipitation per year weighted by micro-watershed area, its five-year mean, and each season's share.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "Kharif rainfall per year and the five-year mean; the seasonal shares show whether 'monsoon' is kharif alone."
+}

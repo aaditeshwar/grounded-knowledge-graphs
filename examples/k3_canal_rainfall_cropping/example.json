@@ -1,0 +1,50 @@
+{
+ "id": "k3_canal_rainfall_cropping",
+ "queries": [],
+ "tier": "KG only",
+ "priority": false,
+ "title": "How canal access changes rainfall's effect on cropping",
+ "query": "How does access to canal irrigation change the way rainfall variability affects cropping intensity?",
+ "route": "kg_only",
+ "research_area": "KG only: answered from the knowledge graph, no data or code",
+ "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+ "tests": "Context effects: edges that hold only with or without a canal, and how the KG encodes moderation.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "explain",
+   "title": "Rainfall variability to cropping",
+   "text": "KGLens explain_link({\"source\": \"rainfall_variability\", \"target\": \"cropping_intensity\"}).",
+   "kg": [
+    "rainfall_variability",
+    "cropping_intensity"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "context",
+   "title": "Canal context",
+   "text": "KGLens describe_contexts({\"dimensions\": [\"canal\"], \"concept\": \"cropping_intensity\"}).",
+   "kg": [
+    "canal_irrigation"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "explain",
+   "title": "What canal water does",
+   "text": "KGLens enumerate_outcomes({\"concept\": \"canal_irrigation\", \"hops\": 2}).",
+   "kg": [
+    "canal_irrigation",
+    "canal_seepage"
+   ]
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [
+  {
+   "text": "No causal path from rainfall, monsoon variability, dry spells or drought to cropping intensity within four edges, so the KG cannot say how canal access moderates that effect; canal context switches only ET and storage edges (e009, e017)."
+  }
+ ],
+ "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps."
+}

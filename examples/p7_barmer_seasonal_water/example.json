@@ -4,6 +4,7 @@
   "P7"
  ],
  "tier": "Tier 2 — Practitioner",
+ "priority": true,
  "title": "Kharif and rabi surface water in Barmer",
  "query": "Compare surface water availability between the kharif and rabi seasons over the past decade for microwatersheds in Barmer. Has the gap between seasons changed over time?",
  "route": "data_only",

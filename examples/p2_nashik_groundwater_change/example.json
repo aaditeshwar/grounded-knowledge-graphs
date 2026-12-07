@@ -4,6 +4,7 @@
   "P2"
  ],
  "tier": "Tier 2 — Practitioner",
+ "priority": true,
  "title": "Groundwater-level change in Nashik, 2018 to 2023",
  "query": "How much have groundwater levels changed in Nashik between 2018 and 2023? Which areas have improved and which have declined?",
  "route": "data_only",

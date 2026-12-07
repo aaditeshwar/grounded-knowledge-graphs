@@ -1,0 +1,47 @@
+{
+ "id": "e3_godavari_forest_recharge",
+ "queries": [
+  "E3"
+ ],
+ "tier": "Tier 3 — Expert",
+ "priority": false,
+ "title": "Forest cover and groundwater recharge in the Godavari basin",
+ "query": "In the Godavari basin, do microwatersheds with more forest cover show better groundwater recharge? Has this relationship changed over the past decade?",
+ "route": "kg_and_data",
+ "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+ "why_kg": "Choosing what to compute needs causal knowledge: A relationship with a likely confounder and a change over time: KG links and common causes, terrain held fixed, two periods compared; recharge has no indicator.",
+ "tests": "A relationship with a likely confounder and a change over time: KG links and common causes, terrain held fixed, two periods compared; recharge has no indicator.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "explain",
+   "title": "KG links and confounders",
+   "text": "Paths from tree cover to storage and their common causes.",
+   "kg": [
+    "tree_cover",
+    "groundwater_storage",
+    "e027",
+    "e088"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "load",
+   "title": "Forest and balance",
+   "text": "Forest share per micro-watershed; storage change and rainfall per year.",
+   "kg": [
+    "o031"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "compare",
+   "title": "By quartile, terrain and period",
+   "text": "Balance by forest quartile in each half of the period; correlations within terrain classes.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "Whether more forest goes with a better balance once terrain is fixed, and whether that differs between the two halves."
+}

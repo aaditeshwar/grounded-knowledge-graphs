@@ -102,3 +102,10 @@ j = next(r["judge"] for r in cmp_["questions"] if r["id"] == "k1")
 assert j["stronger"] in ("llm_kg", "llm_baseline") and j[j["stronger"]]["logic"] == 4
 assert "| k1 |" in ca.markdown(cmp_)
 print("ok: answer comparison, measured and judged (labels mapped back from the shuffled order)")
+
+# the comparison is a step of each question, and the example sets
+assert "comparison" in got["k1"] and "llm_kg" in got["k1"]["comparison"] and any(s_["stage"] == "judge" for s_ in got["k1"]["stages"])
+pri = ka.load_questions(ka.parse_cli(["--set", "examples"]))
+allq = ka.load_questions(ka.parse_cli(["--set", "examples", "--examples", "all"]))
+assert len(pri) == 9 and len(allq) > len(pri) and any(q["id"].startswith("k1_") for q in allq), (len(pri), len(allq))
+print(f"ok: comparison logged per question; {len(pri)} priority examples, {len(allq)} in all")

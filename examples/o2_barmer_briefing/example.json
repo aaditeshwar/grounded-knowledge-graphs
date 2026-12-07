@@ -4,6 +4,7 @@
   "O2"
  ],
  "tier": "Tier 4 — Open-ended",
+ "priority": true,
  "title": "Water briefing for Barmer's district water officer",
  "query": "Prepare a briefing for the district water officer of Barmer on the groundwater situation, seasonal water stress patterns, and priority areas for intervention.",
  "research_area": "B (derived rules) and helper problem H8 (explanations for stewards)",

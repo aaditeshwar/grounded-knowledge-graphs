@@ -1,0 +1,50 @@
+{
+ "id": "k2_upstream_irrigation_downstream",
+ "queries": [],
+ "tier": "KG only",
+ "priority": false,
+ "title": "Effects of upstream rabi irrigation expansion",
+ "query": "What happens to tanks, wells and farming downstream when farmers in upstream micro-watersheds expand rabi irrigation from groundwater and tanks?",
+ "route": "kg_only",
+ "research_area": "KG only: answered from the knowledge graph, no data or code",
+ "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+ "tests": "Downstream outcomes over several hops, including the water-body entity type and links between micro-watersheds.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "explain",
+   "title": "Outcomes of irrigation expansion",
+   "text": "KGLens enumerate_outcomes({\"concept\": \"groundwater_extraction\", \"hops\": 3}).",
+   "kg": [
+    "groundwater_extraction",
+    "groundwater_storage"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "explain",
+   "title": "What drives water in tanks",
+   "text": "KGLens enumerate_causes({\"concept\": \"waterbody_water_storage\", \"hops\": 2}).",
+   "kg": [
+    "waterbody_water_storage",
+    "w001"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "explain",
+   "title": "From pumping to wells failing",
+   "text": "KGLens explain_link({\"source\": \"groundwater_extraction\", \"target\": \"well_failure\"}).",
+   "kg": [
+    "well_failure"
+   ]
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [
+  {
+   "text": "The water-body graph has only siltation as a cause of tank storage: no edge from groundwater pumping or upstream irrigation to tank inflow or storage, and no edge between upstream and downstream micro-watersheds for irrigation return flows."
+  }
+ ],
+ "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps."
+}

@@ -1,0 +1,51 @@
+{
+ "id": "p1_krishna_depletion_cropping",
+ "queries": [
+  "P1"
+ ],
+ "tier": "Tier 2 — Practitioner",
+ "priority": false,
+ "title": "Groundwater depletion and cropping intensity in the Krishna basin",
+ "query": "Is there a relationship between groundwater depletion and cropping intensity across microwatersheds in the Krishna basin? Report the strength and significance of the relationship.",
+ "route": "kg_and_data",
+ "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+ "why_kg": "Choosing what to compute needs causal knowledge: Correlation with significance (permutation test), the KG's expected sign along e006-e007, and a context split (canal) that switches e009.",
+ "tests": "Correlation with significance (permutation test), the KG's expected sign along e006-e007, and a context split (canal) that switches e009.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "explain",
+   "title": "KG path",
+   "text": "Paths from cropping intensity to storage, their sign, and the canal context of e009.",
+   "kg": [
+    "e006",
+    "e007",
+    "e009",
+    "o020",
+    "o033"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "load",
+   "title": "Indicators",
+   "text": "dg_share, dg_neg_frac, ci_mean and ctx_canal per micro-watershed.",
+   "kg": [
+    "dg_share",
+    "ci_mean"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "test",
+   "title": "Strength and significance",
+   "text": "Spearman correlation with a permutation p-value, overall and by canal class.",
+   "kg": [
+    "e009"
+   ]
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "Rank correlation and p-value overall and within canal classes; the KG expects a negative sign, stronger without canals."
+}

@@ -168,7 +168,7 @@ class _Static(ast.NodeVisitor):
         self.bound: set[str] = set(dir(builtins)) | {"__file__", "__name__"}
         self.types: dict[str, str] = {}                   # variable -> Polars type name
         self.cols_used: list[tuple[str, int, tuple | None]] = []
-        self.created: set[str] = set()
+        self.created: set[str] = {"len"}             # the column GroupBy.len() and pl.len() name by default
         self.grains: set[tuple[str, bool]] = set()
         self.lenient = False
         self.vgrain: dict[str, tuple] = {}

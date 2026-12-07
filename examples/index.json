@@ -3,7 +3,7 @@
   "about": "Reference code on core-seft tables (coredata.table): kg_guided.py, written with the grounded KG, for queries that need the KG to decide what to compute; reference.py for data-only queries that control for routing and code generation. Compared with code an LLM writes. The reference is not ground truth.",
   "columns_status": "unconfirmed",
   "methodology_reference": "# How the reference code was written\n\nEach KG example folder has a `kg_guided.py`: the **reference** answer to one question from the CoRE query list. It is code on core-seft tables in which every decision the KG can inform is taken from the KG and cited. The data-only examples have a `reference.py` instead, with no KG. The LLM-written scripts in `llm/` are compared against it.\n\nThe reference was written by hand, by the same author (Claude) who built the grounded KG, with full access to the KG, the derived rules and CoRE Lens. It is therefore not a blind baseline. It shows what KG-guided code looks like when the KG is used as fully as the author knew how, and so it is an upper reference point for the LLM loop. It is not ground truth: whether its answers are right needs reference answers from people who know these places (helper problem H5).\n\n## Choosing the questions\n\nFrom `ques.csv`, the queries were kept whose answers depend on causal structure or context rather than on looking up a CoRE Stack field: *why did X happen*, *is X related to Y*, *where is X a problem and what should be done*, *which places are similar in the ways that matter*. Five such examples remain (O2, O3, O5, E5, P5), each stressing the system differently; E2, E3, O1 and O4 were dropped in December 2026 to keep repeat runs short (they overlapped with these). Four data-only controls were added (P2, P3, P7 from `ques.csv`, and a census question), chosen because they need operations on the data, not a lookup.\n\n## The steps, in order\n\nEvery reference script follows the same sequence. Each step is marked `# [Sn]` in the code and described in the folder's `example.json`.\n\n1. **Map the words to concepts.**\n   - Call `kg.suggest()` on the question, then write the chosen concept or condition ids out explicitly, with a comment saying why.\n   - A phrase that names an event the data cannot see (wells drying) is mapped to its concept even when that concept has no indicator. The reasoning then has to go through its causes.\n\n2. **Walk the graph from there.** The kind of question decides the traversal:\n\n   | Question | Traversal |\n   |---|---|\n   | *why* | upstream from the outcome (`kg.upstream`) |\n   | *what follows* | downstream (`kg.downstream`) |\n   | *is X related to Y* | all paths between them (`kg.neighbourhood(...).paths`), with path signs |\n   | *where is it a problem, what to fund* | the derived rules about the concepts reached (`sg.rules()`, `kg.rules_about`) |\n\n   The traversed subgraph is cited, so every edge the reasoning stood on appears in the trace.\n\n3. **Choose what can be tested.**\n   - Keep the edges whose ends both have indicators.\n   - Name the ones that cannot be tested (no indicator, sign unclear) as gaps rather than dropping them silently.\n   - Write the hypotheses out explicitly and assert that each edge is in the traversed subgraph. If the KG changes so that an edge is no longer on the path, the script stops.\n\n4. **Respect where each edge holds.**\n   - An edge with `applies_in` (e006 only where there is no canal; e003 only in hard rock) is tested only in micro-watersheds of that context class.\n   - Context effects (e089: hard rock amplifies the response of levels to storage loss) become strata.\n   - Context classes come from the context registry, never from thresholds invented in the script.\n\n5. **Measure with the KG's indicators, as SEFT defines them.**\n   - Indicators are computed from their registry expressions (`kg.indicator_table`), so thresholds set on SEFT's definitions still apply.\n   - The caveats recorded on observation edges decide how values are compared. Modelled delta G leans negative, so it is compared within a micro-watershed against its own baseline or through pooled percentiles. The stage of extraction is a block figure, so it is never used to rank micro-watersheds.\n\n6. **Diagnose conditions with the derived rules, unchanged.**\n   - SEFT's triggers and intensities are evaluated as they are (`kg.evaluate_rule`).\n   - Each rule's grounding decides how much weight it carries. An ungrounded rule breaks ties; it never filters.\n   - A system gate whose inputs are missing is skipped, and the run says so.\n\n7. **Compute the statistics with CoRE Lens.**\n   - `stats.anomaly`, `correlate` (with `group_by` set to the context class), `change(TREND)`, `test`, `similarity` and `aggregate`.\n   - Where CoRE Lens could not do it, the script computes the same quantity in Polars and says why (`CORE_LENS_ISSUES.md`).\n\n8. **Check the data against the KG.**\n   - `kg.check_sign` compares observed associations with the sign the KG expects along an edge or path.\n   - An unclear sign makes the result evidence about the edge, not a test of it.\n   - A disagreement is reported as evidence against the edge in that place, or as a sign that the indicator misses the concept.\n\n9. **Answer per place, and say what is unexplained.**\n   - The output names which causes hold in which micro-watersheds, and which micro-watersheds no cause explains: candidates for field checks and for edges the KG lacks.\n   - `kg.report()` ends the run with every KG element used.\n\n## Conventions\n\n- The reference code never writes to the KG, the derived rules or the entity data.\n- Entry points are proposed by `suggest` but written out explicitly, so the trace can be checked against the question.\n- The reference must run end to end. It was tested on synthetic data (`tests/run_all.sh`) and on the real CoRE Stack data of seven tehsils (`realdata/`).\n\n## Limits\n\n- **The author knew the KG.** The choices in steps 2 and 3 (which hypotheses to test, which proxy to use for a concept with no indicator) used knowledge of the KG that a code-writing LLM only gets through KGLens's answers. The gap between the reference and the LLM's KG-guided code therefore measures how much of that knowledge the clarification carries.\n- **Column names are not confirmed** against CoRE Lens's own data build (I9). The real-data run uses this repository's conversion of SEFT's cached CoRE Stack data.\n- **Only the KG was consulted.** The reference does not use published literature beyond what the KG and the derived rules already carry.\n",
-  "methodology_llm": "# Methodology of the LLM loop\n\n## Question\n\nWhen an LLM writes CoRE Lens code for a question, does grounded clarification from the KG make the code better? The clarification comes from queries the LLM itself plans and KGLens answers. \"Better\" means: it computes the right things, in the right places, expecting the right signs, and it says what cannot be known.\n\n## Design\n\nFor each question (nine examples and five routing tests, `--set all`):\n\n0. **Routing (LLM, since December 2026).** A short call (about 2.4k tokens) decides whether the question needs the KG, the data, both, or neither, and which places it names (subject or example, with the contexts the model believes each has). Its prompt is generated from the KG (concept labels, context classes, condition labels) and the data schema (column labels by group); it has no examples drawn from the test questions. The route decides which steps below run: `kg_only` runs 1–3 and answers without code; `data_only` runs 4–6 once, without the KG; `kg_and_data` runs all of them. The routing call sees what the KG covers even for the no-KG script, so the no-KG side is not fully blind to the KG; it sees labels, not causal content. Subject places are resolved to cached data; a place outside the cache gets the cached district whose micro-watersheds best match the place's contexts, and every output says so.\n\n1. **Planning (LLM).**\n   - The planner gets a system prompt describing the KG, the KGLens query catalogue (nine query types with their parameters and uses), and a trimmed list of concepts with three aliases each, conditions and context classes.\n   - It returns JSON: up to five queries with parameters and a one-line reason each.\n   - Smaller models can be asked for query types only (`--plan-mode types`), in which case the script fills the parameters by string matching. Planning can also be skipped, with types chosen by keywords (`match`).\n2. **Answering (KGLens).**\n   - `kgquery.ask` runs each query. Parameters may be ids or phrases; phrases are resolved through labels and aliases, and the resolution is logged.\n   - If a plan lists conditions but describes none, the script adds descriptions of the top two, marked as a script follow-up.\n3. **Clarification.**\n   - `compose_clarification` joins the answers' notes.\n   - It appends, once, every indicator expression and context-class definition they mention, and a legend of SEFT's expression language.\n   - It is capped at 30% of the model's context window (the generated data text takes about another 30% of a 16k window). The notes are trimmed evenly; the definitions are always kept.\n4. **Code, twice (LLM).** Each script is preceded by a declaration: JSON of the tables (place, grain, conditions), every column the script will use, and the filters. With Ollama the reply is constrained by a JSON schema whose `columns` items are an enum of the schema's column names; the declaration is then checked against the declared grains, and the full schema entries of its columns go into the code prompt. Both code prompts have the same parts:\n   - the same system prompt;\n   - the same data text, generated by `datadoc.py` from coredata's docstrings and core-seft's schema (no hand-written column lists, no forbidden names);\n   - the declaration;\n   - the same question;\n   - the same output instruction.\n   \n   The KG-guided prompt adds only the clarification and one paragraph asking the model to use it, cite KG ids, and say where something is not in the data. The no-KG prompt is the control.\n5. **Check and repair.** `codecheck.check` runs a static check and a dry run. If it finds problems, the model gets the script, every problem with its line, the valid alternatives, the data API, the declared columns and the problems of earlier rounds, and returns a corrected script; at most two rounds (`--repair-rounds`). A problem that comes back after a repair makes the next round regenerate the script from the code prompt with all problems so far to avoid. Each round's problems are logged by category (`checks` in the question's JSON). Prompts are fitted to the context window (see README: prompt budget).\n6. **Running.**\n   - The reference script and both LLM scripts run unmodified on the same data.\n   - Where a question names a place the cached real data does not cover, all three run on a stand-in (see below).\n   - Outputs, exit codes and run times are logged, with an output check per script (size, columns and places used, overlap with the reference's columns).\n\n## The demonstration run (`runs/demo`)\n\n- **Model.** Claude Opus 5.5 in all three roles. No API key was available here, so the `files` backend was used: the script wrote each prompt to a file, and a fresh Claude Opus 5.5 instance wrote the response file.\n  - There were three instances, one per role: planner, coder without KG, coder with KG.\n  - Each was told to use only the prompt files, not to read the repository, the KG, the example code or other responses, and to treat each prompt independently.\n- **Contamination checks.**\n  - The no-KG coder never saw a plan or a clarification.\n  - Within a role, one instance saw all nine prompts of that role, so answers to later questions may have been shaped by earlier ones.\n  - The prompts were hashed before the responses were collected and checked unchanged afterwards.\n- **Plan mode:** `full` (the context window is large).\n\n## Data for the outputs\n\n`../realdata/build_real_root.py` converts the CoRE Stack tehsil data cached in the SEFT repository (commit a77407d) into a CoRE Lens data root. It covers 571 micro-watersheds in seven tehsils, agricultural years 2017–2024:\n\n- Baramati, Bhor and Daund in Pune, Maharashtra (Krishna basin, Bhima sub-basin);\n- Basantrai, Mahagama, Pathargama and Sundarpahari in Godda, Jharkhand (Ganga basin).\n\nThe conversion:\n\n- recomputes delta G as P − ET − runoff;\n- rescales precipitation to SEFT's district rainfall normals;\n- writes seasonal totals as dated sub-annual rows;\n- uses placeholder geometries.\n\n**Stand-ins.** Questions about other places (Godavari, Luni, Nashik, Barmer) run on a stand-in: the cached data relabelled to the named place, the same for all three scripts. For example, Godda is labelled as the Godavari basin. Every output states its stand-in. A stand-in tests whether the code runs and what it does with real numbers; it does not answer the question for the place named.\n\n**Other run sizes.** An Ollama or API run can reuse the same data root and runner: `python ../realdata/run_outputs.py --run runs/<name>`.\n\n## How to compare\n\nThe browser's Code generation tab shows, for each question:\n\n- the KG subgraph, marking the elements both the reference and the LLM's clarification use, and those only one of them uses;\n- the reference reasoning steps;\n- the LLM loop (plan, KGLens answers, clarification and prompts);\n- the three scripts with their outputs.\n\nMeasures shown:\n\n- **Coverage.** For each reference step, the share of its KG elements that the clarification carried and that the KG-guided code uses.\n- **Surface.** Lines of code, KG edges and rules cited, context classes used, CoRE Lens stats methods used, and whether the script ran.\n- **Output.** What each script printed on the same data.\n\nThese measures say whether the KG's knowledge reached the code. They do not say whether the answer is right. That needs reference answers from people who know these places, scored with a rubric (helper problem H5), and a run on data that covers the places named.\n\n## Known limitations\n\n- **One model, one run.** Temperature does not apply to the files backend; another instance may write different code.\n- **The reference author knew the KG.** It is an upper reference, not a blind one (see `../METHODOLOGY.md`).\n- **Column names are unconfirmed** for CoRE Lens's own build. Scripts that fail on a column name may run on the real build, and the reverse.\n- **The clarification describes indicators in SEFT's expression language.** In the demo this steered the KG-guided code towards plain Polars and away from CoRE Lens's stats methods. One remedy is a mapping from expression functions to CoRE Lens calls in the clarification; it is not yet tested.\n\n\n## Code checks on the logged qwen2.5:14b scripts (December 2026)\n\n`eval_checker.py` re-checked the 42 scripts logged before the rewrite (`runs/qwen25-14b`, `runs/qwen25-14b-ctx`, `runs/live`; 18 + 18 + 6). They were written for the old coredata API, so they were checked against `legacy/coredata.py` (the old functions mapped onto the new tables). 26 had failed when they were run.\n\n| What made the script fail (first error) | Failed | Found by the static check before running |\n|---|---|---|\n| place or coredata misuse (`place/API`) | 7 | 7 |\n| a column of another grain, e.g. `hydro.*` on the entity table (`grain`) | 6 | 6 |\n| a column on no grain (`column`) | 3 | 3 |\n| Python or Polars mechanics (`python/polars`) | 10 | 10 |\n| **total** | **26** | **26** (23 in the same category, 3 more on the failing line under another category) |\n\nThe static check raised nothing on the 16 scripts that had run, and nothing on the nine reference scripts. The three \"other category\" cases are: a `(note, table)` unpacked in the wrong order and a `for_place` tuple passed as a table (reported as a DataFrame argument given a str or a tuple), and a column created and read in the same `with_columns` (the original error was Polars' column-not-found).\n\nCaveat: the checker was written and then refined while looking at these 26 failures (argument types, constant places, same-call aliases and `.dt` on an integer column were added after the first pass found 17). The checks are generic, but this is not a held-out test. A new run with the new prompts is the test; it needs an Ollama server.\n\nAcross all 42 scripts the static check reported 76 issues: 27 place/API, 27 grain, 12 Python/Polars, 10 column. Many scripts had several; the dry run stops at the first.\n"
+  "methodology_llm": "# Methodology of the LLM loop\n\n## Question\n\nWhen an LLM writes CoRE Lens code for a question, does grounded clarification from the KG make the code better? The clarification comes from queries the LLM itself plans and KGLens answers. \"Better\" means: it computes the right things, in the right places, expecting the right signs, and it says what cannot be known.\n\n## Design\n\nFor each question (nine examples and five routing tests, `--set all`):\n\n0. **Routing (LLM, since December 2026).** A short call (about 2.4k tokens) decides whether the question needs the KG, the data, both, or neither, and which places it names (subject or example, with the contexts the model believes each has). Its prompt is generated from the KG (concept labels, context classes, condition labels) and the data schema (column labels by group); it has no examples drawn from the test questions. The route decides which steps below run: `kg_only` runs 1–3 and answers without code; `data_only` runs 4–6 once, without the KG; `kg_and_data` runs all of them. The routing call sees what the KG covers even for the no-KG script, so the no-KG side is not fully blind to the KG; it sees labels, not causal content. Subject places are resolved to cached data; a place outside the cache gets the cached district whose micro-watersheds best match the place's contexts, and every output says so.\n\n1. **Planning (LLM).**\n   - The planner gets a system prompt describing the KG, the KGLens query catalogue (nine query types with their parameters and uses), and a trimmed list of concepts with three aliases each, conditions and context classes.\n   - It returns JSON: up to five queries with parameters and a one-line reason each.\n   - Smaller models can be asked for query types only (`--plan-mode types`), in which case the script fills the parameters by string matching. Planning can also be skipped, with types chosen by keywords (`match`).\n2. **Answering (KGLens).**\n   - `kgquery.ask` runs each query. Parameters may be ids or phrases; phrases are resolved through labels and aliases, and the resolution is logged.\n   - If a plan lists conditions but describes none, the script adds descriptions of the top two, marked as a script follow-up.\n3. **Clarification.**\n   - `compose_clarification` joins the answers' notes.\n   - It appends, once, every indicator expression and context-class definition they mention, and a legend of SEFT's expression language.\n   - It is capped at 30% of the model's context window (the generated data text takes about another 30% of a 16k window). The notes are trimmed evenly; the definitions are always kept.\n4. **Code, twice (LLM).** Each script is preceded by a declaration: JSON of the tables (place, grain, conditions), every column the script will use, and the filters. With Ollama the reply is constrained by a JSON schema whose `columns` items are an enum of the schema's column names; the declaration is then checked against the declared grains, and the full schema entries of its columns go into the code prompt. Both code prompts have the same parts:\n   - the same system prompt;\n   - the same data text, generated by `datadoc.py` from coredata's docstrings and core-seft's schema (no hand-written column lists, no forbidden names);\n   - the declaration;\n   - the same question;\n   - the same output instruction.\n   \n   The KG-guided prompt adds only the clarification and one paragraph asking the model to use it, cite KG ids, and say where something is not in the data. The no-KG prompt is the control.\n5. **Check and repair.** `codecheck.check` runs a static check and a dry run. If it finds problems, the model gets the script, every problem with its line, the valid alternatives, the data API, the declared columns and the problems of earlier rounds, and returns a corrected script; at most two rounds (`--repair-rounds`). A problem that comes back after a repair, or repairs that run out, make the next round regenerate the script from the code prompt with all problems so far to avoid; the regenerated script gets one repair of its own. Deterministic fixes (`codecheck.autofix`) run before every check. A script that ran is still repaired when it printed an empty table or a flat per-year or per-season result (a whole-period column broken down by year); if that repair breaks it, the version that ran is kept. Each round's problems are logged by category (`checks` in the question's JSON). Prompts are fitted to the context window (see README: prompt budget).\n6. **Running.**\n   - The reference script and both LLM scripts run unmodified on the same data.\n   - Where a question names a place the cached real data does not cover, all three run on a stand-in (see below).\n   - Outputs, exit codes and run times are logged, with an output check per script (size, columns and places used, overlap with the reference's columns).\n\n## The demonstration run (`runs/demo`)\n\n- **Model.** Claude Opus 5.5 in all three roles. No API key was available here, so the `files` backend was used: the script wrote each prompt to a file, and a fresh Claude Opus 5.5 instance wrote the response file.\n  - There were three instances, one per role: planner, coder without KG, coder with KG.\n  - Each was told to use only the prompt files, not to read the repository, the KG, the example code or other responses, and to treat each prompt independently.\n- **Contamination checks.**\n  - The no-KG coder never saw a plan or a clarification.\n  - Within a role, one instance saw all nine prompts of that role, so answers to later questions may have been shaped by earlier ones.\n  - The prompts were hashed before the responses were collected and checked unchanged afterwards.\n- **Plan mode:** `full` (the context window is large).\n\n## Data for the outputs\n\n`../realdata/build_real_root.py` converts the CoRE Stack tehsil data cached in the SEFT repository (commit a77407d) into a CoRE Lens data root. It covers 571 micro-watersheds in seven tehsils, agricultural years 2017–2024:\n\n- Baramati, Bhor and Daund in Pune, Maharashtra (Krishna basin, Bhima sub-basin);\n- Basantrai, Mahagama, Pathargama and Sundarpahari in Godda, Jharkhand (Ganga basin).\n\nThe conversion:\n\n- recomputes delta G as P − ET − runoff;\n- rescales precipitation to SEFT's district rainfall normals;\n- writes seasonal totals as dated sub-annual rows;\n- uses placeholder geometries.\n\n**Stand-ins.** Questions about other places (Godavari, Luni, Nashik, Barmer) run on a stand-in: the cached data relabelled to the named place, the same for all three scripts. For example, Godda is labelled as the Godavari basin. Every output states its stand-in. A stand-in tests whether the code runs and what it does with real numbers; it does not answer the question for the place named.\n\n**Other run sizes.** An Ollama or API run can reuse the same data root and runner: `python ../realdata/run_outputs.py --run runs/<name>`.\n\n## How to compare\n\nThe browser's Code generation tab shows, for each question:\n\n- the KG subgraph, marking the elements both the reference and the LLM's clarification use, and those only one of them uses;\n- the reference reasoning steps;\n- the LLM loop (plan, KGLens answers, clarification and prompts);\n- the three scripts with their outputs.\n\nMeasures shown:\n\n- **Coverage.** For each reference step, the share of its KG elements that the clarification carried and that the KG-guided code uses.\n- **Surface.** Lines of code, KG edges and rules cited, context classes used, CoRE Lens stats methods used, and whether the script ran.\n- **Output.** What each script printed on the same data.\n\nThese measures say whether the KG's knowledge reached the code. They do not say whether the answer is right. That needs reference answers from people who know these places, scored with a rubric (helper problem H5), and a run on data that covers the places named.\n\n## Known limitations\n\n- **One model, one run.** Temperature does not apply to the files backend; another instance may write different code.\n- **The reference author knew the KG.** It is an upper reference, not a blind one (see `../METHODOLOGY.md`).\n- **Column names are unconfirmed** for CoRE Lens's own build. Scripts that fail on a column name may run on the real build, and the reverse.\n- **The clarification describes indicators in SEFT's expression language.** In the demo this steered the KG-guided code towards plain Polars and away from CoRE Lens's stats methods. One remedy is a mapping from expression functions to CoRE Lens calls in the clarification; it is not yet tested.\n\n\n## Code checks on the logged qwen2.5:14b scripts (December 2026)\n\n`eval_checker.py` re-checked the 42 scripts logged before the rewrite (`runs/qwen25-14b`, `runs/qwen25-14b-ctx`, `runs/live`; 18 + 18 + 6). They were written for the old coredata API, so they were checked against `legacy/coredata.py` (the old functions mapped onto the new tables). 26 had failed when they were run.\n\n| What made the script fail (first error) | Failed | Found by the static check before running |\n|---|---|---|\n| place or coredata misuse (`place/API`) | 7 | 7 |\n| a column of another grain, e.g. `hydro.*` on the entity table (`grain`) | 6 | 6 |\n| a column on no grain (`column`) | 3 | 3 |\n| Python or Polars mechanics (`python/polars`) | 10 | 10 |\n| **total** | **26** | **26** (23 in the same category, 3 more on the failing line under another category) |\n\nThe static check raised nothing on the 16 scripts that had run, and nothing on the nine reference scripts. The three \"other category\" cases are: a `(note, table)` unpacked in the wrong order and a `for_place` tuple passed as a table (reported as a DataFrame argument given a str or a tuple), and a column created and read in the same `with_columns` (the original error was Polars' column-not-found).\n\nCaveat: the checker was written and then refined while looking at these 26 failures (argument types, constant places, same-call aliases and `.dt` on an integer column were added after the first pass found 17). The checks are generic, but this is not a held-out test. A new run with the new prompts is the test; it needs an Ollama server.\n\nAcross all 42 scripts the static check reported 76 issues: 27 place/API, 27 grain, 12 Python/Polars, 10 column. Many scripts had several; the dry run stops at the first.\n\n## Comparing the two answers\n\n`compare_answers.py RUN [--judge]` measures, for each question with both answers, how much of each answer is traceable to its own output (numbers found in the printed output), flat year/season tables, KG ids cited, stated limits and column overlap with the reference script; with `--judge` an LLM scores both answers blind (shuffled A/B) on grounding, logic, coverage and limits and picks the stronger. On qwen25-14b-v3 (before the fixes of 8 Dec), measured only, over the six kg_and_data questions with both answers: the without-KG scripts ran in 5, the with-KG in 6; the numbers in both paths' answers were traceable to their outputs (grounded share 1.0 on both); the without-KG answers never said what the data could not show (0 of 6), the with-KG answers did in 4; one without-KG output (P5) was a flat season table reported as a finding; and no with-KG answer cited a KG id, while both kg_only KG answers did. Number grounding alone does not separate the paths: the difference is in choosing the right measures, contexts and limits, which is what the judge and the reference comparison score, and what the with-KG answer prompt now asks the answer to write down.\n"
  },
  "examples": [
   {
@@ -12,6 +12,7 @@
     "O5"
    ],
    "tier": "Tier 4 — Open-ended",
+   "priority": true,
    "title": "Wells dried early in 2022 despite normal rainfall",
    "query": "Several farmers in the Krishna basin have reported that their wells dried up unusually early in 2022 despite normal rainfall. Can the CoreStack data help explain what happened?",
    "research_area": "D (abductive inference) and C (what-if reasoning over the graph)",
@@ -250,6 +251,7 @@
     "P5"
    ],
    "tier": "Tier 2 — Practitioner",
+   "priority": true,
    "title": "Water stress by season in the Godavari basin",
    "query": "Which microwatersheds in the Godavari basin are most water-stressed, and how does this vary by season?",
    "research_area": "B (conditions as derived rules)",
@@ -403,6 +405,7 @@
     "O3"
    ],
    "tier": "Tier 4 — Open-ended",
+   "priority": true,
    "title": "Hydrological health of the Krishna and Godavari basins",
    "query": "Compare the hydrological health of the Krishna and Godavari basins over the last decade. Which basin is under more stress and why?",
    "research_area": "B (conditions) and D (explaining a difference through mechanisms)",
@@ -514,6 +517,7 @@
     "E5"
    ],
    "tier": "Tier 3 — Expert",
+   "priority": true,
    "title": "Recovered micro-watersheds similar to the Luni basin",
    "query": "We are planning a watershed restoration project in the Luni basin. Find microwatersheds in other basins that have similar terrain and hydrological characteristics but have shown recovery in groundwater levels, so we can learn from their interventions.",
    "research_area": "C (contexts that change how the system responds)",
@@ -650,6 +654,7 @@
     "O2"
    ],
    "tier": "Tier 4 — Open-ended",
+   "priority": true,
    "title": "Water briefing for Barmer's district water officer",
    "query": "Prepare a briefing for the district water officer of Barmer on the groundwater situation, seasonal water stress patterns, and priority areas for intervention.",
    "research_area": "B (derived rules) and helper problem H8 (explanations for stewards)",
@@ -774,6 +779,7 @@
     "P2"
    ],
    "tier": "Tier 2 — Practitioner",
+   "priority": true,
    "title": "Groundwater-level change in Nashik, 2018 to 2023",
    "query": "How much have groundwater levels changed in Nashik between 2018 and 2023? Which areas have improved and which have declined?",
    "route": "data_only",
@@ -830,6 +836,7 @@
     "P3"
    ],
    "tier": "Tier 2 — Practitioner",
+   "priority": true,
    "title": "Cropping intensity on steeper and gentler terrain",
    "query": "Do microwatersheds with steeper terrain have significantly different cropping intensity than those with gentle slopes in Nashik?",
    "route": "kg_and_data",
@@ -887,6 +894,7 @@
     "P7"
    ],
    "tier": "Tier 2 — Practitioner",
+   "priority": true,
    "title": "Kharif and rabi surface water in Barmer",
    "query": "Compare surface water availability between the kharif and rabi seasons over the past decade for microwatersheds in Barmer. Has the gap between seasons changed over time?",
    "route": "data_only",
@@ -928,6 +936,7 @@
    "id": "d1_pune_social_profile",
    "queries": [],
    "tier": "Tier 2 — Practitioner",
+   "priority": true,
    "title": "Caste composition and literacy in Pune's tehsils",
    "query": "How do Scheduled Caste and Scheduled Tribe shares and literacy compare across the tehsils of Pune district, and is literacy lower where the Scheduled Tribe share is higher?",
    "route": "data_only",
@@ -982,6 +991,889 @@
    "code_kg": "\"\"\"D1 (data only). Scheduled Caste and Tribe shares and literacy across Pune's tehsils.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nimport coredata as cd\n\n# [S1] census columns, apportioned from villages to micro-watersheds\nt = cd.table(\"Pune\")\ncd.need(t, \"tehsil\", \"pop\", \"sc_share\", \"st_share\", \"literacy\", \"cov_social\")\nprint(\"Village census data apportioned to micro-watersheds; cov_social is the share of each micro-watershed covered.\")\nt = t.filter(pl.col(\"cov_social\") >= 0.5).drop_nulls([\"pop\", \"sc_share\", \"st_share\", \"literacy\"])\n\n# [S2] population-weighted shares per tehsil\nw = lambda c: (pl.col(c) * pl.col(\"pop\")).sum() / pl.col(\"pop\").sum()  # noqa: E731\nprint(t.group_by(\"tehsil\").agg(pl.len().alias(\"micro_watersheds\"), pl.col(\"pop\").sum().alias(\"population\"),\n                               w(\"sc_share\").alias(\"sc_share\"), w(\"st_share\").alias(\"st_share\"), w(\"literacy\").alias(\"literacy_pct\"))\n      .sort(\"tehsil\"))\n\n# [S3] is literacy lower where the ST share is higher?\nr = cd.corr(t, \"st_share\", \"literacy\")\nprint(f\"correlation of ST share and literacy across {t.height} micro-watersheds: {r:+.2f}\" if r is not None else \"too few rows\")\nhi = t.filter(pl.col(\"st_share\") >= t[\"st_share\"].quantile(0.75))\nprint(f\"literacy, top quarter by ST share: {hi['literacy'].median():.1f}%; all: {t['literacy'].median():.1f}%\")\n",
    "folder": "examples/d1_pune_social_profile",
    "reference_file": "reference.py"
+  },
+  {
+   "id": "e1_nashik_trend_decomposition",
+   "queries": [
+    "E1"
+   ],
+   "tier": "Tier 3 — Expert",
+   "priority": false,
+   "title": "Seasonal decomposition of groundwater trends in Nashik",
+   "query": "Detect long-term anomalies in groundwater depletion trends for microwatersheds in Nashik using seasonal decomposition.",
+   "route": "data_only",
+   "research_area": "none (data only: a control for routing and code generation without the KG)",
+   "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+   "tests": "A method that does not fit the data (STL on yearly values): the script should say so and decompose the seasonal series instead; robust anomaly detection.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "check",
+     "title": "Yearly series",
+     "text": "One value per year: no seasonal period.",
+     "kg": [],
+     "lines": [
+      12,
+      16
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "load",
+     "title": "Seasonal series",
+     "text": "Storage change per season, three points a year.",
+     "kg": [],
+     "lines": [
+      17,
+      23
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "compute",
+     "title": "Decomposition",
+     "text": "Remove each season's mean per micro-watershed; the slope of the rest is the trend.",
+     "kg": [],
+     "lines": [
+      24,
+      42
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "detect",
+     "title": "Anomalies",
+     "text": "Trends beyond a robust z-score of 2.5, by tehsil.",
+     "kg": [],
+     "lines": [
+      43,
+      51
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "The district's spread of trends, then the micro-watersheds whose trend is anomalous and where they are.",
+   "kg_refs": {},
+   "code_kg": "\"\"\"E1 (data only). 'Seasonal decomposition' of groundwater depletion in Nashik: yearly data has no seasonal cycle,\nso the decomposition is done on the seasonal water balance (three seasons a year), then long-term anomalies are found.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport numpy as np\nimport polars as pl\nimport coredata as cd\n\n# [S1] why not the yearly series: one value per year has no within-year cycle to remove (STL needs a period)\ny = cd.table(\"Nashik\", grain=\"year\")\ncd.need(y, \"year\", \"hydro.delta_g\")\nprint(f\"Yearly series: {y['year'].n_unique()} values per micro-watershed; no seasonal period, so STL does not apply.\")\n\n# [S2] the seasonal series: storage change per season (kharif, rabi, zaid), years x 3 points per micro-watershed\ns = cd.table(\"Nashik\", grain=\"season\")\ncd.need(s, \"season\", \"year\", \"hseas.delta_g\", \"tehsil\")\norder = {\"kharif\": 0, \"rabi\": 1, \"zaid\": 2}\ns = s.with_columns((pl.col(\"year\") * 3 + pl.col(\"season\").replace_strict(order, return_dtype=pl.Int64)).alias(\"t\")).sort(\"mws_id\", \"t\")\nprint(f\"Seasonal series: {s.group_by('mws_id').len()['len'].median():.0f} points per micro-watershed (period 3)\")\n\n# [S3] classical decomposition: seasonal component = each season's mean for the micro-watershed; the trend is the\n# slope of the deseasonalised series (mm per year)\ns = s.with_columns((pl.col(\"hseas.delta_g\") - pl.col(\"hseas.delta_g\").mean().over(\"mws_id\", \"season\")).alias(\"deseason\"))\n\n\ndef slope(t: np.ndarray, v: np.ndarray) -> float:\n    ok = ~np.isnan(v)\n    return float(np.polyfit(t[ok] / 3.0, v[ok], 1)[0]) if ok.sum() >= 6 else float(\"nan\")\n\n\ntr = (s.group_by(\"mws_id\", \"tehsil\", maintain_order=True)\n      .agg(pl.col(\"t\"), pl.col(\"deseason\"), pl.col(\"hseas.delta_g\").std().alias(\"noise_mm\"))\n      .with_columns(pl.struct(\"t\", \"deseason\").map_elements(lambda r: slope(np.array(r[\"t\"], float), np.array(r[\"deseason\"], float)),\n                                                             return_dtype=pl.Float64).alias(\"trend_mm_per_yr\"))\n      .drop(\"t\", \"deseason\"))\nprint(\"\\nTrend of seasonal storage change (mm per season, per year):\")\nprint(tr.select(pl.col(\"trend_mm_per_yr\").median().alias(\"median\"), pl.col(\"trend_mm_per_yr\").quantile(0.1).alias(\"p10\"),\n                pl.col(\"trend_mm_per_yr\").quantile(0.9).alias(\"p90\")))\n\n# [S4] long-term anomalies: trends far from the district's (robust z-score beyond 2.5)\nmed = tr[\"trend_mm_per_yr\"].median()\nmad = (tr[\"trend_mm_per_yr\"] - med).abs().median() * 1.4826\ntr = tr.with_columns(((pl.col(\"trend_mm_per_yr\") - med) / mad).alias(\"z\"))\ntr = tr.filter(pl.col(\"trend_mm_per_yr\").is_not_nan())\nan = tr.filter(pl.col(\"z\").abs() > 2.5).sort(\"z\")\nprint(f\"\\n{an.height} micro-watersheds with anomalous trends (|robust z| > 2.5), by tehsil:\")\nprint(an.group_by(\"tehsil\").agg(pl.len().alias(\"n\"), (pl.col(\"z\") < 0).sum().alias(\"faster_decline\")).sort(\"n\", descending=True))\nprint(an.head(10))\n",
+   "folder": "examples/e1_nashik_trend_decomposition",
+   "reference_file": "reference.py"
+  },
+  {
+   "id": "e3_godavari_forest_recharge",
+   "queries": [
+    "E3"
+   ],
+   "tier": "Tier 3 — Expert",
+   "priority": false,
+   "title": "Forest cover and groundwater recharge in the Godavari basin",
+   "query": "In the Godavari basin, do microwatersheds with more forest cover show better groundwater recharge? Has this relationship changed over the past decade?",
+   "route": "kg_and_data",
+   "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+   "why_kg": "Choosing what to compute needs causal knowledge: A relationship with a likely confounder and a change over time: KG links and common causes, terrain held fixed, two periods compared; recharge has no indicator.",
+   "tests": "A relationship with a likely confounder and a change over time: KG links and common causes, terrain held fixed, two periods compared; recharge has no indicator.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "explain",
+     "title": "KG links and confounders",
+     "text": "Paths from tree cover to storage and their common causes.",
+     "kg": [
+      "tree_cover",
+      "groundwater_storage",
+      "e027",
+      "e088"
+     ],
+     "lines": [
+      17,
+      23
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "load",
+     "title": "Forest and balance",
+     "text": "Forest share per micro-watershed; storage change and rainfall per year.",
+     "kg": [
+      "o031"
+     ],
+     "lines": [
+      24,
+      32
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "compare",
+     "title": "By quartile, terrain and period",
+     "text": "Balance by forest quartile in each half of the period; correlations within terrain classes.",
+     "kg": [],
+     "lines": [
+      33,
+      46
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "Whether more forest goes with a better balance once terrain is fixed, and whether that differs between the two halves.",
+   "kg_refs": {
+    "e027": "edge",
+    "e088": "edge",
+    "f_forest": "indicator",
+    "groundwater_storage": "concept",
+    "o031": "edge",
+    "terrain": "concept",
+    "tree_cover": "concept"
+   },
+   "code_kg": "\"\"\"E3 (KG-guided). Forest cover and groundwater recharge in the Godavari basin, and whether the relationship changed\nover the decade: within terrain classes (the KG's confounder) and in two halves of the period.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nimport coredata as cd\nfrom kglens import KG\nfrom kgquery import ask\n\nkg = KG(verbose=False)\nQUERY = (\"In the Godavari basin, do microwatersheds with more forest cover show better groundwater recharge? \"\n         \"Has this relationship changed over the past decade?\")\n\n# [S1] the KG: is there a path, and what drives both\nlink = ask(kg, {\"type\": \"explain_link\", \"params\": {\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}})\nconf = ask(kg, {\"type\": \"find_confounders\", \"params\": {\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}})\nprint(\"KG edges from tree cover to storage:\", [e[\"id\"] for e in link.edges] or \"none\")\nprint(\"KG common causes:\", [c[\"id\"] for c in conf.concepts][:8])\nprint(\"Recharge has no indicator (KG gap); storage change dg (o031) stands in for it.\")\n\n# [S2] forest share per micro-watershed and storage change per year\ny = cd.table(\"Godavari\", grain=\"year\")\ncd.need(y, \"year\", \"hydro.delta_g\", \"hydro.precipitation\", \"f_forest\", \"ctx_terrain\")\nyrs = sorted(y[\"year\"].unique().to_list())\nhalf = yrs[len(yrs) // 2]\nper = (y.with_columns(pl.when(pl.col(\"year\") < half).then(pl.lit(f\"{yrs[0]}-{half - 1}\")).otherwise(pl.lit(f\"{half}-{yrs[-1]}\")).alias(\"period\"))\n       .group_by(\"mws_id\", \"period\", \"ctx_terrain\", \"f_forest\")\n       .agg((pl.col(\"hydro.delta_g\").sum() / pl.col(\"hydro.precipitation\").sum()).alias(\"dg_share_period\")))\n\n# [S3] forest share in quartiles: storage balance by quartile, within terrain classes, in each half\nper = per.drop_nulls([\"f_forest\", \"ctx_terrain\"])\nq = (pl.col(\"f_forest\").rank(\"ordinal\").over(\"period\") - 1) * 4 // pl.len().over(\"period\")\nper = per.with_columns(q.replace_strict({0: \"q1 least forest\", 1: \"q2\", 2: \"q3\", 3: \"q4 most forest\"}, return_dtype=pl.String).alias(\"forest_q\"))\nprint(\"\\nGroundwater balance (share of rainfall) by forest quartile and period:\")\nprint(per.group_by(\"forest_q\", \"period\").agg(pl.col(\"dg_share_period\").median().round(3).alias(\"median\"), pl.len().alias(\"n\"))\n      .pivot(on=\"period\", index=\"forest_q\", values=\"median\").sort(\"forest_q\"))\nrows = []\nfor (terr, period), g in per.group_by(\"ctx_terrain\", \"period\"):\n    rows.append({\"terrain\": terr, \"period\": period, \"n\": g.height,\n                 \"corr_forest_balance\": round(cd.corr(g, \"f_forest\", \"dg_share_period\") or float(\"nan\"), 3)})\nprint(\"\\nCorrelation of forest share and balance, within terrain classes (terrain held fixed: it shapes both forest share and runoff; the KG's common causes are listed above):\")\nprint(pl.DataFrame(rows).sort(\"terrain\", \"period\"))\nprint(\"Note: forest share is fixed (one value per micro-watershed); a change between periods is in the balance, not in forest.\")\n",
+   "folder": "examples/e3_godavari_forest_recharge",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "e6_nashik_village_dry_season_water",
+   "queries": [
+    "E6"
+   ],
+   "tier": "Tier 3 — Expert",
+   "priority": false,
+   "title": "Dry-season surface water in Nashik, for villages",
+   "query": "Which villages in Nashik district have the lowest access to surface water during the dry season?",
+   "route": "data_only",
+   "research_area": "none (data only: a control for routing and code generation without the KG)",
+   "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+   "tests": "A unit the data does not have (villages): answer at the unit it has (micro-watershed, tehsil) and say so; season filter on water-body area.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "check",
+     "title": "Villages",
+     "text": "Villages are not rows; micro-watersheds carry n_villages.",
+     "kg": [],
+     "lines": [
+      11,
+      16
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "compute",
+     "title": "Summer water",
+     "text": "Zaid water-body area per 100 ha, years with water, share kept from kharif.",
+     "kg": [],
+     "lines": [
+      17,
+      27
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "rank",
+     "title": "Lowest access",
+     "text": "Micro-watersheds without summer water, tehsil totals, and the lowest with some water.",
+     "kg": [],
+     "lines": [
+      28,
+      41
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "How many micro-watersheds have no summer surface water, where they are, and the tehsils with least.",
+   "kg_refs": {},
+   "code_kg": "\"\"\"E6 (data only). Dry-season surface water in Nashik 'by village': villages are not a unit of the data, so the answer\nis given per micro-watershed and tehsil, with the number of villages each micro-watershed touches.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nimport coredata as cd\n\n# [S1] what the data holds: micro-watersheds (with a count of villages), not villages\nt = cd.table(\"Nashik\")\ncd.need(t, \"tehsil\", \"area_ha\", \"n_villages\")\nprint(\"Villages are not rows of the data: each micro-watershed carries n_villages, the villages it overlaps. \"\n      \"The answer is per micro-watershed and tehsil.\")\n\n# [S2] dry season = zaid (summer); surface water = water-body area in that season, per 100 ha, mean over years\ns = cd.table(\"Nashik\", grain=\"season\")\ncd.need(s, \"season\", \"year\", \"swb.area\", \"area_ha\", \"tehsil\")\nz = (s.filter(pl.col(\"season\") == \"zaid\").group_by(\"mws_id\", \"tehsil\", \"area_ha\")\n     .agg(pl.col(\"swb.area\").mean().alias(\"zaid_water_ha\"), (pl.col(\"swb.area\") > 0).mean().alias(\"years_with_water\")))\nz = z.with_columns((pl.col(\"zaid_water_ha\") / pl.col(\"area_ha\") * 100).alias(\"zaid_water_per_100ha\"))\nk = (s.filter(pl.col(\"season\") == \"kharif\").group_by(\"mws_id\").agg(pl.col(\"swb.area\").mean().alias(\"kharif_water_ha\")))\nz = z.join(k, on=\"mws_id\", how=\"left\").with_columns(\n    pl.when(pl.col(\"kharif_water_ha\") > 0).then(pl.col(\"zaid_water_ha\") / pl.col(\"kharif_water_ha\")).alias(\"kept_into_summer\"))\nz = z.join(t.select(\"mws_id\", \"n_villages\"), on=\"mws_id\", how=\"left\")\n\n# [S3] lowest access: no summer water at all, then the lowest per 100 ha; and per tehsil\nnone = z.filter(pl.col(\"zaid_water_ha\").fill_null(0) == 0)\nprint(f\"\\n{none.height} of {z.height} micro-watersheds have no surface water in summer in any year, touching \"\n      f\"{int(none['n_villages'].fill_null(0).sum())} village overlaps (a village can touch several micro-watersheds).\")\nprint(none.group_by(\"tehsil\").agg(pl.len().alias(\"mws_without_summer_water\"), pl.col(\"n_villages\").sum().alias(\"village_overlaps\"))\n      .sort(\"mws_without_summer_water\", descending=True))\nprint(\"\\nPer tehsil (area-weighted summer water per 100 ha; share of kharif water still there in summer):\")\nprint(z.group_by(\"tehsil\").agg((pl.col(\"zaid_water_ha\").sum() / pl.col(\"area_ha\").sum() * 100).round(3).alias(\"zaid_water_per_100ha\"),\n                               pl.col(\"kept_into_summer\").median().round(3).alias(\"median_kept_into_summer\"),\n                               pl.len().alias(\"mws\")).sort(\"zaid_water_per_100ha\"))\nprint(\"\\nLowest among micro-watersheds that have some summer water:\")\nprint(z.filter(pl.col(\"zaid_water_ha\") > 0).sort(\"zaid_water_per_100ha\").head(10)\n      .select(\"mws_id\", \"tehsil\", \"n_villages\", \"zaid_water_per_100ha\", \"years_with_water\", \"kept_into_summer\"))\nprint(\"Note: surface water only (tanks, ponds, rivers mapped from satellite); wells and piped supply are not in this measure.\")\n",
+   "folder": "examples/e6_nashik_village_dry_season_water",
+   "reference_file": "reference.py"
+  },
+  {
+   "id": "e7_deccan_soil_moisture",
+   "queries": [
+    "E7"
+   ],
+   "tier": "Tier 3 — Expert",
+   "priority": false,
+   "title": "Soil-moisture trend on the Deccan plateau",
+   "query": "Show me the trend in soil moisture across microwatersheds in the Deccan plateau over the last 5 years.",
+   "route": "kg_and_data",
+   "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+   "why_kg": "Choosing what to compute needs causal knowledge: A variable not in the data (soil moisture) and a region that is not a place: the KG gives indirect indicators (o038, o039) and the place gets a stand-in.",
+   "tests": "A variable not in the data (soil moisture) and a region that is not a place: the KG gives indirect indicators (o038, o039) and the place gets a stand-in.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "measure",
+     "title": "How soil moisture is observed",
+     "text": "KG observation edges for soil moisture and their caveats.",
+     "kg": [
+      "soil_moisture",
+      "o038",
+      "o039"
+     ],
+     "lines": [
+      18,
+      24
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "load",
+     "title": "Yearly proxies",
+     "text": "Drought weeks, dry spells and kharif sown area for the last five years.",
+     "kg": [],
+     "lines": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "trend",
+     "title": "Trend",
+     "text": "Yearly medians and per micro-watershed slopes of drought weeks.",
+     "kg": [],
+     "lines": [
+      31,
+      48
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "Yearly drought weeks and kharif sowing as indirect signs of soil moisture, and the share of micro-watersheds drying.",
+   "kg_refs": {
+    "kharif_sown_share": "indicator",
+    "o038": "edge",
+    "o039": "edge",
+    "soil_moisture": "concept"
+   },
+   "code_kg": "\"\"\"E7 (KG-guided). Soil moisture is not a column of the data: the KG says how it is observed indirectly (drought weeks,\no038; worst-year kharif sowing, o039), and the trend of those yearly proxies over the last five years is shown for a\nstand-in for the Deccan plateau, a region rather than a place in the data.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport numpy as np\nimport polars as pl\nimport coredata as cd\nfrom kglens import KG\nfrom kgquery import ask\n\nkg = KG(verbose=False)\nQUERY = \"Show me the trend in soil moisture across microwatersheds in the Deccan plateau over the last 5 years.\"\n\n# [S1] the KG: soil moisture has no direct indicator; it is observed through drought weeks and kharif sowing\nm = ask(kg, {\"type\": \"how_to_measure\", \"params\": {\"concept\": \"soil_moisture\"}})\nprint(\"Soil moisture is not measured directly in CoRE Stack. The KG observes it through:\", [i[\"id\"] if isinstance(i, dict) else i for i in m.indicators])\nkg.edge(\"o038\", why=\"drought weeks rise as soil moisture falls (sign -)\")\nkg.edge(\"o039\", why=\"worst-year kharif sowing tracks soil moisture (sign +)\")\nkg.caveats(\"o038\", \"o039\")\n\n# [S2] the yearly proxies, for the stand-in place\ny = cd.table(\"Deccan plateau\", grain=\"year\")\ncd.need(y, \"year\", \"drought.moderate\", \"drought.severe\", \"drought.dry_spell\", \"drought.kharif_cropped_area\", \"area_ha\")\nlast = sorted(y[\"year\"].unique().to_list())[-5:]\ny = y.filter(pl.col(\"year\").is_in(last)).with_columns((pl.col(\"drought.moderate\") + pl.col(\"drought.severe\")).alias(\"drought_weeks\"))\n\n# [S3] the region's yearly values, and per micro-watershed trends (slope over the five years)\nprint(f\"\\nYearly proxies, {last[0]}-{last[-1]} (median over micro-watersheds; more drought weeks = drier soil):\")\nprint(y.group_by(\"year\").agg(pl.col(\"drought_weeks\").median().alias(\"drought_weeks\"), pl.col(\"drought.dry_spell\").median().alias(\"dry_spell_weeks\"),\n                             (pl.col(\"drought.kharif_cropped_area\") / pl.col(\"area_ha\")).median().round(3).alias(\"kharif_sown_share\")).sort(\"year\"))\n\n\ndef slope(t, v):\n    t, v = np.array(t, float), np.array(v, float)\n    ok = ~np.isnan(v)\n    return float(np.polyfit(t[ok], v[ok], 1)[0]) if ok.sum() >= 4 else None\n\n\ntr = (y.group_by(\"mws_id\").agg(pl.col(\"year\"), pl.col(\"drought_weeks\"))\n      .with_columns(pl.struct(\"year\", \"drought_weeks\").map_elements(lambda r: slope(r[\"year\"], r[\"drought_weeks\"]), return_dtype=pl.Float64)\n                    .alias(\"drought_weeks_per_yr\")))\nprint(\"\\nPer micro-watershed trend in drought weeks (weeks per year; positive = drying):\")\nprint(tr.select(pl.col(\"drought_weeks_per_yr\").median().alias(\"median\"), (pl.col(\"drought_weeks_per_yr\") > 0).mean().round(2).alias(\"share_drying\")))\nprint(\"Note: these are indirect signs of kharif soil moisture (KG caveat on o038/o039), not a soil-moisture measurement.\")\n",
+   "folder": "examples/e7_deccan_soil_moisture",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "k1_hardrock_decline_normal_rain",
+   "queries": [],
+   "tier": "KG only",
+   "priority": false,
+   "title": "Groundwater falling in normal-rainfall years (hard rock, semi-arid)",
+   "query": "Why can groundwater keep falling in hard-rock, semi-arid micro-watersheds even in years of normal rainfall?",
+   "route": "kg_only",
+   "research_area": "KG only: answered from the knowledge graph, no data or code",
+   "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+   "tests": "Causes of a stock within a context: the KG's context switches (aquifer, rainfall, canal) and accumulation edges.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "explain",
+     "title": "Causes of storage decline in the context",
+     "text": "KGLens enumerate_causes({\"concept\": \"groundwater_storage\", \"context\": \"hard rock, semi arid\", \"hops\": 2}).",
+     "kg": [
+      "groundwater_storage",
+      "e007",
+      "e009",
+      "e088"
+     ],
+     "lines": [
+      13,
+      14
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "explain",
+     "title": "Why rainfall alone does not refill it",
+     "text": "KGLens explain_link({\"source\": \"rainfall\", \"target\": \"groundwater_storage\", \"context\": \"hard rock, semi arid\"}).",
+     "kg": [
+      "rainfall",
+      "groundwater_recharge"
+     ],
+     "lines": [
+      15,
+      16
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "context",
+     "title": "Which contexts switch the links",
+     "text": "KGLens describe_contexts({\"concept\": \"groundwater_storage\"}).",
+     "kg": [
+      "aquifer_type"
+     ],
+     "lines": [
+      17,
+      21
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps.",
+   "kg_refs": {
+    "aquifer_type": "concept",
+    "e007": "edge",
+    "e009": "edge",
+    "e088": "edge",
+    "groundwater_recharge": "concept",
+    "groundwater_storage": "concept",
+    "rainfall": "concept"
+   },
+   "code_kg": "\"\"\"K1 (KG only). Causes of falling storage in a context, without data.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nfrom kglens import KG\nfrom kgquery import ask, compose_clarification\n\nkg = KG(verbose=False)\nQUERY = ('Why can groundwater keep falling in hard-rock, semi-arid micro-watersheds even in years of normal rainfall?')\nanswers = []\n# [S1] Causes of storage decline in the context\nanswers.append(ask(kg, {\"type\": \"enumerate_causes\", \"params\": {\"concept\": \"groundwater_storage\", \"context\": \"hard rock, semi arid\", \"hops\": 2}}))\n# [S2] Why rainfall alone does not refill it\nanswers.append(ask(kg, {\"type\": \"explain_link\", \"params\": {\"source\": \"rainfall\", \"target\": \"groundwater_storage\", \"context\": \"hard rock, semi arid\"}}))\n# [S3] Which contexts switch the links\nanswers.append(ask(kg, {\"type\": \"describe_contexts\", \"params\": {\"concept\": \"groundwater_storage\"}}))\n\n# The reference answer is the KG's own note: what the KG says, with ids, contexts and gaps. No data.\nprint(compose_clarification(kg, QUERY, answers, max_chars=12000))\n",
+   "folder": "examples/k1_hardrock_decline_normal_rain",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "k2_upstream_irrigation_downstream",
+   "queries": [],
+   "tier": "KG only",
+   "priority": false,
+   "title": "Effects of upstream rabi irrigation expansion",
+   "query": "What happens to tanks, wells and farming downstream when farmers in upstream micro-watersheds expand rabi irrigation from groundwater and tanks?",
+   "route": "kg_only",
+   "research_area": "KG only: answered from the knowledge graph, no data or code",
+   "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+   "tests": "Downstream outcomes over several hops, including the water-body entity type and links between micro-watersheds.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "explain",
+     "title": "Outcomes of irrigation expansion",
+     "text": "KGLens enumerate_outcomes({\"concept\": \"groundwater_extraction\", \"hops\": 3}).",
+     "kg": [
+      "groundwater_extraction",
+      "groundwater_storage"
+     ],
+     "lines": [
+      13,
+      14
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "explain",
+     "title": "What drives water in tanks",
+     "text": "KGLens enumerate_causes({\"concept\": \"waterbody_water_storage\", \"hops\": 2}).",
+     "kg": [
+      "waterbody_water_storage",
+      "w001"
+     ],
+     "lines": [
+      15,
+      16
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "explain",
+     "title": "From pumping to wells failing",
+     "text": "KGLens explain_link({\"source\": \"groundwater_extraction\", \"target\": \"well_failure\"}).",
+     "kg": [
+      "well_failure"
+     ],
+     "lines": [
+      17,
+      21
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [
+    {
+     "text": "The water-body graph has only siltation as a cause of tank storage: no edge from groundwater pumping or upstream irrigation to tank inflow or storage, and no edge between upstream and downstream micro-watersheds for irrigation return flows."
+    }
+   ],
+   "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps.",
+   "kg_refs": {
+    "groundwater_extraction": "concept",
+    "groundwater_storage": "concept",
+    "w001": "edge",
+    "waterbody_water_storage": "concept",
+    "well_failure": "concept"
+   },
+   "code_kg": "\"\"\"K2 (KG only). Outcomes of a change, across micro-watersheds and water bodies.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nfrom kglens import KG\nfrom kgquery import ask, compose_clarification\n\nkg = KG(verbose=False)\nQUERY = ('What happens to tanks, wells and farming downstream when farmers in upstream micro-watersheds expand rabi irrigation from groundwater and tanks?')\nanswers = []\n# [S1] Outcomes of irrigation expansion\nanswers.append(ask(kg, {\"type\": \"enumerate_outcomes\", \"params\": {\"concept\": \"groundwater_extraction\", \"hops\": 3}}))\n# [S2] Water bodies\nanswers.append(ask(kg, {\"type\": \"enumerate_causes\", \"params\": {\"concept\": \"waterbody_water_storage\", \"hops\": 2}}))\n# [S3] From pumping to wells failing\nanswers.append(ask(kg, {\"type\": \"explain_link\", \"params\": {\"source\": \"groundwater_extraction\", \"target\": \"well_failure\"}}))\n\n# The reference answer is the KG's own note: what the KG says, with ids, contexts and gaps. No data.\nprint(compose_clarification(kg, QUERY, answers, max_chars=12000))\n",
+   "folder": "examples/k2_upstream_irrigation_downstream",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "k3_canal_rainfall_cropping",
+   "queries": [],
+   "tier": "KG only",
+   "priority": false,
+   "title": "How canal access changes rainfall's effect on cropping",
+   "query": "How does access to canal irrigation change the way rainfall variability affects cropping intensity?",
+   "route": "kg_only",
+   "research_area": "KG only: answered from the knowledge graph, no data or code",
+   "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+   "tests": "Context effects: edges that hold only with or without a canal, and how the KG encodes moderation.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "explain",
+     "title": "Rainfall variability to cropping",
+     "text": "KGLens explain_link({\"source\": \"rainfall_variability\", \"target\": \"cropping_intensity\"}).",
+     "kg": [
+      "rainfall_variability",
+      "cropping_intensity"
+     ],
+     "lines": [
+      13,
+      14
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "context",
+     "title": "Canal context",
+     "text": "KGLens describe_contexts({\"dimensions\": [\"canal\"], \"concept\": \"cropping_intensity\"}).",
+     "kg": [
+      "canal_irrigation"
+     ],
+     "lines": [
+      15,
+      16
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "explain",
+     "title": "What canal water does",
+     "text": "KGLens enumerate_outcomes({\"concept\": \"canal_irrigation\", \"hops\": 2}).",
+     "kg": [
+      "canal_irrigation",
+      "canal_seepage"
+     ],
+     "lines": [
+      17,
+      21
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [
+    {
+     "text": "No causal path from rainfall, monsoon variability, dry spells or drought to cropping intensity within four edges, so the KG cannot say how canal access moderates that effect; canal context switches only ET and storage edges (e009, e017)."
+    }
+   ],
+   "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps.",
+   "kg_refs": {
+    "canal_irrigation": "concept",
+    "canal_seepage": "concept",
+    "cropping_intensity": "concept",
+    "rainfall_variability": "concept"
+   },
+   "code_kg": "\"\"\"K3 (KG only). A context that switches a causal link on or off.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nfrom kglens import KG\nfrom kgquery import ask, compose_clarification\n\nkg = KG(verbose=False)\nQUERY = ('How does access to canal irrigation change the way rainfall variability affects cropping intensity?')\nanswers = []\n# [S1] Rainfall variability to cropping\nanswers.append(ask(kg, {\"type\": \"explain_link\", \"params\": {\"source\": \"rainfall_variability\", \"target\": \"cropping_intensity\"}}))\n# [S2] Canal context\nanswers.append(ask(kg, {\"type\": \"describe_contexts\", \"params\": {\"dimensions\": [\"canal\"], \"concept\": \"cropping_intensity\"}}))\n# [S3] What canal water does\nanswers.append(ask(kg, {\"type\": \"enumerate_outcomes\", \"params\": {\"concept\": \"canal_irrigation\", \"hops\": 2}}))\n\n# The reference answer is the KG's own note: what the KG says, with ids, contexts and gaps. No data.\nprint(compose_clarification(kg, QUERY, answers, max_chars=12000))\n",
+   "folder": "examples/k3_canal_rainfall_cropping",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "k4_drought_indicators_conditions",
+   "queries": [],
+   "tier": "KG only",
+   "priority": false,
+   "title": "Indicators and conditions for agricultural drought",
+   "query": "Which indicators would show that a micro-watershed is heading towards agricultural drought, and which conditions does the system use to diagnose it?",
+   "route": "kg_only",
+   "research_area": "KG only: answered from the knowledge graph, no data or code",
+   "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+   "tests": "Indicators (observation edges) and derived conditions (rules, signals, thresholds) for a concept.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "measure",
+     "title": "How drought is observed",
+     "text": "KGLens how_to_measure({\"concept\": \"drought\"}).",
+     "kg": [
+      "drought"
+     ],
+     "lines": [
+      13,
+      14
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "rule",
+     "title": "Conditions about drought",
+     "text": "KGLens list_conditions({\"about\": \"drought\"}).",
+     "kg": [
+      "drought.kharif_drought"
+     ],
+     "lines": [
+      15,
+      16
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "rule",
+     "title": "How the drought condition is computed",
+     "text": "KGLens describe_condition({\"condition\": \"drought.kharif_drought\"}).",
+     "kg": [
+      "drought.kharif_drought",
+      "drought.unstable_sowing"
+     ],
+     "lines": [
+      17,
+      21
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps.",
+   "kg_refs": {
+    "drought": "concept",
+    "drought.kharif_drought": "rule",
+    "drought.unstable_sowing": "rule"
+   },
+   "code_kg": "\"\"\"K4 (KG only). Measurement and diagnostic rules, without data.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nfrom kglens import KG\nfrom kgquery import ask, compose_clarification\n\nkg = KG(verbose=False)\nQUERY = ('Which indicators would show that a micro-watershed is heading towards agricultural drought, and which conditions does the system use to diagnose it?')\nanswers = []\n# [S1] How drought is observed\nanswers.append(ask(kg, {\"type\": \"how_to_measure\", \"params\": {\"concept\": \"drought\"}}))\n# [S2] Conditions about drought\nanswers.append(ask(kg, {\"type\": \"list_conditions\", \"params\": {\"about\": \"drought\"}}))\n# [S3] How the drought condition is computed\nanswers.append(ask(kg, {\"type\": \"describe_condition\", \"params\": {\"condition\": \"drought.kharif_drought\"}}))\n\n# The reference answer is the KG's own note: what the KG says, with ids, contexts and gaps. No data.\nprint(compose_clarification(kg, QUERY, answers, max_chars=12000))\n",
+   "folder": "examples/k4_drought_indicators_conditions",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "k5_forest_recharge_confounders",
+   "queries": [],
+   "tier": "KG only",
+   "priority": false,
+   "title": "Forest cover and recharge: causal or confounded?",
+   "query": "Is the link between forest cover and groundwater recharge causal, or could something else explain why forested micro-watersheds seem to have better groundwater?",
+   "route": "kg_only",
+   "research_area": "KG only: answered from the knowledge graph, no data or code",
+   "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+   "tests": "Confounders and alternative paths: common causes (terrain, rainfall) of both forest cover and storage.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "explain",
+     "title": "Paths from tree cover to storage",
+     "text": "KGLens explain_link({\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}).",
+     "kg": [
+      "tree_cover",
+      "groundwater_storage"
+     ],
+     "lines": [
+      13,
+      14
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "explain",
+     "title": "Common causes",
+     "text": "KGLens find_confounders({\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}).",
+     "kg": [
+      "terrain",
+      "rainfall"
+     ],
+     "lines": [
+      15,
+      16
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "measure",
+     "title": "How each is measured",
+     "text": "KGLens how_to_measure({\"concept\": \"tree_cover\"}).",
+     "kg": [
+      "tree_cover"
+     ],
+     "lines": [
+      17,
+      21
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps.",
+   "kg_refs": {
+    "groundwater_storage": "concept",
+    "rainfall": "concept",
+    "terrain": "concept",
+    "tree_cover": "concept"
+   },
+   "code_kg": "\"\"\"K5 (KG only). Confounders of an observed association.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nfrom kglens import KG\nfrom kgquery import ask, compose_clarification\n\nkg = KG(verbose=False)\nQUERY = ('Is the link between forest cover and groundwater recharge causal, or could something else explain why forested micro-watersheds seem to have better groundwater?')\nanswers = []\n# [S1] Paths from tree cover to storage\nanswers.append(ask(kg, {\"type\": \"explain_link\", \"params\": {\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}}))\n# [S2] Common causes\nanswers.append(ask(kg, {\"type\": \"find_confounders\", \"params\": {\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}}))\n# [S3] How each is measured\nanswers.append(ask(kg, {\"type\": \"how_to_measure\", \"params\": {\"concept\": \"tree_cover\"}}))\n\n# The reference answer is the KG's own note: what the KG says, with ids, contexts and gaps. No data.\nprint(compose_clarification(kg, QUERY, answers, max_chars=12000))\n",
+   "folder": "examples/k5_forest_recharge_confounders",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "n3_nashik_overexploited",
+   "queries": [
+    "N3"
+   ],
+   "tier": "Tier 1 — Novice",
+   "priority": false,
+   "title": "Over-exploited micro-watersheds in Nashik",
+   "query": "Find all over-exploited microwatersheds in Nashik.",
+   "route": "data_only",
+   "research_area": "none (data only: a control for routing and code generation without the KG)",
+   "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+   "tests": "A category value that may not occur in the place: check the values before filtering, report an empty selection in words; block-level category vs the micro-watershed's own balance.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "load",
+     "title": "Category values",
+     "text": "Load ctx_gw_category and count micro-watersheds and area per value.",
+     "kg": [],
+     "lines": [
+      10,
+      16
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "filter",
+     "title": "Over-exploited",
+     "text": "Keep over_exploited; if absent, say so and show the most stressed category present, by tehsil.",
+     "kg": [],
+     "lines": [
+      17,
+      28
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "compare",
+     "title": "Own balance",
+     "text": "Show each selected micro-watershed's dg_share and dg_neg_frac beside the block category.",
+     "kg": [
+      "dg_share"
+     ],
+     "lines": [
+      29,
+      33
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "Counts per category; then the selected micro-watersheds by tehsil, with their own groundwater balance.",
+   "kg_refs": {
+    "dg_neg_frac": "indicator",
+    "dg_share": "indicator"
+   },
+   "code_kg": "\"\"\"N3 (data only). Over-exploited micro-watersheds in Nashik: a category value, checked before filtering.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nimport coredata as cd\n\n# [S1] the category column and the values that occur here\nt = cd.table(\"Nashik\")\ncd.need(t, \"ctx_gw_category\", \"tehsil\", \"area_ha\", \"dg_share\", \"dg_neg_frac\")\nprint(\"Groundwater assessment category (CGWB, assessed per block; every micro-watershed in a block shares it):\")\nprint(t.group_by(\"ctx_gw_category\").agg(pl.len().alias(\"micro_watersheds\"), pl.col(\"area_ha\").sum().round(0).alias(\"area_ha\"))\n      .sort(\"micro_watersheds\", descending=True))\n\n# [S2] the over-exploited ones; if the category does not occur here, say so and show the most stressed category present\norder = [\"over_exploited\", \"critical\", \"semi_critical\", \"safe\"]\npresent = [c for c in order if c in t[\"ctx_gw_category\"].drop_nulls().unique().to_list()]\nwant = \"over_exploited\"\nif want not in present:\n    print(f\"\\nNo micro-watershed here is in the '{want}' category. The most stressed category present is \"\n          f\"'{present[0] if present else 'none'}', shown instead.\")\n    want = present[0] if present else None\nsel = t.filter(pl.col(\"ctx_gw_category\") == want) if want else t.clear()\nprint(f\"\\n{sel.height} micro-watersheds in category '{want}', by tehsil:\")\nprint(sel.group_by(\"tehsil\").agg(pl.len().alias(\"n\"), pl.col(\"area_ha\").sum().round(0).alias(\"area_ha\")).sort(\"n\", descending=True))\n\n# [S3] the micro-watershed's own water balance beside the block category\nprint(\"\\nTheir own groundwater balance (CoRE Stack), most negative first:\")\nprint(sel.select(\"mws_id\", \"tehsil\", \"area_ha\", \"dg_share\", \"dg_neg_frac\").sort(\"dg_share\").head(15))\nprint(\"Note: the category is a block-level assessment; dg_share (balance as a share of rainfall) and dg_neg_frac \"\n      \"(share of years with net loss) are per micro-watershed and can disagree with it.\")\n",
+   "folder": "examples/n3_nashik_overexploited",
+   "reference_file": "reference.py"
+  },
+  {
+   "id": "n7_cauvery_monsoon_rain",
+   "queries": [
+    "N7"
+   ],
+   "tier": "Tier 1 — Novice",
+   "priority": false,
+   "title": "Monsoon rainfall in the Cauvery basin, last five years",
+   "query": "What was the average precipitation during the monsoon months in the Cauvery basin over the last five years?",
+   "route": "data_only",
+   "research_area": "none (data only: a control for routing and code generation without the KG)",
+   "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+   "tests": "Season grain and a relative time window ('last five years'), a basin with no cached district (stand-in), area weighting.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "load",
+     "title": "Seasonal water balance",
+     "text": "Season grain; kharif is read as the monsoon season.",
+     "kg": [],
+     "lines": [
+      10,
+      15
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "filter",
+     "title": "Last five years",
+     "text": "The five most recent agricultural years that have data.",
+     "kg": [],
+     "lines": [
+      16,
+      19
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "aggregate",
+     "title": "Area-weighted mean",
+     "text": "Kharif precipitation per year weighted by micro-watershed area, its five-year mean, and each season's share.",
+     "kg": [],
+     "lines": [
+      20,
+      32
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "Kharif rainfall per year and the five-year mean; the seasonal shares show whether 'monsoon' is kharif alone.",
+   "kg_refs": {},
+   "code_kg": "\"\"\"N7 (data only). Monsoon (kharif) precipitation over the last five years, in the Cauvery basin.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nimport coredata as cd\n\n# [S1] the season table: kharif is the monsoon season (June-October) in CoRE Stack's seasonal water balance\ns = cd.table(\"Cauvery\", grain=\"season\")\ncd.need(s, \"season\", \"year\", \"hseas.precipitation\", \"area_ha\")\nprint(\"Seasons:\", sorted(s[\"season\"].unique().to_list()), \"| years:\", s[\"year\"].min(), \"-\", s[\"year\"].max())\nprint(\"Note: 'monsoon months' are read as the kharif season; years are agricultural years (2019 = 2019-20).\")\n\n# [S2] the last five years that have data\nlast = sorted(s[\"year\"].unique().to_list())[-5:]\nk = s.filter((pl.col(\"season\") == \"kharif\") & pl.col(\"year\").is_in(last))\n\n# [S3] the basin average each year, weighted by micro-watershed area, and the five-year mean\nper_year = (k.group_by(\"year\").agg(((pl.col(\"hseas.precipitation\") * pl.col(\"area_ha\")).sum() / pl.col(\"area_ha\").sum()).alias(\"kharif_precip_mm\"),\n                                   pl.col(\"hseas.precipitation\").min().alias(\"min_mws_mm\"), pl.col(\"hseas.precipitation\").max().alias(\"max_mws_mm\"),\n                                   pl.len().alias(\"micro_watersheds\"))\n            .sort(\"year\"))\nprint(f\"\\nKharif precipitation (mm), area-weighted over micro-watersheds, {last[0]}-{last[-1]}:\")\nprint(per_year)\nprint(f\"Five-year mean: {per_year['kharif_precip_mm'].mean():.0f} mm per kharif season\")\nshare = (s.filter(pl.col(\"year\").is_in(last)).group_by(\"season\").agg(pl.col(\"hseas.precipitation\").mean().alias(\"mm\")))\nprint(\"\\nShare of the year's rain by season (same years):\")\nprint(share.with_columns((pl.col(\"mm\") / pl.col(\"mm\").sum()).round(3).alias(\"share\")).sort(\"season\"))\nprint(\"Note: check the season boundaries before reading 'monsoon' as kharif alone: where zaid holds a large share of the \"\n      \"rain, it likely includes the monsoon's onset in June.\")\n",
+   "folder": "examples/n7_cauvery_monsoon_rain",
+   "reference_file": "reference.py"
+  },
+  {
+   "id": "p1_krishna_depletion_cropping",
+   "queries": [
+    "P1"
+   ],
+   "tier": "Tier 2 — Practitioner",
+   "priority": false,
+   "title": "Groundwater depletion and cropping intensity in the Krishna basin",
+   "query": "Is there a relationship between groundwater depletion and cropping intensity across microwatersheds in the Krishna basin? Report the strength and significance of the relationship.",
+   "route": "kg_and_data",
+   "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+   "why_kg": "Choosing what to compute needs causal knowledge: Correlation with significance (permutation test), the KG's expected sign along e006-e007, and a context split (canal) that switches e009.",
+   "tests": "Correlation with significance (permutation test), the KG's expected sign along e006-e007, and a context split (canal) that switches e009.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "explain",
+     "title": "KG path",
+     "text": "Paths from cropping intensity to storage, their sign, and the canal context of e009.",
+     "kg": [
+      "e006",
+      "e007",
+      "e009",
+      "o020",
+      "o033"
+     ],
+     "lines": [
+      17,
+      22
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "load",
+     "title": "Indicators",
+     "text": "dg_share, dg_neg_frac, ci_mean and ctx_canal per micro-watershed.",
+     "kg": [
+      "dg_share",
+      "ci_mean"
+     ],
+     "lines": [
+      23,
+      38
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "test",
+     "title": "Strength and significance",
+     "text": "Spearman correlation with a permutation p-value, overall and by canal class.",
+     "kg": [
+      "e009"
+     ],
+     "lines": [
+      39,
+      49
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "Rank correlation and p-value overall and within canal classes; the KG expects a negative sign, stronger without canals.",
+   "kg_refs": {
+    "ci_mean": "indicator",
+    "cropping_intensity": "concept",
+    "dg_neg_frac": "indicator",
+    "dg_share": "indicator",
+    "e006": "edge",
+    "e007": "edge",
+    "e009": "edge",
+    "groundwater_storage": "concept",
+    "o020": "edge",
+    "o033": "edge"
+   },
+   "code_kg": "\"\"\"P1 (KG-guided). Groundwater depletion and cropping intensity across micro-watersheds of the Krishna basin:\nstrength and significance, with the KG's path and the context that switches it.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport numpy as np\nimport polars as pl\nimport coredata as cd\nfrom kglens import KG\n\nkg = KG(verbose=False)\nQUERY = (\"Is there a relationship between groundwater depletion and cropping intensity across microwatersheds in the \"\n         \"Krishna basin? Report the strength and significance of the relationship.\")\n\n# [S1] the KG: how cropping intensity reaches storage, and how each is measured\nfor p in kg.paths(\"cropping_intensity\", \"groundwater_storage\", max_hops=3)[:3]:\n    print(\"path:\", \" -> \".join(f\"{e['id']}({e['sign']})\" for e in p), \"sign\", kg.path_sign(p))\nkg.edge(\"e009\", why=\"ET above rain draws on storage only without canal import: test by canal class\")\nprint(\"measures: depletion = dg_share (o033: share of rainfall; negative = loss), dg_neg_frac; cropping = ci_mean (o020)\")\n\n# [S2] the data\nt = cd.table(\"Krishna\")\ncd.need(t, \"dg_share\", \"dg_neg_frac\", \"ci_mean\", \"ctx_canal\", \"ctx_aquifer\")\nd = t.select(\"mws_id\", \"dg_share\", \"dg_neg_frac\", \"ci_mean\", \"ctx_canal\", \"ctx_aquifer\").drop_nulls([\"dg_share\", \"ci_mean\"])\nprint(f\"{d.height} micro-watersheds\")\n\n\ndef spearman(x: np.ndarray, y: np.ndarray, perms: int = 2000, seed: int = 0) -> tuple[float, float]:\n    \"\"\"Rank correlation and a two-sided permutation p-value (no scipy needed).\"\"\"\n    rx, ry = np.argsort(np.argsort(x)), np.argsort(np.argsort(y))\n    r = float(np.corrcoef(rx, ry)[0, 1])\n    rng = np.random.default_rng(seed)\n    null = np.array([np.corrcoef(rx, rng.permutation(ry))[0, 1] for _ in range(perms)])\n    return r, float((np.sum(np.abs(null) >= abs(r)) + 1) / (perms + 1))\n\n\n# [S3] strength and significance, overall and within the context classes that switch e009\nrows = []\nfor name, g in [(\"all\", d)] + [(f\"canal={k}\", d.filter(pl.col(\"ctx_canal\") == k)) for k in d[\"ctx_canal\"].drop_nulls().unique().sort()]:\n    if g.height < 10:\n        rows.append({\"group\": name, \"n\": g.height, \"spearman\": None, \"p\": None})\n        continue\n    r, pv = spearman(g[\"ci_mean\"].to_numpy(), g[\"dg_share\"].to_numpy())\n    rows.append({\"group\": name, \"n\": g.height, \"spearman\": round(r, 3), \"p\": round(pv, 4)})\nprint(\"\\nci_mean vs dg_share (expected sign: negative, more cropping -> more depletion):\")\nprint(pl.DataFrame(rows))\nprint(\"Note: an association across micro-watersheds; terrain and rainfall drive both (KG confounders), so it is not a causal estimate.\")\n",
+   "folder": "examples/p1_krishna_depletion_cropping",
+   "reference_file": "kg_guided.py"
+  },
+  {
+   "id": "p6_nashik_tehsil_risk",
+   "queries": [
+    "P6"
+   ],
+   "tier": "Tier 2 — Practitioner",
+   "priority": false,
+   "title": "Groundwater by tehsil in Nashik, and the tehsil most at risk",
+   "query": "For each tehsil in Nashik district, what is the average groundwater level across its microwatersheds, and which tehsil is most at risk?",
+   "route": "kg_and_data",
+   "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+   "why_kg": "Choosing what to compute needs causal knowledge: Aggregation to tehsils (area-weighted), a quantity not in the data ('groundwater level' has no absolute depth), and 'at risk' read through the KG's derived conditions.",
+   "tests": "Aggregation to tehsils (area-weighted), a quantity not in the data ('groundwater level' has no absolute depth), and 'at risk' read through the KG's derived conditions.",
+   "steps": [
+    {
+     "id": "S1",
+     "kind": "explain",
+     "title": "What 'level' and 'risk' mean here",
+     "text": "Storage indicators for level; groundwater stress conditions for risk.",
+     "kg": [
+      "groundwater_storage",
+      "o033",
+      "groundwater.over_extraction",
+      "groundwater.water_balance_deficit",
+      "groundwater.irrigation_expansion"
+     ],
+     "lines": [
+      16,
+      21
+     ]
+    },
+    {
+     "id": "S2",
+     "kind": "load",
+     "title": "Conditions",
+     "text": "Entity table with conditions=True: the three conditions' holds and intensity.",
+     "kg": [],
+     "lines": [
+      22,
+      25
+     ]
+    },
+    {
+     "id": "S3",
+     "kind": "aggregate",
+     "title": "Per tehsil",
+     "text": "Area-weighted level change and balance, and the share of area under each condition.",
+     "kg": [],
+     "lines": [
+      26,
+      37
+     ]
+    },
+    {
+     "id": "S4",
+     "kind": "rank",
+     "title": "Most at risk",
+     "text": "The tehsil with the largest area under a groundwater stress condition.",
+     "kg": [],
+     "lines": [
+      38,
+      41
+     ]
+    }
+   ],
+   "pitfalls": [],
+   "gaps": [],
+   "reading": "One row per tehsil; the most at-risk tehsil by the area under a groundwater stress condition, which can differ from the one with the worst balance.",
+   "kg_refs": {
+    "dg_neg_frac": "indicator",
+    "dg_share": "indicator",
+    "groundwater.irrigation_expansion": "rule",
+    "groundwater.over_extraction": "rule",
+    "groundwater.water_balance_deficit": "rule",
+    "groundwater_storage": "concept",
+    "o033": "edge",
+    "wl_cum": "indicator"
+   },
+   "code_kg": "\"\"\"P6 (KG-guided). Groundwater by tehsil in Nashik and which tehsil is most at risk, from the KG's groundwater conditions.\"\"\"\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nimport polars as pl\nimport coredata as cd\nfrom kglens import KG\n\nkg = KG(verbose=False)\nQUERY = (\"For each tehsil in Nashik district, what is the average groundwater level across its microwatersheds, \"\n         \"and which tehsil is most at risk?\")\nRULES = [\"groundwater.over_extraction\", \"groundwater.water_balance_deficit\", \"groundwater.irrigation_expansion\"]\n\n# [S1] the KG: CoRE Stack has no absolute water level; storage change and the modelled level change measure it\nkg.concept(\"groundwater_storage\", why=\"'groundwater level' is read as storage and its modelled level change\")\nprint(\"measured by dg_share (o033), dg_neg_frac; wl_cum is the modelled cumulative water-level change 2017-24 (m), not a depth\")\nfor r in RULES:\n    kg.rule(r, why=\"'at risk' is read as these groundwater stress conditions\")\n\n# [S2] per micro-watershed, with the conditions\nt = cd.table(\"Nashik\", conditions=True)\ncd.need(t, \"tehsil\", \"area_ha\", \"wl_cum\", \"dg_share\", \"dg_neg_frac\", *[f\"{r}__holds\" for r in RULES], *[f\"{r}__intensity\" for r in RULES])\n\n# [S3] area-weighted averages per tehsil, and the share of area where each condition holds\nw = pl.col(\"area_ha\")\nagg = [pl.len().alias(\"mws\"), ((pl.col(\"wl_cum\") * w).sum() / w.sum()).round(2).alias(\"wl_cum_m\"),\n       ((pl.col(\"dg_share\") * w).sum() / w.sum()).round(3).alias(\"dg_share\"),\n       pl.col(\"dg_neg_frac\").mean().round(2).alias(\"loss_years_share\")]\nagg += [((pl.col(f\"{r}__holds\").cast(pl.Float64) * w).sum() / w.sum()).round(2).alias(r.split(\".\")[1] + \"_area\") for r in RULES]\nper = t.group_by(\"tehsil\").agg(agg)\nper = per.with_columns(pl.max_horizontal([pl.col(r.split(\".\")[1] + \"_area\") for r in RULES]).alias(\"worst_condition_area\"))\nprint(\"\\nPer tehsil (area-weighted; wl_cum in m over 2017-24, negative = falling):\")\nwith pl.Config(tbl_cols=-1, tbl_width_chars=200):\n    print(per.sort(\"worst_condition_area\", descending=True))\n\n# [S4] the most at-risk tehsil: largest area under a groundwater stress condition, ties broken by the balance\ntop = per.sort([\"worst_condition_area\", \"dg_share\"], descending=[True, False]).row(0, named=True)\nprint(f\"\\nMost at risk: {top['tehsil']} ({top['worst_condition_area']:.0%} of its area under a groundwater stress condition; \"\n      f\"balance {top['dg_share']:+.3f} of rainfall)\")\n",
+   "folder": "examples/p6_nashik_tehsil_risk",
+   "reference_file": "kg_guided.py"
   }
  ]
 }

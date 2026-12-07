@@ -4,6 +4,7 @@
   "P5"
  ],
  "tier": "Tier 2 — Practitioner",
+ "priority": true,
  "title": "Water stress by season in the Godavari basin",
  "query": "Which microwatersheds in the Godavari basin are most water-stressed, and how does this vary by season?",
  "research_area": "B (conditions as derived rules)",

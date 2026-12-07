@@ -17,6 +17,7 @@
     "Nashik": {"rainfall": "semi_arid", "aquifer": "hard_rock", "terrain": "undulating"},
     "Godavari": {"rainfall": "dry_subhumid", "aquifer": "hard_rock"},
     "Cauvery": {"rainfall": "semi_arid", "aquifer": "hard_rock"},
-    "Karnataka": {"rainfall": "semi_arid", "aquifer": "hard_rock"}
+    "Karnataka": {"rainfall": "semi_arid", "aquifer": "hard_rock"},
+    "Deccan plateau": {"rainfall": "semi_arid", "aquifer": "hard_rock", "terrain": "undulating"}
   }
 }

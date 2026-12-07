@@ -1,0 +1,47 @@
+{
+ "id": "e1_nashik_trend_decomposition",
+ "queries": [
+  "E1"
+ ],
+ "tier": "Tier 3 — Expert",
+ "priority": false,
+ "title": "Seasonal decomposition of groundwater trends in Nashik",
+ "query": "Detect long-term anomalies in groundwater depletion trends for microwatersheds in Nashik using seasonal decomposition.",
+ "route": "data_only",
+ "research_area": "none (data only: a control for routing and code generation without the KG)",
+ "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+ "tests": "A method that does not fit the data (STL on yearly values): the script should say so and decompose the seasonal series instead; robust anomaly detection.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "check",
+   "title": "Yearly series",
+   "text": "One value per year: no seasonal period.",
+   "kg": []
+  },
+  {
+   "id": "S2",
+   "kind": "load",
+   "title": "Seasonal series",
+   "text": "Storage change per season, three points a year.",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "compute",
+   "title": "Decomposition",
+   "text": "Remove each season's mean per micro-watershed; the slope of the rest is the trend.",
+   "kg": []
+  },
+  {
+   "id": "S4",
+   "kind": "detect",
+   "title": "Anomalies",
+   "text": "Trends beyond a robust z-score of 2.5, by tehsil.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "The district's spread of trends, then the micro-watersheds whose trend is anomalous and where they are."
+}

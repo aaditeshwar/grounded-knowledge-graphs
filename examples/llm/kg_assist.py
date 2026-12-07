@@ -65,6 +65,7 @@ from kglens import KG  # noqa: E402
 from kgquery import (CATALOG, HANDLERS, PLAN_SCHEMA, ask, catalog_text, compose_clarification,  # noqa: E402
                      heuristic_params, infer_entity_type, vocabulary_text)
 import codecheck  # noqa: E402
+import compare_answers  # noqa: E402
 import datadoc  # noqa: E402
 import route as router  # noqa: E402
 
@@ -628,6 +629,8 @@ def ollama_args() -> argparse.Namespace:
     a.llm_timeout = int(os.environ.get("LLM_TIMEOUT", "300"))
     a.route_timeout = int(os.environ.get("ROUTE_TIMEOUT", "120"))
     a.declare_timeout = int(os.environ.get("DECLARE_TIMEOUT", "180"))
+    a.judge = os.environ.get("JUDGE", "1") != "0"
+    a.examples = os.environ.get("EXAMPLES", "priority")
     return a
 
 
@@ -927,11 +930,20 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
 
     def finish(status: str = "done") -> dict:
         ref = coredata_ref(qid)
-        if ref and getattr(args, "reference", True) and rec.get("outputs", {}).get("llm_baseline") and "reference" not in rec["outputs"]:
+        if ref and getattr(args, "reference", True) and (rec.get("outputs", {}).get("llm_baseline") or rec.get("answers")) \
+                and "reference" not in rec["outputs"]:
             progress("run_reference")                     # the example's reference script, for the browser's comparison
             r = codecheck.run(ref.read_text(encoding="utf-8"), run_dir / "code" / f"{qid}.reference.py", timeout)
             rec["outputs"]["reference"] = r
             write_output_file(run_dir, qid, "reference", r, f"{ref.parent.name}/{ref.name}")
+        if rec.get("answers") and not rec.get("pending"):
+            progress("compare")                          # the two answers side by side: measured, and judged blind
+            judge_call = None
+            if getattr(args, "judge", True):
+                def judge_call(key, system, user, **kw):
+                    return call("judge", system, user, schema=kw.get("schema"), max_tokens=kw.get("max_tokens"),
+                                timeout=getattr(args, "llm_timeout", 300))
+            rec["comparison"] = compare_answers.compare_record(rec, judge_call)
         rec["status"] = "pending" if rec.get("pending") else status
         rec["phase"] = rec["status"]
         return rec
@@ -1169,6 +1181,10 @@ def parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--no-reference", dest="reference", action="store_false", help="do not run the example's reference script")
     ap.add_argument("--route-timeout", type=int, default=120, help="seconds allowed for the routing call (then a fallback route)")
     ap.add_argument("--declare-timeout", type=int, default=180, help="seconds allowed for the declaration (then it is skipped)")
+    ap.add_argument("--examples", choices=["priority", "all"], default="priority",
+                    help="which examples: the priority list (example.json priority: true) or all of them")
+    ap.add_argument("--no-judge", dest="judge", action="store_false",
+                    help="compare the two answers by measurement only, without the blind LLM judge")
     ap.add_argument("--set", dest="qset", choices=["all", "examples", "tests"], default="all",
                     help="questions: the examples, the routing test questions, or both")
     args = ap.parse_args(argv)
@@ -1185,6 +1201,8 @@ def load_questions(args: argparse.Namespace) -> list[dict]:
         if getattr(args, "qset", "all") in ("all", "examples"):
             for p in sorted(EX.glob("*/example.json")):
                 e = json.loads(p.read_text(encoding="utf-8"))
+                if getattr(args, "examples", "priority") == "priority" and not e.get("priority", True):
+                    continue
                 qs.append({"id": e["id"], "query": e["query"], "expected": {"route": e.get("route", "kg_and_data")}})
         if getattr(args, "qset", "all") in ("all", "tests") and (EX / "test_questions.json").exists():
             qs += json.loads((EX / "test_questions.json").read_text(encoding="utf-8"))["questions"]

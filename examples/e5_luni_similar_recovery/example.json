@@ -4,6 +4,7 @@
   "E5"
  ],
  "tier": "Tier 3 — Expert",
+ "priority": true,
  "title": "Recovered micro-watersheds similar to the Luni basin",
  "query": "We are planning a watershed restoration project in the Luni basin. Find microwatersheds in other basins that have similar terrain and hydrological characteristics but have shown recovery in groundwater levels, so we can learn from their interventions.",
  "research_area": "C (contexts that change how the system responds)",

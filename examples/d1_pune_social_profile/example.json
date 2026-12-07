@@ -2,6 +2,7 @@
  "id": "d1_pune_social_profile",
  "queries": [],
  "tier": "Tier 2 — Practitioner",
+ "priority": true,
  "title": "Caste composition and literacy in Pune's tehsils",
  "query": "How do Scheduled Caste and Scheduled Tribe shares and literacy compare across the tehsils of Pune district, and is literacy lower where the Scheduled Tribe share is higher?",
  "route": "data_only",

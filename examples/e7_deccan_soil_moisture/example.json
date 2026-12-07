@@ -1,0 +1,44 @@
+{
+ "id": "e7_deccan_soil_moisture",
+ "queries": [
+  "E7"
+ ],
+ "tier": "Tier 3 — Expert",
+ "priority": false,
+ "title": "Soil-moisture trend on the Deccan plateau",
+ "query": "Show me the trend in soil moisture across microwatersheds in the Deccan plateau over the last 5 years.",
+ "route": "kg_and_data",
+ "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+ "why_kg": "Choosing what to compute needs causal knowledge: A variable not in the data (soil moisture) and a region that is not a place: the KG gives indirect indicators (o038, o039) and the place gets a stand-in.",
+ "tests": "A variable not in the data (soil moisture) and a region that is not a place: the KG gives indirect indicators (o038, o039) and the place gets a stand-in.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "measure",
+   "title": "How soil moisture is observed",
+   "text": "KG observation edges for soil moisture and their caveats.",
+   "kg": [
+    "soil_moisture",
+    "o038",
+    "o039"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "load",
+   "title": "Yearly proxies",
+   "text": "Drought weeks, dry spells and kharif sown area for the last five years.",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "trend",
+   "title": "Trend",
+   "text": "Yearly medians and per micro-watershed slopes of drought weeks.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "Yearly drought weeks and kharif sowing as indirect signs of soil moisture, and the share of micro-watersheds drying."
+}

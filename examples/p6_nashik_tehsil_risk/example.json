@@ -1,0 +1,53 @@
+{
+ "id": "p6_nashik_tehsil_risk",
+ "queries": [
+  "P6"
+ ],
+ "tier": "Tier 2 — Practitioner",
+ "priority": false,
+ "title": "Groundwater by tehsil in Nashik, and the tehsil most at risk",
+ "query": "For each tehsil in Nashik district, what is the average groundwater level across its microwatersheds, and which tehsil is most at risk?",
+ "route": "kg_and_data",
+ "research_area": "grounding analysis choices (measures, contexts, confounders) in the KG",
+ "why_kg": "Choosing what to compute needs causal knowledge: Aggregation to tehsils (area-weighted), a quantity not in the data ('groundwater level' has no absolute depth), and 'at risk' read through the KG's derived conditions.",
+ "tests": "Aggregation to tehsils (area-weighted), a quantity not in the data ('groundwater level' has no absolute depth), and 'at risk' read through the KG's derived conditions.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "explain",
+   "title": "What 'level' and 'risk' mean here",
+   "text": "Storage indicators for level; groundwater stress conditions for risk.",
+   "kg": [
+    "groundwater_storage",
+    "o033",
+    "groundwater.over_extraction",
+    "groundwater.water_balance_deficit",
+    "groundwater.irrigation_expansion"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "load",
+   "title": "Conditions",
+   "text": "Entity table with conditions=True: the three conditions' holds and intensity.",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "aggregate",
+   "title": "Per tehsil",
+   "text": "Area-weighted level change and balance, and the share of area under each condition.",
+   "kg": []
+  },
+  {
+   "id": "S4",
+   "kind": "rank",
+   "title": "Most at risk",
+   "text": "The tehsil with the largest area under a groundwater stress condition.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "One row per tehsil; the most at-risk tehsil by the area under a groundwater stress condition, which can differ from the one with the worst balance."
+}

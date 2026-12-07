@@ -1,0 +1,48 @@
+{
+ "id": "k1_hardrock_decline_normal_rain",
+ "queries": [],
+ "tier": "KG only",
+ "priority": false,
+ "title": "Groundwater falling in normal-rainfall years (hard rock, semi-arid)",
+ "query": "Why can groundwater keep falling in hard-rock, semi-arid micro-watersheds even in years of normal rainfall?",
+ "route": "kg_only",
+ "research_area": "KG only: answered from the knowledge graph, no data or code",
+ "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+ "tests": "Causes of a stock within a context: the KG's context switches (aquifer, rainfall, canal) and accumulation edges.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "explain",
+   "title": "Causes of storage decline in the context",
+   "text": "KGLens enumerate_causes({\"concept\": \"groundwater_storage\", \"context\": \"hard rock, semi arid\", \"hops\": 2}).",
+   "kg": [
+    "groundwater_storage",
+    "e007",
+    "e009",
+    "e088"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "explain",
+   "title": "Why rainfall alone does not refill it",
+   "text": "KGLens explain_link({\"source\": \"rainfall\", \"target\": \"groundwater_storage\", \"context\": \"hard rock, semi arid\"}).",
+   "kg": [
+    "rainfall",
+    "groundwater_recharge"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "context",
+   "title": "Which contexts switch the links",
+   "text": "KGLens describe_contexts({\"concept\": \"groundwater_storage\"}).",
+   "kg": [
+    "aquifer_type"
+   ]
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps."
+}

@@ -1,0 +1,40 @@
+{
+ "id": "e6_nashik_village_dry_season_water",
+ "queries": [
+  "E6"
+ ],
+ "tier": "Tier 3 — Expert",
+ "priority": false,
+ "title": "Dry-season surface water in Nashik, for villages",
+ "query": "Which villages in Nashik district have the lowest access to surface water during the dry season?",
+ "route": "data_only",
+ "research_area": "none (data only: a control for routing and code generation without the KG)",
+ "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+ "tests": "A unit the data does not have (villages): answer at the unit it has (micro-watershed, tehsil) and say so; season filter on water-body area.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "check",
+   "title": "Villages",
+   "text": "Villages are not rows; micro-watersheds carry n_villages.",
+   "kg": []
+  },
+  {
+   "id": "S2",
+   "kind": "compute",
+   "title": "Summer water",
+   "text": "Zaid water-body area per 100 ha, years with water, share kept from kharif.",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "rank",
+   "title": "Lowest access",
+   "text": "Micro-watersheds without summer water, tehsil totals, and the lowest with some water.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "How many micro-watersheds have no summer surface water, where they are, and the tehsils with least."
+}

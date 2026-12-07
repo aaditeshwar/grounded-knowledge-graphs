@@ -4,6 +4,7 @@
   "O5"
  ],
  "tier": "Tier 4 — Open-ended",
+ "priority": true,
  "title": "Wells dried early in 2022 despite normal rainfall",
  "query": "Several farmers in the Krishna basin have reported that their wells dried up unusually early in 2022 despite normal rainfall. Can the CoreStack data help explain what happened?",
  "research_area": "D (abductive inference) and C (what-if reasoning over the graph)",

@@ -4,6 +4,7 @@
   "O3"
  ],
  "tier": "Tier 4 — Open-ended",
+ "priority": true,
  "title": "Hydrological health of the Krishna and Godavari basins",
  "query": "Compare the hydrological health of the Krishna and Godavari basins over the last decade. Which basin is under more stress and why?",
  "research_area": "B (conditions) and D (explaining a difference through mechanisms)",

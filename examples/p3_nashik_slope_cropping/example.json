@@ -4,6 +4,7 @@
   "P3"
  ],
  "tier": "Tier 2 — Practitioner",
+ "priority": true,
  "title": "Cropping intensity on steeper and gentler terrain",
  "query": "Do microwatersheds with steeper terrain have significantly different cropping intensity than those with gentle slopes in Nashik?",
  "route": "kg_and_data",

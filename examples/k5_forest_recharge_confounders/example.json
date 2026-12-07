@@ -1,0 +1,46 @@
+{
+ "id": "k5_forest_recharge_confounders",
+ "queries": [],
+ "tier": "KG only",
+ "priority": false,
+ "title": "Forest cover and recharge: causal or confounded?",
+ "query": "Is the link between forest cover and groundwater recharge causal, or could something else explain why forested micro-watersheds seem to have better groundwater?",
+ "route": "kg_only",
+ "research_area": "KG only: answered from the knowledge graph, no data or code",
+ "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+ "tests": "Confounders and alternative paths: common causes (terrain, rainfall) of both forest cover and storage.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "explain",
+   "title": "Paths from tree cover to storage",
+   "text": "KGLens explain_link({\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}).",
+   "kg": [
+    "tree_cover",
+    "groundwater_storage"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "explain",
+   "title": "Common causes",
+   "text": "KGLens find_confounders({\"source\": \"tree_cover\", \"target\": \"groundwater_storage\"}).",
+   "kg": [
+    "terrain",
+    "rainfall"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "measure",
+   "title": "How each is measured",
+   "text": "KGLens how_to_measure({\"concept\": \"tree_cover\"}).",
+   "kg": [
+    "tree_cover"
+   ]
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps."
+}

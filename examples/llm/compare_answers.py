@@ -146,7 +146,7 @@ def _clip(t: str, n: int) -> str:
     return t if len(t) <= n else t[: n // 2] + "\n[...]\n" + t[-n // 2:]
 
 
-def judge_prompt(rec: dict, order: list[str], note_chars: int = 6000, out_chars: int = 5000) -> str:
+def judge_prompt(rec: dict, order: list[str], note_chars: int = 6000, out_chars: int = 5000, ref_chars: int = 4000) -> str:
     clar = rec.get("clarification") or ""
     clar = clar if isinstance(clar, str) else json.dumps(clar)
     L = [f"Question: {rec.get('question')}", ""]
@@ -160,18 +160,23 @@ def judge_prompt(rec: dict, order: list[str], note_chars: int = 6000, out_chars:
         if key == "llm_kg" and clar:
             L += [f"### Knowledge-graph note answer {lab} could use", _clip(clar, note_chars)]
         L.append("")
+    ref = ((rec.get("outputs") or {}).get("reference") or {}).get("stdout") or ""
+    if ref:
+        L += ["## A reference analysis of the same question, written by hand (it may use other measures; use it to judge "
+              "whether each answer chose sensible measures and reasoning, not as the only right answer)", "```", _clip(ref, ref_chars), "```", ""]
     L.append('Return JSON: {"A": {"grounding": 1-5, "logic": 1-5, "coverage": 1-5, "limits": 1-5}, "B": {...}, "stronger": "A|B|tie", "why": "..."}')
     return "\n".join(L)
 
 
-def judge(rec: dict, llm, seed: int) -> dict | None:
+def judge(rec: dict, llm, seed: int = 0, key: str | None = None) -> dict | None:
+    """Blind A/B scoring of the two answers. `llm(key, system, user, schema=..., max_tokens=...)` returns text."""
     from kg_assist import parse_json
     keys = [k for k, _ in PATHS]
     if not all((rec.get("answers") or {}).get(k) for k in keys):
         return None
     order = keys[:]
     random.Random(f"{seed}:{rec.get('id')}").shuffle(order)
-    raw = llm(f"judge_{rec.get('id')}", JUDGE_SYSTEM, judge_prompt(rec, order), schema=JUDGE_SCHEMA, max_tokens=600)
+    raw = llm(key or f"judge_{rec.get('id')}", JUDGE_SYSTEM, judge_prompt(rec, order), schema=JUDGE_SCHEMA, max_tokens=600)
     d = parse_json(raw) or {}
     if "A" not in d or "B" not in d:
         return {"error": "unparsed", "raw": raw[:500]}
@@ -183,7 +188,21 @@ def judge(rec: dict, llm, seed: int) -> dict | None:
     return res
 
 
-def compare(run_dir: pathlib.Path, llm=None, seed: int = 0) -> dict:
+def compare_record(rec: dict, llm=None, seed: int = 0, key: str | None = None) -> dict:
+    """The comparison of one question's two answers: measured, and judged when `llm` is given."""
+    row = {"id": rec.get("id"), "route": (rec.get("route") or {}).get("kind"),
+           **{k: measure(rec, k) for k, _ in PATHS}}
+    if llm is not None and row["route"] in ("kg_and_data", "kg_only", None):
+        try:
+            row["judge"] = judge(rec, llm, seed, key)
+        except Exception as e:                           # a judge failure is reported, not fatal
+            row["judge"] = {"error": str(e)[:300]}
+    return row
+
+
+def compare(run_dir: pathlib.Path, llm=None, seed: int = 0, rejudge: bool = False) -> dict:
+    """Every question of a run. A question that already holds a comparison (made during the run) keeps its judge
+    unless `rejudge`; the measured part is always recomputed."""
     out = {"run": run_dir.name, "questions": []}
     for p in sorted(run_dir.glob("*.json")):
         if p.name in ("log.json", "comparison.json"):
@@ -191,13 +210,11 @@ def compare(run_dir: pathlib.Path, llm=None, seed: int = 0) -> dict:
         rec = json.loads(p.read_text(encoding="utf-8"))
         if not isinstance(rec, dict) or "answers" not in rec:
             continue
-        row = {"id": rec.get("id"), "route": (rec.get("route") or {}).get("kind"),
-               **{k: measure(rec, k) for k, _ in PATHS}}
-        if llm is not None and row["route"] in ("kg_and_data", "kg_only", None):
-            try:
-                row["judge"] = judge(rec, llm, seed)
-            except Exception as e:                       # a judge failure is reported, not fatal
-                row["judge"] = {"error": str(e)[:300]}
+        old = (rec.get("comparison") or {}).get("judge")
+        old = old if isinstance(old, dict) and "stronger" in old else None
+        row = compare_record(rec, None if (old and not rejudge) else llm, seed)
+        if old and not rejudge:
+            row["judge"] = old
         out["questions"].append(row)
     out["summary"] = summary(out["questions"])
     return out
@@ -262,6 +279,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--judge", action="store_true", help="also score both answers blind with an LLM (Ollama env settings)")
     ap.add_argument("--model", help="judge model (default: OLLAMA_MODEL)")
     ap.add_argument("--seed", type=int, default=0, help="seed of the A/B order")
+    ap.add_argument("--rejudge", action="store_true", help="judge again questions that were judged during the run")
     ap.add_argument("--out", help="write the JSON here (default: RUN/comparison.json)")
     ap.add_argument("--md", help="write a Markdown table here (default: RUN/comparison.md)")
     a = ap.parse_args(argv)
@@ -273,7 +291,7 @@ def main(argv: list[str] | None = None) -> None:
         if a.model:
             args.model = a.model
         llm = kg_assist.LLM(args, run_dir)
-    res = compare(run_dir, llm, a.seed)
+    res = compare(run_dir, llm, a.seed, a.rejudge)
     pathlib.Path(a.out or run_dir / "comparison.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     pathlib.Path(a.md or run_dir / "comparison.md").write_text(markdown(res), encoding="utf-8")
     print(json.dumps(res["summary"], indent=1))

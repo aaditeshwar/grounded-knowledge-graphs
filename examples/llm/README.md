@@ -76,6 +76,8 @@ Issues are counted in five categories (logged per round in `checks`): `place/API
 
 ## Comparing the answers (`compare_answers.py`)
 
+**A step of every question.** After the answers (and the reference script), `kg_assist.py` compares the two answers and logs the result in the question's JSON (`comparison`): the measured part always, and the blind judge unless `--no-judge` (stage `judge`, logged with its prompt like any other). The judge also sees the reference script's output, as a hand-written analysis to judge the choice of measures against, not as the only right answer. The browser shows it at the top of the **Contrast** tab, per question. For the live server, set `JUDGE=0` to turn the judge off and `EXAMPLES=all` for the full set. `compare_answers.py RUN` recomputes the measured part of a finished run and the summary table (`comparison.md`); it keeps the judge scores made during the run unless `--rejudge`.
+
 The point of the two paths is to see whether the with-KG answers are more grounded and logically stronger. `python compare_answers.py runs/<name>` writes `comparison.json` and `comparison.md` in the run folder. Measured, per answer: whether its script ran; the share of the answer's numbers (years and small counts excluded) found in its own printed output to the precision given, with the others listed; printed year/season tables with a column that is the same in every row; KG ids cited and how many are in the KG note; whether it states what the data cannot show and, for a stand-in, that it is one; column overlap with the reference script. With `--judge`, the model (or `--model`) scores both answers blind, in a shuffled A/B order, 1-5 on grounding, logic, coverage and limits, given the question, both printed outputs and the KG note for the with-KG answer, and says which is stronger. The judge sees the KG note only beside the with-KG answer, so it can check that answer's citations; it is told to judge only what the texts show. A same-model judge is biased toward its own style: use a different model for the judge when one is available.
 
 The with-KG answer prompt now asks the model to tie each main finding to a KG link it supports or contradicts (with its id), say whether the place is in the link's context, and say which links the output cannot test. Before this, the with-KG answers of qwen25-14b-v3 cited no KG id in 6 of 8 questions, so the comparison could not show reasoning the answer did not write down.
@@ -129,7 +131,9 @@ Options:
 | Option | What it does |
 |---|---|
 | `--ids o5_krishna_wells_2022,p2_nashik_groundwater_change` | run only these questions |
-| `--set all\|examples\|tests` | the nine examples, the five routing test questions (`../test_questions.json`), or both (default) |
+| `--set all\|examples\|tests` | the examples, the five routing test questions (`../test_questions.json`), or both (default) |
+| `--examples priority\|all` | the nine priority examples (default; `"priority": true` in `example.json`) or all twenty-two (adds eight data examples from `ques.csv` and five KG-only examples) |
+| `--no-judge` | compare the two answers by measurement only; by default each question ends with a blind LLM judge of the two answers (one more model call) |
 | `--llm-timeout`, `--route-timeout`, `--declare-timeout` | time limits for model calls (300, 120, 180 s) |
 | `--questions my.json` | use your own questions, as `[{"id": ..., "query": ...}]` |
 | `--plan-mode` | choose how planning is done (below) |

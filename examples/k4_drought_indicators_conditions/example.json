@@ -1,0 +1,45 @@
+{
+ "id": "k4_drought_indicators_conditions",
+ "queries": [],
+ "tier": "KG only",
+ "priority": false,
+ "title": "Indicators and conditions for agricultural drought",
+ "query": "Which indicators would show that a micro-watershed is heading towards agricultural drought, and which conditions does the system use to diagnose it?",
+ "route": "kg_only",
+ "research_area": "KG only: answered from the knowledge graph, no data or code",
+ "why_kg": "The question asks how or why things work, in general or in a kind of place; no numbers for a particular place.",
+ "tests": "Indicators (observation edges) and derived conditions (rules, signals, thresholds) for a concept.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "measure",
+   "title": "How drought is observed",
+   "text": "KGLens how_to_measure({\"concept\": \"drought\"}).",
+   "kg": [
+    "drought"
+   ]
+  },
+  {
+   "id": "S2",
+   "kind": "rule",
+   "title": "Conditions about drought",
+   "text": "KGLens list_conditions({\"about\": \"drought\"}).",
+   "kg": [
+    "drought.kharif_drought"
+   ]
+  },
+  {
+   "id": "S3",
+   "kind": "rule",
+   "title": "How the drought condition is computed",
+   "text": "KGLens describe_condition({\"condition\": \"drought.kharif_drought\"}).",
+   "kg": [
+    "drought.kharif_drought",
+    "drought.unstable_sowing"
+   ]
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "The KG's note: mechanisms with edge ids, the contexts they hold in, how each concept is measured, and gaps."
+}
