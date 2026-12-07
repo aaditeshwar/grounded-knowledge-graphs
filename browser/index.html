@@ -261,6 +261,32 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 <section class="view" id="v-changelog"><div class="page md" id="changelog"></div></section>
 
 <script>
+/* The API lives next to the browser: /api when the server serves /browser/ at the root, <prefix>/api when the
+   repository is mounted under a path (e.g. /grounded-kg/browser/ -> /grounded-kg/api). ROOT is the repository root. */
+window.ROOT = location.pathname.includes('/browser/') ? location.pathname.slice(0, location.pathname.indexOf('/browser/')) : '';
+window.API = window.ROOT + '/api';
+/* Without the API (a static copy of the repository), runs are found through runs/index.json, which kg_assist.py
+   writes beside the run folders (repository runs/ and examples/llm/runs/). */
+window.STATIC_RUNS = [];
+window.runPath = name => (window.STATIC_RUNS.find(r => r.name === name) || {}).path || (window.ROOT + '/runs/' + name + '/');
+window.loadStaticRuns = async () => {
+ const found = new Map();
+ for (const base of [window.ROOT + '/runs/', window.ROOT + '/examples/llm/runs/']) {
+  try {
+   const r = await fetch(base + 'index.json'); if (!r.ok) continue;
+   for (const x of (await r.json()).runs || []) {
+    const prev = found.get(x.name);
+    if (!prev || (x.updated || '') > (prev.updated || '')) found.set(x.name, {...x, path: base + x.name + '/'});
+   }
+  } catch (e) {}
+ }
+ window.STATIC_RUNS = [...found.values()].sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
+ return window.STATIC_RUNS;
+};
+window.loadStaticLog = async name => {
+ try { const r = await fetch(window.runPath(name) + 'log.json'); if (r.ok) return await r.json(); } catch (e) {}
+ return null;
+};
 /* Live chat boots here so it does not wait for cytoscape, examples/index.json, or log.json. */
 (function () {
  if (!location.hash) history.replaceState(null, '', '#live');
@@ -447,19 +473,19 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
   list.innerHTML = st.list.map(q => `<button data-id="${esc(q.id)}" style="grid-template-columns:minmax(0,1fr)"><span>${esc(q.question || q.id)}</span><span class="rid">${esc(q.asked_at || q.id)} · ${esc(shortStatus(q))}${q.route ? ' · ' + esc(ROUTE[q.route] || q.route) : ''}</span></button>`).join('') || '<p class="sub">No saved questions yet.</p>';
   list.querySelectorAll('button').forEach(b => b.onclick = async () => {
    status.textContent = 'Loading ' + b.dataset.id + '…';
-   try { const r = await fetch('/api/chats/' + encodeURIComponent(b.dataset.id)); if (!r.ok) throw new Error(await r.text()); paintRec(await r.json()); status.textContent = ''; }
+   try { const r = await fetch(API + '/chats/' + encodeURIComponent(b.dataset.id)); if (!r.ok) throw new Error(await r.text()); paintRec(await r.json()); status.textContent = ''; }
    catch (e) { status.textContent = 'Could not load: ' + e.message; }
   });
  }
  async function refreshList() {
-  try { const r = await fetch('/api/chats'); if (!r.ok) throw new Error('HTTP ' + r.status); st.list = (await r.json()).questions || []; paintList(); }
+  try { const r = await fetch(API + '/chats'); if (!r.ok) throw new Error('HTTP ' + r.status); st.list = (await r.json()).questions || []; paintList(); }
   catch (e) { status.textContent = 'Chat history needs python examples/llm/serve.py'; }
  }
  async function pollUntilDone(id) {
   if (st.poll) clearInterval(st.poll);
   const once = async () => {
    try {
-    const r = await fetch('/api/chats/' + encodeURIComponent(id));
+    const r = await fetch(API + '/chats/' + encodeURIComponent(id));
     if (!r.ok) return;
     const rec = await r.json();
     paintRec(rec);
@@ -478,7 +504,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
   status.textContent = 'Queued…';
   paintRec({id: '', question, status: 'started', phase: 'queued', stages: [], kg_calls: []});
   try {
-   const r = await fetch('/api/ask', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question})});
+   const r = await fetch(API + '/ask', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question})});
    if (!r.ok) throw new Error(await r.text() || r.status);
    const rec = await r.json();
    paintRec(rec); await refreshList();
@@ -1008,6 +1034,9 @@ function CodegenView(root, o) {
   const out = q && q.outputs && q.outputs[key];
   const has = key === 'llm_kg' ? (q && (q.has_kg || q.code_kg)) : (q && (q.has_baseline || q.code_baseline));
   if (!q) return `<span class="runpill wait">${esc(label)}: not started</span>`;
+  const kind = q.route && q.route.kind;
+  if (kind === 'data_only' && key === 'llm_kg') return `<span class="runpill wait">${esc(label)}: not used (data only)</span>`;
+  if (kind === 'kg_only') return `<span class="runpill wait">${esc(label)}: ${q.answers && q.answers[key] ? 'answered, no script' : 'no script'}</span>`;
   if (out && out.exit === 0) return `<span class="runpill ok">${esc(label)}: ran</span>`;
   if (out && out.exit != null && out.exit !== 0) return `<span class="runpill bad">${esc(label)}: failed</span>`;
   if (has) return `<span class="runpill wait">${esc(label)}: code, not finished</span>`;
@@ -1027,7 +1056,7 @@ function CodegenView(root, o) {
   let text = which === 'ref' ? o.meta.methodology_reference : o.meta.methodology_llm;
   if (!text) {
    try {
-    const r = await fetch('/api/examples');
+    const r = await fetch(API + '/examples');
     if (r.ok) {
      const body = await r.json();
      Object.assign(o.meta, body.meta || {});
@@ -1045,7 +1074,20 @@ function CodegenView(root, o) {
   const f = ev.target.files[0]; if (!f) return;
   const rd = new FileReader(); rd.onload = () => { try { log = JSON.parse(rd.result); runInfo(); if (st.sel) show(st.sel); } catch (e) { runBox.textContent = 'That file is not a run log: ' + e.message; } }; rd.readAsText(f);
  };
- function runInfo() { runBox.innerHTML = log.questions.length ? `${esc(log.run || '')} · ${esc(log.model || '')} · plan ${esc(log.plan_mode || '')}${log.note ? '<br>' + esc(log.note) : ''}<br>${log.questions.filter(q => q.status === 'done').length} done · ${log.questions.filter(q => q.status === 'running' || q.phase && q.phase !== 'done').length} in flight` : 'No run loaded yet. A refresh will pick up files under runs/.'; }
+ function runPicker() {
+  if (!STATIC_RUNS.length) return '';
+  return `<br><label class="sub">Run <select class="runpick">${STATIC_RUNS.filter(r => r.name !== 'live').map(r => `<option${r.name === log.run ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`;
+ }
+ function wirePicker() {
+  const sel = runBox.querySelector('.runpick'); if (!sel) return;
+  sel.onchange = async () => {
+   const lg = await loadStaticLog(sel.value); if (!lg) return;
+   log = {run: lg.run || sel.value, model: lg.model, note: lg.note, plan_mode: lg.plan_mode, questions: lg.questions || []};
+   runInfo(); paintList(); if (st.sel) show(st.sel);
+  };
+ }
+ function runInfo() { runInfo0(); runBox.insertAdjacentHTML('beforeend', runPicker()); wirePicker(); }
+ function runInfo0() { runBox.innerHTML = log.questions.length ? `${esc(log.run || '')} · ${esc(log.model || '')} · plan ${esc(log.plan_mode || '')}${log.note ? '<br>' + esc(log.note) : ''}<br>${log.questions.filter(q => q.status === 'done').length} done · ${log.questions.filter(q => q.status === 'running' || q.phase && q.phase !== 'done').length} in flight` : 'No run loaded yet. A refresh will pick up files under runs/.'; }
  function mergeProgress(prog) {
   if (!prog) return;
   log.run = prog.run || log.run;
@@ -1071,7 +1113,7 @@ function CodegenView(root, o) {
  }
  async function refreshProgress() {
   try {
-   const r = await fetch('/api/progress');
+   const r = await fetch(API + '/progress');
    if (r.ok) mergeProgress(await r.json());
   } catch (e) {}
  }
@@ -1317,9 +1359,9 @@ function CodegenView(root, o) {
    (async () => {
     const tryFetch = async url => { try { const r = await fetch(url); if (r.ok) return r; } catch (err) {} return null; };
     for (const runName of runNames) {
-     const file = await tryFetch(`../examples/llm/runs/${runName}/outputs/${e.id}.${key}.txt`);
+     const file = await tryFetch(`${runPath(runName)}outputs/${e.id}.${key}.txt`) || await tryFetch(`../examples/llm/runs/${runName}/outputs/${e.id}.${key}.txt`);
      if (file) { showOut({exit: 0, seconds: 'file', stdout: await file.text(), stderr: ''}); return; }
-     const api = await tryFetch(`/api/output/${encodeURIComponent(runName)}/${encodeURIComponent(e.id)}/${encodeURIComponent(key)}`);
+     const api = await tryFetch(`${API}/output/${encodeURIComponent(runName)}/${encodeURIComponent(e.id)}/${encodeURIComponent(key)}`);
      if (api) { showOut(await api.json()); return; }
     }
     code.innerHTML = `<p class="sub" style="padding:10px">No output recorded for this script in this run.</p>
@@ -1328,7 +1370,7 @@ function CodegenView(root, o) {
     if (btn) btn.onclick = async () => {
      code.innerHTML = '<p class="sub" style="padding:10px">Running the script…</p>';
      try {
-      const rr = await fetch('/api/run-output', {method: 'POST', headers: {'content-type': 'application/json'},
+      const rr = await fetch(API + '/run-output', {method: 'POST', headers: {'content-type': 'application/json'},
        body: JSON.stringify({run: runNames[0] || 'demo', id: e.id, script: key})});
       if (!rr.ok) throw new Error(await rr.text() || rr.status);
       const result = await rr.json();
@@ -1420,7 +1462,7 @@ function CodegenView(root, o) {
   graph(e, q); renderMid(); renderCode();
  }
  async function fillQuestion(id) {
-  const runs = [...new Set([log.run, 'qwen25-14b-v2', 'qwen25-14b', 'demo'].filter(Boolean))];
+  const runs = [...new Set([log.run, ...STATIC_RUNS.map(r => r.name), 'qwen25-14b-v2', 'qwen25-14b', 'demo'].filter(Boolean))];
   const old = qOf(id) || {id};
   const put = rec => {
    rec.code_baseline = srcText(rec.code_baseline);
@@ -1434,7 +1476,8 @@ function CodegenView(root, o) {
   };
   for (const run of runs) {
    try {
-    const r = await fetch('/api/question/' + encodeURIComponent(run) + '/' + encodeURIComponent(id));
+    let r = await fetch(API + '/question/' + encodeURIComponent(run) + '/' + encodeURIComponent(id));
+    if (!r.ok) r = await fetch(runPath(run) + encodeURIComponent(id) + '.json');   // static copy: the question's own JSON
     if (r.ok) {
      const ct = r.headers.get('content-type') || '';
      if (ct.includes('json')) {
@@ -1452,7 +1495,7 @@ function CodegenView(root, o) {
      }
     }
    } catch (err) { console.warn('question', run, id, err); }
-   const roots = [`/runs/${run}/code/`, `/examples/llm/runs/${run}/code/`, `../runs/${run}/code/`, `../examples/llm/runs/${run}/code/`];
+   const roots = [runPath(run) + 'code/', `${ROOT}/runs/${run}/code/`, `${ROOT}/examples/llm/runs/${run}/code/`];
    let b = '', k = '';
    for (const root of roots) {
     if (!b) b = await tryText(root + id + '.baseline.py');
@@ -1474,7 +1517,7 @@ function CodegenView(root, o) {
   if (!e.steps || !e.code_kg) {
    jobs.push((async () => {
     try {
-     const r = await fetch('/api/examples/' + encodeURIComponent(id));
+     const r = await fetch(API + '/examples/' + encodeURIComponent(id));
      if (r.ok) Object.assign(e, await r.json());
     } catch (err) { console.warn('example', id, err); }
    })());
@@ -1495,7 +1538,7 @@ function CodegenView(root, o) {
  }
  runInfo();
  if (ex.length) show(ex[0].id);
- return {render() { if (!st.sel && ex.length) { runInfo(); show(ex[0].id); } else if (st.sel) { renderMid(); } }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }, attachGraph, mergeProgress, refreshProgress};
+ return {runName: () => log.run, render() { if (!st.sel && ex.length) { runInfo(); show(ex[0].id); } else if (st.sel) { renderMid(); } }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }, attachGraph, mergeProgress, refreshProgress};
 }
 
 /* ---------- JSON tree ---------- */
@@ -1609,7 +1652,7 @@ async function load() {
    $('#v-codegen').innerHTML = '<div class="msg">Loading the example list and latest run progress (not the demo log)…</div>';
    let examples = [], meta = {about: 'Reference vs LLM, no KG vs LLM, with KG.', columns_status: ''};
    try {
-    const r = await fetch('/api/examples');
+    const r = await fetch(API + '/examples');
     if (r.ok) {
      const body = await r.json();
      examples = body.examples || [];
@@ -1624,24 +1667,35 @@ async function load() {
    }
    let log = {questions: []};
    try {
-    const r = await fetch('/api/progress');
+    const r = await fetch(API + '/progress');
     if (r.ok) {
      const prog = await r.json();
      log = {run: prog.run, model: prog.model, note: prog.note, questions: prog.questions || []};
     }
    } catch (e) { console.warn('progress', e); }
+   let apiUp = !!log.run;
+   if (!apiUp) {                                    // static copy: newest batch run from runs/index.json
+    const runs = (await loadStaticRuns()).filter(r => r.name !== 'live');
+    const want = new URLSearchParams(location.search).get('run');
+    const pick = runs.find(r => r.name === want) || runs[0];
+    const lg = pick && await loadStaticLog(pick.name);
+    if (lg) log = {run: lg.run || pick.name, model: lg.model, note: lg.note, plan_mode: lg.plan_mode, questions: lg.questions || []};
+   }
    try {
     views.codegen = CodegenView($('#v-codegen'), {log, examples, meta, concepts: [], edges: [], rules: [], signals: [], indicators: []});
     if (D.graphForCodegen && views.codegen.attachGraph) views.codegen.attachGraph(D.graphForCodegen);
     const tick = async () => {
      try {
-      const r = await fetch('/api/progress');
+      const r = await fetch(API + '/progress');
       if (!r.ok || !views.codegen.mergeProgress) return;
       views.codegen.mergeProgress(await r.json());
      } catch (e) {}
     };
-    setInterval(tick, 3000);
-    tick();
+    if (apiUp) { setInterval(tick, 3000); tick(); }
+    else setInterval(async () => {                  // static copy: re-read the run's log.json for a run still going
+     const name = views.codegen.runName && views.codegen.runName(); if (!name) return;
+     const lg = await loadStaticLog(name); if (lg && views.codegen.mergeProgress) views.codegen.mergeProgress(lg);
+    }, 15000);
    } catch (e) { console.warn('codegen', e); $('#v-codegen').innerHTML = `<div class="page"><p class="sub">Code generation tab failed to load: ${esc(e.message)}</p></div>`; }
    if ((location.hash || '#live').slice(1) === 'codegen') route();
    return views.codegen;

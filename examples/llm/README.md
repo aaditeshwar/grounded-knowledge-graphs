@@ -74,6 +74,10 @@ Issues are counted in five categories (logged per round in `checks`): `place/API
 | `runs/demo/` | The demonstration run described below: `log.json`, one Markdown file per question with every prompt and response, `llm/` (the prompt and response files), `code/` (the generated scripts) and `outputs/` (what the reference and both LLM scripts printed on real CoRE Stack data) |
 | `METHODOLOGY.md` | How the loop was run and how to compare its results |
 
+## The browser without the API server
+
+The browser calls the API at `<prefix>/api`, where `<prefix>` is the path above `/browser/` (empty when `serve.py` serves it at the root; `/grounded-kg` for `https://host/grounded-kg/browser/`). When no API answers, as on a static copy of the repository, the code-generation tab reads `runs/index.json` (written by `kg_assist.py` after every question, beside the run folders, in the repository's `runs/` and in `examples/llm/runs/`), opens the newest run's `log.json`, offers the other runs in a selector (or `?run=<name>` in the address), re-reads the log every 15 s while a run is going, and loads each question's full JSON and code from its run folder. Live chat needs the API.
+
 ## Comparing the answers (`compare_answers.py`)
 
 **A step of every question.** After the answers (and the reference script), `kg_assist.py` compares the two answers and logs the result in the question's JSON (`comparison`): the measured part always, and the blind judge unless `--no-judge` (stage `judge`, logged with its prompt like any other). The judge also sees the reference script's output, as a hand-written analysis to judge the choice of measures against, not as the only right answer. The browser shows it at the top of the **Contrast** tab, per question. For the live server, set `JUDGE=0` to turn the judge off. `EXAMPLES=all` in the environment or the repository `.env` makes `--examples all` the default of batch runs (the live server answers single questions and lists every example either way). `compare_answers.py RUN` recomputes the measured part of a finished run and the summary table (`comparison.md`); it keeps the judge scores made during the run unless `--rejudge`.

@@ -660,7 +660,30 @@ def persist_question(run_dir: pathlib.Path, rec: dict, meta: dict | None = None)
     qs.append(rec_for_browser(rec, slim_prompts=True))
     log["questions"] = qs
     log_path.write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
+    write_runs_index(run_dir.parent)
     return log_path
+
+
+def write_runs_index(root: pathlib.Path) -> pathlib.Path | None:
+    """runs/index.json: the run folders beside this one, so a static copy of the repository (no API server) can find
+    the newest run and offer the others. One entry per folder with a log.json: name, model, note, started, updated
+    (the log's modification time) and the number of questions."""
+    runs = []
+    for d in sorted(p for p in root.iterdir() if p.is_dir() and (p / "log.json").exists()):
+        try:
+            lg = json.loads((d / "log.json").read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        runs.append({"name": d.name, "model": lg.get("model"), "note": lg.get("note"), "started": lg.get("started"),
+                     "updated": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime((d / "log.json").stat().st_mtime)),
+                     "questions": len(lg.get("questions") or [])})
+    try:
+        out = root / "index.json"
+        out.write_text(json.dumps({"_meta": {"note": "Written by kg_assist.py after each question; read by the browser "
+                                                     "when no API server is running."}, "runs": runs}, indent=1), encoding="utf-8")
+        return out
+    except OSError:
+        return None
 
 
 def load_run_log(run_dir: pathlib.Path) -> dict:
@@ -743,7 +766,7 @@ def progress_of(rec: dict) -> dict:
                     "response_tokens_est": s.get("response_tokens_est")} for s in rec.get("stages") or []],
         "checks": _slim_checks(rec.get("checks")),
         "route": rec.get("route"), "follow_up": rec.get("follow_up"), "answer_from": rec.get("answer_from"),
-        "output_checks": rec.get("output_checks"), "timeouts": rec.get("timeouts"),
+        "output_checks": rec.get("output_checks"), "timeouts": rec.get("timeouts"), "comparison": rec.get("comparison"),
         "outputs": {"llm_baseline": run_bit("llm_baseline"), "llm_kg": run_bit("llm_kg"),
                     "data": (outs.get("data") or "")[:400]},
     }
