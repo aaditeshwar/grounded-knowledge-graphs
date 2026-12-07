@@ -181,7 +181,8 @@ CODE_SYSTEM = ("You are an expert Python data analyst. Write one complete, runna
                "place names given; use only the columns listed for the grain you load, and call cd.need(df, *columns) right "
                "after loading. If a needed quantity has no column, print that it is not in the data rather than substituting "
                "another. Print the places used (stand-ins are printed by cd.table) and an answer a domain expert can read: "
-               "aggregates, counts and the top rows of rankings rather than whole tables. " + ENV_LINE)
+               "aggregates, counts and the top rows of rankings rather than whole tables, with each value's unit (from the "
+               "column list) in its label. " + ENV_LINE)
 
 DECLARE_SYSTEM = ("You plan the data an analysis script will load, before it is written. Reply with JSON only: the tables "
                   "(place, grain, whether condition columns are needed), the columns the script will use (from the column "
@@ -444,7 +445,17 @@ def missing_text(decision: dict | None) -> str:
     return ("The question also asks for things neither the KG nor the data holds; say so in the answer: " + "; ".join(map(str, m))) if m else ""
 
 
-def answer_prompt(question: str, script_kind: str, run: dict, clarification: str | None, decision: dict | None = None) -> str:
+def columns_used_text(code: str | None) -> str:
+    """Units and meaning of the columns a script used, from the schema: so the answer reports a printed value
+    in its own unit (the script's aliases do not carry units)."""
+    cols = codecheck.script_info(code or "")["columns"]
+    cols = [c for c in cols if any(s["name"] == c for g in codecheck.coredata.GRAINS for s in codecheck.coredata.schema(g, conditions=True))]
+    return ("Columns the script used (unit and meaning from the data schema; a value printed under another name "
+            "keeps the unit of the column it was computed from):\n" + datadoc.columns_detail(cols[:30])) if cols else ""
+
+
+def answer_prompt(question: str, script_kind: str, run: dict, clarification: str | None, decision: dict | None = None,
+                  code: str | None = None) -> str:
     cap = 12000
     out = (run.get("stdout") or "")[:cap]
     err = (run.get("stderr") or "")[-2000:]
@@ -457,9 +468,12 @@ def answer_prompt(question: str, script_kind: str, run: dict, clarification: str
         parts.append("Stderr:\n" + err)
     if clarification:
         parts.append("KG clarification (for interpretation only; do not contradict the stdout numbers):\n" + clarification[:4000])
+    if columns_used_text(code):
+        parts.append(columns_used_text(code))
     if missing_text(decision):
         parts.append(missing_text(decision))
-    parts.append("Write the answer in at most 400 words.")
+    parts.append("Write the answer in at most 400 words. Give every number with the unit of the column it comes from, "
+                 "as listed above; do not convert units or supply one that is not listed.")
     return "\n\n".join(parts)
 
 
@@ -1025,7 +1039,8 @@ def answer_scripts(rec: dict, call, progress, question: str, clar: str | None, d
             continue
         try:
             rec["answers"][key] = call(f"answer_{key}", ANSWER_SYSTEM,
-                                       answer_prompt(question, key, run, clar if key == "llm_kg" else None, decision))
+                                       answer_prompt(question, key, run, clar if key == "llm_kg" else None, decision,
+                                                     code=rec.get("code_" + key.replace("llm_", ""))))
             progress("answer_" + key)
         except Pending as p:
             rec.setdefault("pending", []).append(str(p))
