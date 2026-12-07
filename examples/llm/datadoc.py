@@ -96,8 +96,9 @@ def columns_text(grains: tuple[str, ...] = ("entity", "year", "season"), conditi
         sc = coredata.schema(g, conditions=(conditions and g == "entity"))
         L.append(f"\n### grain='{g}'" + (" (default)" if g == "entity" else ""))
         if seen:
-            shared = [c["name"] for c in sc if c["name"] in seen]
-            L.append("Also: " + ", ".join(shared))
+            L.append("Also every column of the grains above, repeated on each row. Entity columns are long-run summaries "
+                     "(the same value in every year and season): for one year's value use the yearly columns below, "
+                     "and compare a year with the micro-watershed's other years.")
         groups: dict[str, list[dict]] = {}
         for c in sc:
             if c["name"] in seen or c.get("group") == "condition" or c["name"] == "signals_on":
@@ -184,7 +185,7 @@ def columns_names_text() -> str:
     for g in coredata.GRAINS:
         sc = coredata.schema(g)
         names = [c["name"] for c in sc if c["name"] not in seen and c.get("group") != "condition"]
-        L.append(f"- grain='{g}'" + (" (plus every entity column)" if seen else "") + ": " + ", ".join(names))
+        L.append(f"- grain='{g}'" + (" (plus every entity column: long-run summaries, constant across years)" if seen else "") + ": " + ", ".join(names))
         seen |= {c["name"] for c in sc}
     L.append("- conditions=True adds R__holds / R__intensity for each SEFT rule R.")
     return "\n".join(L)

@@ -246,7 +246,8 @@ def table(place: str | tuple | Iterable[str | tuple] | None = None, grain: str =
       contexts best (a stand-in); the reason is printed once.
     grain: 'entity' (one row per micro-watershed), 'year' (one row per micro-watershed and agricultural
       year; integer column `year`, 2017 = 2017-18) or 'season' (micro-watershed, year and season:
-      kharif / rabi / zaid). The year and season tables also carry every entity column.
+      kharif / rabi / zaid). The year and season tables also carry every entity column; those are long-run
+      summaries, the same in every year, so one year's value comes from the yearly columns (e.g. hydro.precipitation).
     conditions: add SEFT condition outcomes: <condition>__holds (bool), __intensity (0-100), __status,
       __severity, and signals_on.
     Every row has `place` (the name asked for), `basin`, state, district, tehsil, the ctx_* contexts and share_*.
