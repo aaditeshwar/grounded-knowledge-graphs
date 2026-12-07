@@ -153,12 +153,14 @@ def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
                 contexts (profile, or support/places.json 'profiles'); `match` gives the score per context.
     Raises UnknownPlace when there is no cached match and no profile to match on.
     """
+    if isinstance(place, (tuple, list)) and len(place) == 1:
+        return resolve_place(str(place[0]), profile)       # ('Nashik',) is the name 'Nashik'
     if isinstance(place, (tuple, list)):
         c = _cached()
         t = tuple(place)
         cols = ("state", "district", "tehsil")[: len(t)]
         if not c.filter(pl.all_horizontal([pl.col(k) == v for k, v in zip(cols, t)])).height:
-            raise UnknownPlace(f"{t} is not cached. Cached districts: "
+            raise UnknownPlace(f"{t} is not cached; pass a place name as a string, e.g. cd.table('Pune'). Cached districts: "
                                + ", ".join(sorted({f"{d} ({s})" for s, d in c.select("state", "district").iter_rows()})))
         return {"asked": place, "kind": "cached", "used": [t], "note": None, "match": None}
     key = _norm(re.sub(r"\([^)]*\)", "", str(place)))      # "Amaravati district (Maharashtra, ...)" -> "amaravati"
@@ -318,6 +320,10 @@ def suggest(name: str, grain: str = "entity", *, kind: str = "mws", k: int = 4) 
         if s not in out:
             out.append(s)
 
+    plain = {c["name"] for c in schema(grain, conditions=False, kind=kind)}
+    if name in here and name not in plain:                   # a condition column: same grain, conditions=True
+        add(f"`{name}` is a condition column: load the table with coredata.table(..., grain='{grain}', conditions=True)")
+        return out
     for g, sc in allc.items():                               # the column lives on another grain
         if g != grain and any(c["name"] == name for c in sc):
             add(f"`{name}` is a column of grain='{g}', not '{grain}': use coredata.table(..., grain='{g}')")

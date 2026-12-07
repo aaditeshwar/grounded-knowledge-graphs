@@ -88,6 +88,14 @@ PTYPES = _polars_types()
 RENAMES = json.loads((pathlib.Path(__file__).resolve().parent / "polars_renames.json").read_text(encoding="utf-8"))
 
 
+def elsewhere(owner: str, name: str) -> list[str]:
+    """A method missing on one Polars type that exists on another (describe on an Expr, agg on a DataFrame)."""
+    homes = [k for k in ("DataFrame", "Series", "Expr", "GroupBy", "LazyFrame") if k != owner and hasattr(PTYPES.get(k), name)]
+    how = {"DataFrame": "a DataFrame (e.g. df.select(...))", "Series": "a Series (e.g. df['col'])", "Expr": "an expression (pl.col(...))",
+           "GroupBy": "a group_by(...) result: df.group_by(...).agg(...)", "LazyFrame": "a LazyFrame (df.lazy())"}
+    return [f".{name} is a method of {' and of '.join(how[h] for h in homes[:2])}, not of {owner}"] if homes else []
+
+
 def renamed(owner: str, name: str) -> list[str]:
     """Polars' own rename of an old method or function (polars_renames.json), as a suggestion."""
     new = RENAMES.get(owner, {}).get(name) or (RENAMES.get(owner.replace("Series.", "Expr."), {}).get(name) if owner else None)
@@ -355,7 +363,7 @@ class _Static(ast.NodeVisitor):
             t = self.typeof(n.value)
             if t in PTYPES and not hasattr(PTYPES[t], n.attr):
                 self.issues.append(Issue("method", "python/polars", f"Polars {t} has no attribute {n.attr!r}",
-                                         n.lineno, n.attr, renamed(t, n.attr) + _close(n.attr, dir(PTYPES[t]))))
+                                         n.lineno, n.attr, renamed(t, n.attr) + elsewhere(t, n.attr) + _close(n.attr, dir(PTYPES[t]))))
         self.generic_visit(n)
 
     def visit_Call(self, n: ast.Call) -> None:
@@ -576,7 +584,7 @@ class _Static(ast.NodeVisitor):
                                              n.lineno, a.value, [f".{meth}(pl.lit({a.value!r})) for the text value"]))
         grains = self.grains or {("entity", False)}
         here = {c["name"] for g, cond in grains for c in coredata.schema(g, conditions=cond)}
-        allg = {g: {c["name"] for c in coredata.schema(g, conditions=(g == "entity"))} for g in coredata.GRAINS}
+        allg = {g: {c["name"] for c in coredata.schema(g, conditions=True)} for g in coredata.GRAINS}
         loaded = sorted({g for g, _ in grains})
         seen: set[str] = set()
         cache: dict[tuple, set[str]] = {}
@@ -598,7 +606,8 @@ class _Static(ast.NodeVisitor):
             g0 = loaded_here[0]
             if other and any(g in loaded_here for g in other):    # a condition column without conditions=True
                 self.issues.append(Issue("call", "place/API", f"{name!r} is a condition column: load it with "
-                                         f"cd.table(..., conditions=True)", line, name))
+                                         f"cd.table(..., grain='{g0}', conditions=True) (keep the grain)", line, name,
+                                         [f"cd.table(<place>, grain='{g0}', conditions=True)"]))
             elif other:
                 self.issues.append(Issue("grain", "grain", f"column {name!r} is on grain {other}, but this table is grain {loaded_here}",
                                          line, name, coredata.suggest(name, g0)))
@@ -681,7 +690,7 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         name = m.group(1).strip().strip('"') if m else None
         if name:
             sug = coredata.suggest(name)
-            allg = {g for g in coredata.GRAINS if any(c["name"] == name for c in coredata.schema(g, conditions=(g == "entity")))}
+            allg = {g for g in coredata.GRAINS if any(c["name"] == name for c in coredata.schema(g, conditions=True))}
             cat = "grain" if allg else "column"
             return Issue("runtime", cat, msg, line, name, sug, stage="run")
     elif short in ("TypeError",) and "coredata" in err.split(last)[0][-600:]:
@@ -691,7 +700,7 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         if m:
             cls = PTYPES.get(m.group(1)) or {"module": None}.get(m.group(1))
             if cls is not None:
-                sug = renamed(m.group(1), m.group(2)) + _close(m.group(2), dir(cls))
+                sug = renamed(m.group(1), m.group(2)) + elsewhere(m.group(1), m.group(2)) + _close(m.group(2), dir(cls))
             else:
                 owner = next((k for k, v in PTYPES.items() if v.__name__ == m.group(1)), None)
                 sug = renamed(owner, m.group(2)) if owner else []
@@ -701,6 +710,11 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         if m2 and m2.group(1) == "coredata":
             cat = "place/API"
             sug = _close(m2.group(2), [n for n in dir(coredata) if not n.startswith("_")]) or [f"coredata provides: {', '.join(coredata.__all__)}"]
+    for col in dict.fromkeys(re.findall(r"""column ['"]([^'"]+)['"]""", msg)):   # what the data says about a column named in the error
+        info = next((c for g in coredata.GRAINS for c in coredata.schema(g, conditions=True) if c["name"] == col), None)
+        if info:
+            sug.append(f"`{col}` is {info.get('dtype')}" + (f" with values {' | '.join(map(str, info['values']))}" if info.get("values") else "")
+                       + (f" ({info.get('label')})" if info.get("label") else ""))
     return Issue("runtime", cat, msg, line, None, sug, stage="run")
 
 
