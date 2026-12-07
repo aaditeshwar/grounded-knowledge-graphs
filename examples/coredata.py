@@ -318,6 +318,10 @@ def _words(s: str) -> set[str]:
     return {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) > 2}
 
 
+ID_LIKE = {"entity", "entity_id", "id", "mws", "uid", "watershed", "watershed_id", "microwatershed", "microwatershed_id",
+           "micro_watershed_id", "mwsid", "unit", "unit_id"}
+
+
 def suggest(name: str, grain: str = "entity", *, kind: str = "mws", k: int = 4) -> list[str]:
     """Valid alternatives for a name that is not a column of `grain`, best first, each with its reason.
     Generic: other grains, category values, definitions (expr) that use the name, spelling, and label words."""
@@ -333,6 +337,9 @@ def suggest(name: str, grain: str = "entity", *, kind: str = "mws", k: int = 4) 
     if name in here and name not in plain:                   # a condition column: same grain, conditions=True
         add(f"`{name}` is a condition column: load the table with coredata.table(..., grain='{grain}', conditions=True)")
         return out
+    if name.lower() in ID_LIKE and "mws_id" in here:         # the unit's id under another name
+        add("`mws_id` is the micro-watershed id (one row per micro-watershed" + ("" if grain == "entity" else f" and {grain}")
+            + "): join and group on 'mws_id'" + ("" if grain == "entity" else f" (and '{grain}'" + (", 'year'" if grain == "season" else "") + ")"))
     for g, sc in allc.items():                               # the column lives on another grain
         if g != grain and any(c["name"] == name for c in sc):
             add(f"`{name}` is a column of grain='{g}', not '{grain}': use coredata.table(..., grain='{g}')")

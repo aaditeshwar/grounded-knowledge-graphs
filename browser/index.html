@@ -347,7 +347,8 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
     const prev = i ? (rounds[i - 1].n_issues != null ? rounds[i - 1].n_issues : (rounds[i - 1].issues || []).length) : null;
     const msgs = (r.issues || []).map(x => `${x.category || x.kind || ''}: ${x.name || ''} ${x.message || ''}`.trim()).filter(Boolean);
     let cls = 'same', how = `round ${r.round}: ${n} issue(s), exit ${r.exit}`;
-    if (prev != null) {
+    if (r.note) { cls = 'better'; how = r.note; }
+    else if (prev != null) {
      if (n < prev) { cls = 'better'; how = `retry ${r.round}: ${prev} → ${n} issues (cleared ${prev - n})`; }
      else if (n > prev) { cls = 'worse'; how = `retry ${r.round}: ${prev} → ${n} issues`; }
      else how = `retry ${r.round}: still ${n} issue(s)`;

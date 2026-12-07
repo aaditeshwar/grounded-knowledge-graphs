@@ -1,97 +1,103 @@
 {
- "_meta": {
-  "source": "Polars' own deprecations and renames from 0.19 to 1.0 (the Polars changelog and the 1.0 upgrade guide). Not drawn from our failures: models trained before 2024 tend to write the old names.",
-  "use": "codecheck: when a name is missing on a Polars object or module, the new name is given first, if it exists in the installed version. Suggestions only; old code is not made to run."
- },
- "Expr": {
-  "apply": "map_elements",
-  "map_dict": "replace_strict",
-  "rolling_apply": "rolling_map",
-  "cumsum": "cum_sum",
-  "cumprod": "cum_prod",
-  "cummin": "cum_min",
-  "cummax": "cum_max",
-  "cumcount": "cum_count",
-  "take": "gather",
-  "take_every": "gather_every",
-  "is_not": "not_",
-  "keep_name": "name.keep",
-  "suffix": "name.suffix",
-  "prefix": "name.prefix",
-  "map_alias": "name.map",
-  "is_first": "is_first_distinct",
-  "is_last": "is_last_distinct",
-  "shift_and_fill": "shift",
-  "where": "filter"
- },
- "Expr.str": {
-  "lengths": "len_bytes",
-  "n_chars": "len_chars",
-  "count_match": "count_matches",
-  "parse_int": "to_integer",
-  "ljust": "pad_end",
-  "rjust": "pad_start",
-  "strip": "strip_chars",
-  "lstrip": "strip_chars_start",
-  "rstrip": "strip_chars_end"
- },
- "Expr.list": {
-  "lengths": "len",
-  "count_match": "count_matches",
-  "take": "gather"
- },
- "Expr.dt": {
-  "days": "total_days",
-  "hours": "total_hours",
-  "minutes": "total_minutes",
-  "seconds": "total_seconds"
- },
- "DataFrame": {
-  "groupby": "group_by",
-  "groupby_rolling": "rolling",
-  "groupby_dynamic": "group_by_dynamic",
-  "with_column": "with_columns",
-  "apply": "map_rows",
-  "frame_equal": "equals",
-  "find_idx_by_name": "get_column_index",
-  "melt": "unpivot",
-  "take_every": "gather_every",
-  "with_row_count": "with_row_index",
-  "shift_and_fill": "shift",
-  "replace": "replace_column"
- },
- "LazyFrame": {
-  "groupby": "group_by",
-  "with_column": "with_columns",
-  "melt": "unpivot",
-  "with_row_count": "with_row_index"
- },
- "Series": {
-  "apply": "map_elements",
-  "set_at_idx": "scatter",
-  "is_first": "is_first_distinct",
-  "series_equal": "equals",
-  "take": "gather",
-  "cumsum": "cum_sum",
-  "map_dict": "replace_strict"
- },
- "polars": {
-  "count": "len",
-  "cumsum": "cum_sum",
-  "avg": "mean",
-  "apply": "map_groups",
-  "map": "map_batches",
-  "cumfold": "cum_fold",
-  "cumreduce": "cum_reduce"
- },
- "parameters": {
-  "sort(reverse=...)": "sort(descending=...)",
-  "join(how='outer')": "join(how='full')",
-  "pivot(columns=...)": "pivot(on=...)",
-  "replace(mapping)": "replace_strict(old, new, default=...)"
- },
- "GroupBy": {
-  "apply": "map_groups",
-  "count": "len"
- }
+  "_meta": {
+    "source": "Polars' own deprecations and renames from 0.19 to 1.0 (the Polars changelog and the 1.0 upgrade guide). Not drawn from our failures: models trained before 2024 tend to write the old names.",
+    "use": "codecheck: when a name is missing on a Polars object or module, the new name is given first, if it exists in the installed version. Suggestions only; old code is not made to run."
+  },
+  "Expr": {
+    "apply": "map_elements",
+    "map_dict": "replace_strict",
+    "rolling_apply": "rolling_map",
+    "cumsum": "cum_sum",
+    "cumprod": "cum_prod",
+    "cummin": "cum_min",
+    "cummax": "cum_max",
+    "cumcount": "cum_count",
+    "take": "gather",
+    "take_every": "gather_every",
+    "is_not": "not_",
+    "keep_name": "name.keep",
+    "suffix": "name.suffix",
+    "prefix": "name.prefix",
+    "map_alias": "name.map",
+    "is_first": "is_first_distinct",
+    "is_last": "is_last_distinct",
+    "shift_and_fill": "shift",
+    "where": "filter"
+  },
+  "Expr.str": {
+    "lengths": "len_bytes",
+    "n_chars": "len_chars",
+    "count_match": "count_matches",
+    "parse_int": "to_integer",
+    "ljust": "pad_end",
+    "rjust": "pad_start",
+    "strip": "strip_chars",
+    "lstrip": "strip_chars_start",
+    "rstrip": "strip_chars_end"
+  },
+  "Expr.list": {
+    "lengths": "len",
+    "count_match": "count_matches",
+    "take": "gather"
+  },
+  "Expr.dt": {
+    "days": "total_days",
+    "hours": "total_hours",
+    "minutes": "total_minutes",
+    "seconds": "total_seconds"
+  },
+  "DataFrame": {
+    "groupby": "group_by",
+    "groupby_rolling": "rolling",
+    "groupby_dynamic": "group_by_dynamic",
+    "with_column": "with_columns",
+    "apply": "map_rows",
+    "frame_equal": "equals",
+    "find_idx_by_name": "get_column_index",
+    "melt": "unpivot",
+    "take_every": "gather_every",
+    "with_row_count": "with_row_index",
+    "shift_and_fill": "shift",
+    "replace": "replace_column"
+  },
+  "LazyFrame": {
+    "groupby": "group_by",
+    "with_column": "with_columns",
+    "melt": "unpivot",
+    "with_row_count": "with_row_index"
+  },
+  "Series": {
+    "apply": "map_elements",
+    "cummax": "cum_max",
+    "cummin": "cum_min",
+    "cumprod": "cum_prod",
+    "cumsum": "cum_sum",
+    "is_first": "is_first_distinct",
+    "is_last": "is_last_distinct",
+    "map_dict": "replace_strict",
+    "rolling_apply": "rolling_map",
+    "series_equal": "equals",
+    "set_at_idx": "scatter",
+    "shift_and_fill": "shift",
+    "take": "gather"
+  },
+  "polars": {
+    "count": "len",
+    "cumsum": "cum_sum",
+    "avg": "mean",
+    "apply": "map_groups",
+    "map": "map_batches",
+    "cumfold": "cum_fold",
+    "cumreduce": "cum_reduce"
+  },
+  "parameters": {
+    "sort(reverse=...)": "sort(descending=...)",
+    "join(how='outer')": "join(how='full')",
+    "pivot(columns=...)": "pivot(on=...)",
+    "replace(mapping)": "replace_strict(old, new, default=...)"
+  },
+  "GroupBy": {
+    "apply": "map_groups",
+    "count": "len"
+  }
 }

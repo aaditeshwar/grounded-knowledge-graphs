@@ -59,3 +59,24 @@ assert ".group_by(" in fixed and ".cum_sum(" in fixed and "pl.lit('steep')" in f
 assert "cd.table('Pune')" in fixed                     # a table whose columns are all on its grain is left alone
 assert not cc.static_check(fixed), [i.message for i in cc.static_check(fixed)]
 print(f"ok: autofix made {len(notes)} fixes and the result checks clean")
+
+fx, notes = cc.autofix("import coredata as cd\nimport polars as pl\nt = cd.table('Pune')\ncd.need(t, 'year', 'hydro.delta_g')\n"
+                       "s = t.select('tehsil').unique().to_list()\nv = t['ci_mean'].shift_and_fill(-1, fill_value=0)\n")
+assert "cd.table('Pune', grain='year')" in fx and ".to_series().to_list()" in fx and ".shift(-1" in fx, (fx, notes)
+print("ok: autofix follows a table passed to cd.need, Series renames, DataFrame.to_list")
+
+flat = cc.static_check("import coredata as cd\nimport polars as pl\nt = cd.table('Pune', grain='season')\n"
+                       "a = t.group_by('season').agg(pl.col('dg_share').mean())\n"
+                       "b = t.group_by('season').agg(pl.col('hseas.delta_g').mean())\n"
+                       "y = cd.table('Pune', grain='year').filter(pl.col('year') == 2022)\nc = y.select(['dg_mean']).mean()\n")
+fl = [(i.line, i.name) for i in flat if i.kind == "constant"]
+assert (4, "dg_share") in fl and (7, "dg_mean") in fl and not any(l == 5 for l, _ in fl), fl
+assert any("hseas.delta_g" in s for i in flat if i.name == "dg_share" for s in i.suggestions)
+print("ok: per-year or per-season results from columns that do not vary there are flagged, with the columns that do")
+
+iss = cc.runtime_issue({"exit": 1, "stderr": 'polars.exceptions.ColumnNotFoundError: unable to find column "dg_mean_mean"; valid columns: []'})
+assert "dg_mean" in iss.suggestions[0] and "aggregate" in iss.suggestions[0], iss.suggestions
+iss = cc.runtime_issue({"exit": 1, "stderr": "TypeError: cannot create expression literal for value of type DataFrame."})
+assert any(".item()" in s for s in iss.suggestions)
+assert any("mws_id" in s for s in cc.coredata.suggest("entity", "year"))
+print("ok: hints for derived names, DataFrames inside expressions, and id-like names")

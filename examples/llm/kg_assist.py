@@ -187,13 +187,20 @@ CODE_SYSTEM = ("You are an expert Python data analyst. Write one complete, runna
 
 OPERATIONS = ["summarise", "compare_groups", "rank", "trend", "change_between", "correlate", "test_difference",
               "share_meeting_condition", "count"]
+OPERATION_TEXT = ("Operations: summarise = typical value and spread of a column; compare_groups = one value per group "
+                  "(category, place or basin) side by side; rank = order units and keep the top or bottom few; trend = "
+                  "slope or direction over years; change_between = difference between two years or periods; correlate = "
+                  "how two columns move together; test_difference = whether two groups differ beyond chance; "
+                  "share_meeting_condition = fraction of units meeting a condition; count = number of units. Pick, for "
+                  "each step, the operation the question's wording asks for (e.g. 'change from 2018 to 2023' is "
+                  "change_between, 'which ... most' is rank, 'over the years' is trend).")
 
 DECLARE_SYSTEM = ("You plan an analysis before its script is written. Reply with JSON only. First the steps: each step is one "
                   "quantity the answer needs, the few columns (from the column list) that measure it, the operation that "
                   "turns them into the answer, and what it is grouped or compared by. Then the tables (place, grain, whether "
                   "condition columns are needed), every column used (at most 15: only those the steps use), and the filters "
                   "(e.g. year == 2021). Choose columns by what they measure, as their labels and definitions say; do not add "
-                  "columns just in case, and do not combine many unrelated columns into one index.")
+                  "columns just in case, and do not combine many unrelated columns into one index. " + OPERATION_TEXT)
 
 
 def declare_schema(names: list[str] | None = None, places: list[str] | None = None) -> dict:
@@ -252,8 +259,8 @@ def assemble(sections: list[dict], limit: int, notes: list | None = None) -> str
 
 
 def declare_prompt(question: str, clar_versions: list[str] | None, places_txt: str, limit: int, notes: list) -> str:
-    example = json.dumps({"steps": [{"quantity": "<what the answer needs>", "columns": ["<column>"], "operation": "compare_groups",
-                                     "by": "<column or year/season>"}],
+    example = json.dumps({"steps": [{"quantity": "<what the answer needs>", "columns": ["<column>"],
+                                     "operation": "<the operation the question asks for>", "by": "<column or year/season>"}],
                           "tables": [{"place": "<a place name from the list>", "grain": "entity", "conditions": False}],
                           "columns": ["..."], "filters": ["..."], "not_in_data": ["..."]})
     return assemble([
@@ -297,6 +304,19 @@ def check_declaration(decl: dict | None, places: list[str] | None = None) -> dic
             out["columns"].append(c)
         else:
             out["problems"].append({"name": c, "suggestions": codecheck.coredata.suggest(c, sorted(grains)[0][0])})
+    # a step over years or seasons whose columns are per-watershed summaries: they repeat in every year row,
+    # so the step would print one value for every year; name the columns that vary there
+    nat = codecheck._native_grains()
+    rank = {"entity": 0, "year": 1, "season": 2}
+    for st in steps:
+        by = str(st.get("by") or "").lower()
+        key = "season" if "season" in by else "year" if ("year" in by or st.get("operation") in ("trend", "change_between")) else None
+        cols = [str(c) for c in st.get("columns") or [] if str(c) in nat]
+        if key and cols and all(rank[nat[c]] < rank[key] for c in cols):
+            for c in cols:
+                out["problems"].append({"name": c, "message": f"does not vary by {key} (one value per micro-watershed for the whole "
+                                                              f"period, repeated in every {key} row), so a {key}-wise step on it is flat",
+                                        "suggestions": codecheck._finer_alternatives(c, key) or [f"a column that varies by {key}"]})
     return out
 
 
@@ -310,7 +330,7 @@ def declaration_text(d: dict, detail: bool = True) -> str:
     if d["columns"]:
         L.append("Columns:\n" + (datadoc.columns_detail(d["columns"]) if detail else ", ".join(d["columns"])))
     for p in d["problems"]:
-        L.append(f"- {p['name']}: not on the declared tables. Valid alternatives: " + "; ".join(p["suggestions"][:4]))
+        L.append(f"- {p['name']}: {p.get('message') or 'not on the declared tables'}. Valid alternatives: " + "; ".join(p["suggestions"][:4]))
     if d["filters"]:
         L.append("Filters: " + "; ".join(map(str, d["filters"])))
     if d["not_in_data"]:
@@ -365,8 +385,9 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
     log = rec.setdefault("checks", {}).setdefault(field, [])
     key = field.replace("code_", "")
     result, seen, history = None, set(), []
-    rewrote = False
-    for rnd in range(rounds + 2):                         # rounds repairs, then one rewrite if still failing
+    rewrote, after = False, 0
+    best = None                                           # the last version that ran: kept if a later repair breaks it
+    for rnd in range(rounds + 3):                         # rounds repairs, one rewrite if still failing, one repair of the rewrite
         src, fixed = codecheck.autofix(src)               # mistakes with one correct form are fixed, not repaired
         if fixed:
             rec[field] = src
@@ -375,9 +396,11 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
         result = chk["run"]
         found = chk["issues"]
         ran = bool(result) and result.get("exit") == 0
+        if ran:
+            best = (src, result, rnd)
         # a script that ran is repaired only for using places other than the question's; other static findings
         # on a successful run (code not reached, or a false alarm) are logged as warnings
-        issues = [i for i in found if i.kind in ("place", "empty")] if ran else found
+        issues = [i for i in found if i.kind in ("place", "empty", "constant")] if ran else found
         if decl and decl.get("tables"):
             for i in issues:                              # a column on another grain: move the declared tables there
                 m = re.search(r"is on grain \[([^\]]+)\]", i.message or "") if i.kind == "grain" else None
@@ -392,15 +415,16 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
         log.append({"round": rnd, "autofixed": fixed, "issues": [i.to_dict() for i in issues], "categories": codecheck.categories(issues),
                     "warnings": [i.to_dict() for i in found if i not in issues],
                     "exit": result.get("exit") if result else None, "repeated": repeated})
-        if not issues or rnd == rounds + 1 or (rnd == rounds and (rewrote or rounds == 0)):
+        if not issues or rounds == 0 or (rewrote and after >= 1):
             break
         try:
-            if repeated or rnd == rounds:                 # a problem came back, or the repairs ran out: rewrite
+            if not rewrote and (repeated or rnd >= rounds):   # a problem came back, or the repairs ran out: rewrite
                 rewrote = True
                 history_txt = "\n".join(history + [codecheck.repair_text(issues)])
                 log[-1]["next"] = "regenerate"
                 src = extract_code(regenerate(f"regenerate_{key}_{rnd + 1}", history_txt))
             else:
+                after += rewrote                          # the rewrite gets one repair of its own
                 log[-1]["next"] = "repair"
                 src = extract_code(call(f"repair_{key}_{rnd + 1}", CODE_SYSTEM,
                                         repair_prompt(question, src, issues, history, decl, places_txt), max_tokens=CODE_MAX_TOKENS))
@@ -413,6 +437,12 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
         seen |= keys
         history += [f"- round {rnd}: " + (i.message or "").splitlines()[0][:200] for i in issues]
         rec[field] = src
+    if best and not (result and result.get("exit") == 0):    # a repair of a script that ran broke it: keep the one that ran
+        src, result, r0 = best
+        rec[field] = src
+        (run_dir / "code" / f"{rec['id']}.{key}.py").write_text(src, encoding="utf-8")
+        log.append({"round": "kept", "note": f"later rounds did not run; kept the version of round {r0}, which ran",
+                    "issues": [], "categories": codecheck.categories([]), "warnings": [], "exit": 0, "repeated": False})
     return result
 
 
@@ -500,7 +530,10 @@ def answer_prompt(question: str, script_kind: str, run: dict, clarification: str
     if err.strip():
         parts.append("Stderr:\n" + err)
     if clarification:
-        parts.append("KG clarification (for interpretation only; do not contradict the stdout numbers):\n" + clarification[:4000])
+        parts.append("KG clarification (for interpretation; do not contradict the stdout numbers):\n" + clarification[:6000])
+        parts.append("Use the KG note to reason from the numbers to the answer: for each main finding, name the cause-effect "
+                     "link it supports or contradicts and cite its id (e.g. e006, o031), say in which context the link holds "
+                     "and whether this place is in that context, and say which links the output cannot test.")
     if columns_used_text(code):
         parts.append(columns_used_text(code))
     if missing_text(decision):
@@ -666,7 +699,7 @@ def _slim_checks(checks: dict | None) -> dict:
         for r in rounds or []:
             issues = r.get("issues") or []
             rows.append({
-                "round": r.get("round"), "exit": r.get("exit"), "n_issues": len(issues),
+                "round": r.get("round"), "exit": r.get("exit"), "n_issues": len(issues), "note": r.get("note"),
                 "categories": r.get("categories") or {},
                 "issues": [{"kind": i.get("kind"), "category": i.get("category"), "name": i.get("name"),
                             "message": (i.get("message") or "")[:300], "line": i.get("line")} for i in issues],

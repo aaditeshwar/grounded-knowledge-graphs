@@ -67,3 +67,38 @@ k1 = got["k1"]
 assert k1["route"]["places"][0]["kind"] == "stand_in"
 assert [c.get("next") for c in k1["checks"]["code_kg"]][:2] == ["repair", "regenerate"] and k1["outputs"]["llm_kg"]["exit"] == 0
 print("ok: kg_only, needs_place, out_of_scope, data_only (partly), kg_and_data with a stand-in, repair then regenerate")
+
+# the rewrite gets one repair of its own
+BAD2 = 'import coredata as cd\nimport polars as pl\nt = cd.table("Pune")\nprint(t.select(pl.col("no_such_col")))\n'
+seq = iter([BAD, BAD2, GOOD.format(p="Pune")])        # repair 1 (same error) -> rewrite (new error) -> repair of the rewrite
+rec = {"id": "r1", "code_x": BAD}
+res = ka.check_and_repair(lambda *a, **k: "```python\n" + next(seq) + "```", rec, "code_x", "q", out, 120, rounds=2, decl=None,
+                          places_txt="", places=["Pune", "Barmer"], env={},
+                          regenerate=lambda k, h: "```python\n" + next(seq) + "```")
+assert res["exit"] == 0 and [c.get("next") for c in rec["checks"]["code_x"]] == ["repair", "regenerate", "repair", None], rec["checks"]["code_x"]
+print("ok: a rewrite that still fails gets one repair")
+
+# a script that ran but is flat by year is repaired; if the repairs break it, the version that ran is kept
+FLAT = ('import coredata as cd\nimport polars as pl\nt = cd.table("Pune", grain="year")\n'
+        'print(t.group_by("year").agg(pl.col("dg_mean").mean()).sort("year"))\n')
+rec = {"id": "r2", "code_x": FLAT}
+res = ka.check_and_repair(lambda *a, **k: "```python\n" + BAD2 + "```", rec, "code_x", "q", out, 120, rounds=1, decl=None,
+                          places_txt="", places=["Pune"], env={}, regenerate=lambda k, h: "```python\n" + BAD2 + "```")
+log = rec["checks"]["code_x"]
+assert log[0]["issues"][0]["kind"] == "constant" and log[-1]["round"] == "kept" and res["exit"] == 0 and rec["code_x"] == FLAT, log
+print("ok: a flat per-year result is sent for repair; a repair that breaks a script that ran is undone")
+
+# answer comparison: measured metrics and a (fake) blind judge over the run written above
+import compare_answers as ca  # noqa: E402
+judge_llm = lambda key, system, user, **k: json.dumps({"A": {"grounding": 4, "logic": 3, "coverage": 4, "limits": 2},
+                                                        "B": {"grounding": 5, "logic": 4, "coverage": 4, "limits": 4},
+                                                        "stronger": "B", "why": "Answer B ties the numbers to the KG."})
+cdir = pathlib.Path(tempfile.mkdtemp())
+for r in got.values():
+    (cdir / f"{r['id']}.json").write_text(json.dumps(r))
+cmp_ = ca.compare(cdir, judge_llm)
+assert {"kg_and_data", "kg_only"} <= set(cmp_["summary"]), cmp_["summary"]
+j = next(r["judge"] for r in cmp_["questions"] if r["id"] == "k1")
+assert j["stronger"] in ("llm_kg", "llm_baseline") and j[j["stronger"]]["logic"] == 4
+assert "| k1 |" in ca.markdown(cmp_)
+print("ok: answer comparison, measured and judged (labels mapped back from the shuffled order)")

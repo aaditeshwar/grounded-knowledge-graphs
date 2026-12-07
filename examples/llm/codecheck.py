@@ -642,12 +642,141 @@ def static_check(src: str, cd: ModuleType = coredata, places: list[str] | None =
     v.visit(tree)
     v.finish()
     out, seen = [], set()
-    for i in v.issues:
+    for i in v.issues + constant_issues(tree):
         key = (i.kind, i.name, i.message)
         if key not in seen:
             seen.add(key)
             out.append(i)
     return sorted(out, key=lambda i: (i.line or 0))
+
+
+def _native_grains() -> dict[str, str]:
+    """The grain each column varies on: entity columns are repeated in every year (and season) row, yearly columns in
+    every season row."""
+    out: dict[str, str] = {}
+    for g in coredata.GRAINS:
+        for c in coredata.schema(g, conditions=True):
+            out.setdefault(c["name"], g)
+    return out
+
+
+def _finer_alternatives(name: str, grain: str, k: int = 4) -> list[str]:
+    """Columns that vary on `grain` and measure what `name` summarises: first those its definition is computed from
+    (dg_mean = mean(hydro.delta_g) -> hydro.delta_g by year, hseas.delta_g by season), then label words."""
+    nat = _native_grains()
+    info = {c["name"]: c for c in coredata.schema(grain, conditions=True)}
+    out: list[str] = []
+    expr = (info.get(name) or {}).get("expr") or ""
+    for t in dict.fromkeys(re.findall(r"[A-Za-z_][\w]*\.[\w]+", expr)):
+        if nat.get(t) == grain:
+            out.append(t)
+        elif grain == "season" and nat.get(t) == "year":
+            out += [n for n in info if nat.get(n) == "season" and n.split(".")[-1] == t.split(".")[-1]]
+    if not out:
+        w = coredata._words(f"{name.replace('_', ' ')} {(info.get(name) or {}).get('label') or ''}")
+        scored = sorted(((len(w & coredata._words(f"{n.replace('_', ' ').replace('.', ' ')} {c.get('label') or ''}")), n)
+                         for n, c in info.items() if nat.get(n) == grain and n not in ("year", "season")), reverse=True)
+        out = [n for sc, n in scored[:k] if sc]
+    return [f"`{n}` ({(info[n].get('label') or '').split('): ')[-1]}, one value per micro-watershed and {grain}"
+            + (f"; `{name}` = {expr}" if expr else "") + ")" for n in list(dict.fromkeys(out))[:k]]
+
+
+AGG_METHODS = ("mean", "median", "sum", "max", "min", "std", "quantile", "count", "n_unique")
+
+
+def constant_issues(tree: ast.AST) -> list[Issue]:
+    """Per-year or per-season results computed only from columns that do not vary by year or season: the year table
+    repeats each micro-watershed's entity columns in every year row, so grouping them by year (or keeping one year)
+    prints the same number for every year. Flagged only when every column read there is coarser than the key."""
+    nat = _native_grains()
+    order = {"entity": 0, "year": 1, "season": 2}
+    out: list[Issue] = []
+    lists: dict[str, list[str]] = {}                       # names bound to a list of column names
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) \
+                and isinstance(n.value, (ast.List, ast.Tuple)):
+            vals = [e.value for e in n.value.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+            if vals:
+                lists[n.targets[0].id] = vals
+
+    def strs(n: ast.AST) -> list[str]:
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            return [n.value]
+        if isinstance(n, (ast.List, ast.Tuple)):
+            return [x for e in n.elts for x in strs(e)]
+        if isinstance(n, ast.Starred):
+            return strs(n.value)
+        if isinstance(n, ast.Name):
+            return lists.get(n.id, [])
+        return []
+
+    def cols_read(nodes: list[ast.AST]) -> list[str]:
+        found = []
+        for a in nodes:
+            for m in ast.walk(a):
+                if isinstance(m, ast.Call) and isinstance(m.func, ast.Attribute) and m.func.attr == "col":
+                    found += [x for arg in m.args for x in strs(arg)]
+                elif isinstance(m, ast.Subscript):
+                    found += strs(m.slice)
+            found += strs(a)
+        return [c for c in found if c in nat and c not in ("year", "season", "mws_id")]
+
+    def time_filter(n: ast.AST) -> str | None:
+        """'year' or 'season' when n is (or chains through) a .filter on that column."""
+        for m in ast.walk(n):
+            if isinstance(m, ast.Call) and isinstance(m.func, ast.Attribute) and m.func.attr == "filter":
+                for c in cols_read(m.args) + [x for a in m.args for mm in ast.walk(a) if isinstance(mm, ast.Call)
+                                              and isinstance(mm.func, ast.Attribute) and mm.func.attr == "col"
+                                              for arg in mm.args for x in strs(arg)]:
+                    if c in ("year", "season"):
+                        return c
+        return None
+
+    sliced: dict[str, str] = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name):
+            k = time_filter(n.value)
+            if k:
+                sliced[n.targets[0].id] = k
+    seen = set()
+    for n in ast.walk(tree):
+        if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)):
+            continue
+        key, cols = None, []
+        if n.func.attr == "agg" and isinstance(n.func.value, ast.Call) and isinstance(n.func.value.func, ast.Attribute) \
+                and n.func.value.func.attr in ("group_by", "groupby"):
+            keys = [x for a in n.func.value.args for x in strs(a)]
+            key = "season" if "season" in keys else "year" if "year" in keys else None
+            cols = cols_read(list(n.args) + [kw.value for kw in n.keywords])
+        elif n.func.attr == "over":
+            keys = [x for a in n.args for x in strs(a)]
+            key = "season" if "season" in keys else "year" if "year" in keys else None
+            cols = cols_read([n.func.value])
+        elif n.func.attr in ("mean", "median", "sum", "describe", "max", "min", "std") and isinstance(n.func.value, ast.Call) \
+                and isinstance(n.func.value.func, ast.Attribute) and n.func.value.func.attr == "select" \
+                and isinstance(n.func.value.func.value, ast.Name) and n.func.value.func.value.id in sliced:
+            key = sliced[n.func.value.func.value.id]    # one_year.select(cols).mean(): a summary of one year's rows
+            cols = cols_read(list(n.func.value.args))
+        elif n.func.attr in ("select", "agg") and isinstance(n.func.value, ast.Name) and n.func.value.id in sliced \
+                and any(isinstance(m, ast.Call) and isinstance(m.func, ast.Attribute) and m.func.attr in AGG_METHODS
+                        for a in n.args for m in ast.walk(a)):
+            key = sliced[n.func.value.id]                 # one_year.select(pl.col(c).mean())
+            cols = cols_read(list(n.args))
+        elif n.func.attr == "corr" and n.args and isinstance(n.args[0], ast.Name) and n.args[0].id in sliced:
+            key = sliced[n.args[0].id]                    # cd.corr(one_year, a, b): across watersheds, same every year
+            cols = cols_read(list(n.args[1:]))
+        if not key or not cols:
+            continue
+        if all(order[nat[c]] < order[key] for c in cols):
+            for c in dict.fromkeys(cols):
+                if (c, key) in seen:
+                    continue
+                seen.add((c, key))
+                out.append(Issue("constant", "grain",
+                                 f"column '{c}' does not vary by {key} (it is a {nat[c]}-level summary repeated in every {key} "
+                                 f"row), so this {key}-wise result prints the same value for every {key}", n.lineno, c,
+                                 _finer_alternatives(c, key) or [f"use a column that varies by {key} (see the column list)"]))
+    return out
 
 
 # ----------------------------------------------------------------------------- dry run
@@ -704,6 +833,11 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         name = m.group(1).strip().strip('"') if m else None
         if name:
             sug = coredata.suggest(name)
+            base = re.sub(r"_(mean|sum|max|min|median|std|count|avg|total|first|last|change|diff)$", "", name)
+            if base != name and any(c["name"] == base for g in coredata.GRAINS for c in coredata.schema(g, conditions=True)):
+                sug.insert(0, f"`{name}` is a name built from the data column `{base}` (e.g. an alias like f'{{col}}_mean'); "
+                              f"it exists only in the frame where it was created (an aggregate), not in the original table: "
+                              f"filter or sort that aggregated frame, or use `{base}` on the original table")
             allg = {g for g in coredata.GRAINS if any(c["name"] == name for c in coredata.schema(g, conditions=True))}
             cat = "grain" if allg else "column"
             return Issue("runtime", cat, msg, line, name, sug, stage="run")
@@ -724,6 +858,13 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         if m2 and m2.group(1) == "coredata":
             cat = "place/API"
             sug = _close(m2.group(2), [n for n in dir(coredata) if not n.startswith("_")]) or [f"coredata provides: {', '.join(coredata.__all__)}"]
+    if "cannot create expression literal for value of type DataFrame" in msg:
+        sug.append("a DataFrame was used inside an expression (e.g. pl.col('a') < other_df.select('a')): take one number "
+                   "with .item() (other_df.select(pl.col('a').mean()).item()), or join the two tables on mws_id (and year) "
+                   "and compare their columns")
+    if "cannot create expression literal for value of type Series" in msg or "truth value of a Series is ambiguous" in msg:
+        sug.append("a Series was used where one value is needed: reduce it first (.mean(), .max(), .item()), or use "
+                   "pl.when(...) inside an expression instead of a Python if")
     if "expected Array datatype" in msg and "List" in msg:
         sug.append("the column is a List, not an Array: use the .list namespace (e.g. .list.mean(), .list.eval(...)), "
                    "or pl.mean_horizontal(...) for a row-wise mean of several columns")
@@ -809,6 +950,9 @@ def script_info(src: str, cd: ModuleType = coredata) -> dict:
 
 
 # ----------------------------------------------------------------------------- deterministic fixes
+SERIES_ONLY = ("to_list", "item", "value_counts", "n_unique", "to_numpy")   # used on a one-column DataFrame
+
+
 def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
     """Fix mistakes that have exactly one correct form, without asking the model, and say what was changed:
 
@@ -864,6 +1008,14 @@ def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
                 if isinstance(n, ast.Attribute) and n.attr == old and n.lineno == i.line:
                     start = pos(n.end_lineno, n.end_col_offset) - len(old)
                     edits.append((start, start + len(old), new, f"line {n.lineno}: .{old} -> .{new} (renamed in Polars 1.0)"))
+    # 1b. Series methods called on a one-column DataFrame (df.select('x').unique().to_list()): go through .to_series()
+    for i in v.issues:
+        if i.kind == "method" and i.name in SERIES_ONLY and "DataFrame" in (i.message or ""):
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Attribute) and n.attr == i.name and n.lineno == i.line and v.typeof(n.value) == "DataFrame":
+                    start = pos(n.end_lineno, n.end_col_offset) - len(i.name)
+                    edits.append((start, start + len(i.name), f"to_series().{i.name}",
+                                  f"line {n.lineno}: DataFrame.{i.name} -> .to_series().{i.name} ({i.name} is a Series method)"))
     # 2. text values in then()/otherwise()
     for n, meth in v.str_values:
         a = n.args[0] if n.args else None
@@ -903,9 +1055,12 @@ def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
         if not m:
             continue
         g = min((x.strip(" '\"") for x in m.group(1).split(",")), key=lambda x: order.get(x, 0))   # the coarsest grain that has it
-        for n in ast.walk(tree):                         # calls on that line that read the column
-            if isinstance(n, ast.Call) and n.lineno <= i.line <= (n.end_lineno or n.lineno) and isinstance(n.func, ast.Attribute):
-                o = origin(n.func.value, n.lineno)
+        for n in ast.walk(tree):                         # calls on that line that read the column: their receiver,
+            if not (isinstance(n, ast.Call) and n.lineno <= i.line <= (n.end_lineno or n.lineno)):   # or a table passed
+                continue                                                                              # in (cd.need(df, ...))
+            cands = ([n.func.value] if isinstance(n.func, ast.Attribute) else []) + [a for a in n.args if isinstance(a, ast.Name)]
+            for c in cands:
+                o = origin(c, n.lineno)
                 if o is not None and v._table_fn(o) == "table":
                     prev = targets.get(id(o))
                     if not prev or order.get(g, 0) > order.get(prev[1], 0):
