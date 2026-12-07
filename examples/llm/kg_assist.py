@@ -390,7 +390,7 @@ def persist_question(run_dir: pathlib.Path, rec: dict, meta: dict | None = None)
     if meta:
         log.update(meta)
     qs = [q for q in log.get("questions") or [] if q.get("id") != qid]
-    qs.append(rec_for_browser(rec))
+    qs.append(rec_for_browser(rec, slim_prompts=True))
     log["questions"] = qs
     log_path.write_text(json.dumps(log, indent=1, ensure_ascii=False), encoding="utf-8")
     return log_path
@@ -407,13 +407,124 @@ def load_run_log(run_dir: pathlib.Path) -> dict:
 
 
 def list_run_dirs() -> list[pathlib.Path]:
-    root = HERE / "runs"
-    if not root.exists():
-        return []
-    return sorted(
-        [p for p in root.iterdir() if p.is_dir() and ((p / "log.json").exists() or (p / "code").exists())],
-        key=lambda p: p.stat().st_mtime, reverse=True,
-    )
+    found: dict[str, pathlib.Path] = {}
+    for root in (HERE / "runs", REPO / "runs"):
+        if not root.exists():
+            continue
+        for p in root.iterdir():
+            if p.is_dir() and ((p / "log.json").exists() or (p / "code").exists() or (p / "outputs").exists() or any(p.glob("*.json"))):
+                prev = found.get(p.name)
+                if prev is None or p.stat().st_mtime >= prev.stat().st_mtime:
+                    found[p.name] = p
+    return sorted(found.values(), key=lambda p: p.stat().st_mtime, reverse=True)
+
+
+def resolve_run_dir(name: str) -> pathlib.Path | None:
+    if not name or any(c in name for c in "/\\") or name in (".", ".."):
+        return None
+    cands = [HERE / "runs" / name, REPO / "runs" / name]
+    existing = [p for p in cands if p.is_dir()]
+    return max(existing, key=lambda p: p.stat().st_mtime) if existing else None
+
+
+def _slim_checks(checks: dict | None) -> dict:
+    out = {}
+    for field, rounds in (checks or {}).items():
+        rows = []
+        for r in rounds or []:
+            issues = r.get("issues") or []
+            rows.append({
+                "round": r.get("round"), "exit": r.get("exit"), "n_issues": len(issues),
+                "categories": r.get("categories") or {},
+                "issues": [{"kind": i.get("kind"), "category": i.get("category"), "name": i.get("name"),
+                            "message": (i.get("message") or "")[:300], "line": i.get("line")} for i in issues],
+            })
+        out[field] = rows
+    return out
+
+
+def progress_of(rec: dict) -> dict:
+    """Small record for the browser: stages, timings, retries. No prompts or code."""
+    outs = rec.get("outputs") or {}
+    def run_bit(key: str) -> dict | None:
+        r = outs.get(key)
+        if not r:
+            return None
+        return {"exit": r.get("exit"), "seconds": r.get("seconds")}
+    calls = []
+    for c in rec.get("kg_calls") or []:
+        calls.append({
+            "type": c.get("type"), "params": c.get("params"), "why": c.get("why"),
+            "params_filled_by": c.get("params_filled_by"),
+            "warnings": c.get("warnings") or [],
+            "elements": (c.get("elements") or [])[:40],
+            "note": (c.get("note") or "")[:1500],
+        })
+    ans = rec.get("answers") or {}
+    return {
+        "id": rec.get("id"), "question": rec.get("question"), "status": rec.get("status"),
+        "phase": rec.get("phase"), "model": rec.get("model"), "plan_mode": rec.get("plan_mode"),
+        "asked_at": rec.get("asked_at"), "error": rec.get("error"),
+        "has_baseline": bool(rec.get("code_baseline")), "has_kg": bool(rec.get("code_kg")),
+        "n_kg_calls": len(rec.get("kg_calls") or []),
+        "kg_calls": calls,
+        "clarification": (rec.get("clarification") or "")[:2000],
+        "answers": {k: (v or "")[:2000] for k, v in ans.items() if v},
+        "answer": (rec.get("answer") or "")[:2000],
+        "stages": [{"stage": s.get("stage"), "seconds": s.get("seconds"),
+                    "prompt_tokens_est": s.get("prompt_tokens_est"),
+                    "response_tokens_est": s.get("response_tokens_est")} for s in rec.get("stages") or []],
+        "checks": _slim_checks(rec.get("checks")),
+        "outputs": {"llm_baseline": run_bit("llm_baseline"), "llm_kg": run_bit("llm_kg"),
+                    "data": (outs.get("data") or "")[:400]},
+    }
+
+
+def scan_run_progress(run_dir: pathlib.Path) -> dict:
+    """Combine log.json, per-question JSON, and code/output files so a refresh shows in-flight work."""
+    log = load_run_log(run_dir) if (run_dir / "log.json").exists() else {"run": run_dir.name, "questions": []}
+    by: dict[str, dict] = {}
+    for q in log.get("questions") or []:
+        by[q["id"]] = progress_of(q)
+    for p in run_dir.glob("*.json"):
+        if p.name == "log.json":
+            continue
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if rec.get("id"):
+            by[rec["id"]] = progress_of(rec)
+    code_dir, out_dir = run_dir / "code", run_dir / "outputs"
+    ids = set(by)
+    if code_dir.exists():
+        for p in code_dir.glob("*.py"):
+            stem = p.name.replace(".baseline.py", "").replace(".kg.py", "")
+            ids.add(stem)
+    if out_dir.exists():
+        for p in out_dir.glob("*.txt"):
+            ids.add(p.name.split(".")[0])
+    for qid in ids:
+        row = by.setdefault(qid, {"id": qid, "status": "running", "phase": "starting", "stages": [], "checks": {},
+                                  "has_baseline": False, "has_kg": False, "outputs": {}})
+        if (code_dir / f"{qid}.baseline.py").exists():
+            row["has_baseline"] = True
+            if row.get("phase") in (None, "starting", "queued"):
+                row["phase"] = "code_baseline_done"
+        if (code_dir / f"{qid}.kg.py").exists():
+            row["has_kg"] = True
+            if (row.get("phase") or "").startswith("code_baseline") or row.get("phase") in ("plan", "kglens", "clarification"):
+                row["phase"] = "code_kg_done"
+        if (out_dir / f"{qid}.llm_baseline.txt").exists():
+            row.setdefault("outputs", {})["llm_baseline"] = row.get("outputs", {}).get("llm_baseline") or {"exit": None}
+        if (out_dir / f"{qid}.llm_kg.txt").exists():
+            row.setdefault("outputs", {})["llm_kg"] = row.get("outputs", {}).get("llm_kg") or {"exit": None}
+            if row.get("status") != "done":
+                row["phase"] = row.get("phase") or "answer_llm_kg"
+    questions = list(by.values())
+    questions.sort(key=lambda q: q.get("id") or "")
+    return {"run": run_dir.name, "model": log.get("model"), "note": log.get("note"),
+            "started": log.get("started"), "questions": questions}
 
 
 def ask_question(question: str, run_dir: pathlib.Path, *, qid: str | None = None, kg: KG | None = None,
@@ -714,12 +825,15 @@ def run_batch(args: argparse.Namespace, kg: KG | None = None) -> pathlib.Path:
     llm = LLM(args, run_dir)
     meta = {"run": run_dir.name, "model": llm.name, "plan_mode": args.plan_mode, "context_tokens": args.context_tokens,
             "started": time.strftime("%Y-%m-%d %H:%M:%S"), "note": args.note, "kg_query_types": [c["type"] for c in CATALOG]}
+    def progress(rec: dict) -> None:
+        persist_question(run_dir, rec, meta)
+
     for q in qs:
-        print(f"[{q['id']}] {q['query'][:90]}")
-        rec = run_question(kg, llm, q, args, run_dir)
+        print(f"[{q['id']}] {q['query'][:90]}", flush=True)
+        rec = run_question(kg, llm, q, args, run_dir, on_progress=progress)
         persist_question(run_dir, rec, meta)
         print(f"   status {rec['status']}; plan {rec.get('plan_mode')}; {len(rec['kg_calls'])} KGLens calls; "
-              f"clarification ~{rec.get('clarification_tokens_est', 0)} tokens" + (f"; waiting for {len(rec['pending'])} responses" if rec.get("pending") else ""))
+              f"clarification ~{rec.get('clarification_tokens_est', 0)} tokens" + (f"; waiting for {len(rec['pending'])} responses" if rec.get("pending") else ""), flush=True)
     log = load_run_log(run_dir)
     pend = sum(len(r.get("pending", [])) for r in log.get("questions") or [])
     print(f"log: {run_dir / 'log.json'}" + (f"  ({pend} responses pending in {run_dir / 'llm'})" if pend else ""))

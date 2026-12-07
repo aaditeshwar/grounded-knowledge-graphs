@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CoRE KG browser</title>
+<script src="lib/cytoscape.min.js"></script>
+<script src="/browser/lib/cytoscape.min.js"></script>
+<script src="/lib/cytoscape.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +67,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--hi)}
 .elist{list-style:none;padding:0;margin:0;font-size:13.5px}
 .elist li{padding:4px 0;border-bottom:1px solid var(--line)}
 .elist a,.lk{color:var(--accent);cursor:pointer;text-decoration:none}
+button.lk{background:none;border:0;padding:0;font:inherit}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:20px;text-align:center}
 .legend{position:absolute;left:10px;bottom:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
 .page{padding:16px max(2vw,14px) 40px;max-width:1240px}
@@ -85,6 +89,8 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--hi)}
 .rlist button:hover{background:var(--hi)}.rlist button.on{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .rlist button:focus-visible{outline:2px solid var(--accent)}
 .rlist .rid{grid-column:1/-1;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--muted)}
+.runpill{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:8px;margin:2px 4px 0 0;border:1px solid var(--line)}
+.runpill.ok{color:var(--g-ok);border-color:var(--g-ok)}.runpill.bad{color:var(--g-bad);border-color:var(--g-bad)}.runpill.wait{color:var(--muted)}
 .gr{font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;white-space:nowrap;border:1px solid}
 .gr-grounded{color:var(--g-ok);border-color:var(--g-ok)}.gr-partly{color:var(--g-part);border-color:var(--g-part)}.gr-ungrounded{color:var(--g-bad);border-color:var(--g-bad)}.gr-none{color:var(--muted);border-color:var(--line)}
 .lnk{font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -151,6 +157,17 @@ span.kgid.kgc-concept{border-bottom-color:var(--stock)}span.kgid.kgc-edge{border
 table.llmq,table.llmcmp{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}table.llmq td,table.llmq th,table.llmcmp td,table.llmcmp th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
 table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 .llmload{display:block;margin-top:12px}.llmload input{display:block;margin-top:4px;font-size:12px;max-width:100%}
+.met{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0 12px;background:var(--panel)}
+.met h3{font-size:13px;margin:0 0 6px}.met .sub{margin:0 0 8px}
+.barrow{display:grid;grid-template-columns:minmax(110px,28%) 1fr 52px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+.barrow .track{height:9px;background:var(--hi);border-radius:5px;overflow:hidden}
+.barrow .fill{height:9px;background:var(--accent);border-radius:5px;min-width:2px}
+.rdelta{font-size:12.5px;margin:6px 0;padding:6px 8px;border-left:3px solid var(--line)}
+.rdelta.better{border-left-color:var(--g-ok)}.rdelta.worse{border-left-color:var(--g-bad)}.rdelta.same{border-left-color:var(--g-part)}
+.ph{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.ph span{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:1px 7px;cursor:help}
+.ph span.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ph span.ok{border-color:var(--g-ok)}
+.met h4{font-size:12px;margin:10px 0 4px}.barrow{cursor:help}
 @media(max-width:1100px){.cgwrap{grid-template-columns:200px minmax(0,1fr);height:auto}.cgright{grid-column:1/-1;max-height:none}.cgcode{max-height:70vh}.cgmid{min-height:80vh}}
 @media(max-width:640px){.cgwrap{grid-template-columns:minmax(0,1fr)}.cglist{border-right:0;border-bottom:1px solid var(--line)}}
 #v-live .cgwrap,#v-codegen .cgwrap{grid-template-columns:220px minmax(280px,1.05fr) minmax(360px,1.2fr);height:calc(100dvh - var(--hh,118px));min-height:520px}
@@ -193,7 +210,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 <section class="view" id="v-mws"></section>
 <section class="view" id="v-waterbody"></section>
 <section class="view" id="v-rules"></section>
-<section class="view" id="v-codegen"><div class="msg">Code generation loads examples/index.json and the demo log.json in the background. Live chat does not wait for those files.</div></section>
+<section class="view" id="v-codegen"><div class="msg">Opening the example list and the latest run’s stage progress…</div></section>
 <section class="view on" id="v-live">
 <div class="cgwrap">
  <aside class="filters cglist">
@@ -258,7 +275,105 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  const list = root.querySelector('#live-list'), head = root.querySelector('#live-head');
  const mid = root.querySelector('#live-mid'), code = root.querySelector('#live-code');
  const st = {list: [], rec: null, code: 'llm_kg', view: 'answer', poll: null};
- const PHASE = {queued:'Queued',starting:'Starting',code_baseline:'Writing LLM, no KG code',code_baseline_done:'Wrote LLM, no KG code',plan:'Planning KGLens queries',kglens:'Running KGLens',clarification:'Composed KG clarification',code_kg:'Writing LLM, with KG code',code_kg_done:'Wrote LLM, with KG code',run_llm_baseline:'Running LLM, no KG script',run_llm_kg:'Running LLM, with KG script',answer_llm_baseline:'Answering from no-KG output',answer_llm_kg:'Answering from KG-guided output',done:'Done',error:'Failed'};
+ const PHASE = {queued:'Queued',starting:'Starting',declare_baseline:'Declaring tables (no KG)',code_baseline:'Writing LLM, no KG code',check_baseline:'Checking no-KG script',code_baseline_done:'Wrote LLM, no KG code',plan:'Planning KGLens queries',kglens:'Running KGLens',clarification:'Composed KG clarification',declare_kg:'Declaring tables (with KG)',code_kg:'Writing LLM, with KG code',check_kg:'Checking KG-guided script',code_kg_done:'Wrote LLM, with KG code',run_llm_baseline:'Running LLM, no KG script',run_llm_kg:'Running LLM, with KG script',answer_llm_baseline:'Answering from no-KG output',answer_llm_kg:'Answering from KG-guided output',done:'Done',error:'Failed'};
+ const PIPE = ['declare_baseline','code_baseline','check_baseline','plan','kglens','clarification','declare_kg','code_kg','check_kg','answer_llm_kg'];
+ const STAGE_TIP = {
+  queued: 'Question is accepted and waiting to start.',
+  starting: 'Run folder and model session are being opened.',
+  declare_baseline: 'LLM names which core-seft tables and columns it will use, without seeing the KG.',
+  code_baseline: 'LLM writes the first Python script using only the question and the data catalogue.',
+  check_baseline: 'Static check and a dry run of the no-KG script; failures become repair prompts.',
+  repair_baseline_1: 'First rewrite of the no-KG script using the check errors.',
+  repair_baseline_2: 'Second rewrite of the no-KG script using remaining errors.',
+  run_llm_baseline: 'The no-KG script is executed on cached tehsil tables.',
+  answer_llm_baseline: 'LLM turns the no-KG script stdout into a short answer to the original question.',
+  plan: 'LLM chooses KGLens query types (and sometimes parameters) that should clarify the question.',
+  kglens: 'KGLens runs those queries on the grounded graph and returns notes, ids, and warnings.',
+  clarification: 'Those KGLens notes are packed into a text the second code prompt will see.',
+  declare_kg: 'LLM names tables and columns again, now with the KG clarification in the prompt.',
+  code_kg: 'LLM writes the second Python script, told to use the clarification and cite KG ids.',
+  check_kg: 'Static check and dry run of the KG-guided script.',
+  repair_kg_1: 'First rewrite of the KG-guided script using the check errors.',
+  repair_kg_2: 'Second rewrite of the KG-guided script using remaining errors.',
+  run_llm_kg: 'The KG-guided script is executed on the same cached tehsil tables.',
+  answer_llm_kg: 'LLM turns the KG-guided stdout (and the clarification) into the narrative answer.',
+  done: 'Both scripts and answers are written.',
+  error: 'The loop stopped with an exception.'
+ };
+ function stageGroup(name) {
+  const n = name || '';
+  if (/baseline/.test(n) || n === 'queued' || n === 'starting') return 'nogk';
+  return 'kg';
+ }
+ function stageLabel(name) {
+  if (PHASE[name]) return PHASE[name];
+  const m = name.match(/^repair_(baseline|kg)_(\d+)$/);
+  if (m) return `Repair ${m[1] === 'kg' ? 'with KG' : 'no KG'} #${m[2]}`;
+  return name;
+ }
+ function stageTip(name) {
+  if (STAGE_TIP[name]) return STAGE_TIP[name];
+  const m = name.match(/^repair_(baseline|kg)_(\d+)$/);
+  if (m) return STAGE_TIP[`repair_${m[1]}_${m[2]}`] || 'LLM rewrites the script from the last check errors.';
+  return STAGE_TIP[name.replace('code_', '')] || '';
+ }
+ function metricsHtml(rec) {
+  if (!rec) return '';
+  const stages = rec.stages || [];
+  const sumFor = group => {
+   const rows = stages.filter(s => stageGroup(s.stage) === group);
+   const sec = rows.reduce((a, s) => a + (+s.seconds || 0), 0);
+   return {n: rows.length, sec};
+  };
+  const nogk = sumFor('nogk'), kg = sumFor('kg');
+  const maxs = Math.max(0.1, ...stages.map(s => +s.seconds || 0));
+  const barsFor = group => {
+   const rows = stages.filter(s => stageGroup(s.stage) === group);
+   if (!rows.length) return '<p class="sub">No LLM timings in this section yet.</p>';
+   return rows.map(s => {
+    const sec = +s.seconds || 0;
+    const w = Math.round(100 * sec / maxs);
+    return `<div class="barrow" title="${esc(stageTip(s.stage))}"><span class="mono">${esc(stageLabel(s.stage))}</span><div class="track"><div class="fill" style="width:${w}%"></div></div><span>${sec ? sec.toFixed(1) + 's' : '…'}</span></div>`;
+   }).join('');
+  };
+  const checks = rec.checks || {};
+  const deltas = [];
+  for (const [field, rounds] of Object.entries(checks)) {
+   const label = field.includes('kg') ? 'LLM, with KG' : 'LLM, no KG';
+   const repairs = (rounds || []).filter(r => (r.round || 0) > 0).length;
+   (rounds || []).forEach((r, i) => {
+    const n = r.n_issues != null ? r.n_issues : (r.issues || []).length;
+    const prev = i ? (rounds[i - 1].n_issues != null ? rounds[i - 1].n_issues : (rounds[i - 1].issues || []).length) : null;
+    const msgs = (r.issues || []).map(x => `${x.category || x.kind || ''}: ${x.name || ''} ${x.message || ''}`.trim()).filter(Boolean);
+    let cls = 'same', how = `round ${r.round}: ${n} issue(s), exit ${r.exit}`;
+    if (prev != null) {
+     if (n < prev) { cls = 'better'; how = `retry ${r.round}: ${prev} → ${n} issues (cleared ${prev - n})`; }
+     else if (n > prev) { cls = 'worse'; how = `retry ${r.round}: ${prev} → ${n} issues`; }
+     else how = `retry ${r.round}: still ${n} issue(s)`;
+    }
+    deltas.push(`<div class="rdelta ${cls}" title="Each round is a static check plus a dry run. Round 0 is the first draft; later rounds are repairs."><b>${esc(label)}</b> ${esc(how)}${msgs.length ? '<div class="sub">' + msgs.slice(0, 6).map(esc).join('<br>') + '</div>' : ''}</div>`);
+   });
+   if (!rounds || !rounds.length) deltas.push(`<div class="rdelta same"><b>${esc(label)}</b> no check rounds logged yet.</div>`);
+   if (repairs === 0 && rounds && rounds.length === 1) deltas.push(`<div class="rdelta same"><b>${esc(label)}</b> no repair retry (first check only).</div>`);
+  }
+  const err = rec.error ? `<div class="rdelta worse"><b>Error</b> ${esc(rec.error)}</div>` : '';
+  const phase = rec.phase || rec.status || '';
+  const chips = PIPE.map(p => {
+   const done = stages.some(s => s.stage === p || s.stage.startsWith(p.replace('check_', 'repair_')) || s.stage === 'repair_' + p.replace('check_', '').replace('code_', ''));
+   const on = phase === p || (phase || '').startsWith(p);
+   return `<span class="${on ? 'on' : done ? 'ok' : ''}" title="${esc(STAGE_TIP[p] || '')}">${esc(PHASE[p] || p)}</span>`;
+  }).join('');
+  const block = (title, s, tip) => `<div class="rdelta same" title="${esc(tip)}"><b>${esc(title)}</b> ${s.n ? s.sec.toFixed(1) + 's · ' + s.n + ' LLM call' + (s.n === 1 ? '' : 's') : 'no LLM calls yet'}</div>`;
+  return `<div class="met"><h3>Loop metrics</h3>
+   <p class="sub"><b>LLM, no KG</b> is generated code without the knowledge graph. <b>LLM, with KG</b> is the second script. Hover a chip for what that stage does.</p>
+   <div class="ph">${chips}</div>
+   ${block('Without the KG', nogk, 'Sum of declare, write, repair, and answer stages that do not use the graph.')}
+   ${barsFor('nogk')}
+   ${block('With the KG', kg, 'Sum of plan, KG-guided declare/write/repair, and the KG-guided answer stages.')}
+   ${barsFor('kg')}
+   ${err}${deltas.join('') || ''}</div>`;
+ }
+ window.kgLoop = {PHASE, PIPE, STAGE_TIP, metricsHtml};
  function paintPane() {
   const rec = st.rec;
   if (!rec) { code.innerHTML = '<p class="sub" style="padding:10px">Ask a question or pick one from history.</p>'; return; }
@@ -289,7 +404,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
    <p class="sub">${esc(rec.asked_at || '')} · plan ${esc(rec.plan_mode || '')}${rec.error ? ' · ' + esc(rec.error) : ''}</p></div>`;
   const plan = (rec.stages || []).find(x => x.stage === 'plan');
   const pq = plan?.parsed?.queries || [];
-  mid.innerHTML = `<p class="sub">Same loop as code generation: plan, KGLens, two scripts. Right pane: LLM no KG vs with KG (Code / Output / Answer). Updates as each stage finishes.</p>
+  mid.innerHTML = `${metricsHtml(rec)}<p class="sub">Same loop as code generation: plan, KGLens, two scripts. Right pane: LLM no KG vs with KG (Code / Output / Answer). Updates as each stage finishes.</p>
     <div class="llmstage"><h3><span class="sid">1</span> Plan</h3>${pq.length ? `<table class="llmq"><tr><th>Query</th><th>Why</th></tr>${pq.map(x => `<tr><td class="mono">${esc(x.type)}</td><td>${esc(x.why || '')}</td></tr>`).join('')}</table>` : `<p class="sub">${rec.phase === 'plan' || rec.phase === 'code_baseline' ? 'Waiting…' : 'No plan yet.'}</p>`}${rec.plan_fallback ? `<div class="note">${esc(rec.plan_fallback)}</div>` : ''}</div>
     <div class="llmstage"><h3><span class="sid">2</span> KGLens</h3>${(rec.kg_calls || []).map(c => `<div class="llmcall"><div><b class="mono">${esc(c.type)}</b> <span class="flag">${esc(c.params_filled_by || '')}</span></div>${pre(c.note, 'llmnote')}</div>`).join('') || '<p class="sub">Waiting for KGLens…</p>'}</div>
     <div class="llmstage"><h3><span class="sid">3</span> Clarification</h3>${rec.clarification ? det('Show the clarification', pre(rec.clarification)) : '<p class="sub">Waiting…</p>'}</div>
@@ -306,7 +421,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  root.querySelectorAll('#live-code-tabs button').forEach(b => b.onclick = () => { st.code = b.dataset.t; root.querySelectorAll('#live-code-tabs button').forEach(x => x.classList.toggle('on', x === b)); paintPane(); });
  root.querySelectorAll('#live-view-tabs button').forEach(b => b.onclick = () => { st.view = b.dataset.v; root.querySelectorAll('#live-view-tabs button').forEach(x => x.classList.toggle('on', x === b)); paintPane(); });
  function paintList() {
-  list.innerHTML = st.list.map(q => `<button data-id="${esc(q.id)}"><span>${esc(q.question || q.id)}</span><span class="flag">${esc(q.status || '')}</span><span class="rid">${esc(q.asked_at || q.id)}</span></button>`).join('') || '<p class="sub">No saved questions yet.</p>';
+  list.innerHTML = st.list.map(q => `<button data-id="${esc(q.id)}"><span>${esc(q.question || q.id)}</span><span class="flag">${esc(PHASE[q.phase] || q.phase || q.status || '')}</span><span class="rid">${esc(q.asked_at || q.id)}</span></button>`).join('') || '<p class="sub">No saved questions yet.</p>';
   list.querySelectorAll('button').forEach(b => b.onclick = async () => {
    status.textContent = 'Loading ' + b.dataset.id + '…';
    try { const r = await fetch('/api/chats/' + encodeURIComponent(b.dataset.id)); if (!r.ok) throw new Error(await r.text()); paintRec(await r.json()); status.textContent = ''; }
@@ -358,13 +473,24 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 function loadCytoscape() {
  if (window.cytoscape) return Promise.resolve();
  if (window._cyP) return window._cyP;
- window._cyP = new Promise((res, rej) => {
-  const s = document.createElement('script');
-  s.src = 'lib/cytoscape.min.js';
-  s.onload = () => res();
-  s.onerror = () => rej(new Error('cytoscape.min.js did not load'));
-  document.head.appendChild(s);
- });
+ const urls = ['/browser/lib/cytoscape.min.js', new URL('lib/cytoscape.min.js', document.baseURI).href,
+  'https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js'];
+ window._cyP = (async () => {
+  let last = null;
+  for (const src of urls) {
+   try {
+    await new Promise((res, rej) => {
+     const s = document.createElement('script');
+     s.src = src;
+     s.onload = () => window.cytoscape ? res() : rej(new Error(src + ' loaded without cytoscape'));
+     s.onerror = () => rej(new Error(src + ' failed'));
+     document.head.appendChild(s);
+    });
+    return;
+   } catch (e) { last = e; }
+  }
+  throw last || new Error('cytoscape.min.js did not load');
+ })();
  return window._cyP;
 }
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
@@ -488,7 +614,7 @@ function GraphView(root, opts) {
   if (typeof cytoscape === 'undefined') {
    cyBox.innerHTML = '<div class="msg">Loading graph library…</div>';
    loadCytoscape().then(() => { lastKey = ''; drawGraph(ns, es); }).catch(() => {
-    cyBox.innerHTML = '<div class="msg">The graph library did not load. The Edges and Concepts views still work.</div>';
+    cyBox.innerHTML = '<div class="msg">The graph library did not load. Open http://127.0.0.1:8080/browser/ (trailing slash) after restarting serve.py. Edges and Concepts still work.</div>';
    });
    return;
   }
@@ -642,7 +768,7 @@ function DerivedView(root, o) {
  function draw(nodes, edges) {
   if (typeof cytoscape === 'undefined') {
    cyBox.innerHTML = '<div class="msg">Loading graph library…</div>';
-   loadCytoscape().then(() => draw(nodes, edges)).catch(() => { cyBox.innerHTML = '<div class="msg">The graph library did not load.</div>'; });
+   loadCytoscape().then(() => draw(nodes, edges)).catch(err => { cyBox.innerHTML = `<div class="msg">The graph library did not load (${esc(err.message)}). Use /browser/ with a trailing slash.</div>`; });
    return;
   }
   const ink = css('ink'), bg = css('bg'), muted = css('muted'), ok = css('g-ok'), part = css('g-part'), bad = css('g-bad');
@@ -812,7 +938,7 @@ function CodegenView(root, o) {
  // and the three scripts (reference, LLM without KG, LLM with KG) with their outputs on real data.
  const ex = o.examples;
  let log = o.log || {questions: []};
- const st = {sel: null, step: null, mid: 'llm', code: 'llm_kg', view: 'answer', cy: null};
+ const st = {sel: null, step: null, mid: 'llm', code: 'llm_kg', view: 'code', cy: null};
  const cById = new Map(o.concepts.map(c => [c.id, c])), eById = new Map(o.edges.map(e => [e.id, e]));
  const rById = new Map(o.rules.map(r => [r.id, r])), sById = new Map(o.signals.map(s => [s.id, s])), iById = new Map(o.indicators.map(i => [i.id, i]));
  const KIND = {map: 'Map the words', traverse: 'Traverse the KG', retrieve: 'Retrieve from the KG', decide: 'Decide', compute: 'Compute', check: 'Check', answer: 'Answer'};
@@ -847,25 +973,85 @@ function CodegenView(root, o) {
   <p class="sub" style="margin-top:12px">${esc(o.meta.about)} Column names: ${esc(o.meta.columns_status)}.</p></aside>
   <section class="cgmid"><div class="cghead"></div><div class="cy cgcy"></div>
    <div class="seg midtabs"><button data-t="ref">Reference reasoning</button><button data-t="llm" class="on">LLM loop</button></div><div class="cgsteps"></div></section>
-  <section class="cgright"><div class="seg cgtabs"><button data-t="ref">Reference</button><button data-t="llm_baseline">LLM, no KG</button><button data-t="llm_kg" class="on">LLM, with KG</button><button data-t="cmp">Compare</button><button data-t="pit">Pitfalls</button></div>
-   <div class="seg viewtabs"><button data-v="code">Code</button><button data-v="out">Output on real data</button><button data-v="answer" class="on">Answer</button></div>
+  <section class="cgright"><div class="seg cgtabs"><button data-t="ref">Reference</button><button data-t="llm_baseline">LLM, no KG</button><button data-t="llm_kg" class="on">LLM, with KG</button><button data-t="contrast">Contrast</button></div>
+   <div class="seg viewtabs"><button data-v="code" class="on">Code</button><button data-v="out">Output on real data</button><button data-v="answer">Answer</button></div>
    <div class="cgref"></div><div class="cgcode"></div></section></div>
   <div class="mdlg" hidden><div class="mdlg-box"><button class="mdlg-x" aria-label="Close">×</button><div class="md mdlg-body"></div></div></div>`;
  const $r = s => root.querySelector(s);
  const list = $r('.rlist'), head = $r('.cghead'), steps = $r('.cgsteps'), code = $r('.cgcode'), refBox = $r('.cgref'), cyBox = $r('.cgcy'), runBox = $r('.llmrun');
  const seg = (sel, attr, key, cb) => root.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => { st[key] = b.dataset[attr]; root.querySelectorAll(sel + ' button').forEach(x => x.classList.toggle('on', x === b)); cb(); });
  seg('.cgtabs', 't', 'code', renderCode); seg('.viewtabs', 'v', 'view', renderCode); seg('.midtabs', 't', 'mid', renderMid);
- list.innerHTML = ex.map(e => `<button data-id="${esc(e.id)}"><span>${esc(e.title)}</span><span class="flag">${esc(e.queries.join(', '))}</span><span class="rid">${esc(e.tier)}</span></button>`).join('');
- list.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.id));
+ function runPill(q, key, label) {
+  const out = q && q.outputs && q.outputs[key];
+  const has = key === 'llm_kg' ? (q && (q.has_kg || q.code_kg)) : (q && (q.has_baseline || q.code_baseline));
+  if (!q) return `<span class="runpill wait">${esc(label)}: not started</span>`;
+  if (out && out.exit === 0) return `<span class="runpill ok">${esc(label)}: ran</span>`;
+  if (out && out.exit != null && out.exit !== 0) return `<span class="runpill bad">${esc(label)}: failed</span>`;
+  if (has) return `<span class="runpill wait">${esc(label)}: code, not finished</span>`;
+  if (q.status === 'running' || q.status === 'started') return `<span class="runpill wait">${esc(label)}: in progress</span>`;
+  return `<span class="runpill wait">${esc(label)}: pending</span>`;
+ }
+ function paintList() {
+  list.innerHTML = ex.map(e => {
+   const q = qOf(e.id);
+   return `<button data-id="${esc(e.id)}"><span>${esc(e.title)}</span><span class="flag">${esc((e.queries || []).join(', '))}</span><span class="rid">${runPill(q, 'llm_baseline', 'no KG')} ${runPill(q, 'llm_kg', 'with KG')}</span></button>`;
+  }).join('');
+  list.querySelectorAll('button').forEach(b => { b.onclick = () => show(b.dataset.id); b.classList.toggle('on', b.dataset.id === st.sel); });
+ }
+ paintList();
  const dlg = $r('.mdlg');
- root.querySelectorAll('.mbtns button').forEach(b => b.onclick = () => { $r('.mdlg-body').innerHTML = md(b.dataset.m === 'ref' ? o.meta.methodology_reference || '' : o.meta.methodology_llm || ''); dlg.hidden = false; });
+ async function openMeth(which) {
+  let text = which === 'ref' ? o.meta.methodology_reference : o.meta.methodology_llm;
+  if (!text) {
+   try {
+    const r = await fetch('/api/examples');
+    if (r.ok) {
+     const body = await r.json();
+     Object.assign(o.meta, body.meta || {});
+     text = which === 'ref' ? o.meta.methodology_reference : o.meta.methodology_llm;
+    }
+   } catch (e) {}
+  }
+  $r('.mdlg-body').innerHTML = md(text || 'Methodology notes did not load. Restart python examples/llm/serve.py.');
+  dlg.hidden = false;
+ }
+ root.querySelectorAll('.mbtns button').forEach(b => b.onclick = ev => { ev.preventDefault(); openMeth(b.dataset.m); });
  $r('.mdlg-x').onclick = () => dlg.hidden = true; dlg.onclick = ev => { if (ev.target === dlg) dlg.hidden = true; };
  addEventListener('keydown', ev => { if (ev.key === 'Escape') dlg.hidden = true; });
  $r('.llmload input').onchange = ev => {
   const f = ev.target.files[0]; if (!f) return;
   const rd = new FileReader(); rd.onload = () => { try { log = JSON.parse(rd.result); runInfo(); if (st.sel) show(st.sel); } catch (e) { runBox.textContent = 'That file is not a run log: ' + e.message; } }; rd.readAsText(f);
  };
- function runInfo() { runBox.innerHTML = log.questions.length ? `${esc(log.run)} · ${esc(log.model)} · plan ${esc(log.plan_mode)}${log.note ? '<br>' + esc(log.note) : ''}` : 'No run loaded.'; }
+ function runInfo() { runBox.innerHTML = log.questions.length ? `${esc(log.run || '')} · ${esc(log.model || '')} · plan ${esc(log.plan_mode || '')}${log.note ? '<br>' + esc(log.note) : ''}<br>${log.questions.filter(q => q.status === 'done').length} done · ${log.questions.filter(q => q.status === 'running' || q.phase && q.phase !== 'done').length} in flight` : 'No run loaded yet. A refresh will pick up files under runs/.'; }
+ function mergeProgress(prog) {
+  if (!prog) return;
+  log.run = prog.run || log.run;
+  log.model = prog.model || log.model;
+  log.note = prog.note || log.note;
+  const by = new Map((log.questions || []).map(q => [q.id, q]));
+  (prog.questions || []).forEach(q => {
+   const old = by.get(q.id) || {};
+   by.set(q.id, {
+    ...old, ...q,
+    code_baseline: old.code_baseline || q.code_baseline,
+    code_kg: old.code_kg || q.code_kg,
+    answers: {...(old.answers || {}), ...(q.answers || {})},
+    kg_calls: (q.kg_calls && q.kg_calls.length) ? q.kg_calls : old.kg_calls,
+    stages: q.stages && q.stages.length ? q.stages : old.stages,
+    checks: q.checks && Object.keys(q.checks).length ? q.checks : old.checks
+   });
+  });
+  log.questions = [...by.values()];
+  runInfo();
+  paintList();
+  if (st.sel && st.mid === 'llm') renderMid();
+ }
+ async function refreshProgress() {
+  try {
+   const r = await fetch('/api/progress');
+   if (r.ok) mergeProgress(await r.json());
+  } catch (e) {}
+ }
 
  function showRef(r) {
   refBox.innerHTML = `<div class="note"><b class="mono">${esc(r)}</b> <span class="kgc kgc-${kindOf(r)}" style="cursor:default">${esc(kindOf(r))}</span><div style="margin-top:4px">${esc(summary(r))}</div></div>`;
@@ -876,8 +1062,13 @@ function CodegenView(root, o) {
  function graph(e, q) {
   if (typeof cytoscape === 'undefined') {
    cyBox.innerHTML = '<div class="msg">Loading graph library…</div>';
-   loadCytoscape().then(() => graph(e, q)).catch(() => { cyBox.innerHTML = '<div class="msg">The graph library did not load.</div>'; });
+   loadCytoscape().then(() => graph(e, q)).catch(err => { cyBox.innerHTML = `<div class="msg">The graph library did not load (${esc(err.message)}). Restart python examples/llm/serve.py and open /browser/.</div>`; });
    return;
+  }
+  try {
+  if (!e.kg_refs || !Object.keys(e.kg_refs).length) {
+   e.kg_refs = {};
+   for (const s of e.steps || []) for (const r of s.kg || []) e.kg_refs[r] = kindOf(r);
   }
   const N = new Map(), E = new Map(), add = (id, d) => { if (!N.has(id)) N.set(id, {id, ...d}); };
   const node = id => { const c = cById.get(id); add(id, {label: c?.label || id, kind: c?.kind || 'indicator'}); };
@@ -887,9 +1078,10 @@ function CodegenView(root, o) {
    else if (k === 'edge' || k === 'obs') { const x = eById.get(r); if (!x) return; node(x.from); if (x.kind === 'observation') add(x.to, {label: x.to.replace(/^waterbody:/, ''), kind: 'indicator'}); else node(x.to); E.set(r, {id: r, source: x.from, target: x.to, kind: x.kind, sign: x.kind === 'observation' ? '' : sgn(x.sign)}); }
    else if (k === 'indicator') add(r, {label: r, kind: 'indicator'});
    else if (k === 'signal') { add(r, {label: r, kind: 'signal'}); const v = sById.get(r)?.var; if (v) { add(v, {label: v, kind: 'indicator'}); E.set('u:' + r, {id: 'u:' + r, source: r, target: v, kind: 'uses', sign: ''}); } }
+   else node(r);
   };
-  const refSet = new Set(Object.keys(e.kg_refs)), lset = llmIds(q);
-  for (const [r, k] of Object.entries(e.kg_refs)) addRef(r, k);
+  const refSet = new Set(Object.keys(e.kg_refs || {})), lset = llmIds(q);
+  for (const [r, k] of Object.entries(e.kg_refs || {})) addRef(r, k);
   for (const r of lset) if (eById.has(r) && eById.get(r).kind !== 'observation') addRef(r, 'edge');
   for (const x of o.edges) if (x.kind === 'observation' && N.has(x.from) && N.has(x.to) && !E.has(x.id)) E.set(x.id, {id: x.id, source: x.from, target: x.to, kind: 'observation', sign: ''});
   const inRef = id => refSet.has(id) || [...refSet].some(r => { const x = eById.get(r); return x && (x.from === id || x.to === id); }) || [...refSet].some(r => rById.get(r)?.asserts === id);
@@ -920,6 +1112,9 @@ function CodegenView(root, o) {
   st.cy.add([...N.values()].map(d => ({data: d})).concat([...E.values()].filter(d => N.has(d.source) && N.has(d.target)).map(d => ({data: d}))));
   st.cy.layout({name: 'cose', animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 60, gravity: 0.5, numIter: 1500, padding: 20, randomize: true}).run();
   if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); }
+  } catch (err) {
+   cyBox.innerHTML = `<div class="msg">Graph draw failed: ${esc(err.message)}</div>`;
+  }
  }
  function lightIds(ids) {
   if (!st.cy) return;
@@ -937,7 +1132,13 @@ function CodegenView(root, o) {
   renderCode();
   const first = code.querySelector('.cl.on'); if (first) first.scrollIntoView({block: 'center', behavior: 'smooth'});
  }
+ function srcText(s) {
+  if (s == null || s === '') return '';
+  if (Array.isArray(s)) return s.join('\n');
+  return String(s);
+ }
  function codeHtml(src, known, range) {
+  src = srcText(src);
   const k = new Set(idsIn(src, known));
   return (src || '(no code)').split('\n').map((line, i) => {
    let h = esc(line).replace(/\b([eow]\d{3}|[a-z][a-z0-9_]*(?:\.[a-z_]+)?)\b/g, m => k.has(m) ? `<span class="kgid kgc-${kindOf(m)}" data-ref="${m}">${m}</span>` : m);
@@ -946,42 +1147,88 @@ function CodegenView(root, o) {
    return `<div class="cl${on ? ' on' : ''}${/^\s*#/.test(line) || /^\s*("""|''')/.test(line) ? ' cm' : ''}"><span class="no">${i + 1}</span><span class="tx">${h || ' '}</span></div>`;
   }).join('');
  }
- function coverage(e, q) {
-  // for each reference step: share of its KG elements carried by the clarification, and used in the LLM's KG-guided code
-  const lset = llmIds(q), kgcode = new Set(idsIn(q?.code_kg, new Set([...Object.keys(e.kg_refs), ...lset])));
-  return e.steps.map(s => { const ks = s.kg || []; const inC = ks.filter(r => lset.has(r)), inK = ks.filter(r => kgcode.has(r));
-   return {s, n: ks.length, inC, inK}; });
+ function strategyOf(src) {
+  src = srcText(src);
+  const uniq = a => [...new Set(a)].filter(Boolean);
+  const places = uniq([...src.matchAll(/cd\.table\(\s*(?:\[)?['\"]([^'\"]+)/g)].map(m => m[1]));
+  const grains = uniq([...src.matchAll(/grain\s*=\s*['\"](\w+)/g)].map(m => m[1]));
+  const ctx = uniq(['hard_rock','alluvium','semi_arid','no_canal','canal_present','hilly','plain','undulating'].filter(c => src.includes(c)));
+  const rules = uniq([...src.matchAll(/evaluate_rule\([^,]+,\s*['\"]([^'\"]+)/g)].map(m => m[1]).concat([...src.matchAll(/['\"]([a-z][a-z0-9_.]+)__holds['\"]/g)].map(m => m[1])));
+  const need = uniq([...src.matchAll(/cd\.need\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/['\"]([a-z][a-z0-9_.]+)['\"]/g)].map(x => x[1])));
+  const kgIds = uniq([...src.matchAll(/\b([eow]\d{3})\b/g)].map(m => m[1]));
+  const usesKgApi = /\bkg\.(suggest|rule|concept|edge|evaluate_rule|upstream|downstream)\b/.test(src) || /from kglens/.test(src);
+  const usesCorr = /cd\.corr|\.corr\(/.test(src);
+  return {places, grains, ctx, rules, need: need.slice(0, 18), kgIds, usesKgApi, usesCorr, lines: src ? src.split('\n').length : 0, empty: !src};
+ }
+ function clipAns(t, n = 700) { t = t || ''; return t.length > n ? t.slice(0, n) + '\n…' : t; }
+ function contrastHtml(e, q) {
+  const b = strategyOf(q?.code_baseline), k = strategyOf(q?.code_kg), r = strategyOf(e.code_kg);
+  const only = (a, c) => a.filter(x => !c.includes(x));
+  const bullets = [];
+  if (b.empty && k.empty) bullets.push('Neither LLM script is loaded yet. Open this example after a run, or wait for /api/question.');
+  if (!b.empty && !k.empty) {
+   const placeDiff = only(b.places, k.places).concat(only(k.places, b.places));
+   if (placeDiff.length) bullets.push(`Places differ: no-KG uses ${b.places.join(', ') || '—'}; with-KG uses ${k.places.join(', ') || '—'}.`);
+   const grainDiff = only(b.grains, k.grains).concat(only(k.grains, b.grains));
+   if (grainDiff.length) bullets.push(`Grain differs: no-KG ${b.grains.join(', ') || '—'}; with-KG ${k.grains.join(', ') || '—'}.`);
+   if (k.rules.length && !b.rules.length) bullets.push(`With-KG evaluates derived rules (${k.rules.join(', ')}); no-KG does not.`);
+   if (b.rules.length && !k.rules.length) bullets.push(`No-KG names rules (${b.rules.join(', ')}) but with-KG does not evaluate them.`);
+   if (k.usesKgApi && !b.usesKgApi) bullets.push('With-KG calls KGLens in the script; no-KG stays on coredata only.');
+   if (only(k.kgIds, b.kgIds).length) bullets.push('With-KG cites KG edge/observation ids the no-KG script never names: ' + only(k.kgIds, b.kgIds).join(', ') + '.');
+   if (b.ctx.length || k.ctx.length) {
+    if (only(b.ctx, k.ctx).length || only(k.ctx, b.ctx).length)
+     bullets.push(`Context filters differ (no-KG: ${b.ctx.join(', ') || 'none'}; with-KG: ${k.ctx.join(', ') || 'none'}).`);
+   }
+   if (b.usesCorr !== k.usesCorr) bullets.push(b.usesCorr ? 'No-KG uses correlation; with-KG does not.' : 'With-KG uses correlation; no-KG does not.');
+  }
+  (e.pitfalls || []).forEach(p => {
+   const missB = (p.kg || []).filter(id => (q?.code_baseline || '') && !(q?.code_baseline || '').includes(id));
+   const hasK = (p.kg || []).filter(id => (q?.code_kg || '').includes(id));
+   if (missB.length && hasK.length) bullets.push(`Designed pitfall still relevant: ${p.text} (no-KG missed ${missB.join(', ')}; with-KG names ${hasK.join(', ')}).`);
+  });
+  if (!bullets.length && !b.empty && !k.empty) bullets.push('The two scripts look similar on this cheap scan (places, grains, rules, KG ids). Read the answers below.');
+  const cell = (st, title) => {
+   if (st.empty) return `<td><p class="sub">${esc(title)}: no script yet.</p></td>`;
+   return `<td><p><b>${esc(title)}</b> · ${st.lines} lines</p>
+    <p class="sub">Places: ${esc(st.places.join(', ') || '—')}</p>
+    <p class="sub">Grain: ${esc(st.grains.join(', ') || '—')}</p>
+    <p class="sub">Context classes: ${esc(st.ctx.join(', ') || '—')}</p>
+    <p class="sub">Rules: ${st.rules.length ? st.rules.map(chip).join(' ') : '—'}</p>
+    <p class="sub">Columns named: ${esc(st.need.join(', ') || '—')}</p>
+    <p class="sub">KG ids: ${st.kgIds.length ? st.kgIds.map(chip).join(' ') : '—'}</p>
+    <p class="sub">${st.usesKgApi ? 'Calls KGLens in-script' : 'No KGLens calls in-script'}${st.usesCorr ? ' · uses correlation' : ''}</p></td>`;
+  };
+  const ansB = q?.answers?.llm_baseline || '', ansK = q?.answers?.llm_kg || q?.answer || '';
+  const ran = (key) => {
+   const o = q?.outputs && q.outputs[key];
+   if (!o) return '<span class="runpill wait">no run</span>';
+   if (o.exit === 0) return `<span class="runpill ok">ran${o.seconds != null ? ' · ' + o.seconds + 's' : ''}</span>`;
+   return `<span class="runpill bad">failed (exit ${esc(String(o.exit))})</span>`;
+  };
+  return `<div class="cgdiff">
+   <h3>What each script tried</h3>
+   <p class="sub">Cheap read of the three Python files: places, grain, filters, rules, and KG ids. Not a judgement of whether the answer is right.</p>
+   <table class="llmcmp"><tr><th>Reference</th><th>LLM, no KG ${ran('llm_baseline')}</th><th>LLM, with KG ${ran('llm_kg')}</th></tr>
+   <tr>${cell(r, 'Reference')}${cell(b, 'LLM, no KG')}${cell(k, 'LLM, with KG')}</tr></table>
+   <h3>Where they diverged</h3>${bullets.map(t => `<div class="lnk">${esc(t)}</div>`).join('') || '<p class="sub">Nothing to contrast yet.</p>'}
+   <h3>What the answers claimed</h3>
+   <table class="llmcmp"><tr><th>LLM, no KG</th><th>LLM, with KG</th></tr>
+   <tr><td>${ansB ? pre(clipAns(ansB)) : '<p class="sub">No narrative yet.</p>'}</td>
+   <td>${ansK ? pre(clipAns(ansK)) : '<p class="sub">No narrative yet.</p>'}</td></tr></table>
+   ${(e.gaps || []).length ? `<h3>Gaps this question exposes in the KG</h3>${e.gaps.map(g => `<div class="lnk lk-part">${esc(g.text)}</div>`).join('')}` : ''}
+   ${e.reading ? `<p class="sub"><b>How to read the reference output.</b> ${esc(e.reading)}</p>` : ''}
+  </div>`;
  }
  function renderCode() {
   const e = ex.find(x => x.id === st.sel); if (!e) return;
-  const q = qOf(e.id), known = new Set([...Object.keys(e.kg_refs), ...llmIds(q)]);
-  root.querySelector('.viewtabs').style.display = ['cmp', 'pit'].includes(st.code) ? 'none' : '';
-  if (st.code === 'pit') {
-   code.innerHTML = `<div class="cgdiff"><h3>Pitfalls a script without the KG tends to fall into</h3><p class="sub">A checklist for reading both LLM scripts.</p>${(e.pitfalls || []).map(b => `<div class="lnk lk-bad">${esc(b.text)}<div>${b.kg.map(chip).join(' ')}</div></div>`).join('')}
-    <h3>Gaps in the KG this question exposes</h3>${e.gaps.map(g => `<div class="lnk lk-part">${esc(g.text)}<div>${g.kg.map(chip).join(' ')}</div></div>`).join('')}
-    <h3>How to read the reference output</h3><p>${esc(e.reading)}</p></div>`;
+  try {
+  const q = qOf(e.id), known = new Set([...Object.keys(e.kg_refs || {}), ...llmIds(q)]);
+  root.querySelector('.viewtabs').style.display = st.code === 'contrast' ? 'none' : '';
+  if (st.code === 'contrast') {
+   code.innerHTML = contrastHtml(e, q);
    wire(code); return;
   }
-  if (st.code === 'cmp') {
-   const srcs = {ref: e.code_kg, llm_baseline: q?.code_baseline, llm_kg: q?.code_kg};
-   const outs = q?.outputs || {}, oref = outs.reference, ob = outs.llm_baseline, ok = outs.llm_kg;
-   const col = f => `<td>${f('ref', srcs.ref, oref)}</td><td>${f('llm_baseline', srcs.llm_baseline, ob)}</td><td>${f('llm_kg', srcs.llm_kg, ok)}</td>`;
-   const ctxs = ['hard_rock', 'alluvium', 'no_canal', 'canal_present', 'semi_arid'];
-   const ran = r => r ? (r.exit === 0 ? `<span class="sc sc-ok">ran</span> ${r.seconds}s` : `<span class="sc sc-bad">failed</span> (exit ${esc(String(r.exit))})`) : '—';
-   const cov = coverage(e, q);
-   code.innerHTML = `<div class="cgdiff"><table class="llmcmp"><tr><th></th><th>Reference</th><th>LLM, no KG</th><th>LLM, with KG</th></tr>
-    <tr><td>Lines of code</td>${col((k, s) => s ? s.split('\n').length : '—')}</tr>
-    <tr><td>On real data</td>${col((k, s, r) => ran(r))}</tr>
-    <tr><td>Stats / library calls</td>${col((k, s) => statsIn(s).join(', ') || ((s || '').includes('core_seft') || (s || '').includes('coredata') ? 'core-seft .data()' : '—'))}</tr>
-    <tr><td>Context classes used</td>${col((k, s) => ctxs.filter(c => (s || '').includes(c)).join(', ') || '—')}</tr>
-    <tr><td>KG edges and rules cited</td>${col((k, s) => idsIn(s, known).filter(r => eById.has(r) || rById.has(r)).map(chip).join(' ') || '—')}</tr></table>
-    <h3>Reference steps: how much reached the LLM</h3><p class="sub">For each reference step, the share of its KG elements that KGLens's clarification carried, and that the LLM's KG-guided code names.</p>
-    <table class="llmcmp"><tr><th>Step</th><th>KG elements</th><th>In clarification</th><th>In LLM code with KG</th></tr>
-    ${cov.map(c => `<tr><td><span class="sid mono">${esc(c.s.id)}</span> ${esc(c.s.title)}</td><td>${c.n}</td><td>${c.n ? Math.round(100 * c.inC.length / c.n) + '%' : '—'}</td><td>${c.n ? Math.round(100 * c.inK.length / c.n) + '%' : '—'}</td></tr>`).join('')}</table>
-    <p class="sub">Surface measures: whether an answer is right needs reference answers from people who know these places (helper problem H5).</p></div>`;
-   wire(code); return;
-  }
-  const src = st.code === 'ref' ? e.code_kg : st.code === 'llm_baseline' ? q?.code_baseline : q?.code_kg;
+  const src = srcText(st.code === 'ref' ? e.code_kg : st.code === 'llm_baseline' ? q?.code_baseline : q?.code_kg);
   if (st.view === 'answer') {
    const answers = q?.answers || {};
    const ans = answers[st.code] || (st.code === (q?.answer_from || 'llm_kg') || st.code === 'llm_kg' ? q?.answer : '') || answers.llm_kg || '';
@@ -1033,28 +1280,44 @@ function CodegenView(root, o) {
    })();
    return;
   }
-  const s = e.steps.find(x => x.id === st.step);
+  const s = (e.steps || []).find(x => x.id === st.step);
+  if (!src && st.code !== 'ref') {
+   if (q && q._codeTried) {
+    code.innerHTML = `<p class="sub" style="padding:10px">No ${st.code === 'llm_kg' ? 'with-KG' : 'no-KG'} script found under runs/*/code/${esc(e.id)}.*.py. Restart python examples/llm/serve.py if the API is down.</p>`;
+    return;
+   }
+   code.innerHTML = `<p class="sub" style="padding:10px">No ${st.code === 'llm_kg' ? 'with-KG' : 'no-KG'} script in memory yet. Loading from the run folder…</p>`;
+   fillQuestion(e.id).then(() => { const rec = qOf(e.id); if (rec) rec._codeTried = true; if (st.sel === e.id) renderCode(); });
+   return;
+  }
   code.innerHTML = `<div class="codebox mono">${codeHtml(src, known, st.code === 'ref' && s ? s.lines : null)}</div><p class="sub" style="padding:6px 10px">${st.code === 'ref' ? 'File: ' + esc(e.folder) + '/kg_guided.py' : 'Written by ' + esc(q?.model || 'the LLM') + (st.code === 'llm_kg' ? ' with the KG clarification' : ' without the KG')}</p>`;
   wire(code);
-  code.querySelectorAll('.smark').forEach(b => b.onclick = () => lightStep(e.steps.find(x => x.id === b.dataset.step)));
+  code.querySelectorAll('.smark').forEach(b => b.onclick = () => lightStep((e.steps || []).find(x => x.id === b.dataset.step)));
+  } catch (err) {
+   code.innerHTML = `<p class="sub" style="padding:10px">Could not render code: ${esc(err.message)}</p>`;
+  }
  }
  function renderMid() {
   const e = ex.find(x => x.id === st.sel); if (!e) return;
   cyBox.style.display = '';
   if (st.cy) requestAnimationFrame(() => { st.cy.resize(); st.cy.fit(undefined, 20); });
   if (st.mid === 'ref') {
-   steps.innerHTML = `<p class="sub">The reference reasoning, step by step (<a href="#" class="lk" data-m="ref">methodology</a>). Click a step to light up its KG elements and its lines of code.</p>` +
-    e.steps.map(s => `<div class="cgstep" data-s="${esc(s.id)}" tabindex="0"><div><span class="sid mono">${esc(s.id)}</span> <span class="flag">${esc(KIND[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b>${s.lines ? ` <span class="sub">lines ${s.lines[0]}–${s.lines[1]}</span>` : ''}</div><p>${esc(s.text)}</p>${s.kg.length ? `<div>${s.kg.map(chip).join(' ')}</div>` : ''}${(s.corelens || []).length ? `<div class="clcalls"><span class="sub">CoRE Lens:</span> ${s.corelens.map(c => `<code>${esc(c)}</code>`).join(' ')}</div>` : ''}</div>`).join('');
+   const stepsList = e.steps || [];
+   steps.innerHTML = `<p class="sub">The reference reasoning, step by step (<button type="button" class="lk" data-m="ref">methodology</button>). Click a step to light up its KG elements and its lines of code.</p>` +
+    (stepsList.length ? stepsList.map(s => `<div class="cgstep" data-s="${esc(s.id)}" tabindex="0"><div><span class="sid mono">${esc(s.id)}</span> <span class="flag">${esc(KIND[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b>${s.lines ? ` <span class="sub">lines ${s.lines[0]}–${s.lines[1]}</span>` : ''}</div><p>${esc(s.text)}</p>${(s.kg || []).length ? `<div>${s.kg.map(chip).join(' ')}</div>` : ''}${(s.corelens || []).length ? `<div class="clcalls"><span class="sub">CoRE Lens:</span> ${s.corelens.map(c => `<code>${esc(c)}</code>`).join(' ')}</div>` : ''}</div>`).join('') : '<p class="sub">Reference steps load when this example is opened.</p>');
    steps.querySelectorAll('.cgstep').forEach(d => { const s = e.steps.find(x => x.id === d.dataset.s); d.onclick = () => lightStep(s); d.onkeydown = ev => { if (ev.key === 'Enter') lightStep(s); }; });
   } else {
    const q = qOf(e.id);
-   if (!q) { steps.innerHTML = '<p class="sub">This run has no record for this question.</p>'; return; }
+   if (!q) {
+    steps.innerHTML = `${(window.kgLoop && window.kgLoop.metricsHtml) ? window.kgLoop.metricsHtml({phase: 'queued', stages: [], checks: {}}) : ''}<p class="sub">This example has not started in the latest run. The list on the left still shows files already written under runs/.</p>`;
+    return;
+   }
    const clip = (t, n = 1800) => { t = t || ''; return t.length > n ? t.slice(0, n) + '\n…' : t; };
    const stage = n => (q.stages || []).find(x => x.stage === n);
    const plan = stage('plan'), cb = stage('code_baseline'), ck = stage('code_kg');
    const pq = plan?.parsed?.queries || (q.kg_calls || []).map(c => ({type: c.type, params: c.params, why: c.why}));
    const ansB = q.answers?.llm_baseline, ansK = q.answers?.llm_kg || (q.answer_from !== 'llm_baseline' ? q.answer : '');
-   steps.innerHTML = `<p class="sub">${esc(q.model)} · plan ${esc(q.plan_mode || '?')} · ${esc(q.status)} · ${(q.stages || []).length} stages (<a href="#" class="lk" data-m="llm">methodology</a>). Click a KGLens answer to light up its elements in the graph.</p>
+   steps.innerHTML = `${(window.kgLoop && window.kgLoop.metricsHtml) ? window.kgLoop.metricsHtml(q) : ''}<p class="sub">${esc(q.model || '')} · plan ${esc(q.plan_mode || '?')} · ${esc(q.status || q.phase || '')} · ${(q.stages || []).length} stages (<button type="button" class="lk" data-m="llm">methodology</button>). Click a KGLens answer to light up its elements in the graph.</p>
     <div class="llmstage"><h3><span class="sid">1</span> The LLM plans KGLens queries</h3>
     ${pq.length ? `<table class="llmq"><tr><th>Query</th><th>Parameters</th><th>Why</th></tr>${pq.map(x => `<tr><td class="mono">${esc(x.type)}</td><td class="mono">${esc(JSON.stringify(x.params || '(filled by string matching)'))}</td><td>${esc(x.why || '')}</td></tr>`).join('')}</table>` : '<p class="sub">No plan recorded in this log.</p>'}
     ${q.plan_fallback ? `<div class="note">${esc(q.plan_fallback)}</div>` : ''}
@@ -1071,18 +1334,80 @@ function CodegenView(root, o) {
      ${ansB ? `<h4 class="sub">LLM, no KG</h4>${pre(ansB)}` : ''}</div>`;
    steps.querySelectorAll('.llmcall').forEach(d => d.onclick = ev => { if (ev.target.closest('[data-ref],summary,details')) return; steps.querySelectorAll('.llmcall').forEach(x => x.classList.toggle('on', x === d)); lightIds(q.kg_calls[+d.dataset.call].elements); });
   }
-  steps.querySelectorAll('a[data-m]').forEach(a => a.onclick = ev => { ev.preventDefault(); root.querySelector(`.mbtns button[data-m="${a.dataset.m}"]`).click(); });
+  steps.querySelectorAll('[data-m]').forEach(a => a.onclick = ev => { ev.preventDefault(); openMeth(a.dataset.m); });
   wire(steps);
  }
- function show(id) {
+ function paintShow(id) {
+  const e = ex.find(x => x.id === id); if (!e) return;
+  const q = qOf(id);
+  head.innerHTML = `<div class="cgq"><span class="flag">${esc((e.queries || []).join(', '))}</span> <span class="flag">${esc(e.tier || '')}</span> <span class="flag">research area ${esc(e.research_area || '')}</span>
+   <h2>${esc(e.title)}</h2><blockquote>${esc(e.query || '')}</blockquote><p><b>Why the KG is needed.</b> ${esc(e.why_kg || '')}</p>${q?.outputs?.data ? `<p class="sub"><b>Data for the outputs.</b> ${esc(typeof q.outputs.data === 'string' ? q.outputs.data : '')}</p>` : ''}</div>`;
+  refBox.innerHTML = '<p class="sub" style="margin:6px 2px">Click any KG id, in the steps, the answers, the graph or the code, to see what it is.</p>';
+  graph(e, q); renderMid(); renderCode();
+ }
+ async function fillQuestion(id) {
+  const runs = [...new Set([log.run, 'qwen25-14b-v2', 'qwen25-14b', 'demo'].filter(Boolean))];
+  const old = qOf(id) || {id};
+  const put = rec => {
+   rec.code_baseline = srcText(rec.code_baseline);
+   rec.code_kg = srcText(rec.code_kg);
+   const i = log.questions.findIndex(q => q.id === id);
+   if (i >= 0) log.questions[i] = rec; else log.questions.push(rec);
+  };
+  const tryText = async url => {
+   try { const r = await fetch(url); if (r.ok) { const t = await r.text(); if (t && !t.trim().startsWith('<!')) return t; } } catch (e) {}
+   return '';
+  };
+  for (const run of runs) {
+   try {
+    const r = await fetch('/api/question/' + encodeURIComponent(run) + '/' + encodeURIComponent(id));
+    if (r.ok) {
+     const ct = r.headers.get('content-type') || '';
+     if (ct.includes('json')) {
+      const full = await r.json();
+      put({
+       ...old, ...full,
+       code_baseline: srcText(full.code_baseline) || old.code_baseline,
+       code_kg: srcText(full.code_kg) || old.code_kg,
+       answers: {...(old.answers || {}), ...(full.answers || {})},
+       kg_calls: (full.kg_calls && full.kg_calls.length) ? full.kg_calls : old.kg_calls,
+       stages: (full.stages && full.stages.length) ? full.stages : old.stages
+      });
+      log.run = log.run || run;
+      if (srcText((qOf(id) || {}).code_baseline) || srcText((qOf(id) || {}).code_kg)) return;
+     }
+    }
+   } catch (err) { console.warn('question', run, id, err); }
+   const roots = [`/runs/${run}/code/`, `/examples/llm/runs/${run}/code/`, `../runs/${run}/code/`, `../examples/llm/runs/${run}/code/`];
+   let b = '', k = '';
+   for (const root of roots) {
+    if (!b) b = await tryText(root + id + '.baseline.py');
+    if (!k) k = await tryText(root + id + '.kg.py');
+   }
+   if (b || k) {
+    put({...old, id, code_baseline: b || old.code_baseline, code_kg: k || old.code_kg, has_baseline: !!(b || old.code_baseline), has_kg: !!(k || old.code_kg)});
+    log.run = log.run || run;
+    return;
+   }
+  }
+ }
+ async function show(id) {
   const e = ex.find(x => x.id === id); if (!e) return;
   st.sel = id; st.step = null;
   list.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
-  const q = qOf(id);
-  head.innerHTML = `<div class="cgq"><span class="flag">${esc(e.queries.join(', '))}</span> <span class="flag">${esc(e.tier)}</span> <span class="flag">research area ${esc(e.research_area)}</span>
-   <h2>${esc(e.title)}</h2><blockquote>${esc(e.query)}</blockquote><p><b>Why the KG is needed.</b> ${esc(e.why_kg)}</p>${q?.outputs?.data ? `<p class="sub"><b>Data for the outputs.</b> ${esc(q.outputs.data)}</p>` : ''}</div>`;
-  refBox.innerHTML = '<p class="sub" style="margin:6px 2px">Click any KG id, in the steps, the answers, the graph or the code, to see what it is.</p>';
-  graph(e, q); renderMid(); renderCode();
+  paintShow(id);
+  const jobs = [];
+  if (!e.steps || !e.code_kg) {
+   jobs.push((async () => {
+    try {
+     const r = await fetch('/api/examples/' + encodeURIComponent(id));
+     if (r.ok) Object.assign(e, await r.json());
+    } catch (err) { console.warn('example', id, err); }
+   })());
+  }
+  jobs.push(fillQuestion(id));
+  await Promise.all(jobs);
+  if (st.sel === id) { paintList(); paintShow(id); }
  }
  function attachGraph(g) {
   o.concepts = g.concepts; o.edges = g.edges; o.rules = g.rules; o.signals = g.signals; o.indicators = g.indicators;
@@ -1096,7 +1421,7 @@ function CodegenView(root, o) {
  }
  runInfo();
  if (ex.length) show(ex[0].id);
- return {render() { if (!st.sel && ex.length) { runInfo(); show(ex[0].id); } else if (st.sel) { renderMid(); } }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }, attachGraph};
+ return {render() { if (!st.sel && ex.length) { runInfo(); show(ex[0].id); } else if (st.sel) { renderMid(); } }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }, attachGraph, mergeProgress, refreshProgress};
 }
 
 /* ---------- JSON tree ---------- */
@@ -1201,22 +1526,48 @@ async function load() {
  const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p + ' HTTP ' + r.status); const t = await r.text(); if (p.endsWith('.md')) return t; try { return JSON.parse(t); } catch (e) { throw new Error(p + ': ' + e.message); } };
  const pull = async p => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p, e); } };
 
- const LIGHT = ['examples/index.json', 'llm/log.json'];
- const HEAVY = FILES.map(([p]) => p).filter(p => !LIGHT.includes(p));
+ const LIGHT = [];
+ const HEAVY = FILES.map(([p]) => p);
  async function ensureCodegen() {
-  if (views.codegen) return views.codegen;
+  if (views.codegen) { if (views.codegen.refreshProgress) views.codegen.refreshProgress(); return views.codegen; }
   if (D._codegenP) return D._codegenP;
   D._codegenP = (async () => {
-   $('#v-codegen').innerHTML = '<div class="msg">Loading examples/index.json and the demo log.json (not used by live chat)…</div>';
-   await Promise.all(LIGHT.map(pull));
-   if (!D.files['llm/log.json']) {
-    for (const u of logCandidates) {
-     try { const r = await fetch(u); if (r.ok) { D.files['llm/log.json'] = JSON.parse(await r.text()); break; } } catch (e) { console.warn('log', u, e); }
-    }
-   }
+   $('#v-codegen').innerHTML = '<div class="msg">Loading the example list and latest run progress (not the demo log)…</div>';
+   let examples = [], meta = {about: 'Reference vs LLM, no KG vs LLM, with KG.', columns_status: ''};
    try {
-    if (D.files['examples/index.json']) views.codegen = CodegenView($('#v-codegen'), {log: D.files['llm/log.json'] || {questions: []}, examples: D.files['examples/index.json'].examples, meta: D.files['examples/index.json']._meta, concepts: [], edges: [], rules: [], signals: [], indicators: []});
-    if (D.graphForCodegen && views.codegen && views.codegen.attachGraph) views.codegen.attachGraph(D.graphForCodegen);
+    const r = await fetch('/api/examples');
+    if (r.ok) {
+     const body = await r.json();
+     examples = body.examples || [];
+     if (body.meta) meta = body.meta;
+    }
+   } catch (e) { console.warn('examples api', e); }
+   if (!examples.length) {
+    await pull('examples/index.json');
+    const idx = D.files['examples/index.json'];
+    examples = (idx && idx.examples) || [];
+    meta = (idx && idx._meta) || meta;
+   }
+   let log = {questions: []};
+   try {
+    const r = await fetch('/api/progress');
+    if (r.ok) {
+     const prog = await r.json();
+     log = {run: prog.run, model: prog.model, note: prog.note, questions: prog.questions || []};
+    }
+   } catch (e) { console.warn('progress', e); }
+   try {
+    views.codegen = CodegenView($('#v-codegen'), {log, examples, meta, concepts: [], edges: [], rules: [], signals: [], indicators: []});
+    if (D.graphForCodegen && views.codegen.attachGraph) views.codegen.attachGraph(D.graphForCodegen);
+    const tick = async () => {
+     try {
+      const r = await fetch('/api/progress');
+      if (!r.ok || !views.codegen.mergeProgress) return;
+      views.codegen.mergeProgress(await r.json());
+     } catch (e) {}
+    };
+    setInterval(tick, 3000);
+    tick();
    } catch (e) { console.warn('codegen', e); $('#v-codegen').innerHTML = `<div class="page"><p class="sub">Code generation tab failed to load: ${esc(e.message)}</p></div>`; }
    if ((location.hash || '#live').slice(1) === 'codegen') route();
    return views.codegen;

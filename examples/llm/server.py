@@ -13,6 +13,7 @@ import uuid
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -38,7 +39,9 @@ from kg_assist import (  # noqa: E402
     ollama_args,
     persist_question,
     rec_for_browser,
+    resolve_run_dir,
     rerun_script,
+    scan_run_progress,
 )
 from kglens import KG  # noqa: E402
 
@@ -48,8 +51,10 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 @app.middleware("http")
 async def no_cache_browser(request: Request, call_next):
-    resp = await call_next(request)
     path = request.url.path
+    if path == "/browser":
+        return RedirectResponse("/browser/", status_code=307)
+    resp = await call_next(request)
     if path.endswith(".html") or path.rstrip("/").endswith("/browser"):
         resp.headers["Cache-Control"] = "no-store, max-age=0"
     return resp
@@ -66,11 +71,9 @@ def _kg() -> KG:
 
 
 def _run_dir(name: str) -> pathlib.Path:
-    if not name or any(c in name for c in "/\\") or name in (".", ".."):
-        raise HTTPException(400, "invalid run name")
-    p = (HERE / "runs" / name).resolve()
-    if p.parent != (HERE / "runs").resolve():
-        raise HTTPException(400, "invalid run name")
+    p = resolve_run_dir(name)
+    if p is None:
+        raise HTTPException(404, f"run {name!r} not found")
     return p
 
 
@@ -103,9 +106,18 @@ def ask(body: AskIn, background_tasks: BackgroundTasks):
         try:
             ask_question(question, _LIVE, qid=qid, kg=_kg(), args=args)
         except Exception as e:
-            err = {**stub, "status": "error", "phase": "error", "error": str(e),
-                   "trace": traceback.format_exc()}
-            persist_question(_LIVE, err, {"run": "live", "model": args.model, "plan_mode": args.plan_mode})
+            rec = dict(stub)
+            jp = _LIVE / f"{qid}.json"
+            if jp.exists():
+                try:
+                    rec = json_load(jp)
+                except Exception:
+                    pass
+            rec["status"] = "error"
+            rec["error"] = str(e)
+            rec["trace"] = traceback.format_exc()
+            rec["phase"] = rec.get("phase") or "error"
+            persist_question(_LIVE, rec, {"run": "live", "model": args.model, "plan_mode": args.plan_mode})
 
     background_tasks.add_task(work)
     return rec_for_browser(stub, slim_prompts=True)
@@ -121,6 +133,7 @@ def chats():
             "question": q.get("question"),
             "asked_at": q.get("asked_at"),
             "status": q.get("status"),
+            "phase": q.get("phase"),
             "model": q.get("model"),
             "answer": (q.get("answer") or "")[:400],
         })
@@ -149,10 +162,65 @@ def json_load(p: pathlib.Path) -> dict:
 def runs():
     out = []
     for p in list_run_dirs():
-        log = load_run_log(p)
-        out.append({"name": p.name, "n": len(log.get("questions") or []), "model": log.get("model"),
-                    "note": log.get("note")})
+        prog = scan_run_progress(p)
+        out.append({"name": p.name, "n": len(prog.get("questions") or []), "model": prog.get("model"),
+                    "note": prog.get("note"), "path": str(p)})
     return {"runs": out}
+
+
+@app.get("/api/progress")
+def progress(run: str | None = None):
+    """Slim timings / retries / phase. Default is the newest batch run, not live chat."""
+    dirs = list_run_dirs()
+    if run:
+        d = _run_dir(run)
+    else:
+        batch = [p for p in dirs if p.name != "live"]
+        d = (batch or dirs or [None])[0]
+        if d is None:
+            return {"run": None, "questions": []}
+    return scan_run_progress(d)
+
+
+def _examples_meta() -> dict:
+    ref = EX / "METHODOLOGY.md"
+    llm = HERE / "METHODOLOGY.md"
+    cols = EX / "columns.json"
+    return {
+        "about": "Reference is kg_guided.py on core-seft tables. LLM, no KG and LLM, with KG are generated scripts.",
+        "columns_status": json_load(cols).get("status", "") if cols.exists() else "",
+        "methodology_reference": ref.read_text(encoding="utf-8") if ref.exists() else "",
+        "methodology_llm": llm.read_text(encoding="utf-8") if llm.exists() else "",
+    }
+
+
+@app.get("/api/examples")
+def examples_light():
+    items = []
+    for p in sorted(EX.glob("*/example.json")):
+        e = json_load(p)
+        items.append({k: e.get(k) for k in ("id", "title", "query", "queries", "tier", "why_kg", "research_area", "folder")})
+        items[-1]["folder"] = items[-1].get("folder") or p.parent.name
+    return {"examples": items, "meta": _examples_meta()}
+
+
+@app.get("/api/examples/{eid}")
+def example_one(eid: str):
+    p = EX / eid / "example.json"
+    if not p.exists():
+        raise HTTPException(404, eid)
+    e = json_load(p)
+    code = p.parent / "kg_guided.py"
+    if code.exists():
+        e["code_kg"] = code.read_text(encoding="utf-8")
+        e["folder"] = e.get("folder") or f"examples/{eid}"
+    if not e.get("kg_refs"):
+        refs = {}
+        for s in e.get("steps") or []:
+            for r in s.get("kg") or []:
+                refs[r] = "from_step"
+        e["kg_refs"] = refs
+    return e
 
 
 @app.get("/api/runs/{name}")
@@ -187,6 +255,57 @@ def run_output(body: RerunIn):
             raise HTTPException(404, body.id)
     result = rerun_script(d, rec, body.script, timeout=ollama_args().run_timeout)
     return result
+
+
+@app.get("/api/question/{run}/{qid}")
+def question_full(run: str, qid: str):
+    """Full question record plus scripts from disk, for the Code / Contrast panes."""
+    d = _run_dir(run)
+    rec = {}
+    jp = d / f"{qid}.json"
+    if jp.exists():
+        rec = json_load(jp)
+    else:
+        log = load_run_log(d)
+        rec = next((q for q in log.get("questions") or [] if q.get("id") == qid), {}) or {}
+    if not rec:
+        rec = {"id": qid}
+    rec = rec_for_browser(attach_file_outputs(d, rec), slim_prompts=True)
+    def as_code(v):
+        if isinstance(v, list):
+            return "\n".join(str(x) for x in v)
+        return v or ""
+    rec["code_baseline"] = as_code(rec.get("code_baseline"))
+    rec["code_kg"] = as_code(rec.get("code_kg"))
+    code_dir = d / "code"
+    if not rec.get("code_baseline"):
+        p = code_dir / f"{qid}.baseline.py"
+        if p.exists():
+            rec["code_baseline"] = p.read_text(encoding="utf-8")
+    if not rec.get("code_kg"):
+        p = code_dir / f"{qid}.kg.py"
+        if p.exists():
+            rec["code_kg"] = p.read_text(encoding="utf-8")
+    rec["has_baseline"] = bool(rec.get("code_baseline"))
+    rec["has_kg"] = bool(rec.get("code_kg"))
+    return rec
+
+
+def _cytoscape_file():
+    p = REPO / "browser" / "lib" / "cytoscape.min.js"
+    if not p.exists():
+        raise HTTPException(404, "cytoscape.min.js is missing from browser/lib/")
+    return FileResponse(p, media_type="application/javascript", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/browser/lib/cytoscape.min.js")
+def cytoscape_js_browser():
+    return _cytoscape_file()
+
+
+@app.get("/lib/cytoscape.min.js")
+def cytoscape_js_root():
+    return _cytoscape_file()
 
 
 @app.get("/api/health")
