@@ -74,10 +74,19 @@ STAND_IN = {
     "Godda": ("Jharkhand", "Godda", "Real Godda example tehsils."),
 }
 
-# Wrong names that used to crash generated code → the name that actually exists.
+# Canonical forbidden Polars / API names (audit_script, catalog_text, LLM prompts).
+# Human copy of the same table: examples/llm/coreseft_columns.md § Forbidden.
+FORBIDDEN = {
+    "class_name": "soge_class (snapshot) or ctx_gw_category (safe/semi_critical/critical)",
+    "canal_n": "n_canals or ctx_canal (no_canal / canal_present)",
+    "rainfall": "ctx_rainfall (semi_arid/dry_subhumid/humid), not pl.col('rainfall'); mm on snapshot is precip_mean",
+    "core_lens": "coredata.mws_table / mws_year_table (core-seft Session.data)",
+    "AoI": "coredata.mws_table / mws_year_table",
+    "MWSEntity": "coredata.mws_table",
+    "view.annual": "mws_year_table() (Session.data detail=True)",
+}
 COLUMN_ALIASES = {
-    "class_name": "soge_class (scalar) or soge['class_name'] (detail). ctx_gw_category uses safe/semi_critical/critical.",
-    "canal_n": "n_canals (scalar) or canal['n'] (detail). Group with ctx_canal (no_canal / canal_present).",
+    **FORBIDDEN,
     "aquifer_class == 'Hard Rock'": "ctx_aquifer == 'hard_rock' (or aquifer_class == 'Hard Rock' on the snapshot row, never after .select(['mws_id'])).",
     "moderate": "On the snapshot: dr_modsev_mean. For a year: drought.moderate from detail=True (list aligned with years).",
     "precipitation": "On the snapshot: precip_mean. For a year: hydro.precipitation from detail=True.",
@@ -85,7 +94,6 @@ COLUMN_ALIASES = {
     "et": "On the snapshot: et_mean / et_p_ratio. For a year: hydro.et from detail=True.",
     "dry_spell": "On the snapshot: dry_spell_mean. For a year: drought.dry_spell from detail=True.",
     "cropping_intensity": "ci_mean (snapshot) or ci['cropping_intensity'] (detail, yearly).",
-    "view.annual": "Session.data(..., detail=True) then year_panel / mws_year_table. There is no core_lens AoI.",
 }
 
 _SESSION: Session | None = None
@@ -286,3 +294,95 @@ def mws_year_table(
     if not frames:
         raise ValueError("mws_year_table: no scored MWS in " + str(want))
     return pl.concat(frames, how="diagonal_relaxed")
+
+
+# Names and context classes the generated scripts may use. Snapshot vs year must not be mixed.
+CTX_VALUES = {
+    "ctx_aquifer": ("hard_rock", "alluvium"),
+    "ctx_canal": ("no_canal", "canal_present"),
+    "ctx_rainfall": ("semi_arid", "dry_subhumid", "humid"),
+    "ctx_terrain": ("hilly", "undulating", "plain"),
+    "ctx_gw_category": ("safe", "semi_critical", "critical", "over_exploited"),
+    "ctx_cropping": ("intensive", "under_sown", "single_season", "moderate"),
+}
+YEAR_COLUMNS = {
+    "year",
+    "drought.moderate", "drought.severe", "drought.dry_spell", "drought.mild",
+    "hydro.precipitation", "hydro.et", "hydro.delta_g", "hydro.runoff", "hydro.welldepth",
+    "hseas.precipitation_kharif", "hseas.et_kharif", "hseas.delta_g_kharif",
+    "hseas.precipitation_rabi", "hseas.et_rabi", "hseas.delta_g_rabi",
+    "hseas.precipitation_zaid", "hseas.et_zaid", "hseas.delta_g_zaid",
+    "ci.cropping_intensity", "lulc.tree_forest_area",
+}
+NAME_HINTS = {
+    **FORBIDDEN,
+    "hydro.precipitation": "only on mws_year_table(); snapshot name is precip_mean",
+    "hydro.delta_g": "only on mws_year_table(); snapshot names are dg_mean / dg_share",
+    "hydro.et": "only on mws_year_table(); snapshot names are et_mean / et_p_ratio",
+    "hydro.runoff": "only on mws_year_table(); snapshot name is runoff_ratio",
+    "hydro.welldepth": "only on mws_year_table(); snapshot names are wl_cum / wl_trend",
+    "drought.moderate": "only on mws_year_table(); snapshot name is dr_modsev_mean",
+    "year": "only on mws_year_table() (detail=True). mws_table() has no year",
+    "Hard Rock": "ctx_aquifer == 'hard_rock' (not aquifer_class after a narrow .select)",
+    "Alluvium": "ctx_aquifer == 'alluvium'",
+    "Saline": "soge_class / ctx_gw_category, never class_name",
+}
+
+
+def audit_script(src: str) -> list[dict]:
+    """Find column and class names that cannot exist on the table the script builds."""
+    issues: list[dict] = []
+    uses_year = "mws_year_table" in src or "detail=True" in src or "detail = True" in src
+    uses_snap = "mws_table" in src or "for_place" in src
+    names = set(re.findall(r"""(?:pl\.col\(|\[\s*)['\"]([^'\"]+)['\"]""", src))
+    names |= set(re.findall(r"""need\([^)]*['\"]([^'\"]+)['\"]""", src))
+    for line in src.splitlines():
+        if line.strip().startswith("# columns"):
+            names |= {p.strip() for p in line.split(":", 1)[-1].replace(",", " ").split() if p.strip()}
+    for n in sorted(names):
+        if n in ("mws_id", "state", "district", "tehsil", "id", "uid", "kind"):
+            continue
+        yearish = n in YEAR_COLUMNS or n.startswith("drought.") or n.startswith("hydro.") or n.startswith("hseas.")
+        if yearish and uses_snap and not uses_year:
+            issues.append({"name": n, "kind": "year_on_snapshot",
+                           "hint": NAME_HINTS.get(n, "Use mws_year_table() for dotted SEFT expr names.")})
+        if n in FORBIDDEN:
+            issues.append({"name": n, "kind": "forbidden", "hint": FORBIDDEN[n]})
+        if n == "year" and uses_snap and not uses_year:
+            issues.append({"name": "year", "kind": "year_on_snapshot", "hint": NAME_HINTS["year"]})
+    for m in re.finditer(r"need\(([^,]+),([^)]*)\)", src):
+        target, rest = m.group(1).strip(), m.group(2)
+        if re.search(r"year|panel|mws_year", target, re.I):
+            continue
+        for n in re.findall(r"['\"]([^'\"]+)['\"]", rest):
+            yearish = n in YEAR_COLUMNS or n.startswith("drought.") or n.startswith("hydro.") or n.startswith("hseas.")
+            if yearish:
+                issues.append({"name": n, "kind": "year_on_snapshot",
+                               "hint": NAME_HINTS.get(n, "That name is only on mws_year_table(), not on mws_table()/for_place.")})
+    for lit, hint_key in (("Hard Rock", "Hard Rock"), ("Saline", "Saline"), ("class_name", "class_name")):
+        if lit in src:
+            issues.append({"name": lit, "kind": "class", "hint": NAME_HINTS[hint_key]})
+    if re.search(r"""pl\.col\(['\"]rainfall['\"]\)""", src):
+        issues.append({"name": "rainfall", "kind": "forbidden", "hint": NAME_HINTS["rainfall"]})
+    # unique by name
+    seen: set[str] = set()
+    out = []
+    for i in issues:
+        if i["name"] in seen:
+            continue
+        seen.add(i["name"])
+        out.append(i)
+    return out
+
+
+def catalog_text() -> str:
+    cls = "; ".join(f"{k}={'|'.join(v)}" for k, v in CTX_VALUES.items())
+    years = ", ".join(sorted(YEAR_COLUMNS))
+    return (
+        "Valid context classes: " + cls + ".\n"
+        "Year-panel columns (mws_year_table only): " + years + ".\n"
+        "Forbidden names → use instead: " + "; ".join(f"{k} → {v}" for k, v in FORBIDDEN.items()) + ".\n"
+        "Snapshot uses ctx_* and indicator ids (dr_modsev_mean, precip_mean, dg_mean, soge_class, n_canals), never class_name or hydro.*.\n"
+        "Start the script with comments:\n"
+        "# columns_snapshot: …\n# columns_year: …\n# classes: ctx_aquifer=hard_rock|alluvium\n"
+    )

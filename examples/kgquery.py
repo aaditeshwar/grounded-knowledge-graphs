@@ -53,12 +53,12 @@ PLAN_SCHEMA = {
     "notes": "optional: anything in the question the KG queries will not cover",
 }
 
-LEGEND = """Expression language used for indicators and context classes (SEFT's):
-- `hydro.delta_g`, `lulc.tree_forest_area` ...: a CoRE Stack field (dataset.field); in CoRE Lens the column is usually the field name without the dataset prefix (check the column list).
-- `mean, sum, min, max, std, cv, count`: over a micro-watershed's years; `frac(cond)`: share of years where cond holds; `slope(x)`: OLS trend per year; `late(x, k)` / `early(x, k)`: mean of the last / first k years; `first`, `last`.
-- `div(a, b, d)`: a / b, or d when b is 0; `nz(x)`: null as 0; `a if c else b`; comparisons and `and / or / not` as in Python.
-- `ctx.aquifer == 'hard_rock'`: the micro-watershed's class in a context dimension (see context class definitions).
-- Signals are graded 0 below the threshold, 0.5 at it, rising to 1 at the severe threshold; a direction 'low' signal fires when the value is at or below the threshold."""
+LEGEND = """How SEFT expressions map to core-seft Polars columns (do not copy SEFT names into pl.col):
+- Snapshot (`mws_table()`): `mean(hydro.precipitation)` → `precip_mean`; `mean(hydro.delta_g)` → `dg_mean`; `soge.class_name` → `soge_class` (never `class_name`); canal count → `n_canals` (never `canal_n`).
+- Year panel (`mws_year_table()` only): keep dotted names `hydro.precipitation`, `hydro.delta_g`, `drought.moderate` and filter `pl.col('year') == YYYY`.
+- Contexts: SEFT `ctx.rainfall == 'semi_arid'` is `pl.col('ctx_rainfall') == 'semi_arid'`. Same for `ctx_aquifer`, `ctx_canal`, `ctx_terrain`, `ctx_gw_category`, `ctx_cropping`. There is no column named `rainfall`, `aquifer`, or `canal`.
+- `mean, sum, min, max, cv` in an indicator expr are already computed on the snapshot; do not re-aggregate `hydro.*` on `mws_table()`.
+- Signals: 0 below the threshold, 0.5 at it, 1 at the severe threshold."""
 
 ENTITY_WORDS = {"waterbody": ["waterbody", "waterbodies", "tank", "tanks", "pond", "ponds", "lake", "lakes", "reservoir"],
                 "mws": ["mws", "micro-watershed", "microwatershed", "micro watershed", "watershed"]}
@@ -192,9 +192,11 @@ def infer_entity_type(text: str) -> str | None:
 
 # ---------------------------------------------------------------------------- formatting
 def _ctx_txt(cond: str | None) -> str:
+    """SEFT `ctx.rainfall == 'semi_arid'` → Polars `ctx_rainfall == 'semi_arid'` (not a column named rainfall)."""
     if not cond:
         return ""
-    return re.sub(r"ctx\.([a-z_]+)\s*==\s*'([a-z_]+)'", r"\1 = \2", cond).replace("ctx.", "")
+    t = re.sub(r"ctx\.([a-z_]+)\s*==\s*'([a-z_]+)'", r"ctx_\1 == '\2'", cond)
+    return re.sub(r"\bctx\.([a-z_]+)\b", r"ctx_\1", t)
 
 
 def edge_line(kg: KG, e: dict, with_mech: bool = True) -> str:
@@ -210,10 +212,30 @@ def edge_line(kg: KG, e: dict, with_mech: bool = True) -> str:
     return s
 
 
+def _expr_to_col(expr: str) -> str:
+    e = (expr or "").strip()
+    hints = []
+    if "soge.class_name" in e:
+        hints.append("snapshot column soge_class, not class_name")
+    if "soge.soge_dev" in e:
+        hints.append("snapshot soge_stage / soge_dev")
+    if "hydro.precipitation" in e:
+        hints.append("snapshot precip_mean; year-panel hydro.precipitation")
+    if "hydro.delta_g" in e:
+        hints.append("snapshot dg_mean / dg_share; year-panel hydro.delta_g")
+    if "hydro.et" in e:
+        hints.append("snapshot et_mean; year-panel hydro.et")
+    if "drought.moderate" in e or "drought.severe" in e:
+        hints.append("snapshot dr_modsev_mean; year-panel drought.moderate / drought.severe")
+    if hints:
+        return f"`{e}` → " + "; ".join(hints)
+    return f"`{e}`"
+
+
 def indicator_line(kg: KG, iid: str) -> str:
     i = kg.indicators.get(iid, {})
     unit = f" ({i['unit']})" if i.get("unit") else ""
-    return f"{iid}: {i.get('label', iid)}{unit} = `{i.get('expr', '?')}`"
+    return f"{iid}: {i.get('label', iid)}{unit} = {_expr_to_col(i.get('expr') or '?')}"
 
 
 def measures(kg: KG, cid: str) -> list[dict]:
@@ -556,7 +578,7 @@ def q_describe_contexts(kg: KG, P: dict, A: KGAnswer) -> None:
         if d["id"] not in dims:
             continue
         A.contexts[d["id"]] = [{"id": c["id"], "label": c.get("label"), "expr": c.get("expr")} for c in d["classes"]]
-        lines.append(f"- {d['id']} ({d.get('label')}): " + "; ".join(f"{c['id']} if `{c.get('expr')}`" for c in d["classes"]))
+        lines.append(f"- ctx_{d['id']} ({d.get('label')}): " + "; ".join(f"{c['id']} if `{_ctx_txt(c.get('expr'))}`" for c in d["classes"]))
         A.indicators += sorted({n for c in d["classes"] for n in re.findall(r"[a-z_][a-z_0-9]*", c.get("expr") or "") if n in kg.indicators})
         switches = [e["id"] for e in kg.edges.values() if d["id"] in _ctx_dims(e.get("applies_in") or "")]
         if switches:
@@ -636,7 +658,8 @@ def vocabulary_text(kg: KG, aliases: int = 3, entity_type: str | None = None, ru
         for r in kg.rules.values():
             if not entity_type or r.get("entity_type") == entity_type:
                 lines.append(f"{r['id']} | {r['label']}")
-    lines.append("\nContext classes: " + "; ".join(f"{d['id']}: {', '.join(c['id'] for c in d['classes'])}" for d in _dims(kg)))
+    lines.append("\nContext Polars columns (never pl.col('rainfall') / pl.col('aquifer') / pl.col('canal')): "
+                 + "; ".join(f"ctx_{d['id']}={'|'.join(c['id'] for c in d['classes'])}" for d in _dims(kg)))
     return "\n".join(lines)
 
 
@@ -697,7 +720,9 @@ def compose_clarification(kg: KG, question: str, answers: list[KGAnswer], max_ch
             f"Question: {question}",
             "The notes below come from a curated causal knowledge graph of micro-watershed hydrology and land use. "
             "Use them to decide what to compute, in which contexts, and what sign to expect. Edge ids (e006), observation "
-            "ids (o031) and indicator ids (dg_share) can be cited in code comments."]
+            "ids (o031) and indicator ids (dg_share) can be cited in code comments. "
+            "SEFT exprs (`ctx.rainfall`, `soge.class_name`, `mean(hydro.delta_g)`) are definitions, not Polars names — "
+            "use ctx_rainfall, soge_class, dg_mean as in coreseft_columns.md."]
     notes = []
     for i, a in enumerate(answers, 1):
         n = f"\n### {i}. {a.type}({json.dumps(a.params, ensure_ascii=False)})\n{a.note}"
@@ -721,7 +746,7 @@ def compose_clarification(kg: KG, question: str, answers: list[KGAnswer], max_ch
         defs.append("\n### Context class definitions")
         for d in _dims(kg):
             if d["id"] in dims:
-                defs.append(f"- {d['id']}: " + "; ".join(f"{c['id']} if `{c.get('expr')}`" for c in d["classes"]) + " (first match wins)")
+                defs.append(f"- ctx_{d['id']}: " + "; ".join(f"{c['id']} if `{_ctx_txt(c.get('expr'))}`" for c in d["classes"]) + " (first match wins)")
     defs.append("\n### " + LEGEND)
     fixed = len("\n".join(head + defs))
     budget = max_chars - fixed

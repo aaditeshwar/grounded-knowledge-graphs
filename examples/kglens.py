@@ -1,8 +1,9 @@
 """kglens: cite, compute and check against the grounded KG.
 
 Entity tables come from core-seft Session.data() (see coredata.py). This module
-does not read CoRE Stack files. CoRE Lens helpers (as_result, field_column) remain
-only as unused leftovers.
+does not import core_lens. SEFT expressions compile to Polars in `_Compiler`
+(indicator_table, row). That compiler is the small evaluator both this module and
+core-seft can share; it does not need CoRE Lens Result / stats.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ def _load(p: pathlib.Path) -> Any:
 
 
 class KGColumnError(KeyError):
-    """A KG indicator needs a CoRE field that is not in the CoRE Lens result."""
+    """A KG indicator needs a CoRE Stack / core-seft column that is not on this table."""
 
 
 @dataclass
@@ -318,7 +319,6 @@ class KG:
         return [r["id"] for r in self.rules.values()
                 if r.get("asserts") == cid or cid in (r.get("derivation") or {}).get("concepts", [])]
 
-    # ------------------------------------------------------------------ CoRE Lens bridge
     def base_field(self, ind: str) -> str | None:
         """The CoRE Stack field an indicator summarises, when the indicator is one aggregation of
         one field (mean(hydro.et) -> hydro.et) or the field itself; otherwise None."""
@@ -326,40 +326,22 @@ class KG:
         m = re.fullmatch(r"(?:(?:mean|sum|min|max|std|cv|slope|first|last)\()?([a-z_]+\.[a-z_0-9]+)\)?", expr)
         return m.group(1) if m and expr.count("(") == expr.count(")") else None
 
-    def column(self, ref: str, result: Any) -> str:
-        """CoRE Lens column for a CoRE Stack field or for an indicator that aggregates one field."""
-        cols = result.columns if hasattr(result, "columns") else list(result)
-        field_name = self.base_field(ref) if ref in self.indicators else ref
-        if field_name is None:
-            raise KGColumnError(f"{ref} is not a single-field indicator; compute it with kg.indicator_table")
-        return self.field_column(field_name, cols)
-
-    def as_result(self, table: pl.DataFrame, like: Any) -> Any:
-        """Wrap a per-MWS table (e.g. from indicator_table) as a CoRE Lens Result, so its stats
-        namespace (correlate, similarity, test, describe) runs on KG indicators. `like` is any
-        Result of the same entity. Uses Result's constructor; see CORE_LENS_ISSUES.md (I1)."""
-        from core_lens.base.result import Result
-        from core_lens.schema.profile import Resolution
-        return Result(table, Resolution.STATIC, False, like.key_cols, like.entity_name, like.entity)
-
-
-    # ------------------------------------------------------------------ scope
-    def scope_kwargs(self, **kw: str) -> dict:
-        """Translate scope words (district, basin, state, tehsil) to AoI keyword columns."""
-        return {self.scope_keys.get(k, k): v for k, v in kw.items()}
-
-    # ------------------------------------------------------------------ indicators
     def field_column(self, field_name: str, available: Iterable[str]) -> str:
-        """Resolve a CoRE Stack field (e.g. hydro.delta_g) to a CoRE Lens column name."""
-        spec = self.fields.get(field_name)
+        """Resolve a SEFT field (e.g. hydro.delta_g) to a column on a core-seft / Polars table.
+        Year panels keep the dotted name. Snapshot tables use indicator ids, not this helper."""
         avail = set(available)
-        cands = spec["candidates"] if spec else [field_name.split(".")[-1], field_name.replace(".", "_")]
+        if field_name in avail:
+            return field_name
+        spec = self.fields.get(field_name) or {}
+        cands = list(spec.get("candidates") or []) + [field_name.split(".")[-1], field_name.replace(".", "_")]
         for c in cands:
             if c in avail:
                 return c
         raise KGColumnError(
-            f"CoRE field {field_name!r} is needed but none of {cands} is a column of the CoRE Lens result. "
-            f"Add its CoRE Lens name to examples/columns.json.")
+            f"Field {field_name!r} is needed but none of {cands} is a column on this table. "
+            f"Use mws_year_table() for dotted names, or the snapshot indicator id (precip_mean, dg_mean).")
+
+    # ------------------------------------------------------------------ indicators
 
     def indicator_table(self, annual: pl.DataFrame | None, static: pl.DataFrame,
                         indicator_ids: Iterable[str], key: str = "mws_id", year: str = "year",

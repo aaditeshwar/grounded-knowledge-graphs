@@ -59,6 +59,7 @@ if _src and _src not in sys.path:
 from kglens import KG  # noqa: E402
 from kgquery import (CATALOG, HANDLERS, PLAN_SCHEMA, ask, catalog_text, compose_clarification,  # noqa: E402
                      heuristic_params, infer_entity_type, vocabulary_text)
+from coredata import FORBIDDEN, audit_script, catalog_text as names_catalog_text  # noqa: E402
 
 TOK = 4  # characters per token, for estimates
 
@@ -147,9 +148,13 @@ CODE_SYSTEM = ("You are an expert Python data analyst who writes code with cored
                "Write one complete, runnable Python script. Do not import core_lens. "
                "Use only names in the column map. Call coredata.need(df, *names) before using them — if a name is "
                "wrong, the script must fail with the mapped name, not skip the variable. "
-               "Snapshot: ctx_aquifer/ctx_canal (hard_rock, alluvium, no_canal, canal_present), soge_class not class_name, "
-               "n_canals not canal_n. Named year: mws_year_table() and drought.moderate / hydro.precipitation "
-               "(SEFT expr names), filter pl.col('year') == YYYY. State stand-ins. Print the answer for a domain expert.")
+               "Snapshot: ctx_aquifer/ctx_canal/ctx_rainfall (hard_rock, alluvium, no_canal, canal_present, semi_arid), "
+               "soge_class not class_name, n_canals not canal_n, never pl.col('rainfall'). "
+               "Named year: mws_year_table() and drought.moderate / hydro.precipitation "
+               "(SEFT expr names), filter pl.col('year') == YYYY. Never put hydro.* or year on mws_table(). "
+               "Start with comments listing every column and class you use "
+               "(# columns_snapshot: … / # columns_year: … / # classes: ctx_aquifer=hard_rock|alluvium). "
+               "State stand-ins. Print the answer for a domain expert.")
 
 
 def code_prompt(question: str, clarification: str | None, data_root: str = "CORE_SEFT_DATA") -> str:
@@ -166,11 +171,44 @@ def code_prompt(question: str, clarification: str | None, data_root: str = "CORE
         "Mahagama, Pathargama, Sundarpahari; Pune: Baramati, Bhor, Daund) must be analysed as "
         "stand-ins via coredata.for_place (Krishna/Nashik → Pune; Godavari/Barmer/Luni → Godda). "
         "Print the stand-in note. Do not fetch other tehsils. "
-        "coredata.need() on every column you use. Forbidden: class_name, canal_n, core_lens, view.annual, silently dropping fields."
+        "coredata.need() on every column you use. Forbidden: "
+        + ", ".join(f"{k} ({v})" for k, v in FORBIDDEN.items())
+        + ". Also forbidden: hydro.* on mws_table(), silently dropping fields. "
+        "Rainfall *regime* is ctx_rainfall (semi_arid|dry_subhumid|humid); millimetres on the snapshot are precip_mean."
     )
+    parts.append(names_catalog_text())
     parts.append(f"Question: {question}")
     parts.append("Return the script in a single ```python code block, followed by at most five lines on how to read its output.")
     return "\n\n".join(parts)
+
+
+def repair_prompt(question: str, code: str, issues: list[dict]) -> str:
+    lines = [f"{i['name']}: {i['hint']}" for i in issues]
+    return (
+        "This script uses names or classes that do not exist on the table it builds.\n"
+        "Fix only those names. Keep the same analysis. Import polars as pl. Use with_columns not with_column.\n"
+        "Put hydro.* / drought.* / year only on mws_year_table(); snapshot uses precip_mean, dg_mean, dr_modsev_mean, ctx_*.\n"
+        "Start with # columns_snapshot / # columns_year / # classes comments.\n\n"
+        "Invalid names:\n- " + "\n- ".join(lines) + "\n\n"
+        f"Question: {question}\n\nCurrent script:\n```python\n{code}\n```\n"
+        "Return the full corrected script in one ```python block."
+    )
+
+
+def maybe_repair_code(call, rec: dict, field: str, question: str) -> str:
+    src = rec.get(field) or ""
+    issues = audit_script(src)
+    rec.setdefault("name_audit", {})[field] = issues
+    if not issues:
+        return src
+    try:
+        fixed = extract_code(call(f"repair_{field}", CODE_SYSTEM, repair_prompt(question, src, issues)))
+        rec["name_audit"][field + "_repaired"] = audit_script(fixed)
+        rec[field] = fixed
+        return fixed
+    except Pending as p:
+        rec.setdefault("pending", []).append(str(p))
+        return src
 
 
 ANSWER_SYSTEM = (
@@ -203,6 +241,7 @@ def answer_prompt(question: str, script_kind: str, run: dict, clarification: str
 
 
 def run_script(code: str, path: pathlib.Path, timeout: int = 180) -> dict:
+    path = pathlib.Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(code, encoding="utf-8")
     env = {**os.environ, "PYTHONIOENCODING": "utf-8",
@@ -249,7 +288,7 @@ def attach_file_outputs(run_dir: pathlib.Path, rec: dict) -> dict:
     return rec
 
 
-def rec_for_browser(rec: dict) -> dict:
+def rec_for_browser(rec: dict, *, slim_prompts: bool = False) -> dict:
     """Drop bulky subgraphs so the browser JSON stays parseable."""
     out = dict(rec)
     calls = []
@@ -260,6 +299,9 @@ def rec_for_browser(rec: dict) -> dict:
                                  ("concepts", "edges", "indicators", "rules", "contexts", "gaps")}
         calls.append(cc)
     out["kg_calls"] = calls
+    if slim_prompts:
+        out["stages"] = [{k: v for k, v in s.items() if k not in ("system", "prompt")}
+                         for s in rec.get("stages") or []]
     return out
 
 
@@ -296,12 +338,14 @@ def persist_question(run_dir: pathlib.Path, rec: dict, meta: dict | None = None)
         if outs.get(key):
             write_output_file(run_dir, qid, key, outs[key], note)
     log_path = run_dir / "log.json"
-    log = {"run": run_dir.name, "questions": [], **(meta or {})}
+    log = {"run": run_dir.name, "questions": []}
     if log_path.exists():
         try:
             log = json.loads(log_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             pass
+    if meta:
+        log.update(meta)
     qs = [q for q in log.get("questions") or [] if q.get("id") != qid]
     qs.append(rec_for_browser(rec))
     log["questions"] = qs
@@ -330,17 +374,29 @@ def list_run_dirs() -> list[pathlib.Path]:
 
 
 def ask_question(question: str, run_dir: pathlib.Path, *, qid: str | None = None, kg: KG | None = None,
-                 args: argparse.Namespace | None = None) -> dict:
+                 args: argparse.Namespace | None = None, on_progress=None) -> dict:
     args = args or ollama_args()
     run_dir.mkdir(parents=True, exist_ok=True)
     kg = kg or KG(verbose=False)
     qid = qid or f"live_{uuid.uuid4().hex[:8]}"
     llm = LLM(args, run_dir)
-    rec = run_question(kg, llm, {"id": qid, "query": question}, args, run_dir)
-    rec["asked_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    asked_at = time.strftime("%Y-%m-%d %H:%M:%S")
+    meta = {"run": run_dir.name, "model": llm.name, "plan_mode": args.plan_mode, "started": asked_at}
+
+    def progress(rec: dict) -> None:
+        rec["asked_at"] = asked_at
+        rec["model"] = llm.name
+        persist_question(run_dir, rec, meta)
+        if on_progress:
+            on_progress(rec)
+
+    stub = {"id": qid, "question": question, "model": llm.name, "stages": [], "kg_calls": [],
+            "status": "started", "phase": "starting", "asked_at": asked_at}
+    progress(stub)
+    rec = run_question(kg, llm, {"id": qid, "query": question}, args, run_dir, on_progress=progress)
+    rec["asked_at"] = asked_at
     rec["model"] = llm.name
-    persist_question(run_dir, rec, {"run": run_dir.name, "model": llm.name, "plan_mode": args.plan_mode,
-                                    "started": rec["asked_at"]})
+    persist_question(run_dir, rec, meta)
     return rec
 
 
@@ -408,9 +464,17 @@ def keyword_plan(question: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------- one question
-def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: pathlib.Path) -> dict:
+def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: pathlib.Path,
+                 on_progress=None) -> dict:
     qid, question = q["id"], q["query"]
-    rec: dict[str, Any] = {"id": qid, "question": question, "model": llm.name, "stages": [], "kg_calls": [], "status": "started"}
+    rec: dict[str, Any] = {"id": qid, "question": question, "model": llm.name, "stages": [], "kg_calls": [],
+                           "status": "running", "phase": "starting"}
+
+    def progress(phase: str) -> None:
+        rec["phase"] = phase
+        rec["status"] = "running"
+        if on_progress:
+            on_progress(rec)
 
     def call(stage: str, system: str, user: str, json_mode: bool = False) -> str:
         t0 = time.time()
@@ -421,9 +485,12 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         return out
 
     # 1. baseline code: does not depend on the KG, so it is requested first
+    progress("code_baseline")
     base_prompt = code_prompt(question, None)
     try:
         rec["code_baseline"] = extract_code(call("code_baseline", CODE_SYSTEM, base_prompt))
+        maybe_repair_code(call, rec, "code_baseline", question)
+        progress("code_baseline_done")
     except Pending as p:
         rec.setdefault("pending", []).append(str(p))
 
@@ -436,6 +503,7 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         mode = "full" if full_len <= budget else "types" if types_len <= budget else "match"
     rec["plan_mode"] = mode
     rec["plan_prompt_tokens_est"] = {"full": full_len, "types": types_len}
+    progress("plan")
     queries: list[dict] = []
     if mode in ("full", "types"):
         try:
@@ -470,6 +538,7 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
                                 "why": qq.get("why"), "resolved": a.resolved, "warnings": a.warnings, "note": a.note,
                                 "elements": a.element_ids(), "subgraph": {"concepts": a.concepts, "edges": a.edges, "indicators": a.indicators,
                                                                           "rules": a.rules, "contexts": a.contexts, "gaps": a.gaps}})
+        progress("kglens")
     # follow-up: a condition listing without any description gets the top two described (script-added)
     if args.follow_up and any(a.type == "list_conditions" for a in answers) and not any(a.type == "describe_condition" for a in answers):
         for r in [r for a in answers if a.type == "list_conditions" for r in a.rules][:2]:
@@ -484,10 +553,14 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
     clar = compose_clarification(kg, question, answers, max_chars=max_chars)
     rec["clarification"] = clar
     rec["clarification_tokens_est"] = len(clar) // TOK
+    progress("clarification")
 
     # 4. KG-guided code
+    progress("code_kg")
     try:
         rec["code_kg"] = extract_code(call("code_kg", CODE_SYSTEM, code_prompt(question, clar)))
+        maybe_repair_code(call, rec, "code_kg", question)
+        progress("code_kg_done")
     except Pending as p:
         rec.setdefault("pending", []).append(str(p))
 
@@ -503,21 +576,32 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
             continue
         rec["outputs"][key] = run_script(src, code_dir / f"{qid}.{key.replace('llm_', '')}.py", timeout)
         write_output_file(run_dir, qid, key, rec["outputs"][key], rec["outputs"]["data"])
-    chosen = "llm_kg" if rec.get("outputs", {}).get("llm_kg") else "llm_baseline"
-    run = (rec.get("outputs") or {}).get(chosen) or {}
-    if run and not rec.get("pending"):
-        try:
-            rec["answer"] = call("answer", ANSWER_SYSTEM, answer_prompt(question, chosen, run, clar))
-            rec["answer_from"] = chosen
-        except Pending as p:
-            rec.setdefault("pending", []).append(str(p))
+        progress("run_" + key)
+    rec["answers"] = {}
+    if not rec.get("pending"):
+        for key in ("llm_baseline", "llm_kg"):
+            run = rec.get("outputs", {}).get(key)
+            if not run:
+                continue
+            clar_for = clar if key == "llm_kg" else None
+            try:
+                rec["answers"][key] = call(
+                    f"answer_{key}", ANSWER_SYSTEM, answer_prompt(question, key, run, clar_for)
+                )
+                progress("answer_" + key)
+            except Pending as p:
+                rec.setdefault("pending", []).append(str(p))
+        rec["answer"] = rec["answers"].get("llm_kg") or rec["answers"].get("llm_baseline")
+        rec["answer_from"] = "llm_kg" if rec["answers"].get("llm_kg") else (
+            "llm_baseline" if rec["answers"].get("llm_baseline") else None
+        )
     rec["status"] = "pending" if rec.get("pending") else "done"
     return rec
 
 
 def write_markdown(rec: dict, path: pathlib.Path) -> None:
     L = [f"# {rec['id']}: {rec['question']}", "", f"Model: {rec['model']} · plan mode: {rec.get('plan_mode')} · status: {rec['status']}", ""]
-    for s in rec["stages"]:
+    for s in rec.get("stages") or []:
         L += [f"## Stage: {s['stage']}", "", "### System prompt", "", "```text", s.get("system", ""), "```", "", "### Prompt", "", "````text", s.get("prompt", ""), "````", ""]
         if "response" in s:
             L += ["### Response", "", "````text", s["response"], "````", ""]
@@ -525,7 +609,12 @@ def write_markdown(rec: dict, path: pathlib.Path) -> None:
         L += [f"## KGLens call {c['n']}: {c['type']}", "", f"Parameters ({c['params_filled_by']}): `{json.dumps(c['params'], ensure_ascii=False)}`", "", c["note"], ""]
     if rec.get("clarification"):
         L += ["## Clarification sent with the KG-guided prompt", "", rec["clarification"], ""]
-    if rec.get("answer"):
+    answers = rec.get("answers") or {}
+    if answers.get("llm_baseline"):
+        L += ["## Answer from LLM, no KG", "", answers["llm_baseline"], ""]
+    if answers.get("llm_kg"):
+        L += ["## Answer from LLM, with KG", "", answers["llm_kg"], ""]
+    elif rec.get("answer"):
         L += ["## Answer to the original question", "", f"From `{rec.get('answer_from')}` stdout.", "", rec["answer"], ""]
     path.write_text("\n".join(L), encoding="utf-8")
 

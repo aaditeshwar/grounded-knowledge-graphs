@@ -7,8 +7,11 @@ from __future__ import annotations
 import os
 import pathlib
 import sys
+import time
+import traceback
+import uuid
 
-from fastapi import FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -33,6 +36,7 @@ from kg_assist import (  # noqa: E402
     list_run_dirs,
     load_run_log,
     ollama_args,
+    persist_question,
     rec_for_browser,
     rerun_script,
 )
@@ -40,6 +44,15 @@ from kglens import KG  # noqa: E402
 
 app = FastAPI(title="KG assist")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def no_cache_browser(request: Request, call_next):
+    resp = await call_next(request)
+    path = request.url.path
+    if path.endswith(".html") or path.rstrip("/").endswith("/browser"):
+        resp.headers["Cache-Control"] = "no-store, max-age=0"
+    return resp
 
 _KG: KG | None = None
 _LIVE = HERE / "runs" / "live"
@@ -73,9 +86,29 @@ class RerunIn(BaseModel):
 
 
 @app.post("/api/ask")
-def ask(body: AskIn):
-    rec = ask_question(body.question, _LIVE, qid=body.id, kg=_kg(), args=ollama_args())
-    return rec_for_browser(rec)
+def ask(body: AskIn, background_tasks: BackgroundTasks):
+    args = ollama_args()
+    qid = body.id or f"live_{uuid.uuid4().hex[:8]}"
+    question = (body.question or "").strip()
+    if not question:
+        raise HTTPException(400, "question is empty")
+    stub = {
+        "id": qid, "question": question, "model": args.model, "stages": [], "kg_calls": [],
+        "status": "started", "phase": "queued", "asked_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    persist_question(_LIVE, stub, {"run": "live", "model": args.model, "plan_mode": args.plan_mode,
+                                   "started": stub["asked_at"]})
+
+    def work():
+        try:
+            ask_question(question, _LIVE, qid=qid, kg=_kg(), args=args)
+        except Exception as e:
+            err = {**stub, "status": "error", "phase": "error", "error": str(e),
+                   "trace": traceback.format_exc()}
+            persist_question(_LIVE, err, {"run": "live", "model": args.model, "plan_mode": args.plan_mode})
+
+    background_tasks.add_task(work)
+    return rec_for_browser(stub, slim_prompts=True)
 
 
 @app.get("/api/chats")
@@ -99,12 +132,12 @@ def chat(qid: str):
     p = _LIVE / f"{qid}.json"
     if p.exists():
         rec = attach_file_outputs(_LIVE, json_load(p))
-        return rec_for_browser(rec)
+        return rec_for_browser(rec, slim_prompts=True)
     log = load_run_log(_LIVE)
     rec = next((q for q in log.get("questions") or [] if q.get("id") == qid), None)
     if not rec:
         raise HTTPException(404, qid)
-    return rec_for_browser(rec)
+    return rec_for_browser(rec, slim_prompts=True)
 
 
 def json_load(p: pathlib.Path) -> dict:

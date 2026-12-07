@@ -153,6 +153,17 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 .llmload{display:block;margin-top:12px}.llmload input{display:block;margin-top:4px;font-size:12px;max-width:100%}
 @media(max-width:1100px){.cgwrap{grid-template-columns:200px minmax(0,1fr);height:auto}.cgright{grid-column:1/-1;max-height:none}.cgcode{max-height:70vh}.cgmid{min-height:80vh}}
 @media(max-width:640px){.cgwrap{grid-template-columns:minmax(0,1fr)}.cglist{border-right:0;border-bottom:1px solid var(--line)}}
+#v-live .cgwrap,#v-codegen .cgwrap{grid-template-columns:220px minmax(280px,1.05fr) minmax(360px,1.2fr);height:calc(100dvh - var(--hh,118px));min-height:520px}
+#v-live .cglist,#v-live .cgmid,#v-live .cgright,#v-codegen .cglist,#v-codegen .cgright{min-height:0;overflow:auto}
+#v-live .cgmid,#v-codegen .cgmid{min-height:0}
+#v-codegen .cgmid{overflow:auto;display:flex;flex-direction:column}
+#v-codegen .cgsteps{overflow:visible;flex:none;min-height:0;height:auto}
+#v-codegen .llmpre,#v-codegen .llmpre.llmnote{max-height:none;overflow:visible}
+#v-live .cgright,#v-codegen .cgright{grid-column:auto;display:flex;flex-direction:column;min-width:320px}
+#v-live .cgcode,#v-codegen .cgcode{flex:1;min-height:180px;max-height:none}
+#v-codegen .cgcy{height:220px;flex:none}
+@media(max-width:1100px){#v-live .cgwrap,#v-codegen .cgwrap{grid-template-columns:180px minmax(0,1fr) minmax(300px,1fr);height:calc(100dvh - var(--hh,118px))}#v-live .cgright,#v-codegen .cgright{grid-column:auto}#v-live .cgmid,#v-codegen .cgmid{min-height:0}}
+@media(max-width:720px){#v-live .cgwrap,#v-codegen .cgwrap{grid-template-columns:minmax(0,1fr);height:auto}#v-live .cgright,#v-codegen .cgright{grid-column:1/-1;min-width:0}}
 .illus{background:var(--hi);padding:2px 8px;border-radius:5px;font-size:12.5px}
 @media(max-width:1000px){.gwrap{grid-template-columns:220px minmax(0,1fr);height:auto}.detail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);max-height:none}.main{height:70vh}}
 @media(max-width:640px){.gwrap{grid-template-columns:minmax(0,1fr)}.filters{border-right:0;border-bottom:1px solid var(--line)}.main{height:65vh}
@@ -164,7 +175,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 <body>
 <header>
  <h1>CoRE knowledge graph browser</h1>
- <p class="sub" id="sub">Loading the graph files…</p>
+ <p class="sub" id="sub">Opening live chat…</p>
  <p class="sub" id="dl" style="margin-top:-6px">Source and downloads on GitHub: <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs" target="_blank" rel="noopener">grounded-knowledge-graphs</a> (grounded KG, derived rules and signals, entity data, code, browser, docs) · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/archive/refs/heads/main.zip" target="_blank" rel="noopener">repository zip</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/grounded-kg/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/docs/research-area-v1.1.pdf" target="_blank" rel="noopener">Research area document v1.1 (PDF)</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/docs/schema-v0.1.pdf" target="_blank" rel="noopener">Schema v0.1 (PDF)</a></p>
  <nav id="tabs">
   <a href="#mws" data-v="mws">MWS graph</a>
@@ -182,8 +193,37 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 <section class="view" id="v-mws"></section>
 <section class="view" id="v-waterbody"></section>
 <section class="view" id="v-rules"></section>
-<section class="view" id="v-codegen"></section>
-<section class="view" id="v-live"></section>
+<section class="view" id="v-codegen"><div class="msg">Code generation loads examples/index.json and the demo log.json in the background. Live chat does not wait for those files.</div></section>
+<section class="view on" id="v-live">
+<div class="cgwrap">
+ <aside class="filters cglist">
+  <h3>Live questions</h3>
+  <p class="sub">Same loop as <span class="mono">kg_assist.py</span>: baseline code, KG-guided code, both run, both answered. Serve with <span class="mono">python examples/llm/serve.py</span>.</p>
+  <form id="live-form" style="display:flex;flex-direction:column;gap:8px;margin:8px 0">
+   <textarea id="live-q" rows="4" placeholder="What was the impact of drought in Pune in 2019?" aria-label="Question"></textarea>
+   <button type="submit">Ask</button>
+  </form>
+  <p class="sub" id="live-status"></p>
+  <div class="rlist" id="live-list"></div>
+ </aside>
+ <section class="cgmid">
+  <div class="cghead" id="live-head"><p class="sub">Live chat does not wait for the graph JSON or the demo log. Ask a question, or pick one from history.</p></div>
+  <div class="cgsteps" id="live-mid"></div>
+ </section>
+ <section class="cgright">
+  <div class="seg cgtabs" id="live-code-tabs">
+   <button type="button" data-t="llm_baseline">LLM, no KG</button>
+   <button type="button" data-t="llm_kg" class="on">LLM, with KG</button>
+  </div>
+  <div class="seg viewtabs" id="live-view-tabs">
+   <button type="button" data-v="code">Code</button>
+   <button type="button" data-v="out">Output on real data</button>
+   <button type="button" data-v="answer" class="on">Answer</button>
+  </div>
+  <div class="cgcode" id="live-code"><p class="sub" style="padding:10px">Ready.</p></div>
+ </section>
+</div>
+</section>
 <section class="view" id="v-indicators"><div class="page">
  <div class="bar"><input type="search" id="ind-q" placeholder="Search indicators" aria-label="Search indicators"><select id="ind-ent" aria-label="Entity type"><option value="">All entity types</option><option>mws</option><option>waterbody</option></select><label class="chk" style="flex:none"><input type="checkbox" id="ind-used"> Only indicators that observe a concept</label><span class="count" id="ind-n"></span></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Indicator</th><th>Entity</th><th>Label</th><th>Unit</th><th>Expression</th><th>Observes</th></tr></thead><tbody id="ind-body"></tbody></table></div>
@@ -202,11 +242,131 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 </div></section>
 <section class="view" id="v-changelog"><div class="page md" id="changelog"></div></section>
 
-<script src="lib/cytoscape.min.js"></script>
+<script>
+/* Live chat boots here so it does not wait for cytoscape, examples/index.json, or log.json. */
+(function () {
+ if (!location.hash) history.replaceState(null, '', '#live');
+ const sub = document.getElementById('sub');
+ sub.textContent = 'Live chat is ready. Graph files and the demo log load only when those tabs need them.';
+ document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === 'live'));
+ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const pre = (t, cls) => `<pre class="llmpre ${cls || ''}">${esc(t || '')}</pre>`;
+ const det = (title, body, open) => `<details class="llmdet"${open ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
+ const root = document.getElementById('v-live');
+ const form = root.querySelector('#live-form'), qel = root.querySelector('#live-q');
+ const status = root.querySelector('#live-status');
+ const list = root.querySelector('#live-list'), head = root.querySelector('#live-head');
+ const mid = root.querySelector('#live-mid'), code = root.querySelector('#live-code');
+ const st = {list: [], rec: null, code: 'llm_kg', view: 'answer', poll: null};
+ const PHASE = {queued:'Queued',starting:'Starting',code_baseline:'Writing LLM, no KG code',code_baseline_done:'Wrote LLM, no KG code',plan:'Planning KGLens queries',kglens:'Running KGLens',clarification:'Composed KG clarification',code_kg:'Writing LLM, with KG code',code_kg_done:'Wrote LLM, with KG code',run_llm_baseline:'Running LLM, no KG script',run_llm_kg:'Running LLM, with KG script',answer_llm_baseline:'Answering from no-KG output',answer_llm_kg:'Answering from KG-guided output',done:'Done',error:'Failed'};
+ function paintPane() {
+  const rec = st.rec;
+  if (!rec) { code.innerHTML = '<p class="sub" style="padding:10px">Ask a question or pick one from history.</p>'; return; }
+  const key = st.code;
+  const src = key === 'llm_kg' ? rec.code_kg : rec.code_baseline;
+  const run = rec.outputs && rec.outputs[key];
+  const answers = rec.answers || {};
+  const ans = answers[key] || (key === (rec.answer_from || 'llm_kg') ? rec.answer : '');
+  const label = key === 'llm_kg' ? 'LLM, with KG' : 'LLM, no KG';
+  if (st.view === 'code') {
+   code.innerHTML = `<div class="codebox mono">${(src || '(no code)').split('\n').map((line, i) => `<div class="cl"><span class="no">${i + 1}</span><span class="tx">${esc(line) || ' '}</span></div>`).join('')}</div><p class="sub" style="padding:6px 10px">${esc(label)}</p>`;
+   return;
+  }
+  if (st.view === 'out') {
+   if (!run) { code.innerHTML = `<p class="sub" style="padding:10px">No ${esc(label)} run recorded.</p>`; return; }
+   const lens = /class_name|core_lens/.test((run.stdout || '') + (run.stderr || '') + (src || ''));
+   code.innerHTML = `<div class="outhead"><b>${esc(label)}</b> · ${run.exit === 0 ? '<span class="sc sc-ok">ran</span>' : `<span class="sc sc-bad">failed, exit ${esc(String(run.exit))}</span>`} · ${esc(String(run.seconds ?? ''))} s${lens ? '<div class="note">Stored script still uses CoRE Lens names such as <code>class_name</code>. Refresh does not change this. Use <code>soge_class</code>.</div>' : ''}<div class="note">${esc((rec.outputs && rec.outputs.data) || '')}</div></div>${pre(run.stdout || '(no output)')}${run.stderr ? det('stderr', pre(run.stderr), run.exit !== 0) : ''}`;
+   return;
+  }
+  code.innerHTML = ans ? `<div class="outhead"><b>Answer</b> from ${esc(label)}</div>${pre(ans)}` : `<p class="sub" style="padding:10px">No answer for ${esc(label)} yet. See Output on real data.</p>`;
+ }
+ function paintRec(rec) {
+  st.rec = rec;
+  list.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === rec.id));
+  const phase = PHASE[rec.phase] || rec.phase || rec.status || '';
+  head.innerHTML = `<div class="cgq"><span class="flag">${esc(rec.status || '')}</span> <span class="flag">${esc(rec.model || '')}</span> <span class="flag">${esc(phase)}</span>
+   <h2>${esc(rec.question || rec.id)}</h2>
+   <p class="sub">${esc(rec.asked_at || '')} · plan ${esc(rec.plan_mode || '')}${rec.error ? ' · ' + esc(rec.error) : ''}</p></div>`;
+  const plan = (rec.stages || []).find(x => x.stage === 'plan');
+  const pq = plan?.parsed?.queries || [];
+  mid.innerHTML = `<p class="sub">Same loop as code generation: plan, KGLens, two scripts. Right pane: LLM no KG vs with KG (Code / Output / Answer). Updates as each stage finishes.</p>
+    <div class="llmstage"><h3><span class="sid">1</span> Plan</h3>${pq.length ? `<table class="llmq"><tr><th>Query</th><th>Why</th></tr>${pq.map(x => `<tr><td class="mono">${esc(x.type)}</td><td>${esc(x.why || '')}</td></tr>`).join('')}</table>` : `<p class="sub">${rec.phase === 'plan' || rec.phase === 'code_baseline' ? 'Waiting…' : 'No plan yet.'}</p>`}${rec.plan_fallback ? `<div class="note">${esc(rec.plan_fallback)}</div>` : ''}</div>
+    <div class="llmstage"><h3><span class="sid">2</span> KGLens</h3>${(rec.kg_calls || []).map(c => `<div class="llmcall"><div><b class="mono">${esc(c.type)}</b> <span class="flag">${esc(c.params_filled_by || '')}</span></div>${pre(c.note, 'llmnote')}</div>`).join('') || '<p class="sub">Waiting for KGLens…</p>'}</div>
+    <div class="llmstage"><h3><span class="sid">3</span> Clarification</h3>${rec.clarification ? det('Show the clarification', pre(rec.clarification)) : '<p class="sub">Waiting…</p>'}</div>
+    <div class="llmstage"><h3><span class="sid">4</span> Code written</h3><p class="sub">LLM, no KG: ${rec.code_baseline ? rec.code_baseline.split('\n').length + ' lines' : 'not yet'} · LLM, with KG: ${rec.code_kg ? rec.code_kg.split('\n').length + ' lines' : 'not yet'}</p></div>
+    <div class="llmstage"><h3><span class="sid">5</span> Narrative answer</h3>${
+      (rec.answers && (rec.answers.llm_kg || rec.answers.llm_baseline)) || rec.answer
+        ? (rec.answers?.llm_kg || rec.answer ? `<h4 class="sub">LLM, with KG</h4>${pre(rec.answers?.llm_kg || rec.answer)}` : '')
+          + (rec.answers?.llm_baseline ? `<h4 class="sub">LLM, no KG</h4>${pre(rec.answers.llm_baseline)}` : '')
+        : '<p class="sub">Waiting for the answer stage…</p>'
+    }</div>
+    ${rec.pending ? `<p class="sub">Pending: ${esc(JSON.stringify(rec.pending))}</p>` : ''}`;
+  paintPane();
+ }
+ root.querySelectorAll('#live-code-tabs button').forEach(b => b.onclick = () => { st.code = b.dataset.t; root.querySelectorAll('#live-code-tabs button').forEach(x => x.classList.toggle('on', x === b)); paintPane(); });
+ root.querySelectorAll('#live-view-tabs button').forEach(b => b.onclick = () => { st.view = b.dataset.v; root.querySelectorAll('#live-view-tabs button').forEach(x => x.classList.toggle('on', x === b)); paintPane(); });
+ function paintList() {
+  list.innerHTML = st.list.map(q => `<button data-id="${esc(q.id)}"><span>${esc(q.question || q.id)}</span><span class="flag">${esc(q.status || '')}</span><span class="rid">${esc(q.asked_at || q.id)}</span></button>`).join('') || '<p class="sub">No saved questions yet.</p>';
+  list.querySelectorAll('button').forEach(b => b.onclick = async () => {
+   status.textContent = 'Loading ' + b.dataset.id + '…';
+   try { const r = await fetch('/api/chats/' + encodeURIComponent(b.dataset.id)); if (!r.ok) throw new Error(await r.text()); paintRec(await r.json()); status.textContent = ''; }
+   catch (e) { status.textContent = 'Could not load: ' + e.message; }
+  });
+ }
+ async function refreshList() {
+  try { const r = await fetch('/api/chats'); if (!r.ok) throw new Error('HTTP ' + r.status); st.list = (await r.json()).questions || []; paintList(); }
+  catch (e) { status.textContent = 'Chat history needs python examples/llm/serve.py'; }
+ }
+ async function pollUntilDone(id) {
+  if (st.poll) clearInterval(st.poll);
+  const once = async () => {
+   try {
+    const r = await fetch('/api/chats/' + encodeURIComponent(id));
+    if (!r.ok) return;
+    const rec = await r.json();
+    paintRec(rec);
+    status.textContent = (PHASE[rec.phase] || rec.phase || rec.status || '') + (rec.status === 'running' || rec.status === 'started' ? '…' : '');
+    if (['done', 'error', 'pending'].includes(rec.status)) {
+     clearInterval(st.poll); st.poll = null; await refreshList();
+    }
+   } catch (e) { status.textContent = 'Poll failed: ' + e.message; }
+  };
+  await once();
+  st.poll = setInterval(once, 1200);
+ }
+ form.onsubmit = async ev => {
+  ev.preventDefault();
+  const question = qel.value.trim(); if (!question) return;
+  status.textContent = 'Queued…';
+  paintRec({id: '', question, status: 'started', phase: 'queued', stages: [], kg_calls: []});
+  try {
+   const r = await fetch('/api/ask', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question})});
+   if (!r.ok) throw new Error(await r.text() || r.status);
+   const rec = await r.json();
+   paintRec(rec); await refreshList();
+   await pollUntilDone(rec.id);
+  } catch (e) { status.textContent = 'Failed: ' + e.message; }
+ };
+ window.__liveChat = {render: refreshList, resize() {}};
+ refreshList();
+})();
+</script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadCytoscape() {
+ if (window.cytoscape) return Promise.resolve();
+ if (window._cyP) return window._cyP;
+ window._cyP = new Promise((res, rej) => {
+  const s = document.createElement('script');
+  s.src = 'lib/cytoscape.min.js';
+  s.onload = () => res();
+  s.onerror = () => rej(new Error('cytoscape.min.js did not load'));
+  document.head.appendChild(s);
+ });
+ return window._cyP;
+}
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = n => { probe.style.color = ''; probe.style.color = 'var(--' + n + ')'; const c = getComputedStyle(probe).color; return c && c !== 'rgba(0, 0, 0, 0)' ? c : ''; };
 const KINDS = ['stock','flow','ratio','event','static_context','condition','indicator'];
@@ -325,7 +485,13 @@ function GraphView(root, opts) {
  }
  let lastKey = '';
  function drawGraph(ns, es) {
-  if (typeof cytoscape === 'undefined') { cyBox.innerHTML = '<div class="msg">The graph library did not load. The Edges and Concepts views still work.</div>'; return; }
+  if (typeof cytoscape === 'undefined') {
+   cyBox.innerHTML = '<div class="msg">Loading graph library…</div>';
+   loadCytoscape().then(() => { lastKey = ''; drawGraph(ns, es); }).catch(() => {
+    cyBox.innerHTML = '<div class="msg">The graph library did not load. The Edges and Concepts views still work.</div>';
+   });
+   return;
+  }
   const key = ns.map(n => n.id).join() + '|' + es.map(e => e.id).join();
   if (!st.cy) {
    st.cy = cytoscape({container: cyBox, style: styles(), minZoom: 0.15, maxZoom: 3});
@@ -474,7 +640,11 @@ function DerivedView(root, o) {
  }
 
  function draw(nodes, edges) {
-  if (typeof cytoscape === 'undefined') { cyBox.innerHTML = '<div class="msg">The graph library did not load.</div>'; return; }
+  if (typeof cytoscape === 'undefined') {
+   cyBox.innerHTML = '<div class="msg">Loading graph library…</div>';
+   loadCytoscape().then(() => draw(nodes, edges)).catch(() => { cyBox.innerHTML = '<div class="msg">The graph library did not load.</div>'; });
+   return;
+  }
   const ink = css('ink'), bg = css('bg'), muted = css('muted'), ok = css('g-ok'), part = css('g-part'), bad = css('g-bad');
   const style = [
    {selector:'node', style:{'background-color': n => css(n.data('kind')) || muted, label:'data(label)', 'font-size':10, 'font-family':'Figtree, sans-serif', color:ink, 'text-valign':'bottom', 'text-margin-y':3, 'text-wrap':'wrap', 'text-max-width':120, width:22, height:22, 'text-outline-color':bg, 'text-outline-width':2}},
@@ -633,86 +803,7 @@ function DerivedView(root, o) {
 
 
 function LiveChatView(root) {
- const pre = t => `<pre class="llmpre">${esc(t || '')}</pre>`;
- const det = (title, body, open) => `<details class="llmdet"${open ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
- const st = {list: [], rec: null};
- root.innerHTML = `<div class="cgwrap"><aside class="filters cglist">
-  <h3>Live questions</h3>
-  <p class="sub">Same loop as <span class="mono">kg_assist.py</span>. Serve with <span class="mono">python examples/llm/serve.py</span> (not http.server).</p>
-  <form id="live-form" style="display:flex;flex-direction:column;gap:8px;margin:8px 0">
-   <textarea id="live-q" rows="4" placeholder="What was the impact of drought in Pune in 2019?" aria-label="Question"></textarea>
-   <button type="submit">Ask</button>
-  </form>
-  <p class="sub" id="live-status"></p>
-  <div class="rlist" id="live-list"></div>
- </aside>
- <section class="cgmid" style="grid-column:2/-1">
-  <div class="cghead" id="live-head"></div>
-  <div class="cgsteps" id="live-out"></div>
- </section></div>`;
- const form = root.querySelector('#live-form'), qel = root.querySelector('#live-q');
- const status = root.querySelector('#live-status'), out = root.querySelector('#live-out');
- const list = root.querySelector('#live-list'), head = root.querySelector('#live-head');
-
- function paintRec(rec) {
-  st.rec = rec;
-  list.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === rec.id));
-  head.innerHTML = `<div class="cgq"><span class="flag">${esc(rec.status || '')}</span> <span class="flag">${esc(rec.model || '')}</span>
-   <h2>${esc(rec.question || rec.id)}</h2>
-   <p class="sub">${esc(rec.asked_at || '')} · plan ${esc(rec.plan_mode || '')}</p></div>`;
-  const kgOut = rec.outputs && rec.outputs.llm_kg, baseOut = rec.outputs && rec.outputs.llm_baseline;
-  out.innerHTML = [
-   rec.answer ? `<div class="llmstage"><h3>Answer</h3>${pre(rec.answer)}</div>` : '<p class="sub">No answer yet.</p>',
-   kgOut ? `<div class="llmstage"><h3>Script output (KG-guided)</h3>${pre(kgOut.stdout)}${kgOut.stderr ? det('stderr', pre(kgOut.stderr), kgOut.exit !== 0) : ''}</div>` : '',
-   baseOut ? det('Script output (no KG)', pre(baseOut.stdout)) : '',
-   rec.clarification ? det('KG clarification', pre(rec.clarification)) : '',
-   rec.code_kg ? det('Code with KG', pre(rec.code_kg)) : '',
-   rec.code_baseline ? det('Code without KG', pre(rec.code_baseline)) : '',
-   (rec.kg_calls || []).map(c => `<div class="llmstage"><h3>KGLens ${esc(String(c.n))}: ${esc(c.type)}</h3>${pre(c.note)}</div>`).join(''),
-   rec.pending ? `<p class="sub">Pending: ${esc(JSON.stringify(rec.pending))}</p>` : ''
-  ].join('');
- }
- function paintList() {
-  list.innerHTML = st.list.map(q => `<button data-id="${esc(q.id)}"><span>${esc(q.question || q.id)}</span><span class="flag">${esc(q.status || '')}</span><span class="rid">${esc(q.asked_at || q.id)}</span></button>`).join('') || '<p class="sub">No saved questions yet.</p>';
-  list.querySelectorAll('button').forEach(b => b.onclick = async () => {
-   status.textContent = 'Loading ' + b.dataset.id + '…';
-   try {
-    const r = await fetch('/api/chats/' + encodeURIComponent(b.dataset.id));
-    if (!r.ok) throw new Error(await r.text());
-    paintRec(await r.json());
-    status.textContent = '';
-   } catch (e) { status.textContent = 'Could not load: ' + e.message; }
-  });
- }
- async function refreshList() {
-  try {
-   const r = await fetch('/api/chats');
-   if (!r.ok) throw new Error('HTTP ' + r.status);
-   st.list = (await r.json()).questions || [];
-   paintList();
-  } catch (e) {
-   status.textContent = 'Chat history needs the FastAPI server: python examples/llm/serve.py';
-  }
- }
- form.onsubmit = async ev => {
-  ev.preventDefault();
-  const question = qel.value.trim();
-  if (!question) return;
-  status.textContent = 'Running plan + KGLens + two code stages (several minutes)…';
-  out.innerHTML = '';
-  try {
-   const r = await fetch('/api/ask', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({question})});
-   if (!r.ok) throw new Error(await r.text() || r.status);
-   const rec = await r.json();
-   status.textContent = `status ${rec.status} · ${rec.model || ''} · plan ${rec.plan_mode || ''}`;
-   paintRec(rec);
-   await refreshList();
-   list.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.id === rec.id));
-  } catch (e) {
-   status.textContent = 'Failed: ' + e.message;
-  }
- };
- return {render() { refreshList(); }, resize() {}};
+ return window.__liveChat || {render() {}, resize() {}};
 }
 
 /* ---------- code generation examples ---------- */
@@ -721,7 +812,7 @@ function CodegenView(root, o) {
  // and the three scripts (reference, LLM without KG, LLM with KG) with their outputs on real data.
  const ex = o.examples;
  let log = o.log || {questions: []};
- const st = {sel: null, step: null, mid: 'ref', code: 'ref', view: 'code', cy: null};
+ const st = {sel: null, step: null, mid: 'llm', code: 'llm_kg', view: 'answer', cy: null};
  const cById = new Map(o.concepts.map(c => [c.id, c])), eById = new Map(o.edges.map(e => [e.id, e]));
  const rById = new Map(o.rules.map(r => [r.id, r])), sById = new Map(o.signals.map(s => [s.id, s])), iById = new Map(o.indicators.map(i => [i.id, i]));
  const KIND = {map: 'Map the words', traverse: 'Traverse the KG', retrieve: 'Retrieve from the KG', decide: 'Decide', compute: 'Compute', check: 'Check', answer: 'Answer'};
@@ -755,9 +846,9 @@ function CodegenView(root, o) {
   <h3>Chip colours</h3><div class="cglegend">${['concept', 'edge', 'obs', 'rule', 'signal', 'indicator'].map(k => `<span class="kgc kgc-${k}">${({concept: 'concept', edge: 'causal edge', obs: 'observation edge', rule: 'derived rule', signal: 'signal', indicator: 'indicator'})[k]}</span>`).join(' ')}</div>
   <p class="sub" style="margin-top:12px">${esc(o.meta.about)} Column names: ${esc(o.meta.columns_status)}.</p></aside>
   <section class="cgmid"><div class="cghead"></div><div class="cy cgcy"></div>
-   <div class="seg midtabs"><button data-t="ref" class="on">Reference reasoning</button><button data-t="llm">LLM loop</button></div><div class="cgsteps"></div></section>
-  <section class="cgright"><div class="seg cgtabs"><button data-t="ref" class="on">Reference</button><button data-t="llm_baseline">LLM, no KG</button><button data-t="llm_kg">LLM, with KG</button><button data-t="cmp">Compare</button><button data-t="pit">Pitfalls</button></div>
-   <div class="seg viewtabs"><button data-v="code" class="on">Code</button><button data-v="out">Output on real data</button></div>
+   <div class="seg midtabs"><button data-t="ref">Reference reasoning</button><button data-t="llm" class="on">LLM loop</button></div><div class="cgsteps"></div></section>
+  <section class="cgright"><div class="seg cgtabs"><button data-t="ref">Reference</button><button data-t="llm_baseline">LLM, no KG</button><button data-t="llm_kg" class="on">LLM, with KG</button><button data-t="cmp">Compare</button><button data-t="pit">Pitfalls</button></div>
+   <div class="seg viewtabs"><button data-v="code">Code</button><button data-v="out">Output on real data</button><button data-v="answer" class="on">Answer</button></div>
    <div class="cgref"></div><div class="cgcode"></div></section></div>
   <div class="mdlg" hidden><div class="mdlg-box"><button class="mdlg-x" aria-label="Close">×</button><div class="md mdlg-body"></div></div></div>`;
  const $r = s => root.querySelector(s);
@@ -783,7 +874,11 @@ function CodegenView(root, o) {
  function wire(scope) { scope.querySelectorAll('[data-ref]').forEach(b => b.onclick = ev => { ev.stopPropagation(); showRef(b.dataset.ref); }); }
 
  function graph(e, q) {
-  if (typeof cytoscape === 'undefined') return;
+  if (typeof cytoscape === 'undefined') {
+   cyBox.innerHTML = '<div class="msg">Loading graph library…</div>';
+   loadCytoscape().then(() => graph(e, q)).catch(() => { cyBox.innerHTML = '<div class="msg">The graph library did not load.</div>'; });
+   return;
+  }
   const N = new Map(), E = new Map(), add = (id, d) => { if (!N.has(id)) N.set(id, {id, ...d}); };
   const node = id => { const c = cById.get(id); add(id, {label: c?.label || id, kind: c?.kind || 'indicator'}); };
   const addRef = (r, k) => {
@@ -887,12 +982,26 @@ function CodegenView(root, o) {
    wire(code); return;
   }
   const src = st.code === 'ref' ? e.code_kg : st.code === 'llm_baseline' ? q?.code_baseline : q?.code_kg;
+  if (st.view === 'answer') {
+   const answers = q?.answers || {};
+   const ans = answers[st.code] || (st.code === (q?.answer_from || 'llm_kg') || st.code === 'llm_kg' ? q?.answer : '') || answers.llm_kg || '';
+   const label = st.code === 'ref' ? 'Reference' : st.code === 'llm_kg' ? 'LLM, with KG' : 'LLM, no KG';
+   code.innerHTML = ans
+    ? `<div class="outhead"><b>Narrative answer</b> · ${esc(label)}</div>${pre(ans)}`
+    : `<p class="sub" style="padding:10px">No narrative for ${esc(label)}. The demo files-run may only have script output; the qwen25-14b run stores answers.llm_kg / answers.llm_baseline.</p>`;
+   return;
+  }
   if (st.view === 'out') {
    const key = st.code === 'ref' ? 'reference' : st.code;
    const label = st.code === 'ref' ? 'Reference' : st.code === 'llm_kg' ? 'LLM, with KG' : 'LLM, no KG';
    const runNames = [...new Set([log.run, 'demo', 'qwen25-14b'].filter(Boolean))];
    const showOut = r => {
-    code.innerHTML = `<div class="outhead"><b>${esc(label)}</b> on CoRE Stack / core-seft data · ${r.exit === 0 ? '<span class="sc sc-ok">ran</span>' : `<span class="sc sc-bad">failed, exit ${esc(String(r.exit))}</span>`} · ${esc(String(r.seconds ?? ''))} s<div class="note">${esc((q && q.outputs && q.outputs.data) || '')}</div></div>${pre(r.stdout || '(no output)', 'outpre')}${r.stderr ? det('Errors and warnings (stderr)', pre(r.stderr, 'outpre'), r.exit !== 0) : ''}`;
+    const blob = (r.stdout || '') + (r.stderr || '') + (src || '');
+    const lens = st.code !== 'ref' && /class_name|core_lens/.test(blob);
+    const note = lens
+     ? 'Not a page-refresh issue: this is the stored demo LLM script. It still names CoRE Lens columns such as <code>class_name</code> (use <code>soge_class</code> / <code>ctx_gw_category</code>). The Reference tab is the core-seft run. Live chat regenerates both scripts.'
+     : esc((q && q.outputs && q.outputs.data) || '');
+    code.innerHTML = `<div class="outhead"><b>${esc(label)}</b> on CoRE Stack / core-seft data · ${r.exit === 0 ? '<span class="sc sc-ok">ran</span>' : `<span class="sc sc-bad">failed, exit ${esc(String(r.exit))}</span>`} · ${esc(String(r.seconds ?? ''))} s<div class="note">${note}</div></div>${pre(r.stdout || '(no output)', 'outpre')}${r.stderr ? det('Errors and warnings (stderr)', pre(r.stderr, 'outpre'), r.exit !== 0) : ''}`;
    };
    const r0 = (q?.outputs || {})[key];
    if (r0 && (r0.stdout || r0.stderr)) { showOut(r0); return; }
@@ -931,6 +1040,8 @@ function CodegenView(root, o) {
  }
  function renderMid() {
   const e = ex.find(x => x.id === st.sel); if (!e) return;
+  cyBox.style.display = '';
+  if (st.cy) requestAnimationFrame(() => { st.cy.resize(); st.cy.fit(undefined, 20); });
   if (st.mid === 'ref') {
    steps.innerHTML = `<p class="sub">The reference reasoning, step by step (<a href="#" class="lk" data-m="ref">methodology</a>). Click a step to light up its KG elements and its lines of code.</p>` +
     e.steps.map(s => `<div class="cgstep" data-s="${esc(s.id)}" tabindex="0"><div><span class="sid mono">${esc(s.id)}</span> <span class="flag">${esc(KIND[s.kind] || s.kind)}</span> <b>${esc(s.title)}</b>${s.lines ? ` <span class="sub">lines ${s.lines[0]}–${s.lines[1]}</span>` : ''}</div><p>${esc(s.text)}</p>${s.kg.length ? `<div>${s.kg.map(chip).join(' ')}</div>` : ''}${(s.corelens || []).length ? `<div class="clcalls"><span class="sub">CoRE Lens:</span> ${s.corelens.map(c => `<code>${esc(c)}</code>`).join(' ')}</div>` : ''}</div>`).join('');
@@ -938,21 +1049,26 @@ function CodegenView(root, o) {
   } else {
    const q = qOf(e.id);
    if (!q) { steps.innerHTML = '<p class="sub">This run has no record for this question.</p>'; return; }
-   const stage = n => q.stages.find(x => x.stage === n), plan = stage('plan'), cb = stage('code_baseline'), ck = stage('code_kg'), pq = plan?.parsed?.queries || [];
-   steps.innerHTML = `<p class="sub">${esc(q.model)} · plan ${esc(q.plan_mode || '?')} · ${esc(q.status)} (<a href="#" class="lk" data-m="llm">methodology</a>). Click a KGLens answer to light up its elements in the graph.</p>
+   const clip = (t, n = 1800) => { t = t || ''; return t.length > n ? t.slice(0, n) + '\n…' : t; };
+   const stage = n => (q.stages || []).find(x => x.stage === n);
+   const plan = stage('plan'), cb = stage('code_baseline'), ck = stage('code_kg');
+   const pq = plan?.parsed?.queries || (q.kg_calls || []).map(c => ({type: c.type, params: c.params, why: c.why}));
+   const ansB = q.answers?.llm_baseline, ansK = q.answers?.llm_kg || (q.answer_from !== 'llm_baseline' ? q.answer : '');
+   steps.innerHTML = `<p class="sub">${esc(q.model)} · plan ${esc(q.plan_mode || '?')} · ${esc(q.status)} · ${(q.stages || []).length} stages (<a href="#" class="lk" data-m="llm">methodology</a>). Click a KGLens answer to light up its elements in the graph.</p>
     <div class="llmstage"><h3><span class="sid">1</span> The LLM plans KGLens queries</h3>
-    ${pq.length ? `<table class="llmq"><tr><th>Query</th><th>Parameters</th><th>Why</th></tr>${pq.map(x => `<tr><td class="mono">${esc(x.type)}</td><td class="mono">${esc(JSON.stringify(x.params || '(filled by string matching)'))}</td><td>${esc(x.why || '')}</td></tr>`).join('')}</table>` : '<p class="sub">No plan.</p>'}
+    ${pq.length ? `<table class="llmq"><tr><th>Query</th><th>Parameters</th><th>Why</th></tr>${pq.map(x => `<tr><td class="mono">${esc(x.type)}</td><td class="mono">${esc(JSON.stringify(x.params || '(filled by string matching)'))}</td><td>${esc(x.why || '')}</td></tr>`).join('')}</table>` : '<p class="sub">No plan recorded in this log.</p>'}
     ${q.plan_fallback ? `<div class="note">${esc(q.plan_fallback)}</div>` : ''}
-    ${plan ? det('System prompt', pre(plan.system)) + det(`Prompt sent (≈${tok(plan.prompt_tokens_est)} tokens)`, pre(plan.prompt)) + det('Raw response', pre(plan.response || '(pending)')) : ''}</div>
-    <div class="llmstage"><h3><span class="sid">2</span> KGLens answers</h3>${(q.kg_calls || []).map((c, i) => `<div class="llmcall" data-call="${i}" tabindex="0">
+    ${plan ? det(`Plan response (≈${tok(plan.response_tokens_est)} tokens)`, pre(clip(plan.response || '(pending)', 4000)), true) : ''}</div>
+    <div class="llmstage"><h3><span class="sid">2</span> KGLens answers</h3>${(q.kg_calls || []).length ? (q.kg_calls || []).map((c, i) => `<div class="llmcall" data-call="${i}" tabindex="0">
      <div><b class="mono">${esc(c.type)}</b> <span class="mono sub">${esc(JSON.stringify(c.params))}</span> <span class="flag">params: ${esc(c.params_filled_by)}</span></div>
      ${c.why ? `<p class="sub">${esc(c.why)}</p>` : ''}${(c.warnings || []).length ? `<div class="note">${esc(c.warnings.join('; '))}</div>` : ''}
-     ${pre(c.note, 'llmnote')}<div>${(c.elements || []).slice(0, 50).map(chip).join(' ')}${(c.elements || []).length > 50 ? ` <span class="sub">and ${c.elements.length - 50} more</span>` : ''}</div>
-     ${c.subgraph ? det('Subgraph as JSON', pre(JSON.stringify({concepts: (c.subgraph.concepts||[]).length, edges: (c.subgraph.edges||[]).length, gaps: c.subgraph.gaps}))) : ''}</div>`).join('')}</div>
-    <div class="llmstage"><h3><span class="sid">3</span> Clarification added to the KG-guided prompt <span class="sub">≈${tok(q.clarification_tokens_est)} tokens</span></h3>${q.clarification ? det('Show the clarification', pre(q.clarification)) : ''}</div>
-    <div class="llmstage"><h3><span class="sid">4</span> The LLM writes core-seft code, twice</h3><p class="sub">Same system prompt, core-seft .data() reference and question; the KG-guided prompt adds only the clarification and one instruction to use it.</p>
-     ${cb ? det(`Prompt without KG (≈${tok(cb.prompt_tokens_est)} tokens)`, pre(cb.system + '\n\n' + cb.prompt)) + det('Raw response without KG', pre(cb.response || '(pending)')) : ''}
-     ${ck ? det(`Prompt with KG clarification (≈${tok(ck.prompt_tokens_est)} tokens)`, pre(ck.system + '\n\n' + ck.prompt)) + det('Raw response with KG', pre(ck.response || '(pending)')) : ''}</div>`;
+     ${pre(clip(c.note, 2500), 'llmnote')}<div>${(c.elements || []).slice(0, 50).map(chip).join(' ')}${(c.elements || []).length > 50 ? ` <span class="sub">and ${c.elements.length - 50} more</span>` : ''}</div></div>`).join('') : '<p class="sub">No KGLens calls in this log.</p>'}</div>
+    <div class="llmstage"><h3><span class="sid">3</span> Clarification <span class="sub">≈${tok(q.clarification_tokens_est)} tokens</span></h3>${q.clarification ? det('Show the clarification', pre(clip(q.clarification, 8000)), true) : '<p class="sub">None.</p>'}</div>
+    <div class="llmstage"><h3><span class="sid">4</span> Code written twice</h3><p class="sub">No KG: ${q.code_baseline ? q.code_baseline.split('\n').length + ' lines' : '—'} · with KG: ${q.code_kg ? q.code_kg.split('\n').length + ' lines' : '—'} (right pane).</p>
+     ${cb ? det('Raw response without KG', pre(clip(cb.response))) : ''}${ck ? det('Raw response with KG', pre(clip(ck.response))) : ''}</div>
+    <div class="llmstage"><h3><span class="sid">5</span> Narrative answers</h3>
+     ${ansK ? `<h4 class="sub">LLM, with KG</h4>${pre(ansK)}` : '<p class="sub">No llm_kg answer in this log.</p>'}
+     ${ansB ? `<h4 class="sub">LLM, no KG</h4>${pre(ansB)}` : ''}</div>`;
    steps.querySelectorAll('.llmcall').forEach(d => d.onclick = ev => { if (ev.target.closest('[data-ref],summary,details')) return; steps.querySelectorAll('.llmcall').forEach(x => x.classList.toggle('on', x === d)); lightIds(q.kg_calls[+d.dataset.call].elements); });
   }
   steps.querySelectorAll('a[data-m]').forEach(a => a.onclick = ev => { ev.preventDefault(); root.querySelector(`.mbtns button[data-m="${a.dataset.m}"]`).click(); });
@@ -978,7 +1094,9 @@ function CodegenView(root, o) {
   g.indicators.forEach(i => iById.set(i.id, i));
   if (st.sel) show(st.sel);
  }
- return {render() { if (!st.sel && ex.length) { runInfo(); show(ex[0].id); } }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }, attachGraph};
+ runInfo();
+ if (ex.length) show(ex[0].id);
+ return {render() { if (!st.sel && ex.length) { runInfo(); show(ex[0].id); } else if (st.sel) { renderMid(); } }, resize() { if (st.cy) { st.cy.resize(); st.cy.fit(undefined, 20); if (st.cy.zoom() > 1.3) { st.cy.zoom(1.3); st.cy.center(); } } }, attachGraph};
 }
 
 /* ---------- JSON tree ---------- */
@@ -1063,6 +1181,7 @@ function route() {
  const name = (v === 'llm' ? 'codegen' : ['mws','waterbody','rules','codegen','live','indicators','instances','spec','changelog'].includes(v) ? v : 'live');
  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === name));
+ if (name === 'codegen' && !views.codegen && window.ensureCodegen) window.ensureCodegen();
  if (views[name]) { views[name].render(); requestAnimationFrame(() => views[name].resize()); }
 }
 addEventListener('hashchange', route);
@@ -1070,33 +1189,43 @@ addEventListener('hashchange', route);
 /* ---------- load ---------- */
 async function load() {
  D.files = {};
- views.live = LiveChatView($('#v-live'));
+ views.live = window.__liveChat || LiveChatView($('#v-live'));
  views.changelog = {render() {}, resize() {}};
- ['v-mws','v-waterbody','v-rules'].forEach(id => { $( '#' + id).innerHTML = '<div class="msg">Graph files are loading in the background. Code generation and Live chat are usable now.</div>'; });
+ ['v-mws','v-waterbody','v-rules'].forEach(id => { $( '#' + id).innerHTML = '<div class="msg">Graph files are loading in the background. Live chat is usable now.</div>'; });
  route();
  // Two layouts: the published artifact serves everything under data/; the GitHub repository keeps the
  // grounded KG, derived artefacts, entity data and the mapping spec in their own folders beside browser/.
  let repo = false; try { repo = !(await fetch('data/concepts.json', {method: 'HEAD'})).ok; } catch (e) { repo = true; }
- const logCandidates = ['../examples/llm/runs/qwen25-14b/log.json', '../examples/llm/runs/demo/log.json'];
+ const logCandidates = ['../examples/llm/runs/qwen25-14b-ctx/log.json', '../examples/llm/runs/qwen25-14b/log.json', '../examples/llm/runs/demo/log.json'];
  const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') || p.startsWith('examples/') ? '../' + p : p === 'llm/log.json' ? logCandidates[0] : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
  const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p + ' HTTP ' + r.status); const t = await r.text(); if (p.endsWith('.md')) return t; try { return JSON.parse(t); } catch (e) { throw new Error(p + ': ' + e.message); } };
  const pull = async p => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p, e); } };
 
  const LIGHT = ['examples/index.json', 'llm/log.json'];
- $('#sub').textContent = 'Loading code generation… graph files continue in the background. Code generation and live chat are usable.';
- await Promise.all(LIGHT.map(pull));
- if (!D.files['llm/log.json']) {
-  for (const u of logCandidates) {
-   try { const r = await fetch(u); if (r.ok) { D.files['llm/log.json'] = JSON.parse(await r.text()); break; } } catch (e) { console.warn('log', u, e); }
-  }
- }
- try {
-  if (D.files['examples/index.json']) views.codegen = CodegenView($('#v-codegen'), {log: D.files['llm/log.json'] || {questions: []}, examples: D.files['examples/index.json'].examples, meta: D.files['examples/index.json']._meta, concepts: [], edges: [], rules: [], signals: [], indicators: []});
- } catch (e) { console.warn('codegen', e); $('#v-codegen').innerHTML = `<div class="page"><p class="sub">Code generation tab failed to load: ${esc(e.message)}</p></div>`; }
- route();
-
- $('#sub').textContent = 'Graph files loading in the background…';
  const HEAVY = FILES.map(([p]) => p).filter(p => !LIGHT.includes(p));
+ async function ensureCodegen() {
+  if (views.codegen) return views.codegen;
+  if (D._codegenP) return D._codegenP;
+  D._codegenP = (async () => {
+   $('#v-codegen').innerHTML = '<div class="msg">Loading examples/index.json and the demo log.json (not used by live chat)…</div>';
+   await Promise.all(LIGHT.map(pull));
+   if (!D.files['llm/log.json']) {
+    for (const u of logCandidates) {
+     try { const r = await fetch(u); if (r.ok) { D.files['llm/log.json'] = JSON.parse(await r.text()); break; } } catch (e) { console.warn('log', u, e); }
+    }
+   }
+   try {
+    if (D.files['examples/index.json']) views.codegen = CodegenView($('#v-codegen'), {log: D.files['llm/log.json'] || {questions: []}, examples: D.files['examples/index.json'].examples, meta: D.files['examples/index.json']._meta, concepts: [], edges: [], rules: [], signals: [], indicators: []});
+    if (D.graphForCodegen && views.codegen && views.codegen.attachGraph) views.codegen.attachGraph(D.graphForCodegen);
+   } catch (e) { console.warn('codegen', e); $('#v-codegen').innerHTML = `<div class="page"><p class="sub">Code generation tab failed to load: ${esc(e.message)}</p></div>`; }
+   if ((location.hash || '#live').slice(1) === 'codegen') route();
+   return views.codegen;
+  })();
+  return D._codegenP;
+ }
+ window.ensureCodegen = ensureCodegen;
+
+ $('#sub').textContent = 'Live chat is ready. Graph files loading in the background…';
  await Promise.all(HEAVY.map(pull));
  let cl = ''; try { cl = await get('CHANGELOG.md'); } catch (e) { cl = '# Changelog\n\nThe changelog file did not load.'; }
  const F = D.files;
@@ -1114,7 +1243,8 @@ async function load() {
  const wbInd = [...new Set(wbe.filter(e => e.kind === 'observation').map(e => e.to))].map(indNode);
  views.waterbody = GraphView($('#v-waterbody'), {nodes: [...wbc, ...[...foreignIds].map(id => ({...cById.get(id), foreign: true})), ...wbInd], edges: [...wbe, ...linkEdges], legend: 'Dashed outline: an MWS concept. Click a concept or an edge for its details'});
  if (F['derived/rules.json']) views.rules = DerivedView($('#v-rules'), {rules: F['derived/rules.json'].rules, wrules: F['derived/waterbody/rules.json']?.rules || [], signals: F['derived/signals.json'].signals, wsignals: F['derived/waterbody/signals.json']?.signals || [], concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], overlay: h => { views.mws.highlight(h); location.hash = '#mws'; route(); }});
- if (views.codegen && views.codegen.attachGraph) views.codegen.attachGraph({concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], rules: F['derived/rules.json']?.rules || [], signals: F['derived/signals.json']?.signals || [], indicators: inds});
+ D.graphForCodegen = {concepts: [...concepts, ...wbc], edges: [...edges, ...wbe], rules: F['derived/rules.json']?.rules || [], signals: F['derived/signals.json']?.signals || [], indicators: inds};
+ if (views.codegen && views.codegen.attachGraph) views.codegen.attachGraph(D.graphForCodegen);
  const obsBy = new Map();
  [...edges, ...wbe].filter(e => e.kind === 'observation').forEach(e => { if (!obsBy.has(e.to)) obsBy.set(e.to, []); obsBy.get(e.to).push(e); });
  const labelOf = id => cById.get(id)?.label || wbc.find(c => c.id === id)?.label || id;

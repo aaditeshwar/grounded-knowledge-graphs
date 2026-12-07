@@ -23,6 +23,7 @@ If a name is wrong, **raise** (`coredata.need(df, ...)`) and fix the name. Do no
 | `ctx_aquifer` | `hard_rock` / `alluvium` |
 | `ctx_canal` | `no_canal` / `canal_present` |
 | `ctx_gw_category` | `safe` / `semi_critical` / `critical` |
+| `ctx_rainfall` | `semi_arid` / `dry_subhumid` / `humid` (**not** a column named `rainfall`) |
 
 ## Year panel (`detail=True`)
 
@@ -39,12 +40,15 @@ If a name is wrong, **raise** (`coredata.need(df, ...)`) and fix the name. Do no
 
 Filter a calendar/ag year with `df.filter(pl.col("year") == 2019)`. If that year is not in `years`, print `df["year"].unique()` and stop — do not invent a column.
 
-## Forbidden (these are why O5 / drought scripts crashed)
+## Forbidden (canonical Python dict: `coredata.FORBIDDEN`; this table is the LLM-facing copy)
 
 | Do not write | Write instead |
 |---|---|
 | `class_name` | `soge_class` or `ctx_gw_category` |
 | `canal_n` | `n_canals` or `ctx_canal` |
+| `pl.col("rainfall")` | `ctx_rainfall` (regime) or `precip_mean` (mm on snapshot) |
+| `hydro.precipitation` / `hydro.delta_g` on `mws_table()` | `precip_mean` / `dg_mean`, or switch to `mws_year_table()` |
+| `pl.col("year")` on `mws_table()` | `mws_year_table()` |
 | `pl.col("aquifer_class")` after `.select(["mws_id"])` | keep `ctx_aquifer` on the frame |
 | `core_lens`, `view.annual`, `AoI` | `mws_table` / `mws_year_table` |
 | `moderate` as a top-level column | `dr_modsev_mean` or `drought.moderate` |
