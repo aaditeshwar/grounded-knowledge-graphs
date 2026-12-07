@@ -1,0 +1,38 @@
+{
+ "id": "p2_nashik_groundwater_change",
+ "queries": [
+  "P2"
+ ],
+ "tier": "Tier 2 — Practitioner",
+ "title": "Groundwater-level change in Nashik, 2018 to 2023",
+ "query": "How much have groundwater levels changed in Nashik between 2018 and 2023? Which areas have improved and which have declined?",
+ "route": "data_only",
+ "research_area": "none (data only: a control for routing and code generation without the KG)",
+ "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "load",
+   "title": "Yearly water-level change",
+   "text": "Load the year grain for Nashik (a stand-in district when Nashik is not cached) with hydro.welldepth, CoRE Stack's modelled yearly water-level change.",
+   "kg": []
+  },
+  {
+   "id": "S2",
+   "kind": "compute",
+   "title": "Change between two years",
+   "text": "Sum the yearly changes after 2018 up to 2023 for each micro-watershed; leave out micro-watersheds whose change is exactly zero in every year (missing).",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "compare",
+   "title": "Improved and declined",
+   "text": "Count improved and declined micro-watersheds, then rank them against each other, since the modelled change is biased negative.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "The change in water level per micro-watershed, how many improved or declined, and each tehsil's share of the best and worst quarters."
+}

@@ -88,5 +88,6 @@
    ]
   }
  ],
- "reading": "A health table by basin and period, the basin under more stress, the signals and KG paths behind the largest differences, the context shares, and the change over the decade."
+ "reading": "A health table by basin and period, the basin under more stress, the signals and KG paths behind the largest differences, the context shares, and the change over the decade.",
+ "route": "kg_and_data"
 }

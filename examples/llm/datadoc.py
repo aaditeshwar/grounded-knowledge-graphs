@@ -44,12 +44,10 @@ def api_text() -> str:
         sig = str(inspect.signature(fn)).replace("polars.dataframe.frame.DataFrame", "pl.DataFrame")
         doc = inspect.getdoc(fn) or ""
         L += [f"### cd.{name}{sig}", doc, ""]
-    L += ["Places in the cache and their stand-ins (cd.places()):"]
+    L += ["Places in the cache (cd.places()); another place resolves to the cached district that matches its contexts best:"]
     p = coredata.places()
-    cached = p.filter(p["stands_in_for"].is_null())
-    for (st, d, b), g in cached.group_by(["state", "district", "basin"], maintain_order=True):
-        L.append(f"- {d} district ({st}; {b} basin): tehsils {', '.join(sorted(g['tehsil'].drop_nulls().to_list()))}")
-    L.append("- stand-ins: " + "; ".join(f"{r['stands_in_for']} -> {r['district']}" for r in p.filter(p["stands_in_for"].is_not_null()).iter_rows(named=True)))
+    for (st, d, b), g in p.group_by(["state", "district", "basin"], maintain_order=True):
+        L.append(f"- {d} district ({st}" + (f"; {b} basin" if b else "") + f"): tehsils {', '.join(sorted(g['tehsil'].drop_nulls().to_list()))}")
     L += ["", "Example:", EXAMPLE, "",
           "Use Polars as documented (import polars as pl): pl.corr for correlations, with_columns, group_by(...).agg(...). "
           "A column created in a with_columns call can be used only in a later call."]
@@ -153,3 +151,40 @@ if __name__ == "__main__":
     a, c = api_text(), columns_text()
     print(a, "\n\n", c)
     print(f"\n[api {len(a)} chars, columns {len(c)} chars, ~{(len(a) + len(c)) // 4} tokens]", file=sys.stderr)
+
+
+def topics_text(max_chars: int = 5000) -> str:
+    """What the data covers, by column group: the labels only, for routing (no column names)."""
+    groups: dict[str, list[str]] = {}
+    for g in coredata.GRAINS:
+        for c in coredata.schema(g):
+            if c.get("group") in (None, "identity", "condition") or c["name"].startswith(("share_", "ctx_")):
+                continue
+            lab = (c.get("label") or c["name"]).split(" (")[0].split(":")[0].strip()
+            if lab not in groups.setdefault(c["group"], []):
+                groups[c["group"]].append(lab)
+    lines = [f"- {g}: " + "; ".join(v) for g, v in groups.items()]
+    out = "\n".join(lines)
+    return out if len(out) <= max_chars else out[:max_chars].rsplit(";", 1)[0] + " ..."
+
+
+def api_brief() -> str:
+    """Signatures and first docstring line of the coredata functions: for repair prompts."""
+    L = []
+    for name in PUBLIC:
+        fn = getattr(coredata, name)
+        L.append(f"- cd.{name}{inspect.signature(fn)}: {(inspect.getdoc(fn) or '').splitlines()[0]}")
+    L.append("- The year and season tables also carry every entity (per-watershed) column.")
+    return "\n".join(L)
+
+
+def columns_names_text() -> str:
+    """Column names only, per grain (the compact fallback when the prompt budget is tight)."""
+    L, seen = ["## Column names of cd.table(place, grain=...) (names only)"], set()
+    for g in coredata.GRAINS:
+        sc = coredata.schema(g)
+        names = [c["name"] for c in sc if c["name"] not in seen and c.get("group") != "condition"]
+        L.append(f"- grain='{g}'" + (" (plus every entity column)" if seen else "") + ": " + ", ".join(names))
+        seen |= {c["name"] for c in sc}
+    L.append("- conditions=True adds R__holds / R__intensity for each SEFT rule R.")
+    return "\n".join(L)

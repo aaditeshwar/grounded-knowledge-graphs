@@ -41,7 +41,8 @@ def code_refs(code: str) -> list[str]:
 out, problems = [], []
 for d in sorted(p for p in HERE.iterdir() if (p / "example.json").exists()):
     ex = load(d / "example.json")
-    kgc = (d / "kg_guided.py").read_text(encoding="utf-8")
+    ref = d / "kg_guided.py" if (d / "kg_guided.py").exists() else d / "reference.py"
+    kgc = ref.read_text(encoding="utf-8")
     lines = kgc.splitlines()
     marks = {}
     for i, line in enumerate(lines, 1):
@@ -53,7 +54,7 @@ for d in sorted(p for p in HERE.iterdir() if (p / "example.json").exists()):
         problems.append(f"{d.name}: code marker '# [{sid}]' has no step in example.json")
     for s in ex["steps"]:
         if s["id"] not in marks:
-            problems.append(f"{d.name}: step {s['id']} has no '# [{s['id']}]' marker in kg_guided.py")
+            problems.append(f"{d.name}: step {s['id']} has no '# [{s['id']}]' marker in {ref.name}")
             continue
         start = marks[s["id"]]
         nxt = [ln for _, ln in order if ln > start]
@@ -67,6 +68,8 @@ for d in sorted(p for p in HERE.iterdir() if (p / "example.json").exists()):
     ex["kg_refs"] = {r: kind(r) for r in sorted(set(refs_steps) | set(refs_code))}
     ex["code_kg"] = kgc
     ex["folder"] = f"examples/{d.name}"
+    ex["reference_file"] = ref.name
+    ex.setdefault("route", "kg_and_data")
     out.append(ex)
 
 if problems:
@@ -75,12 +78,13 @@ if problems:
     fatal = [p for p in problems if "unknown KG id" in p]
     if fatal:
         sys.exit(1)
-order = ["o5_krishna_wells_2022", "e3_godavari_forest_recharge", "o4_nashik_recharge_priority", "o1_landuse_water",
-         "p5_godavari_water_stress", "e2_drought_prone_water_balance", "e5_luni_similar_recovery", "o2_barmer_briefing",
-         "o3_krishna_godavari_health"]
+order = ["o5_krishna_wells_2022", "p5_godavari_water_stress", "o3_krishna_godavari_health", "e5_luni_similar_recovery",
+         "o2_barmer_briefing", "p2_nashik_groundwater_change", "p3_nashik_slope_cropping", "p7_barmer_seasonal_water",
+         "d1_pune_social_profile"]
 out.sort(key=lambda e: order.index(e["id"]) if e["id"] in order else 99)
-meta = {"about": "Reference code on core-seft tables (coredata.table) written with the grounded KG for queries that need the KG to decide what to compute, "
-                 "to compare with code an LLM writes with and without KGLens's answers. The reference is not ground truth.",
+meta = {"about": "Reference code on core-seft tables (coredata.table): kg_guided.py, written with the grounded KG, for queries that need the KG "
+                 "to decide what to compute; reference.py for data-only queries that control for routing and code generation. "
+                 "Compared with code an LLM writes. The reference is not ground truth.",
         "columns_status": load(HERE / "columns.json")["status"],
         "methodology_reference": (HERE / "METHODOLOGY.md").read_text(encoding="utf-8"),
         "methodology_llm": (HERE / "llm" / "METHODOLOGY.md").read_text(encoding="utf-8")}

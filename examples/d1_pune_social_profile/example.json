@@ -1,0 +1,36 @@
+{
+ "id": "d1_pune_social_profile",
+ "queries": [],
+ "tier": "Tier 2 — Practitioner",
+ "title": "Caste composition and literacy in Pune's tehsils",
+ "query": "How do Scheduled Caste and Scheduled Tribe shares and literacy compare across the tehsils of Pune district, and is literacy lower where the Scheduled Tribe share is higher?",
+ "route": "data_only",
+ "research_area": "none (data only: a control for routing and code generation without the KG)",
+ "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "load",
+   "title": "Census columns",
+   "text": "Load population, SC and ST shares and literacy, apportioned from village census data; keep micro-watersheds at least half covered.",
+   "kg": []
+  },
+  {
+   "id": "S2",
+   "kind": "aggregate",
+   "title": "Weighted by population",
+   "text": "Population-weighted shares and literacy per tehsil.",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "relate",
+   "title": "Literacy and ST share",
+   "text": "Correlation across micro-watersheds, and literacy in the top quarter by ST share.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "One row per tehsil, then the correlation of ST share and literacy."
+}

@@ -1,0 +1,31 @@
+{
+ "id": "p7_barmer_seasonal_water",
+ "queries": [
+  "P7"
+ ],
+ "tier": "Tier 2 — Practitioner",
+ "title": "Kharif and rabi surface water in Barmer",
+ "query": "Compare surface water availability between the kharif and rabi seasons over the past decade for microwatersheds in Barmer. Has the gap between seasons changed over time?",
+ "route": "data_only",
+ "research_area": "none (data only: a control for routing and code generation without the KG)",
+ "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "load",
+   "title": "Water-body area by season and year",
+   "text": "Sum the kharif and rabi water-body areas over the micro-watersheds for each agricultural year.",
+   "kg": []
+  },
+  {
+   "id": "S2",
+   "kind": "trend",
+   "title": "Has the gap changed",
+   "text": "Least-squares trend of the kharif-rabi gap and of rabi area as a share of kharif area; first and last three years.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "A table by year and the trend of the gap; the cache has eight years, not a decade."
+}

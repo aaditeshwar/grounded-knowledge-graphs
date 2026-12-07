@@ -1,0 +1,38 @@
+{
+ "id": "p3_nashik_slope_cropping",
+ "queries": [
+  "P3"
+ ],
+ "tier": "Tier 2 — Practitioner",
+ "title": "Cropping intensity on steeper and gentler terrain",
+ "query": "Do microwatersheds with steeper terrain have significantly different cropping intensity than those with gentle slopes in Nashik?",
+ "route": "data_only",
+ "research_area": "none (data only: a control for routing and code generation without the KG)",
+ "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+ "steps": [
+  {
+   "id": "S1",
+   "kind": "load",
+   "title": "Slope and cropping intensity",
+   "text": "Load the sloping-land share and the mean cropping intensity of each micro-watershed.",
+   "kg": []
+  },
+  {
+   "id": "S2",
+   "kind": "group",
+   "title": "Build the groups",
+   "text": "Steeper and gentler groups are the top and bottom thirds of the sloping-land share.",
+   "kg": []
+  },
+  {
+   "id": "S3",
+   "kind": "test",
+   "title": "Test the difference",
+   "text": "A two-sided permutation test of the difference in means, using the standard library only; SEFT's terrain context as a check.",
+   "kg": []
+  }
+ ],
+ "pitfalls": [],
+ "gaps": [],
+ "reading": "Mean cropping intensity in each group, the difference and its permutation p-value."
+}

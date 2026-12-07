@@ -105,5 +105,6 @@
    "kg": []
   }
  ],
- "reading": "For each Luni micro-watershed, up to three recovered micro-watersheds elsewhere with the same aquifer, canal and terrain context, ranked by distance on the drivers, with their early and late storage change."
+ "reading": "For each Luni micro-watershed, up to three recovered micro-watersheds elsewhere with the same aquifer, canal and terrain context, ranked by distance on the drivers, with their early and late storage change.",
+ "route": "kg_and_data"
 }

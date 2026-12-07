@@ -17,6 +17,7 @@ on sys.path. Both can be set in the repository's .env.
 from __future__ import annotations
 
 import difflib
+import json
 import os
 import pathlib
 import re
@@ -48,25 +49,22 @@ from core_seft.errors import CacheMiss  # noqa: E402
 
 DATA_DIR = pathlib.Path(os.environ.get("CORE_SEFT_DATA",
                                        str(REPO.parent / "social-ecological-functional-types" / "v2-reconciled" / "data")))
-__all__ = ["table", "places", "schema", "need", "corr", "stand_in", "suggest", "UnknownColumn", "UnknownPlace", "GRAINS"]
+__all__ = ["table", "places", "schema", "need", "corr", "stand_in", "resolve_place", "suggest", "UnknownColumn", "UnknownPlace", "GRAINS"]
 GRAINS = ("entity", "year", "season")
 
-# Basin of each cached district (core-seft does not carry basin).
-BASIN = {("Maharashtra", "Pune"): "Krishna", ("Jharkhand", "Godda"): "Ganga"}
-
-# Places outside the cache that example questions name, and the cached data that stands in for them.
-# A stand-in makes code run on real numbers; it does not answer the question for the place named.
-STAND_INS = {
-    "krishna": (("Maharashtra", "Pune"), "Pune district (Bhima sub-basin of the Krishna) stands in for the Krishna basin."),
-    "godavari": (("Jharkhand", "Godda"), "STAND-IN: Godda district (Jharkhand, Ganga basin) stands in for the Godavari basin."),
-    "nashik": (("Maharashtra", "Pune"), "STAND-IN: Pune district stands in for Nashik district (both Maharashtra, Deccan basalt)."),
-    "barmer": (("Jharkhand", "Godda"), "STAND-IN: Godda district (humid) stands in for Barmer (arid): a test of the code only."),
-    "luni": (("Jharkhand", "Godda"), "STAND-IN: Godda district stands in for the Luni basin; Pune rows are other-basin candidates."),
-}
+PLACES_FILE = HERE / "support" / "places.json"
+CONTEXTS_FILE = HERE / "support" / "contexts.json"
+_PLACES = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
+# Basin of each district (core-seft does not carry basin); hand-kept in support/places.json.
+BASIN = {(st, d): b for b, ds in _PLACES["basins"].items() for st, d in ds}
+CTX_DIMS = {d["id"]: [c["id"] for c in d["classes"]] for d in json.loads(CONTEXTS_FILE.read_text(encoding="utf-8"))["dimensions"]}
+ENV_PLACES = "COREDATA_PLACES"      # JSON {name: resolution} set by the caller so scripts use the same stand-ins
 
 _SESSION: Session | None = None
 _SCHEMA: dict[tuple, list[dict]] = {}
 _NOTED: set[str] = set()
+_RESOLVED: dict[str, dict] = {}
+_PROFILES: dict[tuple, dict] | None = None
 
 
 class UnknownColumn(KeyError):
@@ -85,50 +83,154 @@ def session() -> Session:
 
 
 # ----------------------------------------------------------------------------- places
+def _cached() -> pl.DataFrame:
+    return session().places(as_="polars").filter(pl.col("mws"))
+
+
 def places() -> pl.DataFrame:
-    """Every place a script can ask for: cached tehsils (with district, state and basin) and the stand-ins."""
-    cached = session().places(as_="polars").with_columns(
-        pl.struct("state", "district").map_elements(lambda r: BASIN.get((r["state"], r["district"])), return_dtype=pl.Utf8).alias("basin"),
-        pl.lit(None, pl.Utf8).alias("stands_in_for"))
-    rows = [{"state": s, "district": d, "tehsil": None, "mws": True, "waterbody": True, "basin": BASIN.get((s, d)), "stands_in_for": name.title()}
-            for name, ((s, d), _) in STAND_INS.items()]
-    return pl.concat([cached, pl.DataFrame(rows, schema=cached.schema)], how="vertical_relaxed")
+    """Every cached tehsil with its district, state and basin. Other places resolve to these (resolve_place)."""
+    return _cached().with_columns(
+        pl.struct("state", "district").map_elements(lambda r: BASIN.get((r["state"], r["district"])), return_dtype=pl.Utf8).alias("basin"))
 
 
-def _resolve(place: str | tuple) -> tuple[str | tuple, str | None]:
-    """(core-seft place, stand-in note or None)."""
+def reference_script(folder: pathlib.Path) -> pathlib.Path:
+    """An example's reference code: kg_guided.py when it uses the KG, reference.py when it answers from data only."""
+    folder = pathlib.Path(folder)
+    return folder / "kg_guided.py" if (folder / "kg_guided.py").exists() else folder / "reference.py"
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"\b(basin|district|tehsil|block|state|river|region)\b", "", str(s).lower())).strip()
+
+
+def district_profiles() -> dict[tuple, dict]:
+    """For each cached district: the share of its micro-watersheds in each context class, {(state, district): {dim: {class: share}}}."""
+    global _PROFILES
+    if _PROFILES is None:
+        _PROFILES = {}
+        for (st, d), _ in _cached().group_by(["state", "district"], maintain_order=True):
+            t = session().table("mws", (st, d), grain="entity", as_="polars")
+            prof = {}
+            for dim in CTX_DIMS:
+                col = f"ctx_{dim}"
+                if col in t.columns and t.height:
+                    vc = t[col].value_counts()
+                    prof[dim] = {r[col]: r["count"] / t.height for r in vc.iter_rows(named=True) if r[col] is not None}
+            _PROFILES[(st, d)] = prof
+    return _PROFILES
+
+
+def match_profile(profile: dict) -> list[dict]:
+    """Cached districts ranked by how well their micro-watersheds match a context profile {dim: class}.
+    Score = mean over the given dimensions of the share of micro-watersheds in that class."""
+    dims = {k: v for k, v in (profile or {}).items() if k in CTX_DIMS and v in CTX_DIMS[k]}
+    out = []
+    for key, prof in district_profiles().items():
+        per = {k: round(prof.get(k, {}).get(v, 0.0), 2) for k, v in dims.items()}
+        out.append({"used": key, "score": round(sum(per.values()) / len(per), 2) if per else 0.0, "per_context": per})
+    return sorted(out, key=lambda r: -r["score"])
+
+
+def _registered() -> dict[str, dict]:
+    reg = dict(_RESOLVED)
+    raw = os.environ.get(ENV_PLACES)
+    if raw:
+        try:
+            for k, v in json.loads(raw).items():
+                reg.setdefault(_norm(k), v)
+        except json.JSONDecodeError:
+            pass
+    return reg
+
+
+def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
+    """How a place a question names maps to cached data.
+
+    Returns {asked, kind, used: [(state, district[, tehsil]) ...], note, match}. kind is
+      cached    a cached tehsil, district or state;
+      basin     a basin whose districts (support/places.json) are cached;
+      stand_in  a place outside the cache: the cached district whose micro-watersheds best match the place's
+                contexts (profile, or support/places.json 'profiles'); `match` gives the score per context.
+    Raises UnknownPlace when there is no cached match and no profile to match on.
+    """
     if isinstance(place, (tuple, list)):
-        return tuple(place), None
-    key = re.sub(r"\b(basin|district|tehsil|block)\b", "", str(place).lower()).strip()
-    if key in STAND_INS:
-        return STAND_INS[key][0], STAND_INS[key][1]
-    for (s, d), b in BASIN.items():                      # a cached district's basin name
-        if key == b.lower():
-            return (s, d), f"{d} district is the cached part of the {b} basin; not the whole basin."
-    return str(place), None
+        c = _cached()
+        t = tuple(place)
+        cols = ("state", "district", "tehsil")[: len(t)]
+        if not c.filter(pl.all_horizontal([pl.col(k) == v for k, v in zip(cols, t)])).height:
+            raise UnknownPlace(f"{t} is not cached. Cached districts: "
+                               + ", ".join(sorted({f"{d} ({s})" for s, d in c.select("state", "district").iter_rows()})))
+        return {"asked": place, "kind": "cached", "used": [t], "note": None, "match": None}
+    key = _norm(place)
+    reg = _registered()
+    if key in reg:
+        r = dict(reg[key])
+        r["used"] = [tuple(u) for u in r["used"]]
+        return r
+    c = _cached()
+    for col in ("tehsil", "district", "state"):
+        hit = c.filter(pl.col(col).str.to_lowercase() == key)
+        if hit.height:
+            used = sorted({(r["state"], r["district"], r["tehsil"]) if col == "tehsil" else (r["state"], r["district"]) if col == "district"
+                           else (r["state"],) for r in hit.iter_rows(named=True)})
+            return {"asked": place, "kind": "cached", "used": used, "note": None, "match": None}
+    have = {(r["state"], r["district"]) for r in c.iter_rows(named=True)}
+    for b, ds in _PLACES["basins"].items():
+        if key == _norm(b):
+            used = [tuple(d) for d in ds if tuple(d) in have]
+            if used:
+                return {"asked": place, "kind": "basin", "used": used, "match": None,
+                        "note": f"{place}: the cached districts in this basin ({', '.join(d for _, d in used)}), not the whole basin."}
+    prof = profile or next((v for k, v in _PLACES["profiles"].items() if _norm(k) == key), None)
+    if prof:
+        ranked = match_profile(prof)
+        if ranked and ranked[0]["score"] > 0:
+            best = ranked[0]
+            st, d = best["used"]
+            detail = ", ".join(f"{k} {prof[k]}: {v:.0%}" for k, v in best["per_context"].items())
+            src = "the question's place profile (an assumption)" if profile else "support/places.json"
+            return {"asked": place, "kind": "stand_in", "used": [(st, d)], "match": best,
+                    "note": f"STAND-IN: {place} is not cached; {d} district ({st}) is used because its micro-watersheds match "
+                            f"{place}'s contexts best (score {best['score']:.2f}; share of micro-watersheds in each context: {detail}; "
+                            f"contexts from {src})."}
+    raise UnknownPlace(f"{place!r} is not cached and has no context profile to choose a stand-in. Cached districts: "
+                       + ", ".join(sorted({f"{d} ({s})" for s, d in have})) + "; basins: " + ", ".join(_PLACES["basins"]))
+
+
+def register_place(place: str, resolution: dict) -> None:
+    """Fix how `place` resolves in this process (the caller passes the same to scripts through COREDATA_PLACES)."""
+    _RESOLVED[_norm(place)] = resolution
 
 
 def stand_in(place: str | tuple) -> dict:
-    """{asked, used, note, basin}: which cached data table(place) uses for a place, and the note to report."""
-    target, note = _resolve(place)
-    used = target if isinstance(target, tuple) else (target,)
-    basin = BASIN.get(tuple(used[:2])) if len(used) >= 2 else None
-    if basin is None:                                    # a tehsil or district name: look it up
-        hit = session().places(as_="polars").filter((pl.col("tehsil") == str(target)) | (pl.col("district") == str(target)))
-        if hit.height:
-            basin = BASIN.get((hit["state"][0], hit["district"][0]))
-    return {"asked": place, "used": target, "note": note or f"{place}: cached data, no stand-in.", "basin": basin}
+    """{asked, used, note, basin, kind}: which cached data table(place) uses, and the note to report."""
+    r = resolve_place(place)
+    basins = sorted({BASIN.get(tuple(u[:2])) for u in r["used"] if len(u) >= 2} - {None})
+    return {**r, "note": r["note"] or f"{place}: cached data, no stand-in.", "basin": ", ".join(basins) or None}
+
+
+def _load(kind: str, target: tuple, grain: str, conditions: bool) -> pl.DataFrame:
+    try:
+        df = session().table(kind, target, grain=grain, conditions=(conditions and grain == "entity"), as_="polars")
+        if grain != "entity":                  # every per-watershed column, joined on mws_id
+            ent = session().table(kind, target, grain="entity", conditions=conditions, as_="polars")
+            ent = ent.select("mws_id", *[c for c in ent.columns if c not in df.columns])
+            df = df.join(ent, on="mws_id", how="left")
+        return df
+    except CacheMiss as e:
+        raise UnknownPlace(f"{e}\ncoredata.places() lists the cached places.") from None
 
 
 def table(place: str | tuple | Iterable[str | tuple] | None = None, grain: str = "entity", *,
           conditions: bool = False, kind: str = "mws") -> pl.DataFrame:
     """Rows for the place(s) a question names, as one Polars DataFrame.
 
-    place: a basin, district, tehsil or state name, a (state, district[, tehsil]) tuple, a list of these,
-      or None for every cached place. A place outside the cache uses its stand-in (printed once).
+    place: a tehsil, district, state or basin name, a (state, district[, tehsil]) tuple, or a list of these;
+      None for every cached place. A place outside the cache uses the cached district that matches its
+      contexts best (a stand-in); the reason is printed once.
     grain: 'entity' (one row per micro-watershed), 'year' (one row per micro-watershed and agricultural
       year; integer column `year`, 2017 = 2017-18) or 'season' (micro-watershed, year and season:
-      kharif / rabi / zaid).
+      kharif / rabi / zaid). The year and season tables also carry every entity column.
     conditions: add SEFT condition outcomes: <condition>__holds (bool), __intensity (0-100), __status,
       __severity, and signals_on.
     Every row has `place` (the name asked for), `basin`, state, district, tehsil, the ctx_* contexts and share_*.
@@ -136,18 +238,24 @@ def table(place: str | tuple | Iterable[str | tuple] | None = None, grain: str =
     if grain not in GRAINS:
         raise ValueError(f"grain must be one of {GRAINS}, not {grain!r}")
     asked = [None] if place is None else (list(place) if isinstance(place, list) else [place])
-    frames = []
+    frames, seen = [], {}
     for p in asked:
-        target, note = (None, None) if p is None else _resolve(p)
-        if note and str(p) not in _NOTED:
-            print(f"[data] {note}")
-            _NOTED.add(str(p))
-        try:
-            df = session().table(kind, target, grain=grain, conditions=conditions, as_="polars")
-        except CacheMiss as e:
-            raise UnknownPlace(f"{e}\nStand-ins available: {', '.join(k.title() for k in STAND_INS)}. "
-                               f"coredata.places() lists everything that can be asked for.") from None
-        label = "all cached places" if p is None else (p if isinstance(p, str) else ", ".join(p))
+        if p is not None:
+            used = tuple(resolve_place(p)["used"])
+            if used in seen and str(p) not in _NOTED:
+                print(f"[data] {p} and {seen[used]} resolve to the same cached data ({', '.join('/'.join(u) for u in used)}); "
+                      f"a comparison between them compares that data with itself.")
+            seen.setdefault(used, p)
+        if p is None:
+            parts, label = [_load(kind, None, grain, conditions)], "all cached places"
+        else:
+            r = resolve_place(p)
+            if r["note"] and str(p) not in _NOTED:
+                print(f"[data] {r['note']}")
+                _NOTED.add(str(p))
+            parts = [_load(kind, t, grain, conditions) for t in r["used"]]
+            label = p if isinstance(p, str) else ", ".join(p)
+        df = pl.concat(parts, how="diagonal_relaxed") if len(parts) > 1 else parts[0]
         df = df.with_columns(pl.lit(label).alias("place"),
                              pl.struct("state", "district").map_elements(lambda r: BASIN.get((r["state"], r["district"])),
                                                                           return_dtype=pl.Utf8).alias("basin"))
@@ -161,7 +269,10 @@ def schema(grain: str = "entity", *, conditions: bool = False, kind: str = "mws"
     Adds `place` and `basin`, which coredata.table adds."""
     key = (kind, grain, conditions)
     if key not in _SCHEMA:
-        sc = list(session().schema(kind, grain=grain, conditions=conditions))
+        sc = list(session().schema(kind, grain=grain, conditions=(conditions and grain == "entity")))
+        if grain != "entity":                  # table() joins every entity column onto the year and season tables
+            have = {c["name"] for c in sc}
+            sc += [c for c in session().schema(kind, grain="entity", conditions=conditions) if c["name"] not in have]
         sc += [{"name": "place", "dtype": "string", "unit": None, "label": "The place name asked for in table()", "group": "identity",
                 "values": None, "expr": None, "description": None},
                {"name": "basin", "dtype": "string", "unit": None, "label": "River basin of the district", "group": "identity",
@@ -171,8 +282,8 @@ def schema(grain: str = "entity", *, conditions: bool = False, kind: str = "mws"
 
 
 def _all_columns(kind: str = "mws") -> dict[str, list[dict]]:
-    """grain -> schema, with conditions included on the entity grain."""
-    return {g: schema(g, conditions=(g != "season"), kind=kind) for g in GRAINS}
+    """grain -> schema, with conditions included."""
+    return {g: schema(g, conditions=True, kind=kind) for g in GRAINS}
 
 
 def _words(s: str) -> set[str]:

@@ -275,11 +275,12 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  const list = root.querySelector('#live-list'), head = root.querySelector('#live-head');
  const mid = root.querySelector('#live-mid'), code = root.querySelector('#live-code');
  const st = {list: [], rec: null, code: 'llm_kg', view: 'answer', poll: null};
- const PHASE = {queued:'Queued',starting:'Starting',declare_baseline:'Declaring tables (no KG)',code_baseline:'Writing LLM, no KG code',check_baseline:'Checking no-KG script',code_baseline_done:'Wrote LLM, no KG code',plan:'Planning KGLens queries',kglens:'Running KGLens',clarification:'Composed KG clarification',declare_kg:'Declaring tables (with KG)',code_kg:'Writing LLM, with KG code',check_kg:'Checking KG-guided script',code_kg_done:'Wrote LLM, with KG code',run_llm_baseline:'Running LLM, no KG script',run_llm_kg:'Running LLM, with KG script',answer_llm_baseline:'Answering from no-KG output',answer_llm_kg:'Answering from KG-guided output',done:'Done',error:'Failed'};
- const PIPE = ['declare_baseline','code_baseline','check_baseline','plan','kglens','clarification','declare_kg','code_kg','check_kg','answer_llm_kg'];
+ const PHASE = {queued:'Queued',starting:'Starting',route:'Routing the question',needs_place:'Needs a place',out_of_scope:'Out of scope',declare_baseline:'Declaring tables (no KG)',code_baseline:'Writing LLM, no KG code',check_baseline:'Checking no-KG script',code_baseline_done:'Wrote LLM, no KG code',plan:'Planning KGLens queries',kglens:'Running KGLens',clarification:'Composed KG clarification',declare_kg:'Declaring tables (with KG)',code_kg:'Writing LLM, with KG code',check_kg:'Checking KG-guided script',code_kg_done:'Wrote LLM, with KG code',run_llm_baseline:'Running LLM, no KG script',run_llm_kg:'Running LLM, with KG script',answer_llm_baseline:'Answering from no-KG output',answer_llm_kg:'Answering from KG-guided output',done:'Done',error:'Failed'};
+ const PIPE = ['route','declare_baseline','code_baseline','check_baseline','plan','kglens','clarification','declare_kg','code_kg','check_kg','answer_llm_kg'];
  const STAGE_TIP = {
   queued: 'Question is accepted and waiting to start.',
   starting: 'Run folder and model session are being opened.',
+  route: 'LLM decides what the question needs (KG only, data only, KG and data, or out of scope) and which places it names.',
   declare_baseline: 'LLM names which core-seft tables and columns it will use, without seeing the KG.',
   code_baseline: 'LLM writes the first Python script using only the question and the data catalogue.',
   check_baseline: 'Static check and a dry run of the no-KG script; failures become repair prompts.',
@@ -404,14 +405,16 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
    <p class="sub">${esc(rec.asked_at || '')} · plan ${esc(rec.plan_mode || '')}${rec.error ? ' · ' + esc(rec.error) : ''}</p></div>`;
   const plan = (rec.stages || []).find(x => x.stage === 'plan');
   const pq = plan?.parsed?.queries || [];
-  mid.innerHTML = `${metricsHtml(rec)}<p class="sub">Same loop as code generation: plan, KGLens, two scripts. Right pane: LLM no KG vs with KG (Code / Output / Answer). Updates as each stage finishes.</p>
+  const rt = rec.route;
+  const routeHtml = rt ? `<div class="llmstage"><h3><span class="sid">0</span> Route</h3><p><b>${esc(rt.kind)}</b> · scope ${esc(rt.scope || '')}${rt.fallback ? ' · fallback' : ''}${rt.why ? ' · ' + esc(rt.why) : ''}</p>${(rt.places || []).map(p => `<div class="note">${esc(p.named)}: ${esc(p.note || (p.resolved ? 'cached data' : 'not resolved'))}</div>`).join('')}${(rt.examples || []).length ? `<p class="sub">Named as examples only: ${esc(rt.examples.join(', '))}</p>` : ''}${(rt.missing || []).length ? `<p class="sub">Not in the KG or the data: ${esc(rt.missing.join('; '))}</p>` : ''}${rec.follow_up ? `<p class="sub">${esc(rec.follow_up)}</p>` : ''}</div>` : '';
+  mid.innerHTML = `${metricsHtml(rec)}<p class="sub">Route, then (depending on it) plan, KGLens and the scripts. Right pane: LLM no KG vs with KG (Code / Output / Answer). Updates as each stage finishes.</p>${routeHtml}
     <div class="llmstage"><h3><span class="sid">1</span> Plan</h3>${pq.length ? `<table class="llmq"><tr><th>Query</th><th>Why</th></tr>${pq.map(x => `<tr><td class="mono">${esc(x.type)}</td><td>${esc(x.why || '')}</td></tr>`).join('')}</table>` : `<p class="sub">${rec.phase === 'plan' || rec.phase === 'code_baseline' ? 'Waiting…' : 'No plan yet.'}</p>`}${rec.plan_fallback ? `<div class="note">${esc(rec.plan_fallback)}</div>` : ''}</div>
     <div class="llmstage"><h3><span class="sid">2</span> KGLens</h3>${(rec.kg_calls || []).map(c => `<div class="llmcall"><div><b class="mono">${esc(c.type)}</b> <span class="flag">${esc(c.params_filled_by || '')}</span></div>${pre(c.note, 'llmnote')}</div>`).join('') || '<p class="sub">Waiting for KGLens…</p>'}</div>
     <div class="llmstage"><h3><span class="sid">3</span> Clarification</h3>${rec.clarification ? det('Show the clarification', pre(rec.clarification)) : '<p class="sub">Waiting…</p>'}</div>
     <div class="llmstage"><h3><span class="sid">4</span> Code written</h3><p class="sub">LLM, no KG: ${rec.code_baseline ? rec.code_baseline.split('\n').length + ' lines' : 'not yet'} · LLM, with KG: ${rec.code_kg ? rec.code_kg.split('\n').length + ' lines' : 'not yet'}</p></div>
     <div class="llmstage"><h3><span class="sid">5</span> Narrative answer</h3>${
       (rec.answers && (rec.answers.llm_kg || rec.answers.llm_baseline)) || rec.answer
-        ? (rec.answers?.llm_kg || rec.answer ? `<h4 class="sub">LLM, with KG</h4>${pre(rec.answers?.llm_kg || rec.answer)}` : '')
+        ? (rec.answers?.llm_kg || rec.answer ? `<h4 class="sub">${rec.answer_from === 'route' ? 'Reply' : 'LLM, with KG'}</h4>${pre(rec.answers?.llm_kg || rec.answer)}` : '')
           + (rec.answers?.llm_baseline ? `<h4 class="sub">LLM, no KG</h4>${pre(rec.answers.llm_baseline)}` : '')
         : '<p class="sub">Waiting for the answer stage…</p>'
     }</div>
@@ -441,7 +444,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
     const rec = await r.json();
     paintRec(rec);
     status.textContent = (PHASE[rec.phase] || rec.phase || rec.status || '') + (rec.status === 'running' || rec.status === 'started' ? '…' : '');
-    if (['done', 'error', 'pending'].includes(rec.status)) {
+    if (['done', 'error', 'pending', 'needs_place', 'out_of_scope'].includes(rec.status)) {
      clearInterval(st.poll); st.poll = null; await refreshList();
     }
    } catch (e) { status.textContent = 'Poll failed: ' + e.message; }
@@ -1290,7 +1293,7 @@ function CodegenView(root, o) {
    fillQuestion(e.id).then(() => { const rec = qOf(e.id); if (rec) rec._codeTried = true; if (st.sel === e.id) renderCode(); });
    return;
   }
-  code.innerHTML = `<div class="codebox mono">${codeHtml(src, known, st.code === 'ref' && s ? s.lines : null)}</div><p class="sub" style="padding:6px 10px">${st.code === 'ref' ? 'File: ' + esc(e.folder) + '/kg_guided.py' : 'Written by ' + esc(q?.model || 'the LLM') + (st.code === 'llm_kg' ? ' with the KG clarification' : ' without the KG')}</p>`;
+  code.innerHTML = `<div class="codebox mono">${codeHtml(src, known, st.code === 'ref' && s ? s.lines : null)}</div><p class="sub" style="padding:6px 10px">${st.code === 'ref' ? 'File: ' + esc(e.folder) + '/' + esc(e.reference_file || 'kg_guided.py') : 'Written by ' + esc(q?.model || 'the LLM') + (st.code === 'llm_kg' ? ' with the KG clarification' : ' without the KG')}</p>`;
   wire(code);
   code.querySelectorAll('.smark').forEach(b => b.onclick = () => lightStep((e.steps || []).find(x => x.id === b.dataset.step)));
   } catch (err) {

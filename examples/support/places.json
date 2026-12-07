@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "note": "Hand-kept place knowledge that core-seft does not carry. 'basins': the main river basin of each district SEFT caches (approximate: a district can drain to more than one basin; the main one is given). Only districts present in the local core-seft cache are used. 'profiles': the contexts of places that the example questions name and that are not cached, in the values of core-seft's ctx_* columns; a stand-in is then the cached district whose micro-watersheds match these contexts best (coredata.resolve_place). At run time the routing step supplies profiles for other places; those are the model's assumptions and are reported as such.",
+    "to_check": "basins and profiles are approximate and should be checked by someone who knows these places"
+  },
+  "basins": {
+    "Krishna": [["Maharashtra", "Pune"]],
+    "Godavari": [["Odisha", "Koraput"], ["Maharashtra", "Amaravati"]],
+    "Ganga": [["Jharkhand", "Godda"], ["Uttar Pradesh", "Ballia"]],
+    "Pennar": [["Andhra Pradesh", "Ananthapur"]],
+    "Vamsadhara-Nagavali": [["Andhra Pradesh", "Srikakulam"]],
+    "Mahi-Sabarmati": [["Rajasthan", "Udaipur"]]
+  },
+  "profiles": {
+    "Barmer": {"rainfall": "semi_arid", "aquifer": "alluvium", "terrain": "plain", "canal": "no_canal"},
+    "Luni": {"rainfall": "semi_arid", "aquifer": "alluvium", "terrain": "plain"},
+    "Nashik": {"rainfall": "semi_arid", "aquifer": "hard_rock", "terrain": "undulating"},
+    "Godavari": {"rainfall": "dry_subhumid", "aquifer": "hard_rock"},
+    "Cauvery": {"rainfall": "semi_arid", "aquifer": "hard_rock"},
+    "Karnataka": {"rainfall": "semi_arid", "aquifer": "hard_rock"}
+  }
+}

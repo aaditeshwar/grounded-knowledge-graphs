@@ -1,4 +1,4 @@
-"""E5 (KG-guided). Similar recovered MWS, using .data() snapshots."""
+"""E5 (KG-guided). Recovered micro-watersheds elsewhere that are similar to the Luni basin's."""
 import pathlib
 import sys
 
@@ -11,7 +11,9 @@ from kglens import KG
 kg = KG()
 QUERY = ("Which micro-watersheds in other basins that have recovered from groundwater depletion are most "
          "similar to the Luni basin micro-watersheds in terms of rainfall, aquifer and terrain?")
-table = cd.table(["Luni", "Krishna"])
+luni = cd.table("Luni")                       # a stand-in district when the Luni basin is not cached
+table = cd.table()                             # every cached place; candidates are those outside the Luni data
+luni_districts = set(luni["district"].unique().to_list())
 
 kg.suggest(QUERY, k=4)
 STOCK = "groundwater_storage"
@@ -27,8 +29,8 @@ kg.edge("o031")
 kg.edge("o032", why="late mean storage change marks recovery")
 kg.caveats("o031")
 
-targets = table.filter(pl.col("place") == "Luni")
-cands = table.filter((pl.col("place") != "Luni") & (pl.col("dg_late_mean") > 0))
+targets = luni
+cands = table.filter(~pl.col("district").is_in(list(luni_districts)) & (pl.col("dg_late_mean") > 0))
 print(f"{targets.height} target micro-watersheds; {cands.height} recovered candidates elsewhere")
 keys = [f"ctx_{d}" for d in switch_dims] + ["ctx_terrain"]
 drv = list(DRIVERS.values())

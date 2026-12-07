@@ -119,6 +119,18 @@ def _tuple_elems(obj: Any) -> list[str] | None:
     return out
 
 
+def doc_example(fn: Any, max_lines: int = 8) -> list[str]:
+    """The first example in a function's docstring (the '>>>' lines), as a suggestion for a wrong call."""
+    doc = inspect.getdoc(fn) or ""
+    ex = [l.strip()[4:] for l in doc.splitlines() if l.strip().startswith((">>> ", "... "))]
+    name = getattr(fn, "__name__", "")
+    at = next((i for i, l in enumerate(ex) if f"{name}(" in l), None)
+    if at is None:
+        return []
+    start = max(0, at - 2)
+    return ["example from the docstring:\n    " + "\n    ".join(ex[start:start + max_lines])]
+
+
 def _close(name: str, options: list[str], n: int = 3) -> list[str]:
     return difflib.get_close_matches(name, [o for o in options if not o.startswith("_")], n=n, cutoff=0.6)
 
@@ -144,6 +156,7 @@ class _Static(ast.NodeVisitor):
         self.grains: set[tuple[str, bool]] = set()
         self.lenient = False
         self.vgrain: dict[str, tuple] = {}
+        self.places: dict[str, str] | None = None         # the question's place names (normalised -> as given)
         self.consts: dict[str, ast.AST] = {}              # NAME = {...} / [...] literals, for rename(NAME) and loops
         self.created_patterns: list[re.Pattern] = []
         self.created_before: set[str] = set()      # alias(f"{k}_base") creates any name matching .*_base
@@ -357,7 +370,7 @@ class _Static(ast.NodeVisitor):
                     ba = sig.bind(*n.args, **{k.arg: k.value for k in n.keywords})
                 except TypeError as e:
                     self.issues.append(Issue("call", "place/API" if owner is self.cd else "python/polars",
-                                             f"{label}{sig}: {e}", n.lineno, label))
+                                             f"{label}{sig}: {e}", n.lineno, label, doc_example(fn)))
                 else:
                     for pname, node in ba.arguments.items():
                         ann = str(sig.parameters[pname].annotation)
@@ -448,20 +461,17 @@ class _Static(ast.NodeVisitor):
         return None
 
     def _check_place(self, place: str | tuple, line: int) -> None:
-        known = coredata.places()
-        target, _ = coredata._resolve(place)
-        names = {str(x) for c in ("state", "district", "tehsil") for x in known[c].drop_nulls().to_list()}
-        if isinstance(target, tuple):
-            ok = any(r["state"] == target[0] and r["district"] == target[1] and (len(target) < 3 or r["tehsil"] == target[2])
-                     for r in known.iter_rows(named=True))
-        else:
-            ok = target in names
-        if not ok:
-            stand = known.filter(pl.col("stands_in_for").is_not_null())["stands_in_for"].to_list()
-            self.issues.append(Issue("place", "place/API", f"place {place!r} is neither cached nor a stand-in", line, str(place),
-                                     _close(str(place), sorted(names) + stand)
-                                     + [f"cached: {', '.join(sorted(known['district'].unique().to_list()))} districts and their tehsils; "
-                                        f"stand-ins: {', '.join(stand)}"]))
+        try:
+            coredata.resolve_place(place)
+        except coredata.UnknownPlace as e:
+            known = coredata.places()
+            names = sorted({str(x) for c in ("state", "district", "tehsil") for x in known[c].drop_nulls().to_list()})
+            self.issues.append(Issue("place", "place/API", f"place {place!r} cannot be resolved: {str(e).strip(chr(34))}", line, str(place),
+                                     _close(str(place), names) + ["use the place names given in the prompt"]))
+        if self.places is not None and isinstance(place, str) and coredata._norm(place) not in self.places:
+            names = sorted(self.places.values())
+            self.issues.append(Issue("place", "place/API", f"cd.table({place!r}): the question's places are {names}",
+                                     line, str(place), [f"cd.table({p!r})" for p in names]))
 
     def _columns_in_call(self, n: ast.Call, f: ast.AST, owner: Any, name: str) -> None:
         g = self.gstack[-1] if self.gstack else None
@@ -579,12 +589,13 @@ class _Static(ast.NodeVisitor):
                                          line, name, coredata.suggest(name, g0)))
 
 
-def static_check(src: str, cd: ModuleType = coredata) -> list[Issue]:
+def static_check(src: str, cd: ModuleType = coredata, places: list[str] | None = None) -> list[Issue]:
     try:
         tree = ast.parse(src)
     except SyntaxError as e:
         return [Issue("syntax", "python/polars", f"SyntaxError: {e.msg}", e.lineno, None)]
     v = _Static(src, cd)
+    v.places = {coredata._norm(p): p for p in places} if places else None
     v.collect(tree)
     v.ensure_polars()
     v.visit(tree)
@@ -599,17 +610,20 @@ def static_check(src: str, cd: ModuleType = coredata) -> list[Issue]:
 
 
 # ----------------------------------------------------------------------------- dry run
-def run(src: str, path: pathlib.Path, timeout: int = 180, pythonpath: str | None = None) -> dict:
+def run(src: str, path: pathlib.Path, timeout: int = 180, pythonpath: str | None = None, env_extra: dict | None = None) -> dict:
     path = pathlib.Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(src, encoding="utf-8")
     env = {**os.environ, "PYTHONIOENCODING": "utf-8",
-           "PYTHONPATH": (pythonpath or str(EX)) + os.pathsep + os.environ.get("PYTHONPATH", "")}
+           "PYTHONPATH": (pythonpath or str(EX)) + os.pathsep + os.environ.get("PYTHONPATH", ""), **(env_extra or {})}
     t0 = time.time()
     try:
         p = subprocess.run([sys.executable, str(path)], cwd=str(EX), capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=timeout, env=env)
-        return {"exit": p.returncode, "seconds": round(time.time() - t0, 1), "stdout": p.stdout or "", "stderr": (p.stderr or "")[-6000:]}
+        err = p.stderr or ""
+        if len(err) > 8000:                      # keep the traceback head and the error tail
+            err = err[:3000] + "\n[...]\n" + err[-5000:]
+        return {"exit": p.returncode, "seconds": round(time.time() - t0, 1), "stdout": p.stdout or "", "stderr": err}
     except subprocess.TimeoutExpired:
         return {"exit": "timeout", "seconds": timeout, "stdout": "", "stderr": f"killed after {timeout} s"}
 
@@ -622,10 +636,17 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
     if result.get("exit") == "timeout":
         return Issue("runtime", "python/polars", err, None, None, stage="run")
     lines = [l for l in err.strip().splitlines() if l.strip()]
-    last = next((l for l in reversed(lines) if re.match(r"^[\w.]+(Error|Exception|Miss|Column|Place)\b.*?:", l) or re.match(r"^[\w.]+Error$", l)), lines[-1] if lines else "")
-    exc = last.split(":")[0].strip()
-    msg_start = next((i for i, l in enumerate(lines) if l.startswith(exc)), len(lines) - 1)
-    msg = "\n".join(lines[msg_start:])[:1500]
+    exc_re = re.compile(r"^([A-Za-z_][\w.]*(?:Error|Exception|Miss|Column|Place|Warning|Interrupt))(?::|$)")
+    idx = [i for i, l in enumerate(lines) if exc_re.match(l)]
+    msg_start = idx[-1] if idx else max(len(lines) - 1, 0)
+    last = lines[msg_start] if lines else ""
+    exc = exc_re.match(last).group(1) if exc_re.match(last) else last.split(":")[0].strip()
+    body = []
+    for l in lines[msg_start:]:
+        if l.startswith(("Resolved plan until failure", "\t", "Hint:")) and body:
+            break
+        body.append(l)
+    msg = re.sub(r"valid columns: \[[^\]]{200,}\]", "valid columns: [...]", "\n".join(body))[:1500]
     line = None
     for m in re.finditer(r'File "([^"]+)", line (\d+)', err):
         if script is None or pathlib.Path(m.group(1)).name == pathlib.Path(script).name:
@@ -662,14 +683,15 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
 
 # ----------------------------------------------------------------------------- both
 def check(src: str, *, run_dir: pathlib.Path | None = None, name: str = "script.py", timeout: int = 180,
-          dry: bool = True, cd: ModuleType = coredata, pythonpath: str | None = None) -> dict:
+          dry: bool = True, cd: ModuleType = coredata, pythonpath: str | None = None, places: list[str] | None = None,
+          env_extra: dict | None = None) -> dict:
     """{issues: [Issue...], run: result or None}. The dry run happens even when the static check finds
     issues, so the repair prompt can show the real error too."""
-    issues = static_check(src, cd)
+    issues = static_check(src, cd, places=places)
     result = None
     if dry:
-        path = (run_dir or pathlib.Path("/tmp/codecheck")) / name
-        result = run(src, path, timeout, pythonpath)
+        path = (run_dir or pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "codecheck") / name
+        result = run(src, path, timeout, pythonpath, env_extra)
         ri = runtime_issue(result, str(path))
         if ri:
             issues.append(ri)
@@ -692,3 +714,27 @@ def categories(issues: list[Issue]) -> dict[str, int]:
     for i in issues:
         out[i.category] = out.get(i.category, 0) + 1
     return out
+
+
+def script_info(src: str, cd: ModuleType = coredata) -> dict:
+    """What a script loads and uses, from the static pass: column names, grains and place arguments of cd.table."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return {"columns": [], "grains": [], "places": []}
+    v = _Static(src, cd)
+    v.collect(tree)
+    v.ensure_polars()
+    v.visit(tree)
+    places = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and v._is_table(n) and n.args:
+            a = n.args[0]
+            for p in (a.elts if isinstance(a, ast.List) else [a]):
+                c = v._const(p)
+                if isinstance(c, str):
+                    places.append(c)
+                elif isinstance(p, ast.Tuple):
+                    places.append("/".join(str(v._const(e)) for e in p.elts))
+    return {"columns": sorted({c for c, _, _ in v.cols_used} - v.created), "grains": sorted({g for g, _ in v.grains}),
+            "places": sorted(set(places))}

@@ -125,5 +125,6 @@
    ]
   }
  ],
- "reading": "One row per micro-watershed with a stress score for each season and the condition behind it, then the share of micro-watersheds stressed in each season with the grounding of the conditions involved."
+ "reading": "One row per micro-watershed with a stress score for each season and the condition behind it, then the share of micro-watersheds stressed in each season with the grounding of the conditions involved.",
+ "route": "kg_and_data"
 }

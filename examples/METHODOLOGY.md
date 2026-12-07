@@ -1,12 +1,12 @@
 # How the reference code was written
 
-Each example folder has a `kg_guided.py`: the **reference** answer to one question from the CoRE query list. It is CoRE Lens code in which every decision the KG can inform is taken from the KG and cited. The LLM-written scripts in `llm/` are compared against it.
+Each KG example folder has a `kg_guided.py`: the **reference** answer to one question from the CoRE query list. It is code on core-seft tables in which every decision the KG can inform is taken from the KG and cited. The data-only examples have a `reference.py` instead, with no KG. The LLM-written scripts in `llm/` are compared against it.
 
 The reference was written by hand, by the same author (Claude) who built the grounded KG, with full access to the KG, the derived rules and CoRE Lens. It is therefore not a blind baseline. It shows what KG-guided code looks like when the KG is used as fully as the author knew how, and so it is an upper reference point for the LLM loop. It is not ground truth: whether its answers are right needs reference answers from people who know these places (helper problem H5).
 
 ## Choosing the questions
 
-From `ques.csv`, the queries were kept whose answers depend on causal structure or context rather than on looking up a CoRE Stack field: *why did X happen*, *is X related to Y*, *where is X a problem and what should be done*, *which places are similar in the ways that matter*. Nine examples cover eleven queries (O1–O5, E2–E5, P5).
+From `ques.csv`, the queries were kept whose answers depend on causal structure or context rather than on looking up a CoRE Stack field: *why did X happen*, *is X related to Y*, *where is X a problem and what should be done*, *which places are similar in the ways that matter*. Five such examples remain (O2, O3, O5, E5, P5), each stressing the system differently; E2, E3, O1 and O4 were dropped in December 2026 to keep repeat runs short (they overlapped with these). Four data-only controls were added (P2, P3, P7 from `ques.csv`, and a census question), chosen because they need operations on the data, not a lookup.
 
 ## The steps, in order
 

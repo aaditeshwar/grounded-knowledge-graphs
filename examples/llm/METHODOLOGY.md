@@ -6,7 +6,9 @@ When an LLM writes CoRE Lens code for a question, does grounded clarification fr
 
 ## Design
 
-For each of the nine questions:
+For each question (nine examples and five routing tests, `--set all`):
+
+0. **Routing (LLM, since December 2026).** A short call (about 2.4k tokens) decides whether the question needs the KG, the data, both, or neither, and which places it names (subject or example, with the contexts the model believes each has). Its prompt is generated from the KG (concept labels, context classes, condition labels) and the data schema (column labels by group); it has no examples drawn from the test questions. The route decides which steps below run: `kg_only` runs 1–3 and answers without code; `data_only` runs 4–6 once, without the KG; `kg_and_data` runs all of them. The routing call sees what the KG covers even for the no-KG script, so the no-KG side is not fully blind to the KG; it sees labels, not causal content. Subject places are resolved to cached data; a place outside the cache gets the cached district whose micro-watersheds best match the place's contexts, and every output says so.
 
 1. **Planning (LLM).**
    - The planner gets a system prompt describing the KG, the KGLens query catalogue (nine query types with their parameters and uses), and a trimmed list of concepts with three aliases each, conditions and context classes.
@@ -27,11 +29,11 @@ For each of the nine questions:
    - the same output instruction.
    
    The KG-guided prompt adds only the clarification and one paragraph asking the model to use it, cite KG ids, and say where something is not in the data. The no-KG prompt is the control.
-5. **Check and repair.** `codecheck.check` runs a static check and a dry run. If it finds problems, the model gets the script, every problem with its line, and the valid alternatives, and returns a corrected script; at most two rounds (`--repair-rounds`). Each round's problems are logged by category (`checks` in the question's JSON).
+5. **Check and repair.** `codecheck.check` runs a static check and a dry run. If it finds problems, the model gets the script, every problem with its line, the valid alternatives, the data API, the declared columns and the problems of earlier rounds, and returns a corrected script; at most two rounds (`--repair-rounds`). A problem that comes back after a repair makes the next round regenerate the script from the code prompt with all problems so far to avoid. Each round's problems are logged by category (`checks` in the question's JSON). Prompts are fitted to the context window (see README: prompt budget).
 6. **Running.**
    - The reference script and both LLM scripts run unmodified on the same data.
    - Where a question names a place the cached real data does not cover, all three run on a stand-in (see below).
-   - Outputs, exit codes and run times are logged.
+   - Outputs, exit codes and run times are logged, with an output check per script (size, columns and places used, overlap with the reference's columns).
 
 ## The demonstration run (`runs/demo`)
 

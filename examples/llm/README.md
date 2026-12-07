@@ -3,27 +3,37 @@
 This folder sets up a comparison:
 
 1. A user asks a question.
-2. An LLM turns it into queries to KGLens, the query interface over the grounded KG.
-3. KGLens answers with concepts, subgraphs and a note written in plain language.
-4. An LLM writes analysis code on core-seft tables (`import coredata as cd`) twice, once without the KG's answer and once with it as clarification. Each time it first declares the tables, grains and columns it will use (JSON, column names limited to the schema), then writes the script.
-5. Each script is checked (static check and a dry run) and repaired up to twice with the exact errors and valid alternatives.
+2. **Route.** A short LLM call decides what the question needs (`route.py`): `kg_only` (how or why things work, no numbers for a place), `data_only` (amounts, changes, comparisons or tests for named places), `kg_and_data` (numbers for places, where choosing what to compute needs causal knowledge) or `out_of_scope`. It also lists the places the question names, each as a subject or only an example, with the contexts the model believes the place has, and anything the question asks for that neither source holds. A question that needs data but names no subject place stops with a request for one (`needs_place`). Each subject place is resolved to cached data: a cached tehsil, district or state; the cached districts of a basin; or, outside the cache, the district whose micro-watersheds match the place's contexts best (a stand-in, with its match score).
+3. For KG questions, an LLM turns the question into queries to KGLens, the query interface over the grounded KG, and KGLens answers with concepts, subgraphs and a note.
+4. `kg_only`: two answers, one from the model alone and one from the KG note. No code.
+5. Data questions: an LLM writes analysis code on core-seft tables (`import coredata as cd`): once without the KG, and for `kg_and_data` once more with the KG note. Each time it first declares the tables, grains and columns (JSON; places and column names limited to enums), then writes the script.
+6. Each script is checked (static check and a dry run) and repaired up to twice with the exact errors and valid alternatives; a problem that comes back makes the next round regenerate the script from scratch, with every problem so far listed to avoid.
+7. Each script's output answers the question, and is checked: did it print anything substantial, which columns and places did it use, and how do these compare with the reference script's.
 
-The two scripts can then be compared. Everything sent to and received from the LLM is logged, and the log is shown in the KG browser's **Code generation** tab, beside the reference code.
+Everything sent to and received from the LLM is logged, and the log is shown in the KG browser's **Code generation** and **Live chat** tabs.
 
 ```
-question ──▶ [LLM] plan ──▶ JSON: [{"type": "enumerate_causes", "params": {"concept": "well_failure", "hops": 3}}, ...]
-         ──▶ [KGLens] ask() ──▶ notes + subgraph JSON ──▶ clarification (Markdown, with indicator and context definitions)
-         ──▶ [LLM] declare (JSON; columns from an enum of the schema) ──▶ [LLM] code, without clarification ──▶ code/<id>.baseline.py
-         ──▶ [LLM] declare ──▶ [LLM] code, with clarification ──▶ code/<id>.kg.py
-         ──▶ codecheck: static check + dry run ──▶ up to 2 repair rounds ──▶ outputs/<id>.llm_*.txt
+question ──▶ [LLM] route ──▶ kg_only | data_only | kg_and_data | out_of_scope | needs_place, places resolved
+   kg_only      ──▶ [LLM] plan ──▶ [KGLens] ──▶ note ──▶ [LLM] answer without and with the note
+   data_only    ──▶ [LLM] declare ──▶ [LLM] code ──▶ codecheck + repair ──▶ run ──▶ [LLM] answer
+   kg_and_data  ──▶ the data_only path without the KG, then plan ──▶ KGLens ──▶ note ──▶ the same path with the note
 ```
+
+## Prompt budget, time limits and output checks
+
+- **Budget.** Every prompt is assembled to fit the model's window minus room for the reply (`--context-tokens`, 82% of it less 2,500 tokens), at 3.2 characters per token. When it does not fit, the declared columns lose their descriptions first, then the KG note is replaced by a half and then a quarter-length version, then the full column list by a names-only list. The question and instructions come last, so a prompt that a server still cuts loses its least important part. What was shortened is logged under `budget`.
+- **Declaration.** At most 4 tables, 25 columns, 6 filters; places limited to the question's resolved places; 700 output tokens. If it times out it is skipped and the code is written without it.
+- **Time limits.** Each model call has a limit (`--llm-timeout` 300 s, `--route-timeout` 120 s, `--declare-timeout` 180 s). A routing timeout falls back to finding place names in the question; a plan timeout falls back to the keyword plan. Timeouts are logged under `timeouts`.
+- **Environment.** Every code and repair prompt says that only the standard library, polars and coredata are installed.
+- **Output checks** (`output_checks` per script): lines and numbers printed (`thin` when a script ran but printed little), the columns and places it used, and, when the question has a reference script, the overlap of columns with it, the reference columns it did not use, and whether it used the same places.
 
 ## What the model is told about the data
 
 Nothing in the prompts is written by hand about column names, and there is no list of forbidden names:
 
-- `datadoc.api_text()`: the docstrings and signatures of `coredata.table / places / schema / need / corr / stand_in`, the cached places and stand-ins, and one example.
-- `datadoc.columns_text()`: every column of each grain from `coredata.schema()` (name, unit, label, category values); condition rules one per line.
+- `datadoc.api_text()`: the docstrings and signatures of `coredata.table / places / schema / need / corr / stand_in`, the cached places, and one example.
+- The question's places, resolved by the routing step (`route.places_text`): the exact names to pass to `cd.table`, and what data each stands for.
+- `datadoc.columns_text()`: every column of each grain from `coredata.schema()` (name, unit, label, category values); condition rules one per line. The year and season tables also carry every per-watershed column, so a question that needs a year and a long-run summary loads one table.
 - The KGLens clarification names data only through the schema binding in `kgquery.py` (see `../KGLENS.md`).
 - After the declaration step, the full schema entries of the declared columns (`datadoc.columns_detail`).
 
@@ -31,7 +41,7 @@ Nothing in the prompts is written by hand about column names, and there is no li
 
 ## Checks and repair (`codecheck.py`)
 
-Static check (ast, nothing run): undefined names; attributes of `pl`, `cd` and Polars objects (DataFrame, Expr, Series, GroupBy, namespaces), introspected from the installed libraries; calls to `cd.*` and `pl.*` bound to their signatures, including a DataFrame argument given a string or a tuple; column strings in `pl.col`, `cd.need`, `df[...]` and column-taking methods, against the schema of the grain each table was loaded at, minus names the script creates; places passed to `cd.table`; a name created and read in the same `with_columns`; `.dt` / `.str` on a column of another dtype. Then a dry run (the cache is fast) turns the traceback into an issue. Every issue carries valid alternatives: the other grain, a category value, columns whose definition uses the name, close spellings, label words (`coredata.suggest`).
+Static check (ast, nothing run): undefined names; attributes of `pl`, `cd` and Polars objects (DataFrame, Expr, Series, GroupBy, namespaces), introspected from the installed libraries; calls to `cd.*` and `pl.*` bound to their signatures, including a DataFrame argument given a string or a tuple; column strings in `pl.col`, `cd.need`, `df[...]` and column-taking methods, against the schema of the grain each table was loaded at, minus names the script creates; places passed to `cd.table`, and whether they are the question's places; a name created and read in the same `with_columns`; `.dt` / `.str` on a column of another dtype. Then a dry run (the cache is fast) turns the traceback into an issue. A script that ran is repaired only if it used other places than the question's; other static findings on it are logged as warnings. For a wrong call, the first docstring example of the function is given. Every issue carries valid alternatives: the other grain, a category value, columns whose definition uses the name, close spellings, label words (`coredata.suggest`).
 
 Issues are counted in four categories (logged per round in `checks`): `place/API`, `grain` (snapshot vs year), `column` (on no grain) and `python/polars`.
 
@@ -41,11 +51,13 @@ Issues are counted in four categories (logged per round in `checks`): `place/API
 
 | File | What it is |
 |---|---|
-| `kg_assist.py` | The helper script: the LLM backends, the three stages and the log |
+| `kg_assist.py` | The helper script: the LLM backends, the stages, budgets, time limits and the log |
+| `route.py` | The routing step: prompt (generated from the KG and the schema), JSON schema, place resolution, messages |
 | `datadoc.py` | Prompt text about the data, generated from coredata's docstrings and core-seft's schema |
 | `codecheck.py` | Static check, dry run, suggestions and failure categories for generated scripts |
 | `eval_checker.py`, `legacy/` | Re-check logged scripts and summarise what the checker catches |
 | `audit_prompts.py` | Check that the prompts name no column that is not in the schema |
+| `../test_questions.json` | Five routing test questions with the expected route |
 | `../kgquery.py` | The KGLens query interface: `ask()`, the query catalogue, concept vocabulary, clarification composer |
 | `runs/demo/` | The demonstration run described below: `log.json`, one Markdown file per question with every prompt and response, `llm/` (the prompt and response files), `code/` (the generated scripts) and `outputs/` (what the reference and both LLM scripts printed on real CoRE Stack data) |
 | `METHODOLOGY.md` | How the loop was run and how to compare its results |
@@ -98,7 +110,9 @@ Options:
 
 | Option | What it does |
 |---|---|
-| `--ids o5_krishna_wells_2022,e3_godavari_forest_recharge` | run only these questions |
+| `--ids o5_krishna_wells_2022,p2_nashik_groundwater_change` | run only these questions |
+| `--set all\|examples\|tests` | the nine examples, the five routing test questions (`../test_questions.json`), or both (default) |
+| `--llm-timeout`, `--route-timeout`, `--declare-timeout` | time limits for model calls (300, 120, 180 s) |
 | `--questions my.json` | use your own questions, as `[{"id": ..., "query": ...}]` |
 | `--plan-mode` | choose how planning is done (below) |
 | `--context-tokens` | the model's context window, used to choose the planning mode and cap the clarification |
@@ -123,7 +137,7 @@ When planning fails:
 
 ## The demonstration run (`runs/demo`)
 
-There was no API key in this environment, so the run used the `files` backend. Each of the three LLM roles was played by a fresh instance of Claude Opus 5.5, which had seen nothing of this work:
+*This run predates the routing step, the core-seft rewrite and the December 2026 trim of the examples; it keeps the five questions that are still examples, for the record.* There was no API key in this environment, so the run used the `files` backend. Each of the three LLM roles was played by a fresh instance of Claude Opus 5.5, which had seen nothing of this work:
 
 1. a planner, which answered the 9 planning prompts;
 2. a coder without the KG, which answered the 9 baseline code prompts;

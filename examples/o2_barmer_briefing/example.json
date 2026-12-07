@@ -100,5 +100,6 @@
    ]
   }
  ],
- "reading": "A Markdown briefing (briefing_barmer.md) in which each statement is marked grounded, partly grounded or ungrounded and explained from the KG."
+ "reading": "A Markdown briefing (briefing_barmer.md) in which each statement is marked grounded, partly grounded or ungrounded and explained from the KG.",
+ "route": "kg_and_data"
 }

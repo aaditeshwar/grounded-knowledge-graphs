@@ -211,6 +211,8 @@ def example_one(eid: str):
         raise HTTPException(404, eid)
     e = json_load(p)
     code = p.parent / "kg_guided.py"
+    code = code if code.exists() else p.parent / "reference.py"
+    e["reference_file"] = code.name
     if code.exists():
         e["code_kg"] = code.read_text(encoding="utf-8")
         e["folder"] = e.get("folder") or f"examples/{eid}"

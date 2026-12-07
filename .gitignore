@@ -7,3 +7,6 @@ examples/*/briefing_*.md
 examples/llm/runs/*
 !examples/llm/runs/demo/
 examples/llm/__pycache__/
+
+# local run folders at the repository root
+/runs/

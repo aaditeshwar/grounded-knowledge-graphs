@@ -41,7 +41,8 @@ def main() -> None:
     for q in log["questions"]:
         if a.ids and q["id"] not in a.ids.split(","):
             continue
-        scripts = {"reference": HERE / q["id"] / "kg_guided.py"}
+        ref = HERE / q["id"] / "kg_guided.py"
+        scripts = {"reference": ref if ref.exists() else HERE / q["id"] / "reference.py"}
         if a.also_llm:
             scripts["llm_baseline"] = run_dir / "code" / f"{q['id']}.baseline.py"
             scripts["llm_kg"] = run_dir / "code" / f"{q['id']}.kg.py"

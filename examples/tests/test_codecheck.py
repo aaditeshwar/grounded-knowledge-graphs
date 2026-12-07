@@ -29,7 +29,7 @@ assert any(i.kind == "call" and i.name == "cd.corr" for i in iss)  # argument bi
 assert any(i.kind == "call" and "conditions=True" in i.message for i in iss)
 assert set(cc.categories(iss)) == set(cc.CATEGORIES)
 
-for p in sorted(HERE.glob("*/kg_guided.py")):                      # no false alarms on the references
+for p in sorted(HERE.glob("*/kg_guided.py")) + sorted(HERE.glob("*/reference.py")):  # no false alarms on the references
     found = cc.static_check(p.read_text())
     assert not found, (p.parent.name, [i.message for i in found])
 

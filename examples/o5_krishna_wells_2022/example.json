@@ -198,5 +198,6 @@
    ]
   }
  ],
- "reading": "Each micro-watershed gets the list of causes that hold there. Several can hold at once; none is proven, but each is backed by a KG edge whose context matches the place. Micro-watersheds where none holds are where the graph is incomplete or the indicators miss what happened."
+ "reading": "Each micro-watershed gets the list of causes that hold there. Several can hold at once; none is proven, but each is backed by a KG edge whose context matches the place. Micro-watersheds where none holds are where the graph is incomplete or the indicators miss what happened.",
+ "route": "kg_and_data"
 }

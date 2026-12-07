@@ -17,7 +17,10 @@ _spec.loader.exec_module(new)
 
 UnknownColumn, UnknownPlace = new.UnknownColumn, new.UnknownPlace
 need, schema, places, session = new.need, new.schema, new.places, new.session
-STAND_IN = {k.title(): (*v[0], v[1]) for k, v in new.STAND_INS.items()} | {"Pune": ("Maharashtra", "Pune", "Pune"), "Godda": ("Jharkhand", "Godda", "Godda")}
+# The old hand-written stand-ins (before context matching), as the old scripts expect them.
+STAND_IN = {"Krishna": ("Maharashtra", "Pune", "Krishna stand-in"), "Godavari": ("Jharkhand", "Godda", "Godavari stand-in"),
+            "Nashik": ("Maharashtra", "Pune", "Nashik stand-in"), "Barmer": ("Jharkhand", "Godda", "Barmer stand-in"),
+            "Luni": ("Jharkhand", "Godda", "Luni stand-in"), "Pune": ("Maharashtra", "Pune", "Pune"), "Godda": ("Jharkhand", "Godda", "Godda")}
 __all__ = ["mws_table", "for_place", "need", "pearson", "group_means", "mws_year_table", "mws_ids", "row", "year_panel"]
 
 

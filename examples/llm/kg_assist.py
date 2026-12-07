@@ -39,10 +39,12 @@ import json
 import os
 import pathlib
 import re
+import socket
 import subprocess
 import sys
 import time
 import uuid
+import urllib.error
 import urllib.request
 from typing import Any
 
@@ -64,8 +66,14 @@ from kgquery import (CATALOG, HANDLERS, PLAN_SCHEMA, ask, catalog_text, compose_
                      heuristic_params, infer_entity_type, vocabulary_text)
 import codecheck  # noqa: E402
 import datadoc  # noqa: E402
+import route as router  # noqa: E402
 
-TOK = 4  # characters per token, for estimates
+TOK = 4  # characters per token, for estimates in the logs
+TOK_BUDGET = 3.2  # characters per token when fitting prompts into the window (code and names tokenise densely)
+
+
+class StageTimeout(Exception):
+    """A model call did not answer within its time limit."""
 
 
 # ---------------------------------------------------------------------------- LLM backends
@@ -78,36 +86,40 @@ class LLM:
         self.a, self.run_dir = args, run_dir
         self.name = f"{args.backend}:{args.model or 'manual'}"
 
-    def __call__(self, key: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None) -> str:
+    def __call__(self, key: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None,
+                 timeout: int | None = None, max_tokens: int | None = None) -> str:
+        timeout = timeout or getattr(self.a, "llm_timeout", 600)
         b = self.a.backend
         if b == "files":
             return self._files(key, system, user)
         if b == "ollama":
             body = {"model": self.a.model, "stream": False, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                     "options": {"temperature": self.a.temperature, "num_ctx": self.a.num_ctx}}
+            if max_tokens:
+                body["options"]["num_predict"] = max_tokens
             if schema:
                 body["format"] = schema                  # Ollama structured output: names limited to the enum
             elif json_mode:
                 body["format"] = "json"
-            out = _post(f"{self.a.ollama_url.rstrip('/')}/api/chat", body, {})
+            out = _post(f"{self.a.ollama_url.rstrip('/')}/api/chat", body, {}, timeout)
             return out["message"]["content"]
         if b == "anthropic":
             key_ = os.environ.get(self.a.api_key_env or "ANTHROPIC_API_KEY", "")
-            body = {"model": self.a.model, "max_tokens": self.a.max_tokens, "temperature": self.a.temperature, "system": system,
+            body = {"model": self.a.model, "max_tokens": max_tokens or self.a.max_tokens, "temperature": self.a.temperature, "system": system,
                     "messages": [{"role": "user", "content": user}]}
             out = _post(self.a.base_url or "https://api.anthropic.com/v1/messages", body,
-                        {"x-api-key": key_, "anthropic-version": "2023-06-01"})
+                        {"x-api-key": key_, "anthropic-version": "2023-06-01"}, timeout)
             return "".join(c.get("text", "") for c in out["content"])
         if b == "openai":
             key_ = os.environ.get(self.a.api_key_env or "OPENAI_API_KEY", "")
-            body = {"model": self.a.model, "temperature": self.a.temperature, "max_tokens": self.a.max_tokens,
+            body = {"model": self.a.model, "temperature": self.a.temperature, "max_tokens": max_tokens or self.a.max_tokens,
                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
             if schema:
                 body["response_format"] = {"type": "json_schema", "json_schema": {"name": "declaration", "schema": schema}}
             elif json_mode:
                 body["response_format"] = {"type": "json_object"}
             out = _post(f"{(self.a.base_url or 'https://api.openai.com/v1').rstrip('/')}/chat/completions", body,
-                        {"Authorization": f"Bearer {key_}"})
+                        {"Authorization": f"Bearer {key_}"}, timeout)
             return out["choices"][0]["message"]["content"]
         raise ValueError(f"unknown backend {b}")
 
@@ -121,10 +133,17 @@ class LLM:
         return resp.read_text(encoding="utf-8")
 
 
-def _post(url: str, body: dict, headers: dict) -> dict:
+def _post(url: str, body: dict, headers: dict, timeout: int = 600) -> dict:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"content-type": "application/json", **headers})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        return json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+    except (TimeoutError, socket.timeout) as e:
+        raise StageTimeout(f"no answer within {timeout} s") from e
+    except urllib.error.URLError as e:
+        if isinstance(getattr(e, "reason", None), (TimeoutError, socket.timeout)):
+            raise StageTimeout(f"no answer within {timeout} s") from e
+        raise
 
 
 # ---------------------------------------------------------------------------- prompts
@@ -152,53 +171,91 @@ def plan_prompt(kg: KG, question: str, mode: str) -> str:
     return "\n\n".join(parts)
 
 
+ENV_LINE = "Only Python's standard library, polars and coredata are installed: no pandas, numpy, scipy or plotting libraries."
+
 CODE_SYSTEM = ("You are an expert Python data analyst. Write one complete, runnable Python script that answers the "
-               "question with `import coredata as cd` and `import polars as pl`. Load data only with cd.table(...); use only "
-               "the columns listed for the grain you load, and call cd.need(df, *columns) right after loading. If a needed "
-               "quantity has no column, print that it is not in the data rather than substituting another. Print the "
-               "places used (stand-ins are printed by cd.table) and an answer a domain expert can read.")
+               "question with `import coredata as cd` and `import polars as pl`. Load data only with cd.table(...), using the "
+               "place names given; use only the columns listed for the grain you load, and call cd.need(df, *columns) right "
+               "after loading. If a needed quantity has no column, print that it is not in the data rather than substituting "
+               "another. Print the places used (stand-ins are printed by cd.table) and an answer a domain expert can read. "
+               + ENV_LINE)
 
 DECLARE_SYSTEM = ("You plan the data an analysis script will load, before it is written. Reply with JSON only: the tables "
-                  "(place, grain, whether condition columns are needed), every column the script will use (from the column "
-                  "list), and the filters in words or Polars (e.g. year == 2021).")
+                  "(place, grain, whether condition columns are needed), the columns the script will use (from the column "
+                  "list; at most 25, only those needed), and the filters in words or Polars (e.g. year == 2021).")
 
 
-def declare_schema(names: list[str] | None = None) -> dict:
-    """JSON schema of the declaration; `columns` items are limited to the schema's column names."""
+def declare_schema(names: list[str] | None = None, places: list[str] | None = None) -> dict:
+    """JSON schema of the declaration: bounded lists; columns limited to the schema's names, places to the question's."""
     names = names or datadoc.all_column_names()
+    place = {"type": "string", "enum": places} if places else {"type": "string"}
     return {"type": "object", "required": ["tables", "columns"],
             "properties": {
-                "tables": {"type": "array", "items": {"type": "object", "required": ["place", "grain"],
-                                                      "properties": {"place": {"type": "string"},
-                                                                     "grain": {"type": "string", "enum": ["entity", "year", "season"]},
-                                                                     "conditions": {"type": "boolean"}}}},
-                "columns": {"type": "array", "items": {"type": "string", "enum": names}},
-                "filters": {"type": "array", "items": {"type": "string"}},
-                "not_in_data": {"type": "array", "items": {"type": "string"},
+                "tables": {"type": "array", "minItems": 1, "maxItems": 4,
+                           "items": {"type": "object", "required": ["place", "grain"],
+                                     "properties": {"place": place, "grain": {"type": "string", "enum": ["entity", "year", "season"]},
+                                                    "conditions": {"type": "boolean"}}}},
+                "columns": {"type": "array", "maxItems": 25, "items": {"type": "string", "enum": names}},
+                "filters": {"type": "array", "maxItems": 6, "items": {"type": "string"}},
+                "not_in_data": {"type": "array", "maxItems": 6, "items": {"type": "string"},
                                 "description": "quantities the question needs that no column holds"}}}
 
 
-def data_text() -> str:
-    return datadoc.api_text() + "\n\n" + datadoc.columns_text()
+def data_text(compact: bool = False) -> str:
+    return datadoc.api_text() + "\n\n" + (datadoc.columns_names_text() if compact else datadoc.columns_text())
 
 
-def declare_prompt(question: str, clarification: str | None) -> str:
-    parts = [data_text()]
-    if clarification:
-        parts.append(clarification)
-    parts += [f"Question: {question}",
-              "Return JSON: " + json.dumps({"tables": [{"place": "Pune", "grain": "entity", "conditions": False}],
-                                             "columns": ["..."], "filters": ["..."], "not_in_data": ["..."]})]
-    return "\n\n".join(parts)
+# ---------------------------------------------------------------------------- prompt budget
+def tokens(text: str) -> int:
+    return int(len(text) / TOK_BUDGET) + 1
 
 
-def check_declaration(decl: dict | None) -> dict:
-    """The declaration checked against the schema: each column placed on a declared grain, with alternatives."""
+def assemble(sections: list[dict], limit: int, notes: list | None = None) -> str:
+    """Join prompt sections in order, shrinking until the prompt fits `limit` tokens.
+
+    Each section: {"name", "text", "alts": [shorter versions, best first], "shrink": order (lower shrinks first)}.
+    The question and instructions are the last sections and are never shrunk, so a prompt the server still
+    cuts loses the least important text first (servers drop the beginning)."""
+    cur = {s["name"]: 0 for s in sections}
+    def text() -> str:
+        return "\n\n".join(([s["text"]] + s.get("alts", []))[cur[s["name"]]] for s in sections
+                            if ([s["text"]] + s.get("alts", []))[cur[s["name"]]])
+    order = sorted((s for s in sections if s.get("alts")), key=lambda s: s.get("shrink", 9))
+    while tokens(text()) > limit:
+        nxt = next((s for s in order if cur[s["name"]] < len(s["alts"])), None)
+        if nxt is None:
+            break
+        cur[nxt["name"]] += 1
+        if notes is not None:
+            notes.append(f"{nxt['name']}: shortened (version {cur[nxt['name']]}) to fit {limit} tokens")
+    out = text()
+    if notes is not None and tokens(out) > limit:
+        notes.append(f"still about {tokens(out)} tokens after shortening; limit {limit}")
+    return out
+
+
+def declare_prompt(question: str, clar_versions: list[str] | None, places_txt: str, limit: int, notes: list) -> str:
+    example = json.dumps({"tables": [{"place": "<a place name from the list>", "grain": "entity", "conditions": False}],
+                          "columns": ["..."], "filters": ["..."], "not_in_data": ["..."]})
+    return assemble([
+        {"name": "data", "text": data_text(), "alts": [data_text(compact=True)], "shrink": 2},
+        {"name": "clarification", "text": (clar_versions or [""])[0], "alts": (clar_versions or [""])[1:] + [""], "shrink": 1},
+        {"name": "places", "text": places_txt},
+        {"name": "question", "text": f"Question: {question}\n\nReturn JSON: {example}"},
+    ], limit, notes)
+
+
+def check_declaration(decl: dict | None, places: list[str] | None = None) -> dict:
+    """The declaration checked against the schema and the question's places, with alternatives."""
     decl = decl or {}
     tables = [t for t in decl.get("tables") or [] if isinstance(t, dict)]
     grains = {(t.get("grain") or "entity", bool(t.get("conditions"))) for t in tables} or {("entity", False)}
-    out = {"tables": tables, "columns": [], "problems": [], "not_in_data": decl.get("not_in_data") or [], "filters": decl.get("filters") or []}
-    for c in dict.fromkeys(str(x) for x in decl.get("columns") or []):
+    out = {"tables": tables, "columns": [], "problems": [], "not_in_data": list(decl.get("not_in_data") or [])[:6],
+           "filters": list(decl.get("filters") or [])[:6]}
+    for t in tables:
+        if places and t.get("place") not in places:
+            out["problems"].append({"name": str(t.get("place")), "suggestions": [f"use one of the places {places}"]})
+    for c in list(dict.fromkeys(str(x) for x in decl.get("columns") or []))[:25]:
         on = [g for g, cond in grains if any(s["name"] == c for s in codecheck.coredata.schema(g, conditions=cond))]
         if on:
             out["columns"].append(c)
@@ -207,14 +264,14 @@ def check_declaration(decl: dict | None) -> dict:
     return out
 
 
-def declaration_text(d: dict) -> str:
+def declaration_text(d: dict, detail: bool = True) -> str:
     L = ["## Declared data (checked against the schema)"]
     for t in d["tables"]:
         L.append(f"- cd.table({t.get('place')!r}, grain={t.get('grain', 'entity')!r}" + (", conditions=True" if t.get("conditions") else "") + ")")
     if d["columns"]:
-        L.append("Columns:\n" + datadoc.columns_detail(d["columns"]))
+        L.append("Columns:\n" + (datadoc.columns_detail(d["columns"]) if detail else ", ".join(d["columns"])))
     for p in d["problems"]:
-        L.append(f"- {p['name']} is not on the declared tables. Valid alternatives: " + "; ".join(p["suggestions"][:4]))
+        L.append(f"- {p['name']}: not on the declared tables. Valid alternatives: " + "; ".join(p["suggestions"][:4]))
     if d["filters"]:
         L.append("Filters: " + "; ".join(map(str, d["filters"])))
     if d["not_in_data"]:
@@ -222,62 +279,145 @@ def declaration_text(d: dict) -> str:
     return "\n".join(L)
 
 
-def code_prompt(question: str, clarification: str | None, declared: str | None = None) -> str:
-    parts = [data_text()]
-    if clarification:
-        parts.append(clarification)
-        parts.append("Use the grounded clarification above to decide what to compute, where (which contexts) and what result "
-                     "to expect. Cite the KG ids (edges like e006, indicators like dg_share) in comments where the code relies on them. "
-                     "Where the clarification says something is not in the data, say so in the output instead of substituting.")
-    if declared:
-        parts.append(declared)
-    parts.append(f"Question: {question}")
-    parts.append("Return the script in a single ```python code block, followed by at most five lines on how to read its output.")
-    return "\n\n".join(parts)
+KG_USE = ("Use the grounded clarification above to decide what to compute, where (which contexts) and what result "
+          "to expect. Cite the KG ids (edges like e006, indicators like dg_share) in comments where the code relies on them. "
+          "Where the clarification says something is not in the data, say so in the output instead of substituting.")
+CODE_ASK = "Return the script in a single ```python code block, followed by at most five lines on how to read its output."
 
 
-def repair_prompt(question: str, code: str, issues: list) -> str:
-    return ("The script below was checked against the data schema and the installed Polars, then run. Fix every problem "
-            "listed, using the valid alternatives given; keep the same analysis. Return the full corrected script in one "
-            "```python block.\n\nProblems:\n" + codecheck.repair_text(issues)
-            + f"\n\nQuestion: {question}\n\nScript:\n```python\n{code}\n```")
+def code_prompt(question: str, clar_versions: list[str] | None, decl: dict | None, places_txt: str, limit: int, notes: list,
+                avoid: str | None = None) -> str:
+    clar = clar_versions or []
+    return assemble([
+        {"name": "data", "text": data_text(), "alts": [data_text(compact=True)], "shrink": 2},
+        {"name": "clarification", "text": (clar[0] + "\n\n" + KG_USE) if clar else "",
+         "alts": [c + "\n\n" + KG_USE for c in clar[1:]] + ([""] if clar else []), "shrink": 1},
+        {"name": "declaration", "text": declaration_text(decl) if decl else "",
+         "alts": [declaration_text(decl, detail=False)] if decl else [], "shrink": 0},
+        {"name": "places", "text": places_txt},
+        {"name": "avoid", "text": f"Earlier attempts at this script failed with these problems; avoid them:\n{avoid}" if avoid else ""},
+        {"name": "question", "text": f"Question: {question}\n\n{CODE_ASK}"},
+    ], limit, notes)
 
 
-def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathlib.Path, timeout: int,
-                     rounds: int = 2) -> dict | None:
-    """Static check and dry run; up to `rounds` repairs with the exact errors. Returns the last run result."""
+def repair_prompt(question: str, code: str, issues: list, history: list[str], decl: dict | None, places_txt: str) -> str:
+    parts = ["The script below was checked against the data schema and the installed Polars, then run. Fix every problem "
+             "listed, using the valid alternatives given; keep the same analysis. Return the full corrected script in one "
+             "```python block. " + ENV_LINE,
+             "Data API (import coredata as cd):\n" + datadoc.api_brief(), places_txt]
+    if decl and decl.get("columns"):
+        parts.append("Declared columns:\n" + datadoc.columns_detail(decl["columns"]))
+    if history:
+        parts.append("Problems fixed in earlier rounds (do not bring them back):\n" + "\n".join(history[-8:]))
+    parts += ["Problems:\n" + codecheck.repair_text(issues), f"Question: {question}", f"Script:\n```python\n{code}\n```"]
+    return "\n\n".join(p for p in parts if p)
+
+
+def issue_key(i) -> tuple:
+    return (i.kind, i.name, (i.message or "").splitlines()[0][:120] if i.message else "")
+
+
+def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathlib.Path, timeout: int, *,
+                     rounds: int, decl: dict | None, places_txt: str, places: list[str], env: dict,
+                     regenerate) -> dict | None:
+    """Static check and dry run; up to `rounds` repairs. A problem that comes back after a repair makes the
+    next round regenerate the script from the code prompt, with all problems so far listed to avoid."""
     src = rec.get(field) or ""
     log = rec.setdefault("checks", {}).setdefault(field, [])
     key = field.replace("code_", "")
-    result = None
+    result, seen, history = None, set(), []
     for rnd in range(rounds + 1):
-        chk = codecheck.check(src, run_dir=run_dir / "code", name=f"{rec['id']}.{key}.py", timeout=timeout)
+        chk = codecheck.check(src, run_dir=run_dir / "code", name=f"{rec['id']}.{key}.py", timeout=timeout,
+                              places=places or None, env_extra=env)
         result = chk["run"]
-        issues = chk["issues"]
+        found = chk["issues"]
+        ran = bool(result) and result.get("exit") == 0
+        # a script that ran is repaired only for using places other than the question's; other static findings
+        # on a successful run (code not reached, or a false alarm) are logged as warnings
+        issues = [i for i in found if i.kind == "place"] if ran else found
+        keys = {issue_key(i) for i in issues}
+        repeated = bool(keys & seen)
         log.append({"round": rnd, "issues": [i.to_dict() for i in issues], "categories": codecheck.categories(issues),
-                    "exit": result.get("exit") if result else None})
+                    "warnings": [i.to_dict() for i in found if i not in issues],
+                    "exit": result.get("exit") if result else None, "repeated": repeated})
         if not issues or rnd == rounds:
             break
         try:
-            src = extract_code(call(f"repair_{key}_{rnd + 1}", CODE_SYSTEM, repair_prompt(question, src, issues)))
+            if repeated:
+                history_txt = "\n".join(history + [codecheck.repair_text(issues)])
+                log[-1]["next"] = "regenerate"
+                src = extract_code(regenerate(f"regenerate_{key}_{rnd + 1}", history_txt))
+            else:
+                log[-1]["next"] = "repair"
+                src = extract_code(call(f"repair_{key}_{rnd + 1}", CODE_SYSTEM,
+                                        repair_prompt(question, src, issues, history, decl, places_txt)))
         except Pending as p:
             rec.setdefault("pending", []).append(str(p))
             break
+        except StageTimeout as e:
+            log[-1]["next"] = f"stopped: {e}"
+            break
+        seen |= keys
+        history += [f"- round {rnd}: " + (i.message or "").splitlines()[0][:200] for i in issues]
         rec[field] = src
     return result
 
 
+def output_check(rec: dict, key: str, qid: str) -> dict:
+    """Did a script that ran answer anything? Output size and numbers, the columns and places it used, and,
+    when the question has a reference script, how its columns and places compare with the reference's."""
+    run = (rec.get("outputs") or {}).get(key) or {}
+    out = run.get("stdout") or ""
+    code = rec.get("code_" + key.replace("llm_", "")) or ""
+    info = codecheck.script_info(code)
+    res = {"exit": run.get("exit"), "lines": len([l for l in out.splitlines() if l.strip()]),
+           "numbers": len(re.findall(r"-?\d+\.\d+|\b\d{2,}\b", out)), "columns": sorted(info["columns"]), "places": info["places"]}
+    res["thin"] = run.get("exit") == 0 and (res["lines"] < 5 or res["numbers"] < 3)
+    ref = coredata_ref(qid)
+    if ref:
+        rinfo = codecheck.script_info(ref.read_text(encoding="utf-8"))
+        a, b = set(info["columns"]), set(rinfo["columns"])
+        res["reference"] = {"file": ref.name, "columns": sorted(b), "column_overlap": round(len(a & b) / len(a | b), 2) if a | b else None,
+                            "missing_vs_reference": sorted(b - a), "places": rinfo["places"],
+                            "same_places": sorted(map(str, info["places"])) == sorted(map(str, rinfo["places"]))}
+    return res
+
+
+def coredata_ref(qid: str) -> pathlib.Path | None:
+    d = EX / qid
+    for n in ("kg_guided.py", "reference.py"):
+        if (d / n).exists():
+            return d / n
+    return None
+
+
 ANSWER_SYSTEM = (
     "You answer a domain expert's question about Indian micro-watersheds. You are given the printed "
-    "output of an analysis script that ran on CoRE Stack data for a few example tehsils (Godda in "
-    "Jharkhand and/or Pune in Maharashtra). Those tehsils are stand-ins when the question names a "
-    "basin or district that is not in the cache. Write a direct answer to the original question from "
-    "that output. Say clearly when the numbers are from a stand-in. Do not invent figures that are "
-    "not in the output. If the script failed, say so and what can still be inferred from the KG note."
+    "output of an analysis script that ran on CoRE Stack data for cached places. When the question names a place "
+    "outside the cache, the data is from a stand-in district, as the output says. Write a direct answer to the original "
+    "question from that output. Say clearly when the numbers are from a stand-in and how well it matches. Do not invent "
+    "figures that are not in the output. If the script failed, say so and what can still be inferred."
+)
+
+KG_ANSWER_SYSTEM = (
+    "You answer a domain expert's question about Indian micro-watersheds from a grounded note drawn from a knowledge "
+    "graph (KG) of causes, effects and the contexts they hold in. Answer only from the note: explain the mechanisms, "
+    "say in which contexts each holds, and cite the KG ids (edges like e006, conditions, concepts) you rely on. Give no "
+    "numbers that are not in the note. Say what the note does not cover."
+)
+
+DIRECT_SYSTEM = (
+    "You answer a domain expert's question about Indian micro-watersheds from your own knowledge. Explain the mechanisms "
+    "and the settings in which they hold. Say where you are unsure."
 )
 
 
-def answer_prompt(question: str, script_kind: str, run: dict, clarification: str | None) -> str:
+def missing_text(decision: dict | None) -> str:
+    m = (decision or {}).get("missing") or []
+    return ("The question also asks for things neither the KG nor the data holds; say so in the answer: " + "; ".join(map(str, m))) if m else ""
+
+
+def answer_prompt(question: str, script_kind: str, run: dict, clarification: str | None, decision: dict | None = None) -> str:
     cap = 12000
     out = (run.get("stdout") or "")[:cap]
     err = (run.get("stderr") or "")[-2000:]
@@ -290,6 +430,21 @@ def answer_prompt(question: str, script_kind: str, run: dict, clarification: str
         parts.append("Stderr:\n" + err)
     if clarification:
         parts.append("KG clarification (for interpretation only; do not contradict the stdout numbers):\n" + clarification[:4000])
+    if missing_text(decision):
+        parts.append(missing_text(decision))
+    parts.append("Write the answer in at most 400 words.")
+    return "\n\n".join(parts)
+
+
+def kg_answer_prompt(question: str, clarification: str | None, decision: dict | None) -> str:
+    parts = [f"Question:\n{question}"]
+    if clarification:
+        parts.append("Grounded note from the KG:\n" + clarification)
+    if (decision or {}).get("examples"):
+        parts.append("Places named only as examples: " + ", ".join(decision["examples"]) + ". Say which of the note's contexts "
+                     "such places usually fall in only if the note supports it; data for them can be run as a follow-up.")
+    if missing_text(decision):
+        parts.append(missing_text(decision))
     parts.append("Write the answer in at most 400 words.")
     return "\n\n".join(parts)
 
@@ -363,6 +518,9 @@ def ollama_args() -> argparse.Namespace:
     a.base_url = None
     a.run_timeout = int(os.environ.get("RUN_TIMEOUT", "180"))
     a.repair_rounds = int(os.environ.get("REPAIR_ROUNDS", "2"))
+    a.llm_timeout = int(os.environ.get("LLM_TIMEOUT", "300"))
+    a.route_timeout = int(os.environ.get("ROUTE_TIMEOUT", "120"))
+    a.declare_timeout = int(os.environ.get("DECLARE_TIMEOUT", "180"))
     return a
 
 
@@ -475,6 +633,8 @@ def progress_of(rec: dict) -> dict:
                     "prompt_tokens_est": s.get("prompt_tokens_est"),
                     "response_tokens_est": s.get("response_tokens_est")} for s in rec.get("stages") or []],
         "checks": _slim_checks(rec.get("checks")),
+        "route": rec.get("route"), "follow_up": rec.get("follow_up"), "answer_from": rec.get("answer_from"),
+        "output_checks": rec.get("output_checks"), "timeouts": rec.get("timeouts"),
         "outputs": {"llm_baseline": run_bit("llm_baseline"), "llm_kg": run_bit("llm_kg"),
                     "data": (outs.get("data") or "")[:400]},
     }
@@ -557,6 +717,7 @@ def ask_question(question: str, run_dir: pathlib.Path, *, qid: str | None = None
 def script_path_for(run_dir: pathlib.Path, qid: str, key: str) -> pathlib.Path | None:
     if key == "reference":
         p = EX / qid / "kg_guided.py"
+        p = p if p.exists() else EX / qid / "reference.py"
         return p if p.exists() else None
     name = "baseline" if key == "llm_baseline" else "kg"
     p = run_dir / "code" / f"{qid}.{name}.py"
@@ -620,9 +781,21 @@ def keyword_plan(question: str) -> list[dict]:
 # ---------------------------------------------------------------------------- one question
 def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: pathlib.Path,
                  on_progress=None) -> dict:
+    """route -> (KG note) -> (declare -> code -> check and repair -> run) -> answers.
+
+    kg_only      KG plan and note; answers without the KG (direct) and from the note. No code.
+    data_only    one script, without the KG.
+    kg_and_data  scripts without and with the KG note.
+    out_of_scope / needs_place   a message; nothing else runs."""
     qid, question = q["id"], q["query"]
     rec: dict[str, Any] = {"id": qid, "question": question, "model": llm.name, "stages": [], "kg_calls": [],
-                           "status": "running", "phase": "starting"}
+                           "status": "running", "phase": "starting", "outputs": {}, "answers": {}, "timeouts": []}
+    if q.get("expected"):
+        rec["expected"] = q["expected"]
+    ctx = args.context_tokens
+    limit = int(ctx * 0.82) - 2500             # room for the reply; the server's own count is the hard limit
+    notes: list[str] = []
+    rec["budget"] = {"context_tokens": ctx, "prompt_limit": limit, "notes": notes}
 
     def progress(phase: str) -> None:
         rec["phase"] = phase
@@ -630,49 +803,125 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         if on_progress:
             on_progress(rec)
 
-    def call(stage: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None) -> str:
+    def call(stage: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None,
+             timeout: int | None = None, max_tokens: int | None = None) -> str:
         t0 = time.time()
         entry = {"stage": stage, "system": system, "prompt": user, "prompt_tokens_est": (len(system) + len(user)) // TOK}
         rec["stages"].append(entry)
-        out = llm(f"{qid}.{stage}", system, user, json_mode, schema)
+        try:
+            out = llm(f"{qid}.{stage}", system, user, json_mode, schema, timeout=timeout, max_tokens=max_tokens)
+        except StageTimeout as e:
+            entry.update(error=str(e), seconds=round(time.time() - t0, 1))
+            rec["timeouts"].append({"stage": stage, "error": str(e)})
+            raise
         entry.update(response=out, seconds=round(time.time() - t0, 1), response_tokens_est=len(out) // TOK)
         return out
 
-    timeout = getattr(args, "run_timeout", 180)
-    rec.setdefault("outputs", {})
-    rec["outputs"]["data"] = ("core-seft tables for the cached tehsils (Godda: Basantrai, Mahagama, Pathargama, Sundarpahari; "
-                              "Pune: Baramati, Bhor, Daund). Other named places are stand-ins.")
+    def finish(status: str = "done") -> dict:
+        rec["status"] = "pending" if rec.get("pending") else status
+        return rec
 
-    def generate(kind: str, clar: str | None) -> None:
+    # 1. route: what the question needs, and its places
+    progress("route")
+    raw_route = None
+    try:
+        raw = call("route", router.ROUTE_SYSTEM, router.route_prompt(kg, question), json_mode=True, schema=router.route_schema(),
+                   timeout=args.route_timeout, max_tokens=500)
+        raw_route = parse_json(raw)
+        rec["stages"][-1]["parsed"] = raw_route
+    except Pending as p:
+        rec.setdefault("pending", []).append(str(p))
+        return finish()
+    except StageTimeout:
+        pass
+    decision = router.decide(raw_route, question)
+    rec["route"] = {k: v for k, v in decision.items() if k != "env"}
+    kind = decision["kind"]
+    if kind in ("out_of_scope", "needs_place"):
+        rec["answer"] = decision["message"]
+        rec["answer_from"] = "route"
+        return finish(kind)
+    places = [p["named"] for p in decision["places"] if p.get("resolved")]
+    env = {"COREDATA_PLACES": json.dumps(decision["env"], default=list)} if decision["env"] else {}
+    codecheck.coredata._RESOLVED.clear()                 # stand-ins are per question
+    for name, res in decision["env"].items():
+        codecheck.coredata.register_place(name, {**res, "used": [tuple(u) for u in res["used"]]})
+    places_txt = router.places_text(decision) if places else ""
+    timeout = getattr(args, "run_timeout", 180)
+    rec["outputs"]["data"] = "; ".join(p.get("note") or f"{p['named']}: cached data" for p in decision["places"]) or "no data used"
+
+    def generate(kind_: str, clar_versions: list[str] | None) -> None:
         """declare -> code -> check and repair; the last dry run is the script's output."""
-        field, key = f"code_{kind}", f"llm_{kind}"
-        progress(f"declare_{kind}")
-        declared = None
+        field, key = f"code_{kind_}", f"llm_{kind_}"
+        progress(f"declare_{kind_}")
+        decl = None
         try:
-            raw = call(f"declare_{kind}", DECLARE_SYSTEM, declare_prompt(question, clar), json_mode=True, schema=declare_schema())
-            d = check_declaration(parse_json(raw))
-            rec.setdefault("declarations", {})[kind] = d
-            rec["stages"][-1]["parsed"] = d
-            declared = declaration_text(d)
+            raw = call(f"declare_{kind_}", DECLARE_SYSTEM, declare_prompt(question, clar_versions, places_txt, limit, notes),
+                       json_mode=True, schema=declare_schema(places=places), timeout=args.declare_timeout, max_tokens=700)
+            decl = check_declaration(parse_json(raw), places)
+            rec.setdefault("declarations", {})[kind_] = decl
+            rec["stages"][-1]["parsed"] = decl
         except Pending as p:
             rec.setdefault("pending", []).append(str(p))
-        progress(f"code_{kind}")
+        except StageTimeout:
+            rec.setdefault("declarations", {})[kind_] = {"skipped": "timeout"}
+        progress(f"code_{kind_}")
+
+        def regenerate(stage: str, avoid: str) -> str:
+            return call(stage, CODE_SYSTEM, code_prompt(question, clar_versions, decl, places_txt, limit, notes, avoid=avoid))
         try:
-            rec[field] = extract_code(call(field, CODE_SYSTEM, code_prompt(question, clar, declared)))
+            rec[field] = extract_code(call(field, CODE_SYSTEM, code_prompt(question, clar_versions, decl, places_txt, limit, notes)))
         except Pending as p:
             rec.setdefault("pending", []).append(str(p))
             return
-        progress(f"check_{kind}")
-        result = check_and_repair(call, rec, field, question, run_dir, timeout, rounds=getattr(args, "repair_rounds", 2))
+        except StageTimeout:
+            return
+        progress(f"check_{kind_}")
+        result = check_and_repair(call, rec, field, question, run_dir, timeout, rounds=getattr(args, "repair_rounds", 2),
+                                  decl=decl, places_txt=places_txt, places=places, env=env, regenerate=regenerate)
         if result:
             rec["outputs"][key] = result
             write_output_file(run_dir, qid, key, result, rec["outputs"]["data"])
+            rec.setdefault("output_checks", {})[key] = output_check(rec, key, qid)
         progress(f"run_{key}")
 
-    # 1. baseline code: does not depend on the KG, so it is requested first
-    generate("baseline", None)
+    # 2. baseline code (no KG): for data questions
+    if kind in ("data_only", "kg_and_data"):
+        generate("baseline", None)
+    if kind == "data_only":
+        answer_scripts(rec, call, progress, question, None, decision)
+        return finish()
 
-    # 2. plan
+    # 3. KG: plan, queries, note
+    clar_versions = kg_note(kg, rec, call, progress, question, args)
+    if clar_versions is None:
+        return finish()
+    clar = clar_versions[0]
+
+    if kind == "kg_only":
+        for key, system, prompt in (("llm_baseline", DIRECT_SYSTEM, f"Question:\n{question}\n\n{missing_text(decision)}\nAnswer in at most 400 words."),
+                                    ("llm_kg", KG_ANSWER_SYSTEM, kg_answer_prompt(question, clar, decision))):
+            try:
+                rec["answers"][key] = call(f"answer_{key}", system, prompt.strip())
+                progress("answer_" + key)
+            except Pending as p:
+                rec.setdefault("pending", []).append(str(p))
+            except StageTimeout:
+                pass
+        rec["answer"] = rec["answers"].get("llm_kg") or rec["answers"].get("llm_baseline")
+        rec["answer_from"] = "llm_kg" if rec["answers"].get("llm_kg") else ("llm_baseline" if rec["answers"].get("llm_baseline") else None)
+        if decision.get("examples"):
+            rec["follow_up"] = f"Run this on data for a place like {', '.join(decision['examples'])}?"
+        return finish()
+
+    # 4. KG-guided code
+    generate("kg", clar_versions)
+    answer_scripts(rec, call, progress, question, clar, decision)
+    return finish()
+
+
+def kg_note(kg: KG, rec: dict, call, progress, question: str, args) -> list[str] | None:
+    """Plan KGLens queries, run them, and compose the note in three sizes (full, half, quarter of the budget)."""
     mode = args.plan_mode
     full_len = (len(PLAN_SYSTEM) + len(plan_prompt(kg, question, "full"))) // TOK
     types_len = (len(PLAN_SYSTEM) + len(plan_prompt(kg, question, "types"))) // TOK
@@ -685,23 +934,22 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
     queries: list[dict] = []
     if mode in ("full", "types"):
         try:
-            raw = call("plan", PLAN_SYSTEM, plan_prompt(kg, question, mode), json_mode=True)
+            raw = call("plan", PLAN_SYSTEM, plan_prompt(kg, question, mode), json_mode=True, max_tokens=800)
+            parsed = parse_json(raw)
+            rec["stages"][-1]["parsed"] = parsed
+            queries = list((parsed or {}).get("queries") or [])
         except Pending as p:
             rec.setdefault("pending", []).append(str(p))
-            rec["status"] = "pending"
-            return rec
-        parsed = parse_json(raw)
-        rec["stages"][-1]["parsed"] = parsed
-        queries = list((parsed or {}).get("queries") or [])
+            return None
+        except StageTimeout:
+            queries = []
         if not queries:
-            rec["plan_fallback"] = "LLM plan could not be parsed or was empty; keyword plan used"
+            rec["plan_fallback"] = "LLM plan could not be parsed, was empty or timed out; keyword plan used"
             mode = "match"
     if mode == "match":
         queries = keyword_plan(question)
         rec["stages"].append({"stage": "plan", "system": "", "prompt": "(no LLM: keyword plan)", "response": json.dumps({"queries": queries}),
                               "parsed": {"queries": queries}})
-
-    # 3. execute the queries
     answers = []
     for i, qq in enumerate(queries[: args.max_queries]):
         qtype = str(qq.get("type", "")).strip()
@@ -717,7 +965,6 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
                                 "elements": a.element_ids(), "subgraph": {"concepts": a.concepts, "edges": a.edges, "indicators": a.indicators,
                                                                           "rules": a.rules, "contexts": a.contexts, "gaps": a.gaps}})
         progress("kglens")
-    # follow-up: a condition listing without any description gets the top two described (script-added)
     if args.follow_up and any(a.type == "list_conditions" for a in answers) and not any(a.type == "describe_condition" for a in answers):
         for r in [r for a in answers if a.type == "list_conditions" for r in a.rules][:2]:
             a = ask(kg, {"type": "describe_condition", "params": {"condition": r["id"]}})
@@ -727,40 +974,42 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
                                     "warnings": a.warnings, "note": a.note, "elements": a.element_ids(),
                                     "subgraph": {"concepts": a.concepts, "edges": a.edges, "indicators": a.indicators, "rules": a.rules,
                                                  "contexts": a.contexts, "gaps": a.gaps}})
-    max_chars = int(args.context_tokens * TOK * 0.3)       # the data text takes about 0.3 of a 16k window
-    clar = compose_clarification(kg, question, answers, max_chars=max_chars)
-    rec["clarification"] = clar
-    rec["clarification_tokens_est"] = len(clar) // TOK
+    max_chars = int(args.context_tokens * TOK_BUDGET * 0.3)
+    versions = [compose_clarification(kg, question, answers, max_chars=int(max_chars * f)) for f in (1.0, 0.5, 0.25)]
+    rec["clarification"] = versions[0]
+    rec["clarification_tokens_est"] = len(versions[0]) // TOK
     progress("clarification")
+    return versions
 
-    # 4. KG-guided code
-    generate("kg", clar)
 
-    # 5. answer the original question from each script's output
-    rec["answers"] = {}
-    if not rec.get("pending"):
-        for key in ("llm_baseline", "llm_kg"):
-            run = rec.get("outputs", {}).get(key)
-            if not run:
-                continue
-            clar_for = clar if key == "llm_kg" else None
-            try:
-                rec["answers"][key] = call(
-                    f"answer_{key}", ANSWER_SYSTEM, answer_prompt(question, key, run, clar_for)
-                )
-                progress("answer_" + key)
-            except Pending as p:
-                rec.setdefault("pending", []).append(str(p))
-        rec["answer"] = rec["answers"].get("llm_kg") or rec["answers"].get("llm_baseline")
-        rec["answer_from"] = "llm_kg" if rec["answers"].get("llm_kg") else (
-            "llm_baseline" if rec["answers"].get("llm_baseline") else None
-        )
-    rec["status"] = "pending" if rec.get("pending") else "done"
-    return rec
+def answer_scripts(rec: dict, call, progress, question: str, clar: str | None, decision: dict) -> None:
+    """Answer the original question from each script's output."""
+    if rec.get("pending"):
+        return
+    for key in ("llm_baseline", "llm_kg"):
+        run = rec.get("outputs", {}).get(key)
+        if not run:
+            continue
+        try:
+            rec["answers"][key] = call(f"answer_{key}", ANSWER_SYSTEM,
+                                       answer_prompt(question, key, run, clar if key == "llm_kg" else None, decision))
+            progress("answer_" + key)
+        except Pending as p:
+            rec.setdefault("pending", []).append(str(p))
+        except StageTimeout:
+            pass
+    rec["answer"] = rec["answers"].get("llm_kg") or rec["answers"].get("llm_baseline")
+    rec["answer_from"] = "llm_kg" if rec["answers"].get("llm_kg") else ("llm_baseline" if rec["answers"].get("llm_baseline") else None)
 
 
 def write_markdown(rec: dict, path: pathlib.Path) -> None:
-    L = [f"# {rec['id']}: {rec['question']}", "", f"Model: {rec['model']} · plan mode: {rec.get('plan_mode')} · status: {rec['status']}", ""]
+    r = rec.get("route") or {}
+    L = [f"# {rec['id']}: {rec['question']}", "", f"Model: {rec['model']} · route: {r.get('kind')} ({r.get('scope')}) · "
+         f"plan mode: {rec.get('plan_mode')} · status: {rec['status']}", ""]
+    if r:
+        L += ["Places: " + ("; ".join(p.get("note") or p["named"] for p in r.get("places") or []) or "none")
+              + (f" · examples: {', '.join(r['examples'])}" if r.get("examples") else "")
+              + (f" · missing: {'; '.join(map(str, r['missing']))}" if r.get("missing") else ""), ""]
     for s in rec.get("stages") or []:
         L += [f"## Stage: {s['stage']}", "", "### System prompt", "", "```text", s.get("system", ""), "```", "", "### Prompt", "", "````text", s.get("prompt", ""), "````", ""]
         if "response" in s:
@@ -799,6 +1048,11 @@ def parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--note", default="", help="a line describing the run, shown in the log and the browser")
     ap.add_argument("--run-timeout", type=int, default=180, help="seconds allowed for each generated script")
     ap.add_argument("--repair-rounds", type=int, default=2, help="repair rounds after the code check (0 = check only)")
+    ap.add_argument("--llm-timeout", type=int, default=300, help="seconds allowed for one model call")
+    ap.add_argument("--route-timeout", type=int, default=120, help="seconds allowed for the routing call (then a fallback route)")
+    ap.add_argument("--declare-timeout", type=int, default=180, help="seconds allowed for the declaration (then it is skipped)")
+    ap.add_argument("--set", dest="qset", choices=["all", "examples", "tests"], default="all",
+                    help="questions: the examples, the routing test questions, or both")
     args = ap.parse_args(argv)
     if args.context_tokens is None:
         args.context_tokens = args.num_ctx if args.backend == "ollama" else 100000
@@ -809,8 +1063,13 @@ def load_questions(args: argparse.Namespace) -> list[dict]:
     if args.questions:
         qs = json.loads(pathlib.Path(args.questions).read_text())
     else:
-        qs = [{"id": e["id"], "query": e["query"]} for e in
-              (json.loads(p.read_text()) for p in sorted(EX.glob("*/example.json")))]
+        qs = []
+        if getattr(args, "qset", "all") in ("all", "examples"):
+            for p in sorted(EX.glob("*/example.json")):
+                e = json.loads(p.read_text(encoding="utf-8"))
+                qs.append({"id": e["id"], "query": e["query"], "expected": {"route": e.get("route", "kg_and_data")}})
+        if getattr(args, "qset", "all") in ("all", "tests") and (EX / "test_questions.json").exists():
+            qs += json.loads((EX / "test_questions.json").read_text(encoding="utf-8"))["questions"]
     if args.ids:
         want = {x.strip().lower() for x in args.ids.split(",")}
         qs = [q for q in qs if q["id"].lower() in want]
@@ -832,7 +1091,9 @@ def run_batch(args: argparse.Namespace, kg: KG | None = None) -> pathlib.Path:
         print(f"[{q['id']}] {q['query'][:90]}", flush=True)
         rec = run_question(kg, llm, q, args, run_dir, on_progress=progress)
         persist_question(run_dir, rec, meta)
-        print(f"   status {rec['status']}; plan {rec.get('plan_mode')}; {len(rec['kg_calls'])} KGLens calls; "
+        exp = (q.get("expected") or {}).get("route")
+        got = (rec.get("route") or {}).get("kind")
+        print(f"   route {got}" + (f" (expected {exp})" if exp and exp != got else "") + f"; status {rec['status']}; plan {rec.get('plan_mode')}; {len(rec['kg_calls'])} KGLens calls; "
               f"clarification ~{rec.get('clarification_tokens_est', 0)} tokens" + (f"; waiting for {len(rec['pending'])} responses" if rec.get("pending") else ""), flush=True)
     log = load_run_log(run_dir)
     pend = sum(len(r.get("pending", [])) for r in log.get("questions") or [])

@@ -1,0 +1,63 @@
+{
+ "_meta": {
+  "note": "Short questions that test routing: no reference script. expected.route is what the routing step should return; expected.places lists places that should be found (role subject or example)."
+ },
+ "questions": [
+  {
+   "id": "t1_kg_only",
+   "query": "Tell me how drought affects hard-rock aquifer regions in semi-arid areas.",
+   "expected": {
+    "route": "kg_only",
+    "places": []
+   }
+  },
+  {
+   "id": "t2_kg_only_example_place",
+   "query": "Tell me how drought affects hard-rock aquifer regions in semi-arid areas like eastern Maharashtra.",
+   "expected": {
+    "route": "kg_only",
+    "places": [
+     {
+      "named": "eastern Maharashtra",
+      "role": "example"
+     }
+    ]
+   }
+  },
+  {
+   "id": "t3_needs_place",
+   "query": "Which micro-watersheds have the worst groundwater decline, and why?",
+   "expected": {
+    "route": "needs_place",
+    "places": []
+   }
+  },
+  {
+   "id": "t4_out_of_scope",
+   "query": "What will tomato prices be in Pune next month?",
+   "expected": {
+    "route": "out_of_scope",
+    "places": [
+     {
+      "named": "Pune",
+      "role": "subject"
+     }
+    ]
+   }
+  },
+  {
+   "id": "t5_partly",
+   "query": "In Baramati tehsil, how has the groundwater balance changed since 2017, and what is the price farmers pay for borewell drilling?",
+   "expected": {
+    "route": "data_only",
+    "scope": "partly",
+    "places": [
+     {
+      "named": "Baramati",
+      "role": "subject"
+     }
+    ]
+   }
+  }
+ ]
+}
