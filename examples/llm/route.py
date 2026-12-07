@@ -107,15 +107,22 @@ def decide(route: dict | None, question: str) -> dict:
     {kind, scope, places: [...resolved], examples, missing, why, message, env} where kind may be needs_place."""
     r = route if isinstance(route, dict) and route.get("kind") in KINDS else fallback_route(question)
     places = [p for p in r.get("places") or [] if isinstance(p, dict) and p.get("named")]
+    # a place counts only if the question names it: the model may not pick a cached place for a question that names none
+    named = [p for p in places if _in_question(p["named"], question)]
+    dropped = [p["named"] for p in places if p not in named]
+    places = named
     subjects = [p for p in places if p.get("role") != "example"]
     out = {"kind": r["kind"], "scope": r.get("scope") or "in", "missing": list(r.get("missing") or []), "why": r.get("why") or "",
            "fallback": bool(r.get("fallback")), "places": [], "examples": [p["named"] for p in places if p.get("role") == "example"],
-           "message": None, "env": {}}
+           "message": None, "env": {}, "dropped_places": dropped}
     if out["kind"] == "out_of_scope" or out["scope"] == "out":
         out["kind"] = "out_of_scope"
         out["message"] = out_of_scope_message(out)
         return out
     needs_data = out["kind"] in ("data_only", "kg_and_data")
+    if needs_data and not subjects and dropped:            # the model renamed a place: take the known names in the question
+        subjects = fallback_route(question)["places"]
+        out["places_from_text"] = [p["named"] for p in subjects]
     if needs_data and not subjects:
         out["kind"] = "needs_place"
         out["message"] = needs_place_message()
@@ -135,6 +142,13 @@ def decide(route: dict | None, question: str) -> dict:
         out["kind"] = "needs_place"
         out["message"] = needs_place_message([p["named"] for p in out["places"]])
     return out
+
+
+def _in_question(name: str, question: str) -> bool:
+    """True when a significant word of the place name (not 'district', 'basin' ...) occurs in the question."""
+    words = [w for w in re.findall(r"[a-z]+", coredata._norm(re.sub(r"\([^)]*\)", "", name))) if len(w) > 2]
+    q = question.lower()
+    return any(re.search(rf"\b{re.escape(w)}", q) for w in words)
 
 
 def places_text(decision: dict) -> str:

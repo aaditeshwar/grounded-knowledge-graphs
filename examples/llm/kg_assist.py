@@ -344,7 +344,8 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
     log = rec.setdefault("checks", {}).setdefault(field, [])
     key = field.replace("code_", "")
     result, seen, history = None, set(), []
-    for rnd in range(rounds + 1):
+    rewrote = False
+    for rnd in range(rounds + 2):                         # rounds repairs, then one rewrite if still failing
         chk = codecheck.check(src, run_dir=run_dir / "code", name=f"{rec['id']}.{key}.py", timeout=timeout,
                               places=places or None, env_extra=env)
         result = chk["run"]
@@ -367,10 +368,11 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
         log.append({"round": rnd, "issues": [i.to_dict() for i in issues], "categories": codecheck.categories(issues),
                     "warnings": [i.to_dict() for i in found if i not in issues],
                     "exit": result.get("exit") if result else None, "repeated": repeated})
-        if not issues or rnd == rounds:
+        if not issues or rnd == rounds + 1 or (rnd == rounds and (rewrote or rounds == 0)):
             break
         try:
-            if repeated:
+            if repeated or rnd == rounds:                 # a problem came back, or the repairs ran out: rewrite
+                rewrote = True
                 history_txt = "\n".join(history + [codecheck.repair_text(issues)])
                 log[-1]["next"] = "regenerate"
                 src = extract_code(regenerate(f"regenerate_{key}_{rnd + 1}", history_txt))
@@ -424,7 +426,8 @@ ANSWER_SYSTEM = (
     "output of an analysis script that ran on CoRE Stack data for cached places. When the question names a place "
     "outside the cache, the data is from a stand-in district, as the output says. Write a direct answer to the original "
     "question from that output. Say clearly when the numbers are from a stand-in and how well it matches. Do not invent "
-    "figures that are not in the output. If the script failed, say so and what can still be inferred."
+    "figures that are not in the output. If the script failed, say so and what can still be inferred. If the question "
+    "asks for something the output does not contain, say that it is not in the data rather than estimating it."
 )
 
 KG_ANSWER_SYSTEM = (

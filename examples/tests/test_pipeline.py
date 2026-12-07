@@ -10,6 +10,9 @@ sys.path[:0] = [str(HERE), str(HERE / "llm")]
 import kg_assist as ka  # noqa: E402
 from kglens import KG  # noqa: E402
 
+QUERIES = {"t1": "How does drought affect hard-rock areas?", "t2": "How does drought affect areas like eastern Maharashtra?",
+           "t3": "Which micro-watersheds have the worst decline?", "t4": "Tomato prices in Pune?",
+           "d1": "Groundwater balance in Baramati and the price of drilling?", "k1": "A briefing for Barmer."}
 ROUTES = {
     "t1": {"kind": "kg_only", "scope": "in", "places": []},
     "t2": {"kind": "kg_only", "scope": "in", "places": [{"named": "eastern Maharashtra", "role": "example"}]},
@@ -51,7 +54,7 @@ args.context_tokens = 16384
 kg = KG(verbose=False)
 got = {}
 for qid in ROUTES:
-    got[qid] = ka.run_question(kg, ka.LLM(args, out), {"id": qid, "query": f"question {qid}"}, args, out)
+    got[qid] = ka.run_question(kg, ka.LLM(args, out), {"id": qid, "query": QUERIES[qid]}, args, out)
 
 assert got["t1"]["route"]["kind"] == "kg_only" and set(got["t1"]["answers"]) == {"llm_baseline", "llm_kg"} and not got["t1"].get("code_baseline")
 assert got["t2"]["follow_up"] and got["t2"]["route"]["examples"] == ["eastern Maharashtra"]

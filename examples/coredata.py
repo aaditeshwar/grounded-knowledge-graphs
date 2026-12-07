@@ -230,6 +230,10 @@ def _harmonise(df: pl.DataFrame, grain: str, conditions: bool, kind: str) -> pl.
 def _load(kind: str, target: tuple, grain: str, conditions: bool) -> pl.DataFrame:
     try:
         df = session().table(kind, target, grain=grain, conditions=(conditions and grain == "entity"), as_="polars")
+        if grain == "season":                  # every yearly column, joined on mws_id and year
+            yr = session().table(kind, target, grain="year", as_="polars")
+            yr = yr.select("mws_id", "year", *[c for c in yr.columns if c not in df.columns])
+            df = df.join(yr, on=["mws_id", "year"], how="left")
         if grain != "entity":                  # every per-watershed column, joined on mws_id
             ent = session().table(kind, target, grain="entity", conditions=conditions, as_="polars")
             ent = ent.select("mws_id", *[c for c in ent.columns if c not in df.columns])
@@ -248,8 +252,10 @@ def table(place: str | tuple | Iterable[str | tuple] | None = None, grain: str =
       contexts best (a stand-in); the reason is printed once.
     grain: 'entity' (one row per micro-watershed), 'year' (one row per micro-watershed and agricultural
       year; integer column `year`, 2017 = 2017-18) or 'season' (micro-watershed, year and season:
-      kharif / rabi / zaid). The year and season tables also carry every entity column; those are long-run
-      summaries, the same in every year, so one year's value comes from the yearly columns (e.g. hydro.precipitation).
+      kharif / rabi / zaid). The year and season tables also carry every entity column, and the season table every
+      yearly column. Entity columns are long-run summaries, the same in every year; yearly columns are the same in
+      every season of a year. One year's value comes from the yearly columns (e.g. hydro.precipitation), one
+      season's from the seasonal ones (e.g. hseas.precipitation).
     conditions: add SEFT condition outcomes: <condition>__holds (bool), __intensity (0-100), __status,
       __severity, and signals_on.
     Every row has `place` (the name asked for), `basin`, state, district, tehsil, the ctx_* contexts and share_*.
@@ -289,6 +295,9 @@ def schema(grain: str = "entity", *, conditions: bool = False, kind: str = "mws"
     key = (kind, grain, conditions)
     if key not in _SCHEMA:
         sc = list(session().schema(kind, grain=grain, conditions=(conditions and grain == "entity")))
+        if grain == "season":                  # table() joins every yearly column onto the season table
+            have = {c["name"] for c in sc}
+            sc += [c for c in session().schema(kind, grain="year") if c["name"] not in have]
         if grain != "entity":                  # table() joins every entity column onto the year and season tables
             have = {c["name"] for c in sc}
             sc += [c for c in session().schema(kind, grain="entity", conditions=conditions) if c["name"] not in have]

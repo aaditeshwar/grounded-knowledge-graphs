@@ -832,9 +832,9 @@
    "tier": "Tier 2 — Practitioner",
    "title": "Cropping intensity on steeper and gentler terrain",
    "query": "Do microwatersheds with steeper terrain have significantly different cropping intensity than those with gentle slopes in Nashik?",
-   "route": "data_only",
+   "route": "kg_and_data",
    "research_area": "none (data only: a control for routing and code generation without the KG)",
-   "why_kg": "No KG needed: the question names the quantities and the place; the work is operations on the data.",
+   "why_kg": "The question names its quantities, but 'steeper terrain' and cropping intensity are linked causally (slope, soil depth, irrigation); the routing step treats it as KG and data, which is acceptable.",
    "steps": [
     {
      "id": "S1",
