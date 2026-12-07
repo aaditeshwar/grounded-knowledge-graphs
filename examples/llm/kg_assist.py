@@ -630,7 +630,6 @@ def ollama_args() -> argparse.Namespace:
     a.route_timeout = int(os.environ.get("ROUTE_TIMEOUT", "120"))
     a.declare_timeout = int(os.environ.get("DECLARE_TIMEOUT", "180"))
     a.judge = os.environ.get("JUDGE", "1") != "0"
-    a.examples = os.environ.get("EXAMPLES", "priority")
     return a
 
 
@@ -1181,8 +1180,9 @@ def parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--no-reference", dest="reference", action="store_false", help="do not run the example's reference script")
     ap.add_argument("--route-timeout", type=int, default=120, help="seconds allowed for the routing call (then a fallback route)")
     ap.add_argument("--declare-timeout", type=int, default=180, help="seconds allowed for the declaration (then it is skipped)")
-    ap.add_argument("--examples", choices=["priority", "all"], default="priority",
-                    help="which examples: the priority list (example.json priority: true) or all of them")
+    ap.add_argument("--examples", choices=["priority", "all"], default=os.environ.get("EXAMPLES", "priority"),
+                    help="which examples: the priority list (example.json priority: true) or all of them "
+                         "(default: EXAMPLES in the environment or .env, else priority)")
     ap.add_argument("--no-judge", dest="judge", action="store_false",
                     help="compare the two answers by measurement only, without the blind LLM judge")
     ap.add_argument("--set", dest="qset", choices=["all", "examples", "tests"], default="all",
