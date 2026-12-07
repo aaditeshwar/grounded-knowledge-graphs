@@ -376,6 +376,20 @@ class _Static(ast.NodeVisitor):
         elif isinstance(f, ast.Name) and f.id in self.funcs:
             fn, label = self.funcs[f.id], f.id
             owner = self.cd if fn is getattr(self.cd, f.id, None) else None
+        if isinstance(f, ast.Attribute) and fn is None:          # a method of a Polars object: bind its signature too
+            t = self.typeof(f.value)
+            meth = getattr(PTYPES.get(t), f.attr, None) if t in PTYPES else None
+            if callable(meth) and not any(isinstance(a, ast.Starred) for a in n.args) and not any(k.arg is None for k in n.keywords):
+                try:
+                    sig = inspect.signature(meth)
+                    params = list(sig.parameters.values())
+                    if params and params[0].name == "self":
+                        sig = sig.replace(parameters=params[1:])
+                    sig.bind(*n.args, **{k.arg: k.value for k in n.keywords})
+                except TypeError as e:
+                    self.issues.append(Issue("call", "python/polars", f".{f.attr}{sig}: {e}", n.lineno, f.attr, doc_example(meth)))
+                except ValueError:
+                    pass
         if fn is not None and callable(fn) and owner in (self.cd, pl) and not any(isinstance(a, ast.Starred) for a in n.args) \
                 and not any(k.arg is None for k in n.keywords):
             try:
@@ -710,6 +724,9 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         if m2 and m2.group(1) == "coredata":
             cat = "place/API"
             sug = _close(m2.group(2), [n for n in dir(coredata) if not n.startswith("_")]) or [f"coredata provides: {', '.join(coredata.__all__)}"]
+    if "expected Array datatype" in msg and "List" in msg:
+        sug.append("the column is a List, not an Array: use the .list namespace (e.g. .list.mean(), .list.eval(...)), "
+                   "or pl.mean_horizontal(...) for a row-wise mean of several columns")
     for col in dict.fromkeys(re.findall(r"""column ['"]([^'"]+)['"]""", msg)):   # what the data says about a column named in the error
         info = next((c for g in coredata.GRAINS for c in coredata.schema(g, conditions=True) if c["name"] == col), None)
         if info:
@@ -788,3 +805,135 @@ def script_info(src: str, cd: ModuleType = coredata) -> dict:
                     places.append("/".join(str(v._const(e)) for e in p.elts))
     return {"columns": sorted({c for c, _, _ in v.cols_used} - v.created), "grains": sorted({g for g, _ in v.grains}),
             "places": sorted(set(places))}
+
+
+
+# ----------------------------------------------------------------------------- deterministic fixes
+def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
+    """Fix mistakes that have exactly one correct form, without asking the model, and say what was changed:
+
+      - a Polars method or function under its pre-1.0 name (polars_renames.json), when the old name does not
+        exist and the new one does: renamed;
+      - a text value in .then() / .otherwise() that is not a column: wrapped in pl.lit() (Polars reads a string
+        there as a column name);
+      - a cd.table(..., grain=G) whose columns are on a finer grain only: the grain is moved to the finer one
+        (season > year > entity; the finer tables carry every coarser column).
+    Everything else is left to the check and the repair rounds."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return src, []
+    v = _Static(src, cd)
+    v.collect(tree)
+    v.ensure_polars()
+    v.visit(tree)
+    v.finish()
+    lines = src.splitlines(keepends=True)
+    offs = [0]
+    for l in lines:
+        offs.append(offs[-1] + len(l))
+    def pos(lineno: int, col: int) -> int:
+        return offs[lineno - 1] + len(lines[lineno - 1][:col].encode("utf-8").decode("utf-8", "ignore"))
+    edits: list[tuple[int, int, str, str]] = []
+    allnames = {c["name"] for g in coredata.GRAINS for c in coredata.schema(g, conditions=True)}
+    # 1. renames
+    v2 = _Static(src, cd)
+    v2.collect(tree)
+    v2.ensure_polars()
+    for n in ast.walk(tree):
+        if not isinstance(n, ast.Attribute):
+            continue
+        if isinstance(n.value, ast.Name) and v2.mods.get(n.value.id) is pl:
+            owner, obj = "polars", pl
+        else:
+            owner = None
+        if owner is None:
+            continue
+        if not hasattr(obj, n.attr):
+            new = RENAMES.get(owner, {}).get(n.attr)
+            if new and "." not in new and hasattr(obj, new):
+                start = pos(n.end_lineno, n.end_col_offset) - len(n.attr)
+                edits.append((start, start + len(n.attr), new, f"line {n.lineno}: pl.{n.attr} -> pl.{new} (renamed in Polars 1.0)"))
+    for i in v.issues:
+        if i.kind == "method" and i.suggestions and i.suggestions[0].startswith("renamed in Polars 1.0"):
+            m = re.match(r"renamed in Polars 1.0: \.(\w+) is now \.([\w.]+)", i.suggestions[0])
+            if not m or "." in m.group(2):
+                continue
+            old, new = m.group(1), m.group(2)
+            for n in ast.walk(tree):
+                if isinstance(n, ast.Attribute) and n.attr == old and n.lineno == i.line:
+                    start = pos(n.end_lineno, n.end_col_offset) - len(old)
+                    edits.append((start, start + len(old), new, f"line {n.lineno}: .{old} -> .{new} (renamed in Polars 1.0)"))
+    # 2. text values in then()/otherwise()
+    for n, meth in v.str_values:
+        a = n.args[0] if n.args else None
+        if isinstance(a, ast.Constant) and isinstance(a.value, str) and a.value not in allnames and a.value not in v.created:
+            s0, s1 = pos(a.lineno, a.col_offset), pos(a.end_lineno, a.end_col_offset)
+            edits.append((s0, s1, f"pl.lit({src[s0:s1]})", f"line {n.lineno}: .{meth}({a.value!r}) -> .{meth}(pl.lit({a.value!r})) (text, not a column)"))
+    # 3. grain: move the table a column is read from to the finer grain the column needs
+    order = {"entity": 0, "year": 1, "season": 2}
+    assigns = sorted(((n.lineno, t.id, n.value) for n in ast.walk(tree) if isinstance(n, ast.Assign)
+                      for t in n.targets if isinstance(t, ast.Name)), key=lambda x: x[0])
+
+    def origin(node: ast.AST, line: int, depth: int = 0):
+        """The cd.table call a DataFrame expression comes from (following variables back), or None."""
+        while depth < 20:
+            depth += 1
+            if isinstance(node, ast.Call) and v._is_table(node):
+                return node
+            if isinstance(node, ast.Call):
+                node = node.func
+            elif isinstance(node, (ast.Attribute, ast.Subscript)):
+                node = node.value
+            elif isinstance(node, ast.Name):
+                prev = [val for ln, name, val in assigns if name == node.id and ln < line]
+                if not prev:
+                    return None
+                line = next(ln for ln, name, val in reversed(assigns) if name == node.id and ln < line)
+                node = prev[-1]
+            else:
+                return None
+        return None
+
+    targets: dict[int, tuple[ast.Call, str]] = {}
+    for i in v.issues:
+        if i.kind != "grain" or not i.line:
+            continue
+        m = re.search(r"is on grain \[([^\]]+)\]", i.message or "")
+        if not m:
+            continue
+        g = min((x.strip(" '\"") for x in m.group(1).split(",")), key=lambda x: order.get(x, 0))   # the coarsest grain that has it
+        for n in ast.walk(tree):                         # calls on that line that read the column
+            if isinstance(n, ast.Call) and n.lineno <= i.line <= (n.end_lineno or n.lineno) and isinstance(n.func, ast.Attribute):
+                o = origin(n.func.value, n.lineno)
+                if o is not None and v._table_fn(o) == "table":
+                    prev = targets.get(id(o))
+                    if not prev or order.get(g, 0) > order.get(prev[1], 0):
+                        targets[id(o)] = (o, g)
+    for o, g in targets.values():
+        kw = {k.arg: k for k in o.keywords}
+        cur = kw["grain"].value.value if "grain" in kw and isinstance(kw["grain"].value, ast.Constant) else "entity"
+        if order.get(g, 0) <= order.get(cur, 0):
+            continue
+        if "grain" in kw:
+            k = kw["grain"].value
+            edits.append((pos(k.lineno, k.col_offset), pos(k.end_lineno, k.end_col_offset), repr(g),
+                          f"line {o.lineno}: cd.table grain {cur!r} -> {g!r} (columns it is used for are on the {g} grain)"))
+        else:
+            end = pos(o.end_lineno, o.end_col_offset) - 1
+            edits.append((end, end, f", grain={g!r}", f"line {o.lineno}: cd.table grain 'entity' -> {g!r} "
+                                                     f"(columns it is used for are on the {g} grain)"))
+    if not edits:
+        return src, []
+    out, notes, last = src, [], None
+    for s0, s1, txt, note in sorted(set(edits), key=lambda e: -e[0]):
+        if last is not None and s1 > last:
+            continue                                     # overlapping edit: keep the later one
+        out = out[:s0] + txt + out[s1:]
+        notes.append(note)
+        last = s0
+    try:
+        ast.parse(out)
+    except SyntaxError:
+        return src, []
+    return out, sorted(set(notes))

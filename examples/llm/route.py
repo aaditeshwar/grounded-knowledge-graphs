@@ -146,9 +146,16 @@ def decide(route: dict | None, question: str) -> dict:
     return out
 
 
+GENERIC = {"other", "the", "all", "some", "any", "these", "those", "nearby", "similar", "area", "areas", "region", "regions",
+           "place", "places", "micro", "microwatershed", "microwatersheds", "watershed", "watersheds", "mws", "village",
+           "villages", "location", "locations", "site", "sites", "catchment", "landscape", "landscapes", "part", "parts", "india",
+           "indian", "north", "south", "east", "west", "eastern", "western", "northern", "southern", "central", "upper", "lower"}
+
+
 def _in_question(name: str, question: str) -> bool:
-    """True when a significant word of the place name (not 'district', 'basin' ...) occurs in the question."""
-    words = [w for w in re.findall(r"[a-z]+", coredata._norm(re.sub(r"\([^)]*\)", "", name))) if len(w) > 2]
+    """True when a significant word of the place name occurs in the question. Generic words ('other microwatersheds',
+    'areas', 'eastern') do not make a place name."""
+    words = [w for w in re.findall(r"[a-z]+", coredata._norm(re.sub(r"\([^)]*\)", "", name))) if len(w) > 2 and w not in GENERIC]
     q = question.lower()
     return any(re.search(rf"\b{re.escape(w)}", q) for w in words)
 

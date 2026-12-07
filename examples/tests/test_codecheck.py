@@ -50,3 +50,12 @@ print("ok: a string in then()/otherwise() is flagged as a column name")
 old = cc.static_check("import coredata as cd\nimport polars as pl\nt = cd.table('Pune')\ng = t.groupby('tehsil').agg(pl.col('ci_mean').apply(lambda v: v))\n")
 assert any("group_by" in x for i in old for x in i.suggestions) and any("map_elements" in x for i in old for x in i.suggestions), old
 print("ok: pre-1.0 Polars names get their new names")
+
+fixed, notes = cc.autofix("import coredata as cd\nimport polars as pl\nt = cd.table('Pune')\n"
+                          "g = t.groupby('tehsil').agg(pl.col('ci_mean').cumsum().alias('c'))\n"
+                          "t = t.with_columns(pl.when(pl.col('f_hill') > 0).then('steep').otherwise('flat').alias('k'))\n"
+                          "y = cd.table('Godda')\nprint(y.filter(pl.col('year') == 2020).select('hydro.precipitation'))\n")
+assert ".group_by(" in fixed and ".cum_sum(" in fixed and "pl.lit('steep')" in fixed and "cd.table('Godda', grain='year')" in fixed, fixed
+assert "cd.table('Pune')" in fixed                     # a table whose columns are all on its grain is left alone
+assert not cc.static_check(fixed), [i.message for i in cc.static_check(fixed)]
+print(f"ok: autofix made {len(notes)} fixes and the result checks clean")

@@ -69,6 +69,7 @@ import datadoc  # noqa: E402
 import route as router  # noqa: E402
 
 TOK = 4  # characters per token, for estimates in the logs
+CODE_MAX_TOKENS = 3000  # a script longer than this is a model running on; it is cut and checked
 TOK_BUDGET = 3.2  # characters per token when fitting prompts into the window (code and names tokenise densely)
 
 
@@ -184,22 +185,34 @@ CODE_SYSTEM = ("You are an expert Python data analyst. Write one complete, runna
                "aggregates, counts and the top rows of rankings rather than whole tables, with each value's unit (from the "
                "column list) in its label. " + ENV_LINE)
 
-DECLARE_SYSTEM = ("You plan the data an analysis script will load, before it is written. Reply with JSON only: the tables "
-                  "(place, grain, whether condition columns are needed), the columns the script will use (from the column "
-                  "list; at most 25, only those needed), and the filters in words or Polars (e.g. year == 2021).")
+OPERATIONS = ["summarise", "compare_groups", "rank", "trend", "change_between", "correlate", "test_difference",
+              "share_meeting_condition", "count"]
+
+DECLARE_SYSTEM = ("You plan an analysis before its script is written. Reply with JSON only. First the steps: each step is one "
+                  "quantity the answer needs, the few columns (from the column list) that measure it, the operation that "
+                  "turns them into the answer, and what it is grouped or compared by. Then the tables (place, grain, whether "
+                  "condition columns are needed), every column used (at most 15: only those the steps use), and the filters "
+                  "(e.g. year == 2021). Choose columns by what they measure, as their labels and definitions say; do not add "
+                  "columns just in case, and do not combine many unrelated columns into one index.")
 
 
 def declare_schema(names: list[str] | None = None, places: list[str] | None = None) -> dict:
     """JSON schema of the declaration: bounded lists; columns limited to the schema's names, places to the question's."""
     names = names or datadoc.all_column_names()
     place = {"type": "string", "enum": places} if places else {"type": "string"}
-    return {"type": "object", "required": ["tables", "columns"],
+    step = {"type": "object", "required": ["quantity", "columns", "operation"],
+            "properties": {"quantity": {"type": "string"},
+                           "columns": {"type": "array", "minItems": 1, "maxItems": 4, "items": {"type": "string", "enum": names}},
+                           "operation": {"type": "string", "enum": OPERATIONS},
+                           "by": {"type": "string"}}}
+    return {"type": "object", "required": ["steps", "tables", "columns"],
             "properties": {
+                "steps": {"type": "array", "minItems": 1, "maxItems": 5, "items": step},
                 "tables": {"type": "array", "minItems": 1, "maxItems": 4,
                            "items": {"type": "object", "required": ["place", "grain"],
                                      "properties": {"place": place, "grain": {"type": "string", "enum": ["entity", "year", "season"]},
                                                     "conditions": {"type": "boolean"}}}},
-                "columns": {"type": "array", "maxItems": 25, "items": {"type": "string", "enum": names}},
+                "columns": {"type": "array", "maxItems": 15, "items": {"type": "string", "enum": names}},
                 "filters": {"type": "array", "maxItems": 6, "items": {"type": "string"}},
                 "not_in_data": {"type": "array", "maxItems": 6, "items": {"type": "string"},
                                 "description": "quantities the question needs that no column holds"}}}
@@ -239,7 +252,9 @@ def assemble(sections: list[dict], limit: int, notes: list | None = None) -> str
 
 
 def declare_prompt(question: str, clar_versions: list[str] | None, places_txt: str, limit: int, notes: list) -> str:
-    example = json.dumps({"tables": [{"place": "<a place name from the list>", "grain": "entity", "conditions": False}],
+    example = json.dumps({"steps": [{"quantity": "<what the answer needs>", "columns": ["<column>"], "operation": "compare_groups",
+                                     "by": "<column or year/season>"}],
+                          "tables": [{"place": "<a place name from the list>", "grain": "entity", "conditions": False}],
                           "columns": ["..."], "filters": ["..."], "not_in_data": ["..."]})
     return assemble([
         {"name": "data", "text": data_text(), "alts": [data_text(compact=True)], "shrink": 2},
@@ -254,8 +269,11 @@ def check_declaration(decl: dict | None, places: list[str] | None = None) -> dic
     decl = decl or {}
     tables = [t for t in decl.get("tables") or [] if isinstance(t, dict)]
     grains = {(t.get("grain") or "entity", bool(t.get("conditions"))) for t in tables} or {("entity", False)}
+    steps = [st for st in decl.get("steps") or [] if isinstance(st, dict)][:5]
     out = {"tables": tables, "columns": [], "problems": [], "not_in_data": list(decl.get("not_in_data") or [])[:6],
-           "filters": list(decl.get("filters") or [])[:6]}
+           "filters": list(decl.get("filters") or [])[:6], "steps": steps}
+    step_cols = [str(c) for st in steps for c in st.get("columns") or []]
+    decl = {**decl, "columns": list(dict.fromkeys(list(decl.get("columns") or []) + step_cols))}
     for t in tables:
         if places and t.get("place") not in places:
             out["problems"].append({"name": str(t.get("place")), "suggestions": [f"use one of the places {places}"]})
@@ -273,7 +291,7 @@ def check_declaration(decl: dict | None, places: list[str] | None = None) -> dic
                     t["grain"] = g
             grains = {(t.get("grain") or "entity", bool(t.get("conditions"))) for t in tables}
             break
-    for c in list(dict.fromkeys(str(x) for x in decl.get("columns") or []))[:25]:
+    for c in list(dict.fromkeys(str(x) for x in decl.get("columns") or []))[:20]:
         on = [g for g, cond in grains if any(s["name"] == c for s in codecheck.coredata.schema(g, conditions=cond))]
         if on:
             out["columns"].append(c)
@@ -283,7 +301,10 @@ def check_declaration(decl: dict | None, places: list[str] | None = None) -> dic
 
 
 def declaration_text(d: dict, detail: bool = True) -> str:
-    L = ["## Declared data (checked against the schema)"]
+    L = ["## Plan and declared data (checked against the schema)"]
+    for i, st in enumerate(d.get("steps") or [], 1):
+        L.append(f"{i}. {st.get('quantity')}: {st.get('operation')} of {', '.join(map(str, st.get('columns') or []))}"
+                 + (f" by {st['by']}" if st.get("by") else ""))
     for t in d["tables"]:
         L.append(f"- cd.table({t.get('place')!r}, grain={t.get('grain', 'entity')!r}" + (", conditions=True" if t.get("conditions") else "") + ")")
     if d["columns"]:
@@ -346,6 +367,9 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
     result, seen, history = None, set(), []
     rewrote = False
     for rnd in range(rounds + 2):                         # rounds repairs, then one rewrite if still failing
+        src, fixed = codecheck.autofix(src)               # mistakes with one correct form are fixed, not repaired
+        if fixed:
+            rec[field] = src
         chk = codecheck.check(src, run_dir=run_dir / "code", name=f"{rec['id']}.{key}.py", timeout=timeout,
                               places=places or None, env_extra=env)
         result = chk["run"]
@@ -365,7 +389,7 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
                             decl.setdefault("adjusted", []).append(f"{t.get('place')}: grain entity -> {g} after check")
         keys = {issue_key(i) for i in issues}
         repeated = bool(keys & seen)
-        log.append({"round": rnd, "issues": [i.to_dict() for i in issues], "categories": codecheck.categories(issues),
+        log.append({"round": rnd, "autofixed": fixed, "issues": [i.to_dict() for i in issues], "categories": codecheck.categories(issues),
                     "warnings": [i.to_dict() for i in found if i not in issues],
                     "exit": result.get("exit") if result else None, "repeated": repeated})
         if not issues or rnd == rounds + 1 or (rnd == rounds and (rewrote or rounds == 0)):
@@ -379,7 +403,7 @@ def check_and_repair(call, rec: dict, field: str, question: str, run_dir: pathli
             else:
                 log[-1]["next"] = "repair"
                 src = extract_code(call(f"repair_{key}_{rnd + 1}", CODE_SYSTEM,
-                                        repair_prompt(question, src, issues, history, decl, places_txt)))
+                                        repair_prompt(question, src, issues, history, decl, places_txt), max_tokens=CODE_MAX_TOKENS))
         except Pending as p:
             rec.setdefault("pending", []).append(str(p))
             break
@@ -402,6 +426,10 @@ def output_check(rec: dict, key: str, qid: str) -> dict:
     res = {"exit": run.get("exit"), "lines": len([l for l in out.splitlines() if l.strip()]),
            "numbers": len(re.findall(r"-?\d+\.\d+|\b\d{2,}\b", out)), "columns": sorted(info["columns"]), "places": info["places"]}
     res["thin"] = run.get("exit") == 0 and (res["lines"] < 5 or res["numbers"] < 3)
+    decl = (rec.get("declarations") or {}).get(key.replace("llm_", "")) or {}
+    planned = {str(c) for st in decl.get("steps") or [] for c in st.get("columns") or []}
+    if planned:
+        res["plan_columns_used"] = round(len(planned & set(info["columns"])) / len(planned), 2)
     ref = coredata_ref(qid)
     if ref:
         rinfo = codecheck.script_info(ref.read_text(encoding="utf-8"))
@@ -921,9 +949,11 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         progress(f"code_{kind_}")
 
         def regenerate(stage: str, avoid: str) -> str:
-            return call(stage, CODE_SYSTEM, code_prompt(question, clar_versions, decl, places_txt, limit, notes, avoid=avoid))
+            return call(stage, CODE_SYSTEM, code_prompt(question, clar_versions, decl, places_txt, limit, notes, avoid=avoid),
+                        max_tokens=CODE_MAX_TOKENS)
         try:
-            rec[field] = extract_code(call(field, CODE_SYSTEM, code_prompt(question, clar_versions, decl, places_txt, limit, notes)))
+            rec[field] = extract_code(call(field, CODE_SYSTEM, code_prompt(question, clar_versions, decl, places_txt, limit, notes),
+                                           max_tokens=CODE_MAX_TOKENS))
         except Pending as p:
             rec.setdefault("pending", []).append(str(p))
             return
