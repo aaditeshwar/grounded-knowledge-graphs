@@ -31,6 +31,7 @@ import ast
 import builtins
 import difflib
 import inspect
+import json
 import os
 import pathlib
 import re
@@ -84,6 +85,13 @@ def _polars_types() -> dict[str, type]:
 
 
 PTYPES = _polars_types()
+RENAMES = json.loads((pathlib.Path(__file__).resolve().parent / "polars_renames.json").read_text(encoding="utf-8"))
+
+
+def renamed(owner: str, name: str) -> list[str]:
+    """Polars' own rename of an old method or function (polars_renames.json), as a suggestion."""
+    new = RENAMES.get(owner, {}).get(name) or (RENAMES.get(owner.replace("Series.", "Expr."), {}).get(name) if owner else None)
+    return [f"renamed in Polars 1.0: .{name} is now .{new}" if owner != "polars" else f"renamed in Polars 1.0: pl.{name} is now pl.{new}"] if new else []
 _RET = {"DataFrame": "DataFrame", "LazyFrame": "LazyFrame", "Series": "Series", "Expr": "Expr", "GroupBy": "GroupBy"}
 
 
@@ -338,7 +346,7 @@ class _Static(ast.NodeVisitor):
             if not hasattr(mod, n.attr):
                 pub = [x for x in dir(mod) if not x.startswith("_")]
                 is_cd = mod is self.cd
-                sug = _close(n.attr, pub)
+                sug = (renamed("polars", n.attr) if mod is pl else []) + _close(n.attr, pub)
                 if is_cd:
                     sug = sug or [f"coredata provides: {', '.join(getattr(mod, '__all__', pub))}"]
                 self.issues.append(Issue("module_attr", "place/API" if is_cd else "python/polars",
@@ -347,7 +355,7 @@ class _Static(ast.NodeVisitor):
             t = self.typeof(n.value)
             if t in PTYPES and not hasattr(PTYPES[t], n.attr):
                 self.issues.append(Issue("method", "python/polars", f"Polars {t} has no attribute {n.attr!r}",
-                                         n.lineno, n.attr, _close(n.attr, dir(PTYPES[t]))))
+                                         n.lineno, n.attr, renamed(t, n.attr) + _close(n.attr, dir(PTYPES[t]))))
         self.generic_visit(n)
 
     def visit_Call(self, n: ast.Call) -> None:
@@ -683,8 +691,13 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         if m:
             cls = PTYPES.get(m.group(1)) or {"module": None}.get(m.group(1))
             if cls is not None:
-                sug = _close(m.group(2), dir(cls))
+                sug = renamed(m.group(1), m.group(2)) + _close(m.group(2), dir(cls))
+            else:
+                owner = next((k for k, v in PTYPES.items() if v.__name__ == m.group(1)), None)
+                sug = renamed(owner, m.group(2)) if owner else []
         m2 = re.search(r"module '(\w+)' has no attribute '(\w+)'", msg)
+        if m2 and m2.group(1) == "polars":
+            sug = renamed("polars", m2.group(2))
         if m2 and m2.group(1) == "coredata":
             cat = "place/API"
             sug = _close(m2.group(2), [n for n in dir(coredata) if not n.startswith("_")]) or [f"coredata provides: {', '.join(coredata.__all__)}"]

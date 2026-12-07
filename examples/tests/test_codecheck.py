@@ -46,3 +46,7 @@ lit = cc.static_check("import coredata as cd\nimport polars as pl\nt = cd.table(
                       "t = t.with_columns(pl.when(pl.col('f_hill') > 0).then('steep').otherwise('flat').alias('k'))\n")
 assert any("pl.lit('steep')" in s for i in lit for s in i.suggestions), lit
 print("ok: a string in then()/otherwise() is flagged as a column name")
+
+old = cc.static_check("import coredata as cd\nimport polars as pl\nt = cd.table('Pune')\ng = t.groupby('tehsil').agg(pl.col('ci_mean').apply(lambda v: v))\n")
+assert any("group_by" in x for i in old for x in i.suggestions) and any("map_elements" in x for i in old for x in i.suggestions), old
+print("ok: pre-1.0 Polars names get their new names")
