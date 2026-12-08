@@ -16,7 +16,7 @@ QUERIES = {"t1": "How does drought affect hard-rock areas?", "t2": "How does dro
 ROUTES = {
     "t1": {"kind": "kg_only", "scope": "in", "places": []},
     "t2": {"kind": "kg_only", "scope": "in", "places": [{"named": "eastern Maharashtra", "role": "example"}]},
-    "t3": {"kind": "kg_and_data", "scope": "in", "places": []},
+    "t3": {"kind": "data_only", "scope": "in", "places": []},
     "t4": {"kind": "out_of_scope", "scope": "out", "places": [{"named": "Pune", "role": "subject"}]},
     "d1": {"kind": "data_only", "scope": "partly", "places": [{"named": "Baramati", "role": "subject"}], "missing": ["drilling price"]},
     "k1": {"kind": "kg_and_data", "scope": "in",
@@ -109,3 +109,19 @@ pri = ka.load_questions(ka.parse_cli(["--set", "examples"]))
 allq = ka.load_questions(ka.parse_cli(["--set", "examples", "--examples", "all"]))
 assert len(pri) == 9 and len(allq) > len(pri) and any(q["id"].startswith("k1_") for q in allq), (len(pri), len(allq))
 print(f"ok: comparison logged per question; {len(pri)} priority examples, {len(allq)} in all")
+
+# routing: kg_and_data with no place -> answered from the KG with a request for a place; generic words are not places;
+# an uncached place with a profile, or a KG concept, brings an out-of-scope call back; the stored profile wins
+import route as R  # noqa: E402
+d = R.decide({"kind": "kg_and_data", "scope": "in", "places": [{"named": "upstream micro-watersheds", "role": "subject"}]},
+             "What happens downstream when farmers in upstream micro-watersheds irrigate more?")
+assert d["kind"] == "kg_only" and d.get("data_needs_place") and "name a place" in d["follow_up"], d
+d = R.decide({"kind": "data_only", "scope": "out", "places": [], "missing": ["Deccan plateau"]},
+             "Show me the trend in soil moisture in the Deccan plateau over the last 5 years.")
+assert d["kind"] == "kg_and_data" and d["places"][0]["resolved"], d
+assert R.decide({"kind": "out_of_scope", "scope": "out", "places": [], "missing": ["tomato prices"]},
+                "What will tomato prices be in Pune next month?")["kind"] == "out_of_scope"
+d = R.decide({"kind": "data_only", "scope": "in", "places": [{"named": "Nashik", "role": "subject", "contexts": {"gw_category": "over_exploited"}}]},
+             "Find all over-exploited microwatersheds in Nashik.")
+assert d["places"][0]["resolved"] and "support/places.json" in d["places"][0]["note"], d
+print("ok: routing: no-place KG questions, generic words, back in scope, stored profiles")

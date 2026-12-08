@@ -80,3 +80,11 @@ iss = cc.runtime_issue({"exit": 1, "stderr": "TypeError: cannot create expressio
 assert any(".item()" in s for s in iss.suggestions)
 assert any("mws_id" in s for s in cc.coredata.suggest("entity", "year"))
 print("ok: hints for derived names, DataFrames inside expressions, and id-like names")
+
+fx, notes = cc.autofix("import coredata as cd\nimport polars as pl\ndf = cd.table('Pune')\ncd.need(df, 'mws_id', 'mean_x')\n"
+                       "a = df.group_by('tehsil').agg(pl.col('dg_mean').mean().alias('mean_x'), pl.count().alias('n'))\n"
+                       "c = cd.table('Pune')\nprint(c.filter(pl.col('groundwater.over_extraction__holds')).height)\n")
+assert "cd.need(df, 'mws_id')" in fx and "pl.len()" in fx and "cd.table('Pune', conditions=True)" in fx, fx
+iss = cc.runtime_issue({"exit": 1, "stderr": 'polars.exceptions.ColumnNotFoundError: unable to find column "dg_trend"; valid columns: ["mws_id", "m"]'})
+assert iss.category == "column" and "holds only" in iss.suggestions[0] and not any("grain=" in s for s in iss.suggestions)
+print("ok: autofix: created names out of cd.need, pl.count() -> pl.len(), conditions=True; derived-frame hint")

@@ -312,7 +312,10 @@ def check_declaration(decl: dict | None, places: list[str] | None = None) -> dic
     for st in steps:
         by = str(st.get("by") or "").lower()
         key = "season" if "season" in by else "year" if ("year" in by or st.get("operation") in ("trend", "change_between")) else None
+        exprs = {c["name"]: c.get("expr") or "" for c in codecheck.coredata.schema("entity", conditions=True)}
         cols = [str(c) for c in st.get("columns") or [] if str(c) in nat]
+        if not ("year" in by or "season" in by):         # a trend or change per unit: a column that is already one is fine
+            cols = [c for c in cols if not (exprs.get(c, "").startswith(("slope(", "trend(")) or re.search(r"_(trend|slope)", c))]
         if key and cols and all(rank[nat[c]] < rank[key] for c in cols):
             for c in cols:
                 out["problems"].append({"name": c, "message": f"does not vary by {key} (one value per micro-watershed for the whole "
@@ -1062,6 +1065,8 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
         rec["answer_from"] = "llm_kg" if rec["answers"].get("llm_kg") else ("llm_baseline" if rec["answers"].get("llm_baseline") else None)
         if decision.get("examples"):
             rec["follow_up"] = f"Run this on data for a place like {', '.join(decision['examples'])}?"
+        elif decision.get("follow_up"):                  # a data question with no place: answered from the KG for now
+            rec["follow_up"] = decision["follow_up"]
         return finish()
 
     # 4. KG-guided code

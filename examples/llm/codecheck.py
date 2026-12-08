@@ -168,6 +168,7 @@ class _Static(ast.NodeVisitor):
         self.bound: set[str] = set(dir(builtins)) | {"__file__", "__name__"}
         self.types: dict[str, str] = {}                   # variable -> Polars type name
         self.cols_used: list[tuple[str, int, tuple | None]] = []
+        self.need_cols: list[tuple[str, int]] = []         # names checked with cd.need: must be data columns
         self.created: set[str] = {"len"}             # the column GroupBy.len() and pl.len() name by default
         self.grains: set[tuple[str, bool]] = set()
         self.lenient = False
@@ -514,6 +515,8 @@ class _Static(ast.NodeVisitor):
             self.cols_used += strs(flat)
         elif owner is self.cd and name in ("need", "corr"):
             self.cols_used += strs(flat[1:])
+            if name == "need":
+                self.need_cols += [(v, ln) for v, ln, _ in strs(flat[1:])]
         elif isinstance(f, ast.Attribute) and self.typeof(f.value) in ("DataFrame", "GroupBy", "LazyFrame"):
             if name in COLUMN_METHODS and name not in ("rename", "with_columns", "agg"):
                 self.cols_used += strs(flat)
@@ -590,6 +593,12 @@ class _Static(ast.NodeVisitor):
 
     def finish(self) -> None:
         allnames = {c["name"] for g in coredata.GRAINS for c in coredata.schema(g, conditions=True)}
+        for v, ln in self.need_cols:                     # cd.need on a name the script makes itself
+            if v not in allnames and (v in self.created or any(p.match(v) for p in self.created_patterns)):
+                self.issues.append(Issue("need_created", "column",
+                                         f"cd.need(..., {v!r}): cd.need checks columns of the table as loaded, and {v!r} is "
+                                         f"created later by this script", ln, v,
+                                         [f"remove {v!r} from cd.need (check only data columns); it exists after the step that creates it"]))
         for n, meth in self.str_values:
             for a in n.args[:1]:
                 if isinstance(a, ast.Constant) and isinstance(a.value, str) and a.value not in allnames and a.value not in self.created:
@@ -840,6 +849,15 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
                               f"filter or sort that aggregated frame, or use `{base}` on the original table")
             allg = {g for g in coredata.GRAINS if any(c["name"] == name for c in coredata.schema(g, conditions=True))}
             cat = "grain" if allg else "column"
+            vm = re.search(r"valid columns:\s*\[([^\]]*)\]", msg)
+            valid = [x.strip().strip('"') for x in vm.group(1).split(",")] if vm and vm.group(1).strip() not in ("", "...") else []
+            datacols = {c["name"] for c in coredata.schema("entity", conditions=True)}
+            if allg and valid and len(valid) < 25 and sum(v in datacols for v in valid) <= max(2, len(valid) // 3):
+                # the frame is a derived one (select / group_by / agg) that did not keep the column: no grain advice
+                sug = [f"this frame holds only {', '.join(valid[:12])}: it was made by a select, group_by or agg that did not "
+                       f"keep `{name}`; keep it there (add pl.col('{name}') to the agg, or to the group_by keys), or read it "
+                       f"from the table loaded with cd.table"] + [x for x in sug if "grain=" not in x]
+                cat = "column"
             return Issue("runtime", cat, msg, line, name, sug, stage="run")
     elif short in ("TypeError",) and "coredata" in err.split(last)[0][-600:]:
         cat = "place/API"
@@ -858,6 +876,11 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
         if m2 and m2.group(1) == "coredata":
             cat = "place/API"
             sug = _close(m2.group(2), [n for n in dir(coredata) if not n.startswith("_")]) or [f"coredata provides: {', '.join(coredata.__all__)}"]
+    if re.search(r"'(float|int|str|bool|NoneType)' object has no attribute '(item|to_list|to_numpy|round|alias)'", msg):
+        sug.append("this value is already a plain Python value (df['col'].mean(), .item() and .row() return one): "
+                   "use it as it is; call .item() only on a one-value DataFrame or Series, and round with round(x, 2)")
+    if "pl.count()` takes at least one argument" in msg:
+        sug.append("pl.len() counts rows (pl.count() needs a column)")
     if "cannot create expression literal for value of type DataFrame" in msg:
         sug.append("a DataFrame was used inside an expression (e.g. pl.col('a') < other_df.select('a')): take one number "
                    "with .item() (other_df.select(pl.col('a').mean()).item()), or join the two tables on mws_id (and year) "
@@ -1078,6 +1101,43 @@ def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
             end = pos(o.end_lineno, o.end_col_offset) - 1
             edits.append((end, end, f", grain={g!r}", f"line {o.lineno}: cd.table grain 'entity' -> {g!r} "
                                                      f"(columns it is used for are on the {g} grain)"))
+    # 4. condition columns read from a table loaded without conditions=True
+    cond_tables: dict[int, ast.Call] = {}
+    for i in v.issues:
+        if i.kind == "call" and "is a condition column" in (i.message or "") and i.line:
+            for n in ast.walk(tree):
+                if not (isinstance(n, ast.Call) and n.lineno <= i.line <= (n.end_lineno or n.lineno)):
+                    continue
+                for c in ([n.func.value] if isinstance(n.func, ast.Attribute) else []) + [a for a in n.args if isinstance(a, ast.Name)]:
+                    o = origin(c, n.lineno)
+                    if o is not None and v._table_fn(o) == "table":
+                        cond_tables[id(o)] = o
+    for o in cond_tables.values():
+        kw = {k.arg: k for k in o.keywords}
+        if "conditions" in kw:
+            k = kw["conditions"].value
+            if isinstance(k, ast.Constant) and k.value is True:
+                continue
+            edits.append((pos(k.lineno, k.col_offset), pos(k.end_lineno, k.end_col_offset), "True",
+                          f"line {o.lineno}: cd.table conditions -> True (condition columns are read from it)"))
+        else:
+            end = pos(o.end_lineno, o.end_col_offset) - 1
+            edits.append((end, end, ", conditions=True", f"line {o.lineno}: cd.table(..., conditions=True) (condition columns are read from it)"))
+    # 5. cd.need on names the script creates itself: drop them from cd.need
+    drop = {(i.name, i.line) for i in v.issues if i.kind == "need_created"}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "need" and len(n.args) > 1:
+            for j, a in enumerate(n.args[1:], 1):
+                if isinstance(a, ast.Constant) and (a.value, a.lineno) in drop:
+                    prev = n.args[j - 1]
+                    edits.append((pos(prev.end_lineno, prev.end_col_offset), pos(a.end_lineno, a.end_col_offset), "",
+                                  f"line {a.lineno}: {a.value!r} removed from cd.need (the script creates it later)"))
+    # 6. pl.count() with no column counts rows: pl.len()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and not n.args and not n.keywords and isinstance(n.func, ast.Attribute) and n.func.attr == "count" \
+                and isinstance(n.func.value, ast.Name) and v2.mods.get(n.func.value.id) is pl:
+            edits.append((pos(n.lineno, n.col_offset), pos(n.end_lineno, n.end_col_offset), f"{n.func.value.id}.len()",
+                          f"line {n.lineno}: pl.count() -> pl.len() (row count)"))
     if not edits:
         return src, []
     out, notes, last = src, [], None

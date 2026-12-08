@@ -88,6 +88,9 @@ def measure(rec: dict, key: str) -> dict:
     out = run.get("stdout") or ""
     if not ans:
         return {"answered": False}
+    if not run and (rec.get("route") or {}).get("kind") == "kg_only":   # no script: numbers come from the KG note, if any
+        clar0 = rec.get("clarification") or ""
+        out = (clar0 if isinstance(clar0, str) else json.dumps(clar0)) if key == "llm_kg" else ""
     out_vals = []
     for s in _nums(out):
         try:

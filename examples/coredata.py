@@ -188,14 +188,16 @@ def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
             if used:
                 return {"asked": place, "kind": "basin", "used": used, "match": None,
                         "note": f"{place}: the cached districts in this basin ({', '.join(d for _, d in used)}), not the whole basin."}
-    prof = profile or next((v for k, v in _PLACES["profiles"].items() if _norm(k) == key), None)
+    stored = next((v for k, v in _PLACES["profiles"].items() if _norm(k) == key), None)
+    prof = {**(profile or {}), **(stored or {})} or None       # the curated profile wins; the question's contexts fill gaps
     if prof:
         ranked = match_profile(prof)
         if ranked and ranked[0]["score"] > 0:
             best = ranked[0]
             st, d = best["used"]
             detail = ", ".join(f"{k} {prof[k]}: {v:.0%}" for k, v in best["per_context"].items())
-            src = "the question's place profile (an assumption)" if profile else "support/places.json"
+            src = ("support/places.json" + (" and the question's contexts" if profile and set(profile) - set(stored) else "")) if stored \
+                else "the question's place profile (an assumption)"
             return {"asked": place, "kind": "stand_in", "used": [(st, d)], "match": best,
                     "note": f"STAND-IN: {place} is not cached; {d} district ({st}) is used because its micro-watersheds match "
                             f"{place}'s contexts best (score {best['score']:.2f}; share of micro-watersheds in each context: {detail}; "

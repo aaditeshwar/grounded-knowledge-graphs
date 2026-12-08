@@ -39,13 +39,17 @@ ROUTE_SYSTEM = (
     "(1) a knowledge graph (KG) of causes and effects in hydrology, land use, farming and livelihoods, with the contexts "
     "(rainfall regime, aquifer, terrain, groundwater category, canal access, cropping) in which they hold, and diagnostic "
     "conditions; (2) data per micro-watershed for some cached places, listed below. Decide what the question needs. "
-    "kg_only: it asks how or why things work, in general or in a kind of place, and needs no numbers for a particular place. "
+    "kg_only: it asks how or why things work, in general or in a kind of place, and needs no numbers for a particular place "
+    "('how does canal access change the effect of rainfall on cropping', 'what happens downstream when upstream farmers "
+    "irrigate more'). "
     "data_only: it asks for amounts, changes, comparisons, rankings or tests for places, and names the quantities "
     "directly enough that no causal reasoning is needed to choose them (rainfall in 2019, literacy by tehsil). "
     "kg_and_data: it needs numbers for places, and choosing what to compute needs causal knowledge: it asks about the "
     "impact, effects or consequences of something, its causes or reasons, what is stressed or at risk, or what to "
     "prioritise, even when it names a place and a year. "
-    "out_of_scope: neither source is about it. Give each place as the question writes it (a basin stays a basin, a district a "
+    "out_of_scope: neither source is about it (prices, politics, health care). A place that is not cached is never a reason "
+    "for out_of_scope: the system finds a stand-in. A quantity the data lacks (soil moisture, village-level values) is not "
+    "either, when the KG knows how it is observed or what it relates to. Give each place as the question writes it (a basin stays a basin, a district a "
     "district), not a larger or nearby cached place: the system chooses the data. A place given only as an illustration "
     "('areas like X') has role example; "
     "a place the answer must be computed for has role subject. For each place, give the contexts you believe it has, "
@@ -118,6 +122,13 @@ def decide(route: dict | None, question: str) -> dict:
            "fallback": bool(r.get("fallback")), "places": [], "examples": [p["named"] for p in places if p.get("role") == "example"],
            "message": None, "env": {}, "dropped_places": dropped}
     if out["kind"] == "out_of_scope" or out["scope"] == "out":
+        back = _back_in_scope(r, question)                   # an uncached place, or a quantity the KG knows, is in scope
+        if back:
+            out.update(back)
+            r = {**r, "places": (r.get("places") or []) + back.pop("_places", [])}
+            places = [p for p in r["places"] if isinstance(p, dict) and p.get("named") and _in_question(p["named"], question)]
+            subjects = [p for p in places if p.get("role") != "example"]
+    if out["kind"] == "out_of_scope" or out["scope"] == "out":
         out["kind"] = "out_of_scope"
         out["message"] = out_of_scope_message(out)
         return out
@@ -126,6 +137,11 @@ def decide(route: dict | None, question: str) -> dict:
         subjects = fallback_route(question)["places"]
         out["places_from_text"] = [p["named"] for p in subjects]
     if needs_data and not subjects:
+        if out["kind"] == "kg_and_data":                     # no place: answer from the KG, and ask for a place for the data
+            out["kind"] = "kg_only"
+            out["data_needs_place"] = True
+            out["follow_up"] = "To compute this on data, name a place. " + needs_place_message().split("Which place should I use? ")[-1]
+            return out
         out["kind"] = "needs_place"
         out["message"] = needs_place_message()
         return out
@@ -146,10 +162,42 @@ def decide(route: dict | None, question: str) -> dict:
     return out
 
 
+def _back_in_scope(r: dict, question: str) -> dict | None:
+    """The model called the question out of scope because a place is not cached, or because a quantity is not in the
+    data. A place in `missing` that has a context profile (support/places.json), or a question that names a KG concept,
+    brings it back: kg_and_data when a place resolves, else kg_only."""
+    places = []
+    for m in r.get("missing") or []:
+        if isinstance(m, str) and _in_question(m, question):
+            try:
+                coredata.resolve_place(m)
+                places.append({"named": m, "role": "subject"})
+            except Exception:
+                pass
+    concept = None
+    try:
+        from kglens import KG
+        concept = next((h for h in KG(verbose=False).suggest(question)[:5]       # a concept named by its id, label or alias
+                        if h.kind == "concept" and (h.score or 0) >= 0.5
+                        and any(m.split(" ")[0] in ("id", "label", "alias") for m in h.matched)), None)
+    except Exception:
+        pass
+    if not places and not concept:
+        return None
+    return {"kind": "kg_and_data" if places else "kg_only", "scope": "in", "_places": places,
+            "why": (r.get("why") or "") + " [back in scope: " + ("a place with a context profile" if places else
+                                                                 f"the KG knows {concept.id}") + "]",
+            "missing": [m for m in r.get("missing") or [] if m not in [p["named"] for p in places]]}
+
+
 GENERIC = {"other", "the", "all", "some", "any", "these", "those", "nearby", "similar", "area", "areas", "region", "regions",
            "place", "places", "micro", "microwatershed", "microwatersheds", "watershed", "watersheds", "mws", "village",
            "villages", "location", "locations", "site", "sites", "catchment", "landscape", "landscapes", "part", "parts", "india",
-           "indian", "north", "south", "east", "west", "eastern", "western", "northern", "southern", "central", "upper", "lower"}
+           "indian", "north", "south", "east", "west", "eastern", "western", "northern", "southern", "central", "upper", "lower",
+           "upstream", "downstream", "neighbouring", "neighboring", "adjacent", "surrounding", "local", "rural", "farm",
+           "farms", "farmers", "district", "districts", "tehsil", "tehsils", "block", "blocks", "state", "states", "basin",
+           "basins", "semi", "arid", "hard", "rock", "rocky", "aquifer", "aquifers", "plateau", "plain", "plains", "hill", "hills",
+           "drought", "prone", "dry", "irrigated", "rainfed", "canal", "command"}
 
 
 def _in_question(name: str, question: str) -> bool:
