@@ -1780,35 +1780,46 @@ async function load() {
   return D._codegenP;
  }
  window.ensureCodegen = ensureCodegen;
+ // Methodology: docs/methodology.md is fetched at once (prefetched at load) and drawn as soon as it arrives; the two
+ // detailed notes come from the static examples/index.json in the background and join the list when they arrive,
+ // so nothing waits on the API server.
+ const slugOf = t => t.toLowerCase().replace(/^\d+\.\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+ function drawMethNav() {
+  const M = D.meth, nav = $('#mnav'); if (!M || !nav) return;
+  let group = '', h = `<button type="button" data-m="overview"><span class="n">·</span><span>Overview</span></button>`;
+  M.secs.forEach((x, i) => {
+   if (x.group !== group) { group = x.group; h += `<h3>${esc(group)}</h3>`; }
+   h += `<button type="button" data-m="${esc(x.id)}"><span class="n">${x.group === 'Methodology' ? i + 1 : '·'}</span><span>${esc(x.title)}</span></button>`;
+  });
+  nav.innerHTML = h;
+  nav.querySelectorAll('button').forEach(b => {
+   b.classList.toggle('on', b.dataset.m === (D.methPart || 'overview'));
+   b.onclick = () => { history.replaceState(null, '', '#methodology/' + b.dataset.m); window.showMethodology(b.dataset.m); };
+  });
+ }
+ D._methText = get('methodology.md').catch(() => '# Methodology\n\nThe methodology file did not load.');
  window.loadMethodology = async () => {
   if (D._methP) return D._methP;
   D._methP = (async () => {
-   let txt = '';
-   try { txt = await get('methodology.md'); } catch (e) { txt = '# Methodology\n\nThe methodology file did not load.'; }
-   let meta = {};
-   try { const r = await fetch(API + '/examples'); if (r.ok) meta = (await r.json()).meta || {}; } catch (e) {}
-   if (!meta.methodology_llm) { try { const ix = await get('examples/index.json'); meta = ix._meta || ix.meta || {}; } catch (e) {} }
-   // sections: the intro (before the first "## "), then one per "## " heading, then the two notes and the changelog
+   const txt = await D._methText;
    const parts = txt.split(/^## /m);
    const intro = parts.shift();
-   const slug = t => t.toLowerCase().replace(/^\d+\.\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-   const secs = parts.map(p => { const nl = p.indexOf('\n'); const title = p.slice(0, nl).trim(); return {id: slug(title), title: title.replace(/^\d+\.\s*/, ''), body: p.slice(nl + 1), group: 'Methodology'}; });
-   const note = (t, id, title) => { if (!t) return; const b = t.replace(/^# .*\n/, ''); secs.push({id, title, body: b, group: 'Detailed notes'}); };
-   note(meta.methodology_reference, 'reference-note', 'How the reference code was written');
-   note(meta.methodology_llm, 'llm-note', 'Methodology of the LLM loop');
+   const secs = parts.map(p => { const nl = p.indexOf('\n'); const title = p.slice(0, nl).trim(); return {id: slugOf(title), title: title.replace(/^\d+\.\s*/, ''), body: p.slice(nl + 1), group: 'Methodology'}; });
    secs.push({id: 'changelog', title: 'Changelog against SEFT', body: null, group: 'Changelog'});
    const docs = [...intro.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)].map(m => ({t: m[1], u: m[2]}));
    const lede = (intro.split('\n').find(l => l.trim() && !l.startsWith('#') && !l.startsWith('**')) || '');
-   const tbl = (intro + (secs[0] ? '' : ''));
-   D.meth = {secs, docs, lede};
-   const nav = $('#mnav');
-   let group = '', h = `<button type="button" data-m="overview"><span class="n">·</span><span>Overview</span></button>`;
-   secs.forEach((x, i) => {
-    if (x.group !== group) { group = x.group; h += `<h3>${esc(group)}</h3>`; }
-    h += `<button type="button" data-m="${esc(x.id)}"><span class="n">${x.group === 'Methodology' ? i + 1 : '·'}</span><span>${esc(x.title)}</span></button>`;
-   });
-   nav.innerHTML = h;
-   nav.querySelectorAll('button').forEach(b => b.onclick = () => { history.replaceState(null, '', '#methodology/' + b.dataset.m); window.showMethodology(b.dataset.m); });
+   D.meth = {secs, docs, lede, html: {}};
+   drawMethNav();
+   (async () => {                                    // the detailed notes, without blocking the page
+    let meta = {};
+    try { const ix = await get('examples/index.json'); meta = ix._meta || ix.meta || {}; } catch (e) {}
+    if (!meta.methodology_llm) { try { const r = await fetch(API + '/examples'); if (r.ok) meta = (await r.json()).meta || {}; } catch (e) {} }
+    const at = D.meth.secs.findIndex(x => x.id === 'changelog');
+    const add = [];
+    if (meta.methodology_reference) add.push({id: 'reference-note', title: 'How the reference code was written', body: meta.methodology_reference.replace(/^# .*\n/, ''), group: 'Detailed notes'});
+    if (meta.methodology_llm) add.push({id: 'llm-note', title: 'Methodology of the LLM loop', body: meta.methodology_llm.replace(/^# .*\n/, ''), group: 'Detailed notes'});
+    if (add.length) { D.meth.secs.splice(at, 0, ...add); drawMethNav(); if (['reference-note', 'llm-note'].includes(D.methPart)) window.showMethodology(D.methPart); }
+   })();
   })();
   return D._methP;
  };
@@ -1841,16 +1852,18 @@ async function load() {
     </div>`;
    wireGo(); body.scrollTop = 0; return;
   }
-  const i = M.secs.findIndex(x => x.id === id);
-  const x = M.secs[i] || M.secs[0];
+  const i0 = M.secs.findIndex(x => x.id === id);
+  if (i0 < 0 && ['reference-note', 'llm-note'].includes(id)) { body.innerHTML = '<p class="sub">Loading the note…</p>'; return; }
+  const i = Math.max(0, i0);
+  const x = M.secs[i];
   let src = x.body;
   if (x.id === 'changelog') {
    if (!D.changelogMd) { try { D.changelogMd = await get('CHANGELOG.md'); } catch (e) { D.changelogMd = 'The changelog file did not load.'; } }
    src = D.changelogMd.replace(/^# .*\n/, '');
   }
   const prev = i > 0 ? M.secs[i - 1] : {id: 'overview', title: 'Overview'}, next = M.secs[i + 1];
-  let html = '';
-  try { html = md(src.replace(/^### /gm, '## ').replace(/^#### /gm, '### ')); } catch (e) { html = `<pre>${esc(src)}</pre>`; }
+  let html = M.html[x.id] || '';
+  if (!html) { try { html = md(src.replace(/^### /gm, '## ').replace(/^#### /gm, '### ')); } catch (e) { html = `<pre>${esc(src)}</pre>`; } M.html[x.id] = html; }
   body.innerHTML = `<div class="mhero"><p class="eyebrow">${esc(x.group)}${x.group === 'Methodology' ? ' · ' + (i + 1) + ' of ' + M.secs.filter(s => s.group === 'Methodology').length : ''}</p><h1>${esc(x.title)}</h1></div>
    <div class="md">${html}</div>
    <div class="mpager">${go(prev.id)}← ${esc(prev.title)}</button>${next ? go(next.id) + esc(next.title) + ' →</button>' : '<span></span>'}</div>`;
