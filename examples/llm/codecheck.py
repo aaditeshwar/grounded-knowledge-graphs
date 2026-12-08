@@ -879,6 +879,10 @@ def runtime_issue(result: dict, script: str | None = None) -> Issue | None:
     if re.search(r"'(float|int|str|bool|NoneType)' object has no attribute '(item|to_list|to_numpy|round|alias)'", msg):
         sug.append("this value is already a plain Python value (df['col'].mean(), .item() and .row() return one): "
                    "use it as it is; call .item() only on a one-value DataFrame or Series, and round with round(x, 2)")
+    m_nc = re.search(r"'(Schema|list|tuple|int|dict|OrderedDict)' object is not callable", msg)
+    if m_nc:
+        sug.append(f"a property was called like a method: df.schema, df.columns, df.shape, df.height and df.width take no "
+                   f"parentheses (print(df.schema))")
     if "pl.count()` takes at least one argument" in msg:
         sug.append("pl.len() counts rows (pl.count() needs a column)")
     if "cannot create expression literal for value of type DataFrame" in msg:
@@ -976,7 +980,7 @@ def script_info(src: str, cd: ModuleType = coredata) -> dict:
 SERIES_ONLY = ("to_list", "item", "value_counts", "n_unique", "to_numpy")   # used on a one-column DataFrame
 
 
-def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
+def _autofix_once(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
     """Fix mistakes that have exactly one correct form, without asking the model, and say what was changed:
 
       - a Polars method or function under its pre-1.0 name (polars_renames.json), when the old name does not
@@ -1039,6 +1043,23 @@ def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
                     start = pos(n.end_lineno, n.end_col_offset) - len(i.name)
                     edits.append((start, start + len(i.name), f"to_series().{i.name}",
                                   f"line {n.lineno}: DataFrame.{i.name} -> .to_series().{i.name} ({i.name} is a Series method)"))
+    # 1c. LazyFrame / Spark habits on an eager DataFrame: df.collect() is df; df.schema() is df.schema; df.printSchema()
+    for n in ast.walk(tree):
+        if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and not n.args and not n.keywords):
+            continue
+        a, recv = n.func.attr, n.func.value
+        if v.typeof(recv) != "DataFrame":
+            continue
+        rtxt = ast.get_source_segment(src, recv)
+        if rtxt is None:
+            continue
+        start, end = pos(n.lineno, n.col_offset), pos(n.end_lineno, n.end_col_offset)
+        if a == "collect":
+            edits.append((start, end, rtxt, f"line {n.lineno}: DataFrame.collect() removed (a DataFrame is already collected)"))
+        elif a in ("schema", "columns", "shape", "height", "width", "dtypes"):
+            edits.append((start, end, f"{rtxt}.{a}", f"line {n.lineno}: .{a}() -> .{a} (a property, not a method)"))
+        elif a in ("printSchema", "print_schema"):
+            edits.append((start, end, f"print({rtxt}.schema)", f"line {n.lineno}: .{a}() -> print(df.schema)"))
     # 2. text values in then()/otherwise()
     for n, meth in v.str_values:
         a = n.args[0] if n.args else None
@@ -1152,3 +1173,16 @@ def autofix(src: str, cd: ModuleType = coredata) -> tuple[str, list[str]]:
     except SyntaxError:
         return src, []
     return out, sorted(set(notes))
+
+
+def autofix(src: str, *args, **kw):
+    """Deterministic fixes, repeated until nothing changes (a fix can make the next one visible: once
+    `.collect()` is gone, the variable is known to be a DataFrame and `.schema()` can be fixed)."""
+    notes_all: list[str] = []
+    for _ in range(3):
+        out, notes = _autofix_once(src, *args, **kw)
+        if not notes or out == src:
+            break
+        notes_all += notes
+        src = out
+    return src, notes_all

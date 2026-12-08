@@ -90,6 +90,11 @@ button.lk{background:none;border:0;padding:0;font:inherit}
 .rlist button:focus-visible{outline:2px solid var(--accent)}
 .rlist .rid{grid-column:1/-1;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;color:var(--muted)}
 .runpill{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:8px;margin:2px 4px 0 0;border:1px solid var(--line)}
+.qtype{display:inline-block;font-size:10.5px;line-height:1.5;padding:0 6px;border-radius:8px;margin-right:2px;vertical-align:1px;white-space:nowrap;border:1px solid transparent}
+.qt-kg_only{background:color-mix(in srgb,#7c5cd6 16%,transparent);border-color:color-mix(in srgb,#7c5cd6 45%,transparent)}
+.qt-kg_and_data{background:color-mix(in srgb,#2b8a6e 16%,transparent);border-color:color-mix(in srgb,#2b8a6e 45%,transparent)}
+.qt-data_only{background:color-mix(in srgb,#c07a18 16%,transparent);border-color:color-mix(in srgb,#c07a18 45%,transparent)}
+.qt-off{background:none;border-color:var(--g-bad,#c33);color:var(--g-bad,#c33)}
 .cmpwin{background:color-mix(in srgb,var(--g-ok) 14%,transparent)}
 .runpill.ok{color:var(--g-ok);border-color:var(--g-ok)}.runpill.bad{color:var(--g-bad);border-color:var(--g-bad)}.runpill.wait{color:var(--muted)}
 .gr{font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;white-space:nowrap;border:1px solid}
@@ -232,6 +237,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
   <div class="seg cgtabs" id="live-code-tabs">
    <button type="button" data-t="llm_baseline">LLM, no KG</button>
    <button type="button" data-t="llm_kg" class="on">LLM, with KG</button>
+   <button type="button" data-t="contrast" title="The two answers side by side: measured comparison, the blind judge, and what each script did">Contrast</button>
   </div>
   <div class="seg viewtabs" id="live-view-tabs">
    <button type="button" data-v="code">Code</button>
@@ -410,7 +416,16 @@ window.loadStaticLog = async name => {
  window.kgLoop = {PHASE, PIPE, STAGE_TIP, metricsHtml};
  function paintPane() {
   const rec = st.rec;
+  root.querySelector('#live-view-tabs').style.display = st.code === 'contrast' ? 'none' : '';
   if (!rec) { code.innerHTML = '<p class="sub" style="padding:10px">Ask a question or pick one from history.</p>'; return; }
+  if (st.code === 'contrast') {
+   if (window.__contrastHtml) { code.innerHTML = window.__contrastHtml(null, rec); if (window.__contrastWire) window.__contrastWire(code); }
+   else {                                   // the contrast view lives in the code-generation tab: build it once, then paint
+    code.innerHTML = '<p class="sub" style="padding:10px">Loading the contrast view…</p>';
+    if (window.ensureCodegen) Promise.resolve(window.ensureCodegen()).then(() => { if (st.code === 'contrast') paintPane(); });
+   }
+   return;
+  }
   const key = st.code;
   const src = key === 'llm_kg' ? rec.code_kg : rec.code_baseline;
   const run = rec.outputs && rec.outputs[key];
@@ -994,6 +1009,12 @@ function LiveChatView(root) {
 }
 
 /* ---------- code generation examples ---------- */
+const QTYPE = {
+ kg_only: {short: 'KG', tip: 'Answered from the knowledge graph alone: no data, no code generation'},
+ kg_and_data: {short: 'KG + code', tip: 'Uses the knowledge graph and generates code on the data'},
+ data_only: {short: 'data', tip: 'Data retrieval and operations only: code on the data, no knowledge graph'},
+ out_of_scope: {short: 'out', tip: 'Out of scope'}, needs_place: {short: 'place?', tip: 'Needs a place'}};
+const QTYPE_NAME = {kg_only: 'KG only (no code)', kg_and_data: 'KG + code on data', data_only: 'data only (no KG)', out_of_scope: 'out of scope', needs_place: 'needs a place'};
 function CodegenView(root, o) {
  // One tab per question: the KG subgraph (reference and LLM clarification overlaid), the reference reasoning or the LLM loop,
  // and the three scripts (reference, LLM without KG, LLM with KG) with their outputs on real data.
@@ -1025,7 +1046,7 @@ function CodegenView(root, o) {
  const idsIn = (src, known) => { const all = new Set(); (src || '').replace(/\b([eow]\d{3}|[a-z][a-z0-9_]*(?:\.[a-z_]+)?)\b/g, m => { if (eById.has(m) || rById.has(m) || (known.has(m) && (cById.has(m) || iById.has(m)))) all.add(m); return m; }); return [...all]; };
  const statsIn = src => [...new Set([...(src || '').matchAll(/\.stats\.(\w+)/g)].map(m => m[1]))];
 
- root.innerHTML = `<div class="cgwrap"><aside class="filters cglist"><h3>Questions that need the KG</h3><div class="rlist"></div>
+ root.innerHTML = `<div class="cgwrap"><aside class="filters cglist"><h3>Example questions</h3><p class="sub">${Object.entries(QTYPE).filter(([k]) => QTYPE_NAME[k] && ['kg_only', 'kg_and_data', 'data_only'].includes(k)).map(([k, t]) => `<span class="qtype qt-${k}" title="${esc(t.tip)}">${esc(t.short)}</span> ${esc(QTYPE_NAME[k])}`).join(' · ')}</p><div class="rlist"></div>
   <h3>Methodology</h3><div class="mbtns"><button class="lk" data-m="ref">How the reference code was written</button><button class="lk" data-m="llm">How the LLM loop was run</button></div>
   <h3>LLM run</h3><div class="llmrun sub"></div>
   <label class="sub llmload">Load another run's log.json <input type="file" accept=".json,application/json"></label>
@@ -1058,7 +1079,9 @@ function CodegenView(root, o) {
  function paintList() {
   list.innerHTML = ex.map(e => {
    const q = qOf(e.id);
-   return `<button data-id="${esc(e.id)}"><span>${esc(e.title)}</span><span class="flag">${esc((e.queries || []).join(', ') || (e.route === 'kg_only' ? 'KG only' : ''))}${e.priority === false ? ' · extra' : ''}</span><span class="rid">${runPill(q, 'llm_baseline', 'no KG')} ${runPill(q, 'llm_kg', 'with KG')}</span></button>`;
+   const T = QTYPE[e.route] || null, got = q && q.route && q.route.kind;
+   const off = got && e.route && got !== e.route ? ` <span class="qtype qt-off" title="Expected ${esc(QTYPE_NAME[e.route] || e.route)}; this run routed it as ${esc(QTYPE_NAME[got] || got)}">routed ${esc((QTYPE[got] || {}).short || got)}</span>` : '';
+   return `<button data-id="${esc(e.id)}"><span>${T ? `<span class="qtype qt-${esc(e.route)}" title="${esc(T.tip)}">${esc(T.short)}</span> ` : ''}${esc(e.title)}${off}</span><span class="flag">${esc((e.queries || []).join(', '))}${e.priority === false ? ((e.queries || []).length ? ' · ' : '') + 'extra' : ''}</span><span class="rid">${runPill(q, 'llm_baseline', 'no KG')} ${runPill(q, 'llm_kg', 'with KG')}</span></button>`;
   }).join('');
   list.querySelectorAll('button').forEach(b => { b.onclick = () => show(b.dataset.id); b.classList.toggle('on', b.dataset.id === st.sel); });
  }
@@ -1275,7 +1298,10 @@ function CodegenView(root, o) {
    <p class="sub">Measured from the logged answers and outputs; green marks the better side on that line.</p>
    <table class="llmcmp"><tr><th></th><th>LLM, no KG</th><th>LLM, with KG</th></tr>${rows}</table>${judge}`;
  }
+ window.__contrastHtml = (e, q) => contrastHtml(e || {live: true}, q);
+ window.__contrastWire = el => wire(el);
  function contrastHtml(e, q) {
+  e = e || {live: true};
   const b = strategyOf(q?.code_baseline), k = strategyOf(q?.code_kg), r = strategyOf(e.code_kg);
   const only = (a, c) => a.filter(x => !c.includes(x));
   const bullets = [];
@@ -1322,9 +1348,9 @@ function CodegenView(root, o) {
   return `<div class="cgdiff">
    ${comparisonHtml(q)}
    <h3>What each script tried</h3>
-   <p class="sub">Cheap read of the three Python files: places, grain, filters, rules, and KG ids. Not a judgement of whether the answer is right.</p>
-   <table class="llmcmp"><tr><th>Reference</th><th>LLM, no KG ${ran('llm_baseline')}</th><th>LLM, with KG ${ran('llm_kg')}</th></tr>
-   <tr>${cell(r, 'Reference')}${cell(b, 'LLM, no KG')}${cell(k, 'LLM, with KG')}</tr></table>
+   <p class="sub">Cheap read of the ${e.live ? 'two' : 'three'} Python files: places, grain, filters, rules, and KG ids. Not a judgement of whether the answer is right.</p>
+   <table class="llmcmp"><tr>${e.live ? '' : '<th>Reference</th>'}<th>LLM, no KG ${ran('llm_baseline')}</th><th>LLM, with KG ${ran('llm_kg')}</th></tr>
+   <tr>${e.live ? '' : cell(r, 'Reference')}${cell(b, 'LLM, no KG')}${cell(k, 'LLM, with KG')}</tr></table>
    <h3>Where they diverged</h3>${bullets.map(t => `<div class="lnk">${esc(t)}</div>`).join('') || '<p class="sub">Nothing to contrast yet.</p>'}
    <h3>What the answers claimed</h3>
    <table class="llmcmp"><tr><th>LLM, no KG</th><th>LLM, with KG</th></tr>

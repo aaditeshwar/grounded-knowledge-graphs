@@ -143,6 +143,9 @@ def _registered() -> dict[str, dict]:
     return reg
 
 
+PLACE_TYPES = {"district", "basin", "tehsil", "block", "state", "region", "sub-basin", "subbasin", "river basin", "taluka"}
+
+
 def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
     """How a place a question names maps to cached data.
 
@@ -160,6 +163,13 @@ def resolve_place(place: str | tuple, profile: dict | None = None) -> dict:
         t = tuple(place)
         cols = ("state", "district", "tehsil")[: len(t)]
         if not c.filter(pl.all_horizontal([pl.col(k) == v for k, v in zip(cols, t)])).height:
+            # ('Nashik', 'district') or ('Krishna', 'basin'): a name and its type, not (state, district); try the names
+            names = [str(x) for x in t if str(x).strip().lower() not in PLACE_TYPES]
+            for n in (names if len(names) < len(t) else []):
+                try:
+                    return resolve_place(n, profile)
+                except UnknownPlace:
+                    pass
             raise UnknownPlace(f"{t} is not cached; pass a place name as a string, e.g. cd.table('Pune'). Cached districts: "
                                + ", ".join(sorted({f"{d} ({s})" for s, d in c.select("state", "district").iter_rows()})))
         return {"asked": place, "kind": "cached", "used": [t], "note": None, "match": None}

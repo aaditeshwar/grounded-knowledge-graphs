@@ -219,7 +219,8 @@ def examples_light():
     items = []
     for p in sorted(EX.glob("*/example.json")):
         e = json_load(p)
-        items.append({k: e.get(k) for k in ("id", "title", "query", "queries", "tier", "why_kg", "research_area", "folder")})
+        items.append({k: e.get(k) for k in ("id", "title", "query", "queries", "tier", "why_kg", "research_area", "folder",
+                                            "route", "priority", "tests")})
         items[-1]["folder"] = items[-1].get("folder") or p.parent.name
     return {"examples": items, "meta": _examples_meta()}
 
