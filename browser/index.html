@@ -199,16 +199,14 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
 <header>
  <h1>CoRE knowledge graph browser</h1>
  <p class="sub" id="sub">Opening live chat…</p>
- <p class="sub" id="dl" style="margin-top:-6px">Source and downloads on GitHub: <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs" target="_blank" rel="noopener">grounded-knowledge-graphs</a> (grounded KG, derived rules and signals, entity data, code, browser, docs) · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/archive/refs/heads/main.zip" target="_blank" rel="noopener">repository zip</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/grounded-kg/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/docs/research-area-v1.1.pdf" target="_blank" rel="noopener">Research area document v1.1 (PDF)</a> · <a class="lk" href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/main/docs/schema-v0.1.pdf" target="_blank" rel="noopener">Schema v0.1 (PDF)</a></p>
  <nav id="tabs">
   <a href="#mws" data-v="mws">MWS graph</a>
   <a href="#waterbody" data-v="waterbody">Waterbody graph</a>
   <a href="#rules" data-v="rules">Rules and signals</a>
   <a href="#codegen" data-v="codegen">Code generation</a>
   <a href="#live" data-v="live">Live chat</a>
-  <a href="#indicators" data-v="indicators">Indicators</a>
-  <a href="#instances" data-v="instances">Instance records</a>
-  <a href="#spec" data-v="spec">JSON files</a>
+  <a href="#data" data-v="data">Data</a>
+  <a href="#methodology" data-v="methodology">Methodology</a>
   <a href="#changelog" data-v="changelog">Changelog</a>
  </nav>
 </header>
@@ -248,22 +246,26 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  </section>
 </div>
 </section>
-<section class="view" id="v-indicators"><div class="page">
+<section class="view" id="v-data">
+ <div class="page" style="padding-bottom:0"><div class="seg" id="data-tabs" role="tablist"><button type="button" data-d="indicators" class="on">Indicators</button><button type="button" data-d="instances">Instance records</button><button type="button" data-d="spec">JSON files</button></div><p class="sub" style="margin:6px 0 0">Indicators: the registry of CoRE Stack expressions the KG observes concepts through. Instance records: data about named places, outside the graph. JSON files: every file the browser loads, as a tree.</p></div>
+<div class="datapart" id="d-indicators"><div class="page">
  <div class="bar"><input type="search" id="ind-q" placeholder="Search indicators" aria-label="Search indicators"><select id="ind-ent" aria-label="Entity type"><option value="">All entity types</option><option>mws</option><option>waterbody</option></select><label class="chk" style="flex:none"><input type="checkbox" id="ind-used"> Only indicators that observe a concept</label><span class="count" id="ind-n"></span></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Indicator</th><th>Entity</th><th>Label</th><th>Unit</th><th>Expression</th><th>Observes</th></tr></thead><tbody id="ind-body"></tbody></table></div>
-</div></section>
-<section class="view" id="v-instances"><div class="page">
+</div></div>
+<div class="datapart" id="d-instances" hidden><div class="page">
  <p style="max-width:80ch;margin-top:0">Instance records hold everything about named CoRE Stack entities and time periods; the graph holds only types of relationships. The labels below are SEFT's ground truth converted to the record format. The two example files show the format for community answers and statements and contain <span class="illus">illustrative, not real</span> data.</p>
  <div class="bar"><select id="lab-pw" aria-label="Pathway"><option value="">All pathways</option></select><select id="lab-val" aria-label="Value"><option value="">Holds and does not hold</option><option value="holds">Holds (positive)</option><option value="does_not_hold">Does not hold (negative)</option></select><input type="search" id="lab-q" placeholder="Search MWS, tehsil, district" aria-label="Search labels"><span class="count" id="lab-n"></span></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Record</th><th>MWS</th><th>Tehsil, district, state</th><th>Pathway</th><th>Value</th><th>Conditions</th></tr></thead><tbody id="lab-body"></tbody></table></div>
  <h2 style="font-size:18px;margin-top:28px">Example records</h2>
  <div id="examples"></div>
-</div></section>
-<section class="view" id="v-spec"><div class="page">
+</div></div>
+<div class="datapart" id="d-spec" hidden><div class="page">
  <div class="bar"><select id="spec-file" aria-label="File"></select><input type="search" id="spec-q" placeholder="Filter list items by text" aria-label="Filter"><span class="count" id="spec-n"></span></div>
  <p class="sub" id="spec-about"></p>
  <div class="jtree" id="spec-tree"></div>
-</div></section>
+</div></div>
+</section>
+<section class="view" id="v-methodology"><div class="page md" id="methodology"><p class="sub">Loading the methodology…</p></div></section>
 <section class="view" id="v-changelog"><div class="page md" id="changelog"></div></section>
 
 <script>
@@ -1644,6 +1646,7 @@ function md(src) {
  while (i < lines.length) {
   const l = lines[i];
   if (/^```/.test(l)) { let c = ''; i++; while (i < lines.length && !/^```/.test(lines[i])) c += lines[i++] + '\n'; i++; out += `<pre>${esc(c)}</pre>`; }
+  else if (/^-{3,}\s*$/.test(l)) { out += '<hr>'; i++; }
   else if (/^#{1,4} /.test(l)) { const h = Math.min(l.match(/^#+/)[0].length, 4); out += `<h${h}>${inline(l.replace(/^#+ /, ''))}</h${h}>`; i++; }
   else if (l.startsWith('|')) { const rows = []; while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]); out += table(rows); }
   else if (isItem(l)) out += list(l.match(/^(\s*)/)[1].length);
@@ -1658,26 +1661,38 @@ const views = {};
 if (!location.hash) history.replaceState(null, '', '#live');
 function route() {
  const v = (location.hash || '#live').slice(1);
- const name = (v === 'llm' ? 'codegen' : ['mws','waterbody','rules','codegen','live','indicators','instances','spec','changelog'].includes(v) ? v : 'live');
+ const sub = ['indicators','instances','spec'].includes(v) ? v : null;   // old addresses open the Data tab's part
+ const name = (v === 'llm' ? 'codegen' : sub ? 'data' : ['mws','waterbody','rules','codegen','live','data','methodology','changelog'].includes(v) ? v : 'live');
+ if (sub) D.dataPart = sub;
+ if (name === 'data') showDataPart(D.dataPart || 'indicators');
+ if (name === 'methodology' && window.loadMethodology) window.loadMethodology();
  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === name));
  if (name === 'codegen' && !views.codegen && window.ensureCodegen) window.ensureCodegen();
  if (views[name]) { views[name].render(); requestAnimationFrame(() => views[name].resize()); }
 }
 addEventListener('hashchange', route);
+function showDataPart(part) {
+ D.dataPart = part;
+ document.querySelectorAll('#data-tabs button').forEach(b => b.classList.toggle('on', b.dataset.d === part));
+ document.querySelectorAll('#v-data .datapart').forEach(d => { d.hidden = d.id !== 'd-' + part; });
+ if (views[part]) views[part].render();
+}
+document.querySelectorAll('#data-tabs button').forEach(b => b.onclick = () => showDataPart(b.dataset.d));
 
 /* ---------- load ---------- */
 async function load() {
  D.files = {};
  views.live = window.__liveChat || LiveChatView($('#v-live'));
  views.changelog = {render() {}, resize() {}};
+ views.methodology = {render() {}, resize() {}};
  ['v-mws','v-waterbody','v-rules'].forEach(id => { $( '#' + id).innerHTML = '<div class="msg">Graph files are loading in the background. Live chat is usable now.</div>'; });
  route();
  // Two layouts: the published artifact serves everything under data/; the GitHub repository keeps the
  // grounded KG, derived artefacts, entity data and the mapping spec in their own folders beside browser/.
  let repo = false; try { repo = !(await fetch('data/concepts.json', {method: 'HEAD'})).ok; } catch (e) { repo = true; }
  const logCandidates = ['../examples/llm/runs/qwen25-14b-ctx/log.json', '../examples/llm/runs/qwen25-14b/log.json', '../examples/llm/runs/demo/log.json'];
- const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') || p.startsWith('examples/') ? '../' + p : p === 'llm/log.json' ? logCandidates[0] : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : '../grounded-kg/' + p;
+ const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') || p.startsWith('examples/') ? '../' + p : p === 'llm/log.json' ? logCandidates[0] : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : p === 'methodology.md' ? '../docs/methodology.md' : '../grounded-kg/' + p;
  const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p + ' HTTP ' + r.status); const t = await r.text(); if (p.endsWith('.md')) return t; try { return JSON.parse(t); } catch (e) { throw new Error(p + ': ' + e.message); } };
  const pull = async p => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p, e); } };
 
@@ -1741,6 +1756,23 @@ async function load() {
   return D._codegenP;
  }
  window.ensureCodegen = ensureCodegen;
+ window.loadMethodology = async () => {
+  if (D._methP) return D._methP;
+  D._methP = (async () => {
+   let txt = '';
+   try { txt = await get('methodology.md'); } catch (e) { txt = '# Methodology\n\nThe methodology file did not load.'; }
+   let meta = {};
+   try { const r = await fetch(API + '/examples'); if (r.ok) meta = (await r.json()).meta || {}; } catch (e) {}
+   if (!meta.methodology_llm) { try { const ix = await get('examples/index.json'); meta = ix._meta || ix.meta || {}; } catch (e) {} }
+   const demote = t => (t || '').replace(/^(#{1,3}) /gm, '#$1 ');
+   if (meta.methodology_reference) txt += '\n\n---\n\n# Detailed note: how the reference code was written\n\n' + demote(meta.methodology_reference).replace(/^## .*\n/, '');
+   if (meta.methodology_llm) txt += '\n\n---\n\n# Detailed note: methodology of the LLM loop\n\n' + demote(meta.methodology_llm).replace(/^## .*\n/, '');
+   try { $('#methodology').innerHTML = md(txt); } catch (e) { $('#methodology').textContent = txt; }
+   $('#methodology').querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  })();
+  return D._methP;
+ };
+ if ((location.hash || '').slice(1) === 'methodology') window.loadMethodology();
 
  $('#sub').textContent = 'Live chat is ready. Graph files loading in the background…';
  await Promise.all(HEAVY.map(pull));

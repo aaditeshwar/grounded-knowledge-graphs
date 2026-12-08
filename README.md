@@ -16,8 +16,8 @@ The repository keeps data apart from code, and the graph apart from what is deri
 | [`code/seft_to_grounded_kg/`](code/seft_to_grounded_kg/) | SEFT causal graph → grounded KG: `transform_seft.py` and its hand-authored spec `mapping.json`. |
 | [`code/seft_rules_to_derived/`](code/seft_rules_to_derived/) | SEFT signals and rules → derived artefacts linked to the grounded KG: `derive_rules.py`. |
 | [`examples/`](examples/) | **Code generation guided by the KG.** Nine queries that need the KG, each with KG-guided Polars code on core-seft tables (`examples/coredata.py`). `kglens.py` and `kgquery.py` query the KG; [`examples/llm/`](examples/llm/) runs the LLM loop. Column names come from core-seft's schema (`coredata.schema()`). |
-| [`browser/`](browser/) | The KG browser: graph views, rules and signals traced into the KG, code generation examples, the LLM loop log, indicators, instance records, JSON files, changelog. |
-| [`docs/`](docs/) | The research-area document (v1.1) and the schema (v0.1), as PDF and Markdown. The diagrams are in the PDFs. |
+| [`browser/`](browser/) | The KG browser: graph views, rules and signals traced into the KG, code generation examples, live chat, data (indicators, instance records, JSON files), methodology, changelog. |
+| [`docs/`](docs/) | The research-area document (v1.1) and the schema (v0.1), as PDF and Markdown (the diagrams are in the PDFs); `methodology.md`, the browser's Methodology tab. |
 
 ## Rebuild
 
