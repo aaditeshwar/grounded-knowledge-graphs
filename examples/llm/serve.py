@@ -35,9 +35,10 @@ def main() -> None:
         import uvicorn
     except ImportError:
         sys.exit("Missing packages. From the repository root:\n  python -m pip install -r requirements.txt")
-    print("Open http://127.0.0.1:8080/browser/   (Live chat: http://127.0.0.1:8080/browser/#live)")
+    host, port = os.environ.get("SERVE_HOST", "127.0.0.1"), int(os.environ.get("SERVE_PORT", "8080"))
+    print(f"Open http://{host}:{port}/browser/   (Live chat: http://{host}:{port}/browser/#live)")
     os.chdir(HERE)
-    uvicorn.run("server:app", host="127.0.0.1", port=8080, reload=False)
+    uvicorn.run("server:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":

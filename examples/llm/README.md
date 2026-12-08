@@ -78,6 +78,25 @@ Issues are counted in five categories (logged per round in `checks`): `place/API
 
 Every Ollama call logs Ollama's own timings beside the wall time (`stages[].ollama`: `load_s` loading the model, `prompt_s` reading the prompt, `gen_s` generating, `wait_s` the rest: Ollama's queue and the network) and when it started from the question's start (`at_s`). The browser shows them in the tooltip of each bar in the loop metrics, and marks a bar with a load or a wait. Requests ask Ollama to keep the model loaded for 30 minutes (`OLLAMA_KEEP_ALIVE_REQUEST`, default `30m`; Ollama's own default is 5 minutes). The live server loads the KG, the place list and the routing text, and asks Ollama to load the model, when it starts; each question asks Ollama to load the model in the background while it is being prepared. With `OLLAMA_URL` pointing at another machine, that machine's other work (a batch run, another live question) queues ahead of the live question: Ollama answers one request at a time unless `OLLAMA_NUM_PARALLEL` is set there.
 
+## Live chat behind a web server
+
+On a site that serves the repository as static files under a prefix (`https://act4d.iitd.ac.in/grounded-kg/browser/`), the page sends its API calls to `<prefix>/api` (`/grounded-kg/api/ask`, ...). A static server answers a POST there with 405 and a GET with 404, so live chat needs the API server running and that path forwarded to it:
+
+```bash
+SERVE_PORT=8090 python examples/llm/serve.py          # on the server, from the repository root (.env as usual)
+```
+
+nginx:
+
+```nginx
+location /grounded-kg/api/ {
+    proxy_pass http://127.0.0.1:8090/api/;            # strips /grounded-kg; the server's routes start at /api
+    proxy_read_timeout 600s;
+}
+```
+
+Apache (`mod_proxy`, `mod_proxy_http`): `ProxyPass /grounded-kg/api/ http://127.0.0.1:8090/api/ timeout=600` and the matching `ProxyPassReverse`. The page checks `<prefix>/api/health` when the live tab opens and, if nothing answers, says live chat is off instead of failing on Ask. Live questions run on the Ollama named by `OLLAMA_URL` in that server's `.env`, and queue behind any batch run using the same Ollama.
+
 ## The browser without the API server
 
 The browser calls the API at `<prefix>/api`, where `<prefix>` is the path above `/browser/` (empty when `serve.py` serves it at the root; `/grounded-kg` for `https://host/grounded-kg/browser/`). When no API answers, as on a static copy of the repository, the code-generation tab reads `runs/index.json` (written by `kg_assist.py` after every question, beside the run folders, in the repository's `runs/` and in `examples/llm/runs/`), opens the newest run's `log.json`, offers the other runs in a selector (or `?run=<name>` in the address), re-reads the log every 15 s while a run is going, and loads each question's full JSON and code from its run folder. Live chat needs the API.

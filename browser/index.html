@@ -482,7 +482,7 @@ window.loadStaticLog = async name => {
  }
  async function refreshList() {
   try { const r = await fetch(API + '/chats'); if (!r.ok) throw new Error('HTTP ' + r.status); st.list = (await r.json()).questions || []; paintList(); }
-  catch (e) { status.textContent = 'Chat history needs python examples/llm/serve.py'; }
+  catch (e) { if (!form.querySelector('button')?.disabled) status.textContent = 'Chat history needs python examples/llm/serve.py'; }
  }
  async function pollUntilDone(id) {
   if (st.poll) clearInterval(st.poll);
@@ -514,8 +514,17 @@ window.loadStaticLog = async name => {
    await pollUntilDone(rec.id);
   } catch (e) { status.textContent = 'Failed: ' + e.message; }
  };
+ // Live chat needs the API server. On a static copy (no server behind <prefix>/api) say so, instead of failing on Ask.
+ (async () => {
+  let ok = false;
+  try { const r = await fetch(API + '/health'); ok = r.ok && (r.headers.get('content-type') || '').includes('json') && !!(await r.json()).ok; } catch (e) {}
+  if (ok) { refreshList(); return; }
+  const btn = form.querySelector('button[type=submit], button'); if (btn) btn.disabled = true;
+  status.innerHTML = `<b>Live chat is off here:</b> no API server answers at <code>${esc(API)}</code>. This page is a static copy; `
+   + `the code-generation tab still shows recorded runs. To turn live chat on, run <code>python examples/llm/serve.py</code> on this server `
+   + `and forward <code>${esc(API)}/</code> to it (see examples/llm/README.md, "Live chat behind a web server").`;
+ })();
  window.__liveChat = {render: refreshList, resize() {}};
- refreshList();
 })();
 </script>
 <script>
