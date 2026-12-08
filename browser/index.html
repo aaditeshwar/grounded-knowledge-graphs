@@ -1641,6 +1641,7 @@ function showSpec() {
 
 /* ---------- markdown (changelog) ---------- */
 function md(src) {
+ src = String(src ?? '').replace(/\r\n?/g, '\n');                 // Windows checkouts have CRLF line ends
  const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>')
   .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a class="lk" href="$2" target="_blank" rel="noopener">$1</a>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1');
  const lines = src.split('\n'); let out = '', i = 0;
@@ -1650,7 +1651,8 @@ function md(src) {
   const ind = l => l.match(/^(\s*)/)[1].length;
   while (i < lines.length) {
    const m = lines[i].match(/^(\s*)([-*]|\d+\.) (.*)$/);
-   if (!m || m[1].length !== base) { if (m && m[1].length > base) { h += list(m[1].length); continue; } break; }
+   if (!m) { if (!h) { h += `<li>${inline(lines[i].trim())}</li>`; i++; continue; } break; }   // never return without moving on
+   if (m[1].length !== base) { if (m[1].length > base) { h += list(m[1].length); continue; } break; }
    let body = inline(m[3]), block = false; i++;
    while (i < lines.length) {
     const L = lines[i];
@@ -1717,7 +1719,7 @@ async function load() {
  let repo = false; try { repo = !(await fetch('data/concepts.json', {method: 'HEAD'})).ok; } catch (e) { repo = true; }
  const logCandidates = ['../examples/llm/runs/qwen25-14b-ctx/log.json', '../examples/llm/runs/qwen25-14b/log.json', '../examples/llm/runs/demo/log.json'];
  const where = p => !repo ? 'data/' + p : p.startsWith('instances/') ? '../entity-data/' + p.slice(10) : p.startsWith('derived/') || p.startsWith('examples/') ? '../' + p : p === 'llm/log.json' ? logCandidates[0] : p === 'mapping.json' ? '../code/seft_to_grounded_kg/mapping.json' : p === 'methodology.md' ? '../docs/methodology.md' : '../grounded-kg/' + p;
- const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p + ' HTTP ' + r.status); const t = await r.text(); if (p.endsWith('.md')) return t; try { return JSON.parse(t); } catch (e) { throw new Error(p + ': ' + e.message); } };
+ const get = async p => { const r = await fetch(where(p)); if (!r.ok) throw new Error(p + ' HTTP ' + r.status); const t = (await r.text()).replace(/\r\n?/g, '\n'); if (p.endsWith('.md')) return t; try { return JSON.parse(t); } catch (e) { throw new Error(p + ': ' + e.message); } };
  const pull = async p => { try { D.files[p] = await get(p); } catch (e) { console.warn('missing', p, e); } };
 
  const LIGHT = [];
