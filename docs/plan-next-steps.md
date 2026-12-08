@@ -4,10 +4,13 @@ Status: agreed directions, to be taken up later (December 2026). Nothing here ha
 
 The KG is the shared base. LLM querying and code generation is one use of it; SEFT's rules and signals are another; what-if analysis, hidden-concept inference, explanations and simulation specifications are further uses. Each use owns its own downstream artefacts and reads the KG at a pinned version.
 
+**SEFT–KG separation.** The KG owns the causal graphs (micro-watershed and waterbody): concepts, edges, signs, contexts and evidence. SEFT owns everything downstream that is calibrated against ground truth: variables, signals, thresholds, rules, questions, interventions and schemes. Knowledge-based changes are made in the KG. Ground-truth-based changes are made in SEFT. Each KG release comes with proposals for enhancing SEFT's rules and signals (step 2b).
+
 | # | Step | Depends on | Size |
 |---|---|---|---|
-| 1 | Domain review fixes and KG release 0.2 | — | M |
-| 2 | SEFT takes its causal graph from the KG | 1 | M |
+| 1 | Domain review of both graphs (corrections and additions) and KG release 0.2 | — | M |
+| 2 | SEFT takes its causal graphs from the KG | 1 | M |
+| 2b | SEFT rules and signals enhanced from the updated graphs | 1, 2 | M |
 | 3 | Schema 0.2 additions shared by steps 4–7 | 1 | M |
 | 4 | Steward observations in queries | 3 | M |
 | 5 | Hidden concepts as a capability | 3, 4 | L |
@@ -19,14 +22,16 @@ Sizes are rough: S is a session or two, M a week of sessions, L several weeks in
 
 ---
 
-## 1. Domain review fixes and KG release 0.2
+## 1. Domain review of both graphs and KG release 0.2
 
-The first KG was derived from SEFT 0.3 (commit `a77407d`) with a structural review: splits, re-signs, re-routes and flow shortcuts, all in `grounded-kg/CHANGELOG.md`. The second review (December 2026) checked the graph against domain knowledge. Each finding below needs a decision before it is made.
+The first KG was derived from SEFT 0.3 (commit `a77407d`) with a structural review: splits, re-signs, re-routes and flow shortcuts, all in `grounded-kg/CHANGELOG.md`. The second review (December 2026) checks both graphs against domain knowledge. It looks for two things: corrections (what the graph says wrongly) and additions (blind spots: what it does not say). Each finding needs a decision before it is made.
+
+### 1a. Micro-watershed graph: corrections
 
 | Finding | Proposed change |
 |---|---|
 | Rainfall reaches soil moisture and tanks only through variability | Add rainfall → soil moisture (+) and rainfall → surface water storage (+) |
-| Tanks do not recharge groundwater | Add surface water storage → groundwater recharge (+), stronger in hard rock |
+| Tank recharge exists only per waterbody (w003); KGLens does not follow the MWS ↔ waterbody links, so a question about MWS surface water never reaches groundwater | Let KGLens traverse `links.json`, or add the MWS-level edge surface water storage → groundwater recharge (+), stronger in hard rock |
 | Nothing feeds canal seepage, so canal irrigation has no path to groundwater | Add canal inflow → canal seepage (+) |
 | e010: wells fail only in hard rock | Make it unconditional, with hard rock as an amplifying context effect |
 | e011: rabi area depends on groundwater even under canals | Gate it on no canal, or weaken it where a canal exists |
@@ -37,8 +42,58 @@ The first KG was derived from SEFT 0.3 (commit `a77407d`) with a structural revi
 | o031 uses the change in storage to observe storage itself | Mark it as observing the trend, so sign checks compare against the change |
 | KGLens follows the structural edge rainfall → variability as a causal step | Skip structural edges in path searches |
 
+### 1b. Micro-watershed graph: blind spots (additions to consider)
+
+| Missing | Why it matters | Data hook |
+|---|---|---|
+| Crop choice (sugarcane, paddy, other water-intensive crops) → extraction | Cropping intensity alone misses the biggest driver of demand | Crop-type layers where CoRE Stack has them; else a community question |
+| Energy access and power pricing → extraction | A main reason pumping continues after water levels fall | Context or community question |
+| Irrigation return flow → recharge, especially under canals and paddy | Explains rising water tables in canal commands | Canal context, paddy share |
+| Depth to water → pumping cost → extraction, and → deeper drilling | The feedback that turns decline into a race to the bottom | Hidden; community question on well depth |
+| Soil texture and depth as a static context for recharge and soil moisture | Same rainfall, very different infiltration | Soil layers, if available |
+| Rainfall intensity and extreme events (distinct from totals) → runoff, erosion, floods, tank inflow | Totals hide the events that do damage | Daily rainfall |
+| Temperature and heat → ET and crop stress | Warming raises demand even at the same rainfall | Temperature layers |
+| Irrigation efficiency (drip, sprinkler) as an intervention → extraction | A common scheme with a contested net effect (rebound) | Scheme records |
+| Upstream → downstream flows between micro-watersheds | Check dams and diversions upstream change what arrives below | Drainage network (schema 0.2) |
+
+### 1c. Waterbody graph: what exists
+
+SEFT has no waterbody causal graph: its waterbody knowledge is 11 rules over 20 signals, with waterbody types (`types.json`) and water uses (`roles.json`). The KG's waterbody graph was added by the transform and is minimal:
+- 3 concepts: waterbody storage (stock), siltation (flow) and cropping intensity in the zone of influence (ratio);
+- 4 edges: siltation → storage (−), storage → zone-of-influence cropping (+), storage → MWS groundwater recharge (+), MWS groundwater storage → waterbody storage (+);
+- 9 observation edges.
+
+None of SEFT's 11 waterbody rules asserts a condition that is a KG concept, so all 11 are ungrounded.
+
+### 1d. Waterbody graph: corrections and blind spots
+
+| Finding | Proposed change |
+|---|---|
+| No water balance: inflow, evaporation, seepage, withdrawals and spill are missing | Add flows: catchment inflow (+), evaporation (−), seepage (− storage, + recharge, replacing the direct w003), irrigation and livestock withdrawal (−), spill |
+| Inflow has no drivers | Rainfall (+), catchment runoff ratio and land cover, catchment size, upstream structures and diversions (−) |
+| Siltation has no cause, though `wb.siltation` uses an eroding-catchment context | Add MWS erosion risk → waterbody siltation (+) |
+| Encroachment exists only as an MWS concept with no indicator | Add waterbody encroachment → storage capacity (−); a community question observes it |
+| Canal-fed tanks: canal supply is missing (`wb.canal_tail_shortfall`) | Add canal inflow → waterbody inflow (+), with tail position as a context |
+| River reaches: baseflow from groundwater is missing (`wb.river_dry_season_loss`) | Add groundwater storage → river dry-season flow (+); groundwater stress as context |
+| Water uses (irrigation, livestock, fishery, domestic, recharge) are not concepts | Add them as impact concepts, with SEFT's roles as the observation of each use |
+| Waterbody types are not contexts | Add type (tank, check dam, farm pond, canal-fed, river reach) as a static context, so edges can hold only for some types |
+| The 11 rule conditions are not concepts | Add them as conditions (inflow shortfall, poor retention, sudden loss, drought failure, irrigation underuse, and so on), each defined from the flows above |
+| w002 (storage → zone-of-influence cropping) holds for every waterbody | Gate it on the irrigation role or on a command area |
+| Siltation is observed by the late-to-early fill ratio (o069, o070), which also moves with rainfall timing and withdrawals | Mark it as a weak proxy; check it against desilting records |
+
+### 1e. Is the waterbody graph DPSIR-style?
+
+Not as built. SEFT's waterbody knowledge is not a graph, and the KG's waterbody concepts carry no DPSIR role. Once extended as in 1d, it maps naturally onto DPSIR:
+- **Drivers:** rainfall, catchment land cover and size, aquifer, canal supply.
+- **Pressures:** siltation, encroachment, upstream diversion, withdrawals, nearby pumping.
+- **State:** storage, retention, fill timing.
+- **Impacts:** shortfalls for each use (irrigation, livestock, fishery, recharge).
+- **Responses:** desilting, inlet and bund repair, fencing, from SEFT's waterbody schemes, as intervention concepts (schema 0.2).
+
+As in the micro-watershed graph, the DPSIR role would be a tag; the kinds (stock, flow, condition) are what the KG computes with. Waterbodies are where the response layer is most natural, since works are planned per waterbody.
+
 **Deliverables**
-- `grounded-kg/review/2026-12-domain.md`: each finding, the decision and the reason.
+- `grounded-kg/review/2026-12-domain.md`: each correction and addition for both graphs, the decision and the reason.
 - A KG commit applying the agreed changes, through `mapping.json` overrides, so the transform still reproduces the graph from SEFT plus overrides.
 - Re-run `derive_rules.py`. The grounding report shows which SEFT rules changed status.
 - Tag `core-kg-0.2`.
@@ -47,7 +102,7 @@ From this release on, knowledge-based changes are made in the KG, and each chang
 
 ---
 
-## 2. SEFT takes its causal graph from the KG
+## 2. SEFT takes its causal graphs from the KG
 
 ### Ownership
 
@@ -79,7 +134,7 @@ So the file splits cleanly into a graph part and a rules part.
    - Each rule gains `concept`: the KG condition id, from `mapping.json`'s node targets.
    - `node` stays for one release, then goes.
 2. **Vendor the graph.**
-   - `knowledge/graph/` holds a pinned KG release: concepts, edges, waterbody concepts and edges, links, and the context and indicator references.
+   - `knowledge/graph/` holds a pinned KG release: concepts, edges, waterbody concepts and edges, links, and the context and indicator references. The waterbody graph is new to SEFT: today `knowledge/waterbody/` has rules and signals but no graph.
    - It also holds a SEFT-shaped projection, `graph/seft_view.json`: nodes with DPSIR role and kind, and edges with kind, sign, contexts and mechanism, for the atlas.
    - `knowledge/manifest.json` records `kg_version`, the KG commit and a checksum.
 3. **A pull tool.** `tools/pull_kg.py --version core-kg-0.2` copies a release into `knowledge/graph/`, checks the checksum and runs validation. It never edits the KG.
@@ -103,6 +158,24 @@ So the file splits cleanly into a graph part and a rules part.
 - **A SEFT rule change** (from ground truth): the KG repo re-runs grounding against the new rules. A rule that becomes ungrounded is a prompt to ask whether the KG lacks an edge.
 - **A new SEFT node:** it no longer exists. A concept SEFT needs is requested from the KG.
 - **Blame for a ground-truth disagreement** (research area B) uses the derivation: a threshold or signal is a SEFT change; an edge, sign or context is a KG change.
+
+---
+
+## 2b. SEFT rules and signals enhanced from the updated graphs
+
+With the separation in place, an updated graph is a source of proposals for SEFT. It never changes SEFT directly: SEFT decides with ground truth.
+
+**What a KG release proposes** (in `grounded-kg/review/seft-proposals-<version>.md`):
+- **New signals:** a new observation edge (for example, crop-type share observing water-intensive cropping) suggests a signal on that indicator, with a direction taken from the edge's sign.
+- **New or changed context gates:** a changed `applies_in` (e011 gated on no canal) suggests adding that context signal to the rules that rely on the edge.
+- **New rules:** a condition concept with a clear derivation and no SEFT rule (for example, the waterbody conditions in 1d, or deeper drilling from depth and pumping cost) suggests a rule. The proposal gives its derivation; SEFT writes the trigger and the thresholds.
+- **Rules to revisit:** a rule whose grounding status changed, or whose signal now disagrees in sign with the graph.
+- **Community questions:** a hidden concept with no question suggests one (encroachment, crop failure).
+
+**How SEFT takes them up:**
+- A SEFT maintainer accepts, edits or rejects each proposal, and calibrates the accepted ones on ground truth (`config/groundtruth/`).
+- The KG repo then re-runs grounding against the new rules.
+- The waterbody rules are the first case: once 1d adds their conditions and flows, all 11 can be grounded, and their contexts (eroding catchment, canal tail, groundwater stress) become edges rather than ad hoc gates.
 
 ---
 
@@ -305,7 +378,7 @@ The browser's question-type badges stay as they are (they show the kind); the in
 
 ## Order of work
 
-1. Step 1 (review decisions with you), then step 2 (SEFT refactor), because every later step should build on the KG that SEFT also uses.
+1. Step 1 (review decisions with you, for both graphs), then step 2 (SEFT refactor) and step 2b (proposals to SEFT), because every later step should build on the KG that SEFT also uses.
 2. Step 3 (schema 0.2), then step 4 (observations), which also gives step 5 its community channels.
 3. Step 6, levels 1 and 3, and step 7, which share the ambiguity detection.
 4. Step 5 and step 8, with evaluation against ground truth and stewards.
