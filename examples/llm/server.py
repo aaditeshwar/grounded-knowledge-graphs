@@ -70,6 +70,25 @@ def _kg() -> KG:
     return _KG
 
 
+def _prime() -> None:
+    """At start-up, in the background: load the KG, the data's place list and the routing text (cached in the process),
+    and ask Ollama to load the model, so the first question does not wait for them."""
+    try:
+        import route as _route
+        _route.route_prompt(_kg(), "warm-up")
+    except Exception:
+        pass
+    try:
+        from kg_assist import warm_up
+        warm_up(ollama_args())
+    except Exception:
+        pass
+
+
+import threading as _threading  # noqa: E402
+_threading.Thread(target=_prime, daemon=True).start()
+
+
 def _run_dir(name: str) -> pathlib.Path:
     p = resolve_run_dir(name)
     if p is None:

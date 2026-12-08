@@ -42,6 +42,7 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import time
 import uuid
 import urllib.error
@@ -87,6 +88,7 @@ class LLM:
     def __init__(self, args: argparse.Namespace, run_dir: pathlib.Path):
         self.a, self.run_dir = args, run_dir
         self.name = f"{args.backend}:{args.model or 'manual'}"
+        self.last_timing: dict | None = None             # Ollama's own timings of the last call (load, prompt, generation)
 
     def __call__(self, key: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None,
                  timeout: int | None = None, max_tokens: int | None = None) -> str:
@@ -96,14 +98,23 @@ class LLM:
             return self._files(key, system, user)
         if b == "ollama":
             body = {"model": self.a.model, "stream": False, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                    "options": {"temperature": self.a.temperature, "num_ctx": self.a.num_ctx}}
+                    "options": {"temperature": self.a.temperature, "num_ctx": self.a.num_ctx},
+                    "keep_alive": getattr(self.a, "keep_alive", "30m")}
             if max_tokens:
                 body["options"]["num_predict"] = max_tokens
             if schema:
                 body["format"] = schema                  # Ollama structured output: names limited to the enum
             elif json_mode:
                 body["format"] = "json"
+            t0 = time.time()
             out = _post(f"{self.a.ollama_url.rstrip('/')}/api/chat", body, {}, timeout)
+            wall = time.time() - t0
+            ns = lambda k: round((out.get(k) or 0) / 1e9, 2)  # noqa: E731
+            self.last_timing = {"wall_s": round(wall, 2), "load_s": ns("load_duration"), "prompt_s": ns("prompt_eval_duration"),
+                                "prompt_tokens": out.get("prompt_eval_count"), "gen_s": ns("eval_duration"),
+                                "gen_tokens": out.get("eval_count"),
+                                # time Ollama did not spend on this request: waiting in its queue, and the network
+                                "wait_s": round(max(0.0, wall - ns("total_duration")), 2)}
             return out["message"]["content"]
         if b == "anthropic":
             key_ = os.environ.get(self.a.api_key_env or "ANTHROPIC_API_KEY", "")
@@ -133,6 +144,18 @@ class LLM:
         if not resp.exists():
             raise Pending(str(resp))
         return resp.read_text(encoding="utf-8")
+
+
+def warm_up(args: argparse.Namespace) -> None:
+    """Ask Ollama to load the model now (an empty request loads it and keeps it for keep_alive), so a cold load overlaps
+    with the work done before the first real call. Errors are ignored."""
+    if getattr(args, "backend", None) != "ollama":
+        return
+    try:
+        _post(f"{args.ollama_url.rstrip('/')}/api/generate",
+              {"model": args.model, "keep_alive": getattr(args, "keep_alive", "30m"), "options": {"num_ctx": args.num_ctx}}, {}, 120)
+    except Exception:
+        pass
 
 
 def _post(url: str, body: dict, headers: dict, timeout: int = 600) -> dict:
@@ -633,6 +656,7 @@ def ollama_args() -> argparse.Namespace:
     a.route_timeout = int(os.environ.get("ROUTE_TIMEOUT", "120"))
     a.declare_timeout = int(os.environ.get("DECLARE_TIMEOUT", "180"))
     a.judge = os.environ.get("JUDGE", "1") != "0"
+    a.keep_alive = os.environ.get("OLLAMA_KEEP_ALIVE_REQUEST", "30m")
     return a
 
 
@@ -764,7 +788,7 @@ def progress_of(rec: dict) -> dict:
         "clarification": (rec.get("clarification") or "")[:2000],
         "answers": {k: (v or "")[:2000] for k, v in ans.items() if v},
         "answer": (rec.get("answer") or "")[:2000],
-        "stages": [{"stage": s.get("stage"), "seconds": s.get("seconds"),
+        "stages": [{"stage": s.get("stage"), "seconds": s.get("seconds"), "at_s": s.get("at_s"), "ollama": s.get("ollama"),
                     "prompt_tokens_est": s.get("prompt_tokens_est"),
                     "response_tokens_est": s.get("response_tokens_est")} for s in rec.get("stages") or []],
         "checks": _slim_checks(rec.get("checks")),
@@ -841,6 +865,8 @@ def ask_question(question: str, run_dir: pathlib.Path, *, qid: str | None = None
 
     stub = {"id": qid, "question": question, "model": llm.name, "stages": [], "kg_calls": [],
             "status": "started", "phase": "starting", "asked_at": asked_at}
+    if getattr(args, "backend", None) == "ollama":       # load the model while the question is being prepared
+        threading.Thread(target=warm_up, args=(args,), daemon=True).start()
     progress(stub)
     rec = run_question(kg, llm, {"id": qid, "query": question}, args, run_dir, on_progress=progress)
     rec["asked_at"] = asked_at
@@ -928,6 +954,7 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
     if q.get("expected"):
         rec["expected"] = q["expected"]
     ctx = args.context_tokens
+    t_start = time.time()                                 # stage start times are logged from here (at_s)
     timeout = getattr(args, "run_timeout", 180)
     limit = int(ctx * 0.82) - 2500             # room for the reply; the server's own count is the hard limit
     notes: list[str] = []
@@ -942,7 +969,8 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
     def call(stage: str, system: str, user: str, json_mode: bool = False, schema: dict | None = None,
              timeout: int | None = None, max_tokens: int | None = None) -> str:
         t0 = time.time()
-        entry = {"stage": stage, "system": system, "prompt": user, "prompt_tokens_est": (len(system) + len(user)) // TOK}
+        entry = {"stage": stage, "system": system, "prompt": user, "prompt_tokens_est": (len(system) + len(user)) // TOK,
+                 "at_s": round(t0 - t_start, 1)}
         rec["stages"].append(entry)
         try:
             out = llm(f"{qid}.{stage}", system, user, json_mode, schema, timeout=timeout, max_tokens=max_tokens)
@@ -951,6 +979,9 @@ def run_question(kg: KG, llm: LLM, q: dict, args: argparse.Namespace, run_dir: p
             rec["timeouts"].append({"stage": stage, "error": str(e)})
             raise
         entry.update(response=out, seconds=round(time.time() - t0, 1), response_tokens_est=len(out) // TOK)
+        if getattr(llm, "last_timing", None):
+            entry["ollama"] = llm.last_timing
+            llm.last_timing = None
         return out
 
     def finish(status: str = "done") -> dict:

@@ -74,6 +74,10 @@ Issues are counted in five categories (logged per round in `checks`): `place/API
 | `runs/demo/` | The demonstration run described below: `log.json`, one Markdown file per question with every prompt and response, `llm/` (the prompt and response files), `code/` (the generated scripts) and `outputs/` (what the reference and both LLM scripts printed on real CoRE Stack data) |
 | `METHODOLOGY.md` | How the loop was run and how to compare its results |
 
+## Where the time goes
+
+Every Ollama call logs Ollama's own timings beside the wall time (`stages[].ollama`: `load_s` loading the model, `prompt_s` reading the prompt, `gen_s` generating, `wait_s` the rest: Ollama's queue and the network) and when it started from the question's start (`at_s`). The browser shows them in the tooltip of each bar in the loop metrics, and marks a bar with a load or a wait. Requests ask Ollama to keep the model loaded for 30 minutes (`OLLAMA_KEEP_ALIVE_REQUEST`, default `30m`; Ollama's own default is 5 minutes). The live server loads the KG, the place list and the routing text, and asks Ollama to load the model, when it starts; each question asks Ollama to load the model in the background while it is being prepared. With `OLLAMA_URL` pointing at another machine, that machine's other work (a batch run, another live question) queues ahead of the live question: Ollama answers one request at a time unless `OLLAMA_NUM_PARALLEL` is set there.
+
 ## The browser without the API server
 
 The browser calls the API at `<prefix>/api`, where `<prefix>` is the path above `/browser/` (empty when `serve.py` serves it at the root; `/grounded-kg` for `https://host/grounded-kg/browser/`). When no API answers, as on a static copy of the repository, the code-generation tab reads `runs/index.json` (written by `kg_assist.py` after every question, beside the run folders, in the repository's `runs/` and in `examples/llm/runs/`), opens the newest run's `log.json`, offers the other runs in a selector (or `?run=<name>` in the address), re-reads the log every 15 s while a run is going, and loads each question's full JSON and code from its run folder. Live chat needs the API.
