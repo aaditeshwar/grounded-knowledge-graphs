@@ -1,0 +1,466 @@
+{
+ "note": "Tehsils to fetch on the act4d SEFT deployment so the KG's core-seft cache has real data for the places the example questions name, and stand-ins across contexts for other places. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Use: python -m seft.cli fetch --locations <this file> (add --only to limit datasets). Fetch tier1 first.",
+ "roles": {
+  "coverage": "Fetched to extend the cache; scored with the published pools, never used to compute them."
+ },
+ "tier1": [
+  {
+   "state": "Maharashtra",
+   "district": "Nashik",
+   "tehsils": [
+    "Baglan",
+    "Chandwad",
+    "Deola",
+    "Dindori",
+    "Igatpuri",
+    "Kalwan",
+    "Malegaon",
+    "Nandgaon",
+    "Nashik",
+    "Niphad",
+    "Peint",
+    "Sinnar",
+    "Surgana",
+    "Trimbakeshwar",
+    "Yeola"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "n3, p2, p3, p6, e1, e6: every tehsil, since p6 compares tehsils",
+   "basin": "Godavari (upper; Malegaon, Baglan, Nandgaon, Deola, Kalwan drain to the Tapi via the Girna)"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Barmer",
+   "tehsils": [
+    "Baytoo"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "o2, p7, e5: the only active Barmer tehsil; arid alluvium",
+   "basin": "Luni"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Sangli",
+   "tehsils": [
+    "Atpadi",
+    "Walwa",
+    "Tasgaon"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "o3, o5, p1: drought-prone (Atpadi) next to canal-irrigated sugarcane (Walwa)",
+   "basin": "Krishna"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Satara",
+   "tehsils": [
+    "Mahabaleshwar",
+    "Koregaon"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Krishna headwaters (very high rainfall) and the rain shadow below",
+   "basin": "Krishna"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Raichur",
+   "tehsils": [
+    "Mudgal",
+    "Sindhnur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Tungabhadra canal command (Sindhnur) and rainfed (Mudgal, ground truth)",
+   "basin": "Krishna"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Hingoli",
+   "tehsils": [
+    "Kalamnuri"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "o3, p5, e3: Marathwada, ground truth",
+   "basin": "Godavari"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Parbhani",
+   "tehsils": [
+    "Pathari",
+    "Jintur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Marathwada black soils near the Godavari",
+   "basin": "Godavari"
+  },
+  {
+   "state": "Chhattisgarh",
+   "district": "Kondagaon",
+   "tehsils": [
+    "Kondagaon"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Indravati sub-basin: forested, humid, for e3 (forest and recharge)",
+   "basin": "Godavari"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Mandya",
+   "tehsils": [
+    "Maddur",
+    "Pundavapura"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "n7: Cauvery canal command (KRS); Maddur is ground truth",
+   "basin": "Cauvery"
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Nagapattinam",
+   "tehsils": [
+    "Nagapattinam"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Cauvery delta, coastal",
+   "basin": "Cauvery"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Kolar",
+   "tehsils": [
+    "Mulbagal"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "e7 and k1: Deccan hard rock, tank cascades, over-extraction; ground truth",
+   "basin": "Ponnaiyar-Palar"
+  },
+  {
+   "state": "Andhra Pradesh",
+   "district": "Ananthapur",
+   "tehsils": [
+    "Talupula"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "e7: the driest part of the Deccan",
+   "basin": "Pennar"
+  }
+ ],
+ "tier2_groundtruth": [
+  {
+   "state": "Tamil Nadu",
+   "district": "Virudhunagar",
+   "tehsils": [
+    "Aruppukkottai"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Bid",
+   "tehsils": [
+    "Ashti"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Jhalawar",
+   "tehsils": [
+    "Asnawar"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "West Bengal",
+   "district": "Bankura",
+   "tehsils": [
+    "Bankura"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Chittaurgarh",
+   "tehsils": [
+    "Begun"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Jharkhand",
+   "district": "Ranchi",
+   "tehsils": [
+    "Bero"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Mandla",
+   "tehsils": [
+    "Bichhiya",
+    "Niwas"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Chhatarpur",
+   "tehsils": [
+    "Bijawar"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Jharkhand",
+   "district": "Gumla",
+   "tehsils": [
+    "Chainpur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Yavatmal",
+   "tehsils": [
+    "Ghatanji"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Udaipur",
+   "tehsils": [
+    "Girwa",
+    "Gogunda"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Tikamgarh",
+   "tehsils": [
+    "Jatara"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Palghar",
+   "tehsils": [
+    "Jawhar"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Gujarat",
+   "district": "Mahisagar",
+   "tehsils": [
+    "Kadana"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Karauli",
+   "tehsils": [
+    "Karauli",
+    "Sapotra"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Bhilwara",
+   "tehsils": [
+    "Karera"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Chhattisgarh",
+   "district": "Baloda Bazar",
+   "tehsils": [
+    "Kasdol"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Odisha",
+   "district": "Keonjhar (Kendujhar)",
+   "tehsils": [
+    "Keonjhar (Kendujhar)"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Andhra Pradesh",
+   "district": "Vizianagaram",
+   "tehsils": [
+    "Kurupam"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Chitrakoot",
+   "tehsils": [
+    "Mau"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Odisha",
+   "district": "Koraput",
+   "tehsils": [
+    "Nandapur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Ahamadnagar",
+   "tehsils": [
+    "Parner"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Odisha",
+   "district": "Baragarh",
+   "tehsils": [
+    "Pikmal"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Jabalpur",
+   "tehsils": [
+    "Sihora"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Tuticorin",
+   "tehsils": [
+    "Vilattikulam"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+  }
+ ],
+ "tier2_extra": [
+  {
+   "state": "Uttar Pradesh",
+   "district": "Ballia",
+   "tehsils": [
+    "Bairia"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Indo-Gangetic alluvium with canals: no ground-truth tehsil covers it",
+   "basin": "Ganga"
+  }
+ ]
+}

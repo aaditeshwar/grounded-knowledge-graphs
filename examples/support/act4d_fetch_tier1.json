@@ -1,0 +1,148 @@
+{
+ "note": "Tehsils to fetch on the act4d SEFT deployment so the KG's core-seft cache has real data for the places the example questions name, and stand-ins across contexts for other places. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Use: python -m seft.cli fetch --locations <this file> (add --only to limit datasets). Fetch tier1 first.",
+ "roles": {
+  "coverage": "Fetched to extend the cache; scored with the published pools, never used to compute them."
+ },
+ "districts": [
+  {
+   "state": "Maharashtra",
+   "district": "Nashik",
+   "tehsils": [
+    "Baglan",
+    "Chandwad",
+    "Deola",
+    "Dindori",
+    "Igatpuri",
+    "Kalwan",
+    "Malegaon",
+    "Nandgaon",
+    "Nashik",
+    "Niphad",
+    "Peint",
+    "Sinnar",
+    "Surgana",
+    "Trimbakeshwar",
+    "Yeola"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Barmer",
+   "tehsils": [
+    "Baytoo"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Sangli",
+   "tehsils": [
+    "Atpadi",
+    "Walwa",
+    "Tasgaon"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Satara",
+   "tehsils": [
+    "Mahabaleshwar",
+    "Koregaon"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Raichur",
+   "tehsils": [
+    "Mudgal",
+    "Sindhnur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Hingoli",
+   "tehsils": [
+    "Kalamnuri"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Parbhani",
+   "tehsils": [
+    "Pathari",
+    "Jintur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Chhattisgarh",
+   "district": "Kondagaon",
+   "tehsils": [
+    "Kondagaon"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Mandya",
+   "tehsils": [
+    "Maddur",
+    "Pundavapura"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Nagapattinam",
+   "tehsils": [
+    "Nagapattinam"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Kolar",
+   "tehsils": [
+    "Mulbagal"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Andhra Pradesh",
+   "district": "Ananthapur",
+   "tehsils": [
+    "Talupula"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  }
+ ]
+}

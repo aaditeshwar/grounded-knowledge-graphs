@@ -1,23 +1,138 @@
 {
-  "_meta": {
-    "note": "Hand-kept place knowledge that core-seft does not carry. 'basins': the main river basin of each district SEFT caches (approximate: a district can drain to more than one basin; the main one is given). Only districts present in the local core-seft cache are used. 'profiles': the contexts of places that the example questions name and that are not cached, in the values of core-seft's ctx_* columns; a stand-in is then the cached district whose micro-watersheds match these contexts best (coredata.resolve_place). At run time the routing step supplies profiles for other places; those are the model's assumptions and are reported as such.",
-    "to_check": "basins and profiles are approximate and should be checked by someone who knows these places"
+ "_meta": {
+  "note": "Hand-kept place knowledge that core-seft does not carry. 'basins': the main river basin of each district SEFT caches (approximate: a district can drain to more than one basin; the main one is given). Only districts present in the local core-seft cache are used. 'profiles': the contexts of places that the example questions name and that are not cached, in the values of core-seft's ctx_* columns; a stand-in is then the cached district whose micro-watersheds match these contexts best (coredata.resolve_place). At run time the routing step supplies profiles for other places; those are the model's assumptions and are reported as such.",
+  "to_check": "basins and profiles are approximate and should be checked by someone who knows these places",
+  "note_2026_12_09": "Basins added for the districts in act4d_fetch_tier1.json; used only once those districts are cached. Nashik's western and northern tehsils drain to the Tapi (Girna), not the Godavari: the district's main basin is given."
+ },
+ "basins": {
+  "Krishna": [
+   [
+    "Maharashtra",
+    "Pune"
+   ],
+   [
+    "Maharashtra",
+    "Sangli"
+   ],
+   [
+    "Maharashtra",
+    "Satara"
+   ],
+   [
+    "Karnataka",
+    "Raichur"
+   ]
+  ],
+  "Godavari": [
+   [
+    "Odisha",
+    "Koraput"
+   ],
+   [
+    "Maharashtra",
+    "Amaravati"
+   ],
+   [
+    "Maharashtra",
+    "Nashik"
+   ],
+   [
+    "Maharashtra",
+    "Hingoli"
+   ],
+   [
+    "Maharashtra",
+    "Parbhani"
+   ],
+   [
+    "Chhattisgarh",
+    "Kondagaon"
+   ]
+  ],
+  "Ganga": [
+   [
+    "Jharkhand",
+    "Godda"
+   ],
+   [
+    "Uttar Pradesh",
+    "Ballia"
+   ]
+  ],
+  "Pennar": [
+   [
+    "Andhra Pradesh",
+    "Ananthapur"
+   ]
+  ],
+  "Vamsadhara-Nagavali": [
+   [
+    "Andhra Pradesh",
+    "Srikakulam"
+   ]
+  ],
+  "Mahi-Sabarmati": [
+   [
+    "Rajasthan",
+    "Udaipur"
+   ]
+  ],
+  "Cauvery": [
+   [
+    "Karnataka",
+    "Mandya"
+   ],
+   [
+    "Tamil Nadu",
+    "Nagapattinam"
+   ]
+  ],
+  "Luni": [
+   [
+    "Rajasthan",
+    "Barmer"
+   ]
+  ],
+  "Ponnaiyar-Palar": [
+   [
+    "Karnataka",
+    "Kolar"
+   ]
+  ]
+ },
+ "profiles": {
+  "Barmer": {
+   "rainfall": "semi_arid",
+   "aquifer": "alluvium",
+   "terrain": "plain",
+   "canal": "no_canal"
   },
-  "basins": {
-    "Krishna": [["Maharashtra", "Pune"]],
-    "Godavari": [["Odisha", "Koraput"], ["Maharashtra", "Amaravati"]],
-    "Ganga": [["Jharkhand", "Godda"], ["Uttar Pradesh", "Ballia"]],
-    "Pennar": [["Andhra Pradesh", "Ananthapur"]],
-    "Vamsadhara-Nagavali": [["Andhra Pradesh", "Srikakulam"]],
-    "Mahi-Sabarmati": [["Rajasthan", "Udaipur"]]
+  "Luni": {
+   "rainfall": "semi_arid",
+   "aquifer": "alluvium",
+   "terrain": "plain"
   },
-  "profiles": {
-    "Barmer": {"rainfall": "semi_arid", "aquifer": "alluvium", "terrain": "plain", "canal": "no_canal"},
-    "Luni": {"rainfall": "semi_arid", "aquifer": "alluvium", "terrain": "plain"},
-    "Nashik": {"rainfall": "semi_arid", "aquifer": "hard_rock", "terrain": "undulating"},
-    "Godavari": {"rainfall": "dry_subhumid", "aquifer": "hard_rock"},
-    "Cauvery": {"rainfall": "semi_arid", "aquifer": "hard_rock"},
-    "Karnataka": {"rainfall": "semi_arid", "aquifer": "hard_rock"},
-    "Deccan plateau": {"rainfall": "semi_arid", "aquifer": "hard_rock", "terrain": "undulating"}
+  "Nashik": {
+   "rainfall": "semi_arid",
+   "aquifer": "hard_rock",
+   "terrain": "undulating"
+  },
+  "Godavari": {
+   "rainfall": "dry_subhumid",
+   "aquifer": "hard_rock"
+  },
+  "Cauvery": {
+   "rainfall": "semi_arid",
+   "aquifer": "hard_rock"
+  },
+  "Karnataka": {
+   "rainfall": "semi_arid",
+   "aquifer": "hard_rock"
+  },
+  "Deccan plateau": {
+   "rainfall": "semi_arid",
+   "aquifer": "hard_rock",
+   "terrain": "undulating"
   }
+ }
 }
