@@ -153,6 +153,32 @@ span.kgid.kgc-concept{border-bottom-color:var(--stock)}span.kgid.kgc-edge{border
 .mdlg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 2vw;overflow:auto}
 .mdlg[hidden]{display:none}.mdlg-box{background:var(--bg);color:var(--ink);border-radius:10px;max-width:900px;width:100%;padding:14px 24px 30px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .mdlg-x{position:absolute;right:12px;top:8px;font-size:24px;border:0;background:none;cursor:pointer;color:var(--muted)}
+.mwrap{display:grid;grid-template-columns:250px minmax(0,1fr);height:calc(100dvh - var(--hh,118px))}
+.mnav{border-right:1px solid var(--line);overflow:auto;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.mnav h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 8px 4px}
+.mnav button{all:unset;cursor:pointer;padding:7px 10px;border-radius:6px;font-size:14px;line-height:1.3;display:flex;gap:8px}
+.mnav button .n{color:var(--muted);min-width:1.4em;font-variant-numeric:tabular-nums}
+.mnav button:hover{background:var(--panel)}.mnav button.on{background:var(--hi);font-weight:600}
+.mbody{overflow:auto;padding:22px max(3vw,18px) 60px}
+.mbody .md{max-width:900px}
+.mhero{max-width:900px;margin-bottom:18px}
+.mhero .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 4px}
+.mhero h1{font-size:26px;margin:0 0 6px}
+.mhero .lede{font-size:16px;line-height:1.55;max-width:75ch;color:var(--fg)}
+.mdocs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.mdocs a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px;text-decoration:none;color:var(--fg);background:var(--panel)}
+.mdocs a:hover{border-color:var(--fg)}
+.mflow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:1100px;margin:6px 0 20px}
+.mflow button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.mflow button:hover{border-color:var(--fg)}
+.mflow .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mflow b{font-size:15px}.mflow span.d{font-size:13px;line-height:1.45;color:var(--muted)}
+.mcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1100px;margin:6px 0 10px}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:12px}
+.mcard .big{font-size:26px;font-weight:700;line-height:1.1}.mcard .sub{margin:4px 0 0}
+.mpager{display:flex;justify-content:space-between;gap:12px;max-width:900px;margin-top:30px;padding-top:14px;border-top:1px solid var(--line)}
+.mpager button{all:unset;cursor:pointer;font-size:14px;color:var(--fg)}.mpager button:hover{text-decoration:underline}
+@media(max-width:900px){.mwrap{grid-template-columns:minmax(0,1fr);height:auto}.mnav{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap}.mflow,.mcards{grid-template-columns:minmax(0,1fr)}.mbody{overflow:visible}}
 .md ol{padding-left:22px}.md pre{background:var(--panel);padding:8px;border-radius:5px;overflow:auto;font-size:12px}
 .llmpipe{overflow:auto;flex:1;min-height:0;padding-bottom:20px}.llmsteps{padding:0 14px}
 .llmstage{border-top:1px solid var(--line);padding:8px 0 10px}.llmstage h3{font-size:14px;margin:6px 0}.llmstage .sid{color:var(--accent);font-weight:700;margin-right:4px}
@@ -207,7 +233,6 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
   <a href="#live" data-v="live">Live chat</a>
   <a href="#data" data-v="data">Data</a>
   <a href="#methodology" data-v="methodology">Methodology</a>
-  <a href="#changelog" data-v="changelog">Changelog</a>
  </nav>
 </header>
 
@@ -265,8 +290,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  <div class="jtree" id="spec-tree"></div>
 </div></div>
 </section>
-<section class="view" id="v-methodology"><div class="page md" id="methodology"><p class="sub">Loading the methodology…</p></div></section>
-<section class="view" id="v-changelog"><div class="page md" id="changelog"></div></section>
+<section class="view" id="v-methodology"><div class="mwrap"><nav class="mnav" id="mnav" aria-label="Methodology sections"></nav><article class="mbody" id="methodology"><p class="sub">Loading the methodology…</p></article></div></section>
 
 <script>
 /* The API lives next to the browser: /api when the server serves /browser/ at the root, <prefix>/api when the
@@ -1662,10 +1686,11 @@ if (!location.hash) history.replaceState(null, '', '#live');
 function route() {
  const v = (location.hash || '#live').slice(1);
  const sub = ['indicators','instances','spec'].includes(v) ? v : null;   // old addresses open the Data tab's part
- const name = (v === 'llm' ? 'codegen' : sub ? 'data' : ['mws','waterbody','rules','codegen','live','data','methodology','changelog'].includes(v) ? v : 'live');
+ const name = (v === 'llm' ? 'codegen' : sub ? 'data' : v === 'changelog' || v.startsWith('methodology') ? 'methodology' : ['mws','waterbody','rules','codegen','live','data'].includes(v) ? v : 'live');
+ if (name === 'methodology') D.methPart = v === 'changelog' ? 'changelog' : (v.split('/')[1] || D.methPart || 'overview');
  if (sub) D.dataPart = sub;
  if (name === 'data') showDataPart(D.dataPart || 'indicators');
- if (name === 'methodology' && window.loadMethodology) window.loadMethodology();
+ if (name === 'methodology' && window.loadMethodology) window.loadMethodology().then(() => window.showMethodology && window.showMethodology(D.methPart));
  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === name));
  if (name === 'codegen' && !views.codegen && window.ensureCodegen) window.ensureCodegen();
@@ -1684,7 +1709,6 @@ document.querySelectorAll('#data-tabs button').forEach(b => b.onclick = () => sh
 async function load() {
  D.files = {};
  views.live = window.__liveChat || LiveChatView($('#v-live'));
- views.changelog = {render() {}, resize() {}};
  views.methodology = {render() {}, resize() {}};
  ['v-mws','v-waterbody','v-rules'].forEach(id => { $( '#' + id).innerHTML = '<div class="msg">Graph files are loading in the background. Live chat is usable now.</div>'; });
  route();
@@ -1764,15 +1788,76 @@ async function load() {
    let meta = {};
    try { const r = await fetch(API + '/examples'); if (r.ok) meta = (await r.json()).meta || {}; } catch (e) {}
    if (!meta.methodology_llm) { try { const ix = await get('examples/index.json'); meta = ix._meta || ix.meta || {}; } catch (e) {} }
-   const demote = t => (t || '').replace(/^(#{1,3}) /gm, '#$1 ');
-   if (meta.methodology_reference) txt += '\n\n---\n\n# Detailed note: how the reference code was written\n\n' + demote(meta.methodology_reference).replace(/^## .*\n/, '');
-   if (meta.methodology_llm) txt += '\n\n---\n\n# Detailed note: methodology of the LLM loop\n\n' + demote(meta.methodology_llm).replace(/^## .*\n/, '');
-   try { $('#methodology').innerHTML = md(txt); } catch (e) { $('#methodology').textContent = txt; }
-   $('#methodology').querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+   // sections: the intro (before the first "## "), then one per "## " heading, then the two notes and the changelog
+   const parts = txt.split(/^## /m);
+   const intro = parts.shift();
+   const slug = t => t.toLowerCase().replace(/^\d+\.\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+   const secs = parts.map(p => { const nl = p.indexOf('\n'); const title = p.slice(0, nl).trim(); return {id: slug(title), title: title.replace(/^\d+\.\s*/, ''), body: p.slice(nl + 1), group: 'Methodology'}; });
+   const note = (t, id, title) => { if (!t) return; const b = t.replace(/^# .*\n/, ''); secs.push({id, title, body: b, group: 'Detailed notes'}); };
+   note(meta.methodology_reference, 'reference-note', 'How the reference code was written');
+   note(meta.methodology_llm, 'llm-note', 'Methodology of the LLM loop');
+   secs.push({id: 'changelog', title: 'Changelog against SEFT', body: null, group: 'Changelog'});
+   const docs = [...intro.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)].map(m => ({t: m[1], u: m[2]}));
+   const lede = (intro.split('\n').find(l => l.trim() && !l.startsWith('#') && !l.startsWith('**')) || '');
+   const tbl = (intro + (secs[0] ? '' : ''));
+   D.meth = {secs, docs, lede};
+   const nav = $('#mnav');
+   let group = '', h = `<button type="button" data-m="overview"><span class="n">·</span><span>Overview</span></button>`;
+   secs.forEach((x, i) => {
+    if (x.group !== group) { group = x.group; h += `<h3>${esc(group)}</h3>`; }
+    h += `<button type="button" data-m="${esc(x.id)}"><span class="n">${x.group === 'Methodology' ? i + 1 : '·'}</span><span>${esc(x.title)}</span></button>`;
+   });
+   nav.innerHTML = h;
+   nav.querySelectorAll('button').forEach(b => b.onclick = () => { history.replaceState(null, '', '#methodology/' + b.dataset.m); window.showMethodology(b.dataset.m); });
   })();
   return D._methP;
  };
- if ((location.hash || '').slice(1) === 'methodology') window.loadMethodology();
+ window.showMethodology = async (id) => {
+  const M = D.meth; if (!M) return;
+  id = id || 'overview';
+  D.methPart = id;
+  const body = $('#methodology');
+  $('#mnav').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === id));
+  const go = t => `<button type="button" data-go="${esc(t)}">`;
+  const wireGo = () => body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { history.replaceState(null, '', '#methodology/' + b.dataset.go); window.showMethodology(b.dataset.go); });
+  const find = re => (M.secs.find(x => re.test(x.title)) || {}).id || 'overview';
+  if (id === 'overview') {
+   const steps = [
+    ['Step 1', 'SEFT → grounded KG', 'A hand-written mapping and a script rewrite SEFT’s 36 nodes and 87 edges into 75 typed concepts and 157 edges.', /SEFT to the grounded/],
+    ['Step 2', 'Rules checked against the KG', 'Each SEFT rule is traced through observation edges and causal paths to its condition, with a sign check.', /Signals and rules/],
+    ['Step 3', 'Querying the KG', 'KGLens answers nine kinds of question: causes, outcomes, paths, confounders, measurement, conditions, contexts.', /Querying/],
+    ['Step 4', 'Reference code', 'Hand-written, KG-guided Polars code per example, each step tagged with the KG ids it uses.', /Reference code/],
+    ['Step 5', 'LLM loop and code repair', 'Route, plan, declare, write code without and with the KG, check and repair it, run, answer, compare.', /LLM loop/]];
+   body.innerHTML = `<div class="mhero"><p class="eyebrow">Methodology</p><h1>From SEFT to a grounded KG, and from the KG to checked code</h1>
+    <p class="lede">${esc(M.lede.replace(/\*/g, ''))}</p></div>
+    <div class="mdocs">${M.docs.map(d => `<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a>`).join('')}</div>
+    <h3 style="margin:0 0 6px;font-size:15px">The pipeline</h3>
+    <div class="mflow">${steps.map(([k, t, d, re]) => `${go(find(re))}<span class="k">${esc(k)}</span><b>${esc(t)}</b><span class="d">${esc(d)}</span></button>`).join('')}</div>
+    <h3 style="margin:0 0 6px;font-size:15px">Where to start</h3>
+    <div class="mcards">
+     ${go(find(/Code checks/)).replace('<button', '<button class="mcard" style="all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px"')}<b>Code checks and repair</b><p class="sub">Static checks, error reading, deterministic fixes and the repair loop, in detail.</p></button>
+     ${go(find(/Comparing/)).replace('<button', '<button class="mcard" style="all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px"')}<b>Comparing the two answers</b><p class="sub">Measured grounding and a blind judge, per question.</p></button>
+     ${go('changelog').replace('<button', '<button class="mcard" style="all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px"')}<b>Changelog against SEFT</b><p class="sub">Every split, re-sign and re-route, with its reason.</p></button>
+    </div>`;
+   wireGo(); body.scrollTop = 0; return;
+  }
+  const i = M.secs.findIndex(x => x.id === id);
+  const x = M.secs[i] || M.secs[0];
+  let src = x.body;
+  if (x.id === 'changelog') {
+   if (!D.changelogMd) { try { D.changelogMd = await get('CHANGELOG.md'); } catch (e) { D.changelogMd = 'The changelog file did not load.'; } }
+   src = D.changelogMd.replace(/^# .*\n/, '');
+  }
+  const prev = i > 0 ? M.secs[i - 1] : {id: 'overview', title: 'Overview'}, next = M.secs[i + 1];
+  let html = '';
+  try { html = md(src.replace(/^### /gm, '## ').replace(/^#### /gm, '### ')); } catch (e) { html = `<pre>${esc(src)}</pre>`; }
+  body.innerHTML = `<div class="mhero"><p class="eyebrow">${esc(x.group)}${x.group === 'Methodology' ? ' · ' + (i + 1) + ' of ' + M.secs.filter(s => s.group === 'Methodology').length : ''}</p><h1>${esc(x.title)}</h1></div>
+   <div class="md">${html}</div>
+   <div class="mpager">${go(prev.id)}← ${esc(prev.title)}</button>${next ? go(next.id) + esc(next.title) + ' →</button>' : '<span></span>'}</div>`;
+  body.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  wireGo(); body.scrollTop = 0;
+ };
+ { const h0 = (location.hash || '').slice(1); if (h0.startsWith('methodology') || h0 === 'changelog') window.loadMethodology().then(() => window.showMethodology(D.methPart)); }
 
  $('#sub').textContent = 'Live chat is ready. Graph files loading in the background…';
  await Promise.all(HEAVY.map(pull));
@@ -1826,7 +1911,7 @@ async function load() {
  $('#spec-file').innerHTML = FILES.filter(([p]) => F[p] !== undefined).map(([p]) => `<option>${esc(p)}</option>`).join('');
  $('#spec-file').onchange = showSpec; let stt; $('#spec-q').oninput = () => { clearTimeout(stt); stt = setTimeout(showSpec, 250); };
  views.spec = {render: showSpec, resize() {}};
- try { $('#changelog').innerHTML = md(cl); } catch (e) { $('#changelog').textContent = cl; }
+ D.changelogMd = cl;
  $('#sub').textContent = `Schema ${meta.schema} · built from SEFT causal graph v${meta.seft_version}, commit ${String(meta.seft_commit).slice(0, 7)} · ${concepts.length} MWS concepts, ${edges.length} MWS edges, ${wbc.length} waterbody concepts, ${inds.length} indicators, ${labs.length} labels`;
  route();
 }
