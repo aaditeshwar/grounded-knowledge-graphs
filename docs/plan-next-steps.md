@@ -177,7 +177,7 @@ A hidden concept is a variable with no indicator: today well failure, recharge, 
 - the path and its contexts;
 - a likelihood ratio where one is known.
 
-**Code generation.** A route `hidden` that:
+**Code generation.** For questions with the intent `hidden` and the kind `kg_and_data`, the code:
 1. computes each data channel for the place;
 2. combines the channels: prior from SEFT's base prior, likelihood ratios from SEFT's scale or estimated from ground truth, and treating channels on the same path as one, so a cause and its own effect are not counted twice;
 3. reports likely, possible or unlikely with an interval, and the competing explanations;
@@ -198,7 +198,7 @@ Built in levels, each useful on its own.
   - `change` is a concept or intervention and a direction;
   - it returns each target's net effect, classified as determinate, ambiguous (opposing paths), unclear (an edge of unclear sign), gated off (an edge does not hold in this context) or out of reach;
   - it also returns the feedback loops on the way and their sign.
-- Routing gets a `what_if` class.
+- The router marks the question's intent as `what_if` (section *Routing: kind and intent* below). Its kind stays `kg_only`, or becomes `kg_and_data` for level 3.
 - The answer must state the ambiguity rather than resolve it by guessing.
 
 **Level 2: interventions and space.** Intervention concepts and upstream-to-downstream edges from step 3, so "a check dam upstream" has a path to a downstream micro-watershed.
@@ -276,6 +276,30 @@ That is raw material, not yet a capability.
 4. **Steward language** (helper problem H8):
    - plain-language and Hindi or Marathi versions generated from the structured object, using the KG's aliases as a glossary;
    - tested with stewards for understanding, trust and useful challenges.
+
+---
+
+## Routing: kind and intent
+
+What-if and hidden concepts are not new route kinds. The router's `kind` (`kg_only`, `data_only`, `kg_and_data`, `out_of_scope`, plus `needs_place`) says **which resources** answer the question: the KG, the data, or both through code. What-if and hidden-concept questions cut across that:
+
+| Intent | `kg_only` | `kg_and_data` |
+|---|---|---|
+| `what_if` | Sign propagation: what follows from a change, in a kind of place | Empirical analogues: places that went through the change, matched on confounders |
+| `hidden` | The evidence channels for a hidden concept, in general | Inference for a named place, from data channels and observations |
+| `why`, `relate`, `where`, `describe` (today's questions) | As now | As now |
+
+So the router gains a second field, `intent`, next to `kind`:
+- **The kind** still decides whether code is written, and which place checks apply.
+- **The intent** decides:
+  - which KGLens queries the planner reaches for (`what_if`, `infer_hidden`, `bind_observation`);
+  - the answer template (state ambiguity for what-if; give likely, possible or unlikely and the next question for hidden concepts);
+  - the extra checks;
+  - whether `suggest_simulation` may run after the answer.
+
+Observations (step 4) are not an intent: any question can carry them.
+
+The browser's question-type badges stay as they are (they show the kind); the intent is shown beside them.
 
 ---
 
