@@ -1,5 +1,5 @@
 {
- "note": "Tehsils to fetch on the act4d SEFT deployment so the KG's core-seft cache has real data for the places the example questions name, and stand-ins across contexts for other places. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Use: python -m seft.cli fetch --locations <this file> (add --only to limit datasets). Fetch tier1 first.",
+ "note": "Tehsils to fetch on the act4d SEFT deployment, so the KG's core-seft cache has real data for the places the example questions name and stand-ins across India's common landscape contexts. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Fetch in order: tier1, tier2, tier3. Usage: python -m seft.cli fetch --locations <file>.",
  "roles": {
   "coverage": "Fetched to extend the cache; scored with the published pools, never used to compute them."
  },
@@ -29,10 +29,43 @@
    ]
   },
   {
+   "state": "Maharashtra",
+   "district": "Pune",
+   "tehsils": [
+    "Ambegaon",
+    "Junnar",
+    "Indapur",
+    "Haveli"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
    "state": "Rajasthan",
    "district": "Barmer",
    "tehsils": [
     "Baytoo"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Jaisalmer",
+   "tehsils": [
+    "Jaisalmer"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Bikaner",
+   "tehsils": [
+    "Kolayat"
    ],
    "roles": [
     "coverage"
@@ -44,7 +77,8 @@
    "tehsils": [
     "Atpadi",
     "Walwa",
-    "Tasgaon"
+    "Tasgaon",
+    "Kawthe-Mahankal"
    ],
    "roles": [
     "coverage"
@@ -55,7 +89,8 @@
    "district": "Satara",
    "tehsils": [
     "Mahabaleshwar",
-    "Koregaon"
+    "Koregaon",
+    "Satara"
    ],
    "roles": [
     "coverage"
@@ -66,7 +101,18 @@
    "district": "Raichur",
    "tehsils": [
     "Mudgal",
-    "Sindhnur"
+    "Sindhnur",
+    "Devadurga"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Bagalkot",
+   "tehsils": [
+    "Hungund"
    ],
    "roles": [
     "coverage"
@@ -76,7 +122,10 @@
    "state": "Maharashtra",
    "district": "Hingoli",
    "tehsils": [
-    "Kalamnuri"
+    "Kalamnuri",
+    "Anudha",
+    "Basmat",
+    "Hingoli"
    ],
    "roles": [
     "coverage"
@@ -87,7 +136,21 @@
    "district": "Parbhani",
    "tehsils": [
     "Pathari",
-    "Jintur"
+    "Jintur",
+    "Gangakhed",
+    "Purna"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Jalna",
+   "tehsils": [
+    "Ambad",
+    "Jalna",
+    "Partur"
    ],
    "roles": [
     "coverage"
@@ -98,6 +161,26 @@
    "district": "Kondagaon",
    "tehsils": [
     "Kondagaon"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Chhattisgarh",
+   "district": "Dakshin Bastar Dantewada",
+   "tehsils": [
+    "Dantewada"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Chhattisgarh",
+   "district": "Uttar Bastar Kanker",
+   "tehsils": [
+    "Bhanupratappur"
    ],
    "roles": [
     "coverage"
@@ -125,10 +208,31 @@
    ]
   },
   {
+   "state": "Tamil Nadu",
+   "district": "Tiruppur",
+   "tehsils": [
+    "Udumalaippettai"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
    "state": "Karnataka",
    "district": "Kolar",
    "tehsils": [
-    "Mulbagal"
+    "Mulbagal",
+    "Kolar"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Chik Ballapur",
+   "tehsils": [
+    "Chintamani"
    ],
    "roles": [
     "coverage"
@@ -138,7 +242,10 @@
    "state": "Andhra Pradesh",
    "district": "Ananthapur",
    "tehsils": [
-    "Talupula"
+    "Talupula",
+    "Raptadu",
+    "Tanakal",
+    "Nallacheruvu"
    ],
    "roles": [
     "coverage"

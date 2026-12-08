@@ -2,7 +2,7 @@
  "_meta": {
   "note": "Hand-kept place knowledge that core-seft does not carry. 'basins': the main river basin of each district SEFT caches (approximate: a district can drain to more than one basin; the main one is given). Only districts present in the local core-seft cache are used. 'profiles': the contexts of places that the example questions name and that are not cached, in the values of core-seft's ctx_* columns; a stand-in is then the cached district whose micro-watersheds match these contexts best (coredata.resolve_place). At run time the routing step supplies profiles for other places; those are the model's assumptions and are reported as such.",
   "to_check": "basins and profiles are approximate and should be checked by someone who knows these places",
-  "note_2026_12_09": "Basins added for the districts in act4d_fetch_tier1.json; used only once those districts are cached. Nashik's western and northern tehsils drain to the Tapi (Girna), not the Godavari: the district's main basin is given."
+  "note_2026_12_09": "Basins added for the districts in act4d_fetch_locations.json (main basin of each); used only once those districts are cached. Nashik's western and northern tehsils drain to the Tapi (Girna); districts that drain to several basins or to short west-flowing rivers are left out."
  },
  "basins": {
   "Krishna": [
@@ -21,6 +21,18 @@
    [
     "Karnataka",
     "Raichur"
+   ],
+   [
+    "Karnataka",
+    "Bagalkot"
+   ],
+   [
+    "Karnataka",
+    "Chikkamagaluru"
+   ],
+   [
+    "Telangana",
+    "Vikarabad"
    ]
   ],
   "Godavari": [
@@ -47,6 +59,14 @@
    [
     "Chhattisgarh",
     "Kondagaon"
+   ],
+   [
+    "Maharashtra",
+    "Jalna"
+   ],
+   [
+    "Chhattisgarh",
+    "Dakshin Bastar Dantewada"
    ]
   ],
   "Ganga": [
@@ -57,12 +77,36 @@
    [
     "Uttar Pradesh",
     "Ballia"
+   ],
+   [
+    "Uttar Pradesh",
+    "Mau"
+   ],
+   [
+    "Uttar Pradesh",
+    "Bahraich"
+   ],
+   [
+    "Uttar Pradesh",
+    "Balrampur"
+   ],
+   [
+    "Uttar Pradesh",
+    "Lucknow"
+   ],
+   [
+    "West Bengal",
+    "South Twenty-Four Parganas"
    ]
   ],
   "Pennar": [
    [
     "Andhra Pradesh",
     "Ananthapur"
+   ],
+   [
+    "Andhra Pradesh",
+    "Y S R Kadapa"
    ]
   ],
   "Vamsadhara-Nagavali": [
@@ -75,6 +119,10 @@
    [
     "Rajasthan",
     "Udaipur"
+   ],
+   [
+    "Rajasthan",
+    "Banswara"
    ]
   ],
   "Cauvery": [
@@ -85,6 +133,10 @@
    [
     "Tamil Nadu",
     "Nagapattinam"
+   ],
+   [
+    "Tamil Nadu",
+    "Tiruppur"
    ]
   ],
   "Luni": [
@@ -97,6 +149,130 @@
    [
     "Karnataka",
     "Kolar"
+   ],
+   [
+    "Karnataka",
+    "Chik Ballapur"
+   ],
+   [
+    "Karnataka",
+    "Bengaluru Urban"
+   ]
+  ],
+  "Mahanadi": [
+   [
+    "Chhattisgarh",
+    "Uttar Bastar Kanker"
+   ],
+   [
+    "Odisha",
+    "Sambalpur"
+   ]
+  ],
+  "Yamuna": [
+   [
+    "Uttar Pradesh",
+    "Mahoba"
+   ],
+   [
+    "Uttar Pradesh",
+    "Jhansi"
+   ]
+  ],
+  "Narmada": [
+   [
+    "Madhya Pradesh",
+    "Sehore"
+   ],
+   [
+    "Madhya Pradesh",
+    "Barwani"
+   ]
+  ],
+  "Brahmani-Baitarani": [
+   [
+    "Jharkhand",
+    "West Singhbhum"
+   ],
+   [
+    "Odisha",
+    "Kendraparha"
+   ],
+   [
+    "Odisha",
+    "Bhadrak"
+   ]
+  ],
+  "Subarnarekha": [
+   [
+    "West Bengal",
+    "Jhargram"
+   ]
+  ],
+  "Damodar": [
+   [
+    "West Bengal",
+    "Puruliya"
+   ]
+  ],
+  "Bharathapuzha": [
+   [
+    "Kerala",
+    "Palakkad"
+   ]
+  ],
+  "Banas": [
+   [
+    "Gujarat",
+    "Banas Kantha"
+   ],
+   [
+    "Rajasthan",
+    "Sirohi"
+   ]
+  ],
+  "Vaigai": [
+   [
+    "Tamil Nadu",
+    "Ramanathapuram"
+   ],
+   [
+    "Tamil Nadu",
+    "Madurai"
+   ]
+  ],
+  "Beas": [
+   [
+    "Himachal Pradesh",
+    "Kullu"
+   ],
+   [
+    "Himachal Pradesh",
+    "Kangra"
+   ]
+  ],
+  "Brahmaputra": [
+   [
+    "Meghalaya",
+    "Ri-Bhoi"
+   ],
+   [
+    "Meghalaya",
+    "East Khasi Hills"
+   ],
+   [
+    "Nagaland",
+    "Mokokchung"
+   ],
+   [
+    "Assam",
+    "Golaghat"
+   ]
+  ],
+  "Barak": [
+   [
+    "Assam",
+    "Cachar"
    ]
   ]
  },

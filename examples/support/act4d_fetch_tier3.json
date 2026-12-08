@@ -1,0 +1,492 @@
+{
+ "note": "Tehsils to fetch on the act4d SEFT deployment, so the KG's core-seft cache has real data for the places the example questions name and stand-ins across India's common landscape contexts. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Fetch in order: tier1, tier2, tier3. Usage: python -m seft.cli fetch --locations <file>.",
+ "roles": {
+  "coverage": "Fetched to extend the cache; scored with the published pools, never used to compute them."
+ },
+ "districts": [
+  {
+   "state": "Uttar Pradesh",
+   "district": "Ballia",
+   "tehsils": [
+    "Bairia",
+    "Rasra",
+    "Sikandarpur",
+    "Bansdih"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Mau",
+   "tehsils": [
+    "Ghosi",
+    "Madhuban",
+    "Mau",
+    "Muhammadabad"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Bahraich",
+   "tehsils": [
+    "Bahraich",
+    "Nanpara"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Balrampur",
+   "tehsils": [
+    "Balrampur",
+    "Tulsipur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Mahoba",
+   "tehsils": [
+    "Kulpahar"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Jhansi",
+   "tehsils": [
+    "Jhansi"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Sehore",
+   "tehsils": [
+    "Ashta",
+    "Budhni",
+    "Ichhawar",
+    "Sehore"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Barwani",
+   "tehsils": [
+    "Barwani",
+    "Rajpur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Jharkhand",
+   "district": "West Singhbhum",
+   "tehsils": [
+    "Chaibasa",
+    "Chakradharpur",
+    "Jagannathpur",
+    "Manoharpur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "West Bengal",
+   "district": "Jhargram",
+   "tehsils": [
+    "Binpur",
+    "Jhargram"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "West Bengal",
+   "district": "Puruliya",
+   "tehsils": [
+    "Raghunathpur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Odisha",
+   "district": "Sambalpur",
+   "tehsils": [
+    "Kuchinda",
+    "Redhakhol",
+    "Rengali",
+    "Sambalpur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "West Bengal",
+   "district": "South Twenty-Four Parganas",
+   "tehsils": [
+    "Canning",
+    "Kakdwip"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Odisha",
+   "district": "Kendraparha",
+   "tehsils": [
+    "Rajnagar"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Odisha",
+   "district": "Bhadrak",
+   "tehsils": [
+    "Chandabali"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Kerala",
+   "district": "Alappuzha",
+   "tehsils": [
+    "Kuttanad",
+    "Ambalapuzha"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Ratnagiri",
+   "tehsils": [
+    "Mandangad",
+    "Ratnagiri",
+    "Sangmeshwar"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Sindhudurg",
+   "tehsils": [
+    "Kudal"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Chikkamagaluru",
+   "tehsils": [
+    "Mudigere"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Uttara Kannada",
+   "tehsils": [
+    "Joida"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Dakshina Kannada",
+   "tehsils": [
+    "Sulya"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Kerala",
+   "district": "Palakkad",
+   "tehsils": [
+    "Alattur",
+    "Chittur",
+    "Palakkad"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Gujarat",
+   "district": "Amreli",
+   "tehsils": [
+    "Amreli",
+    "Rajula"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Gujarat",
+   "district": "Bhavnagar",
+   "tehsils": [
+    "Bhavnagar",
+    "Ghogha Mahal",
+    "Mahuva"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Gujarat",
+   "district": "Banas Kantha",
+   "tehsils": [
+    "Amrirgadh",
+    "Danta",
+    "Palanpur",
+    "Vadgam"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Sirohi",
+   "tehsils": [
+    "Abu Road",
+    "Pindwara"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Banswara",
+   "tehsils": [
+    "Banswara",
+    "Garhi",
+    "Ghatol",
+    "Sajjangarh"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Telangana",
+   "district": "Sangareddy",
+   "tehsils": [
+    "Jharasangam",
+    "Nyalkal",
+    "Zaheerabad"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Telangana",
+   "district": "Vikarabad",
+   "tehsils": [
+    "Bomraspet",
+    "Doma",
+    "Doulatabad"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Andhra Pradesh",
+   "district": "Kurnool",
+   "tehsils": [
+    "Chippagiri",
+    "Maddikera",
+    "Orvakal",
+    "Pattikonda"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Andhra Pradesh",
+   "district": "Y S R Kadapa",
+   "tehsils": [
+    "Duvvur",
+    "Vempalli"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Ramanathapuram",
+   "tehsils": [
+    "Kamudi",
+    "Paramakkudi",
+    "Tiruvadanai"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Madurai",
+   "tehsils": [
+    "Peraiyur",
+    "Tirumangalam",
+    "Vadipatti"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Washim",
+   "tehsils": [
+    "Karanja-Lad",
+    "Mangurlpir",
+    "Manora",
+    "Washim"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Himachal Pradesh",
+   "district": "Kullu",
+   "tehsils": [
+    "Banjar",
+    "Kullu",
+    "Manali",
+    "Sainj"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Himachal Pradesh",
+   "district": "Kangra",
+   "tehsils": [
+    "Palampur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Meghalaya",
+   "district": "Ri-Bhoi",
+   "tehsils": [
+    "Ribhoi"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Meghalaya",
+   "district": "East Khasi Hills",
+   "tehsils": [
+    "East Khasi Hills"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Nagaland",
+   "district": "Mokokchung",
+   "tehsils": [
+    "Mokokchung"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Assam",
+   "district": "Golaghat",
+   "tehsils": [
+    "Morangi Circle"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Assam",
+   "district": "Cachar",
+   "tehsils": [
+    "Lakhipur"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Karnataka",
+   "district": "Bengaluru Urban",
+   "tehsils": [
+    "Anekal",
+    "Bengaluru South"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Lucknow",
+   "tehsils": [
+    "Lucknow"
+   ],
+   "roles": [
+    "coverage"
+   ]
+  }
+ ]
+}

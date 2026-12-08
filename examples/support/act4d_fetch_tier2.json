@@ -1,5 +1,5 @@
 {
- "note": "Tehsils to fetch on the act4d SEFT deployment so the KG's core-seft cache has real data for the places the example questions name, and stand-ins across contexts for other places. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Use: python -m seft.cli fetch --locations <this file> (add --only to limit datasets). Fetch tier1 first.",
+ "note": "Tehsils to fetch on the act4d SEFT deployment, so the KG's core-seft cache has real data for the places the example questions name and stand-ins across India's common landscape contexts. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Fetch in order: tier1, tier2, tier3. Usage: python -m seft.cli fetch --locations <file>.",
  "roles": {
   "coverage": "Fetched to extend the cache; scored with the published pools, never used to compute them."
  },
@@ -8,7 +8,10 @@
    "state": "Tamil Nadu",
    "district": "Virudhunagar",
    "tehsils": [
-    "Aruppukkottai"
+    "Aruppukkottai",
+    "Kariyapatti",
+    "Rajapalaiyam",
+    "Thiruchuli"
    ],
    "roles": [
     "coverage"
@@ -18,7 +21,10 @@
    "state": "Maharashtra",
    "district": "Bid",
    "tehsils": [
-    "Ashti"
+    "Ashti",
+    "Ambejogai",
+    "Bid",
+    "Dharur"
    ],
    "roles": [
     "coverage"
@@ -38,7 +44,8 @@
    "state": "West Bengal",
    "district": "Bankura",
    "tehsils": [
-    "Bankura"
+    "Bankura",
+    "Khatra"
    ],
    "roles": [
     "coverage"
@@ -48,7 +55,10 @@
    "state": "Rajasthan",
    "district": "Chittaurgarh",
    "tehsils": [
-    "Begun"
+    "Begun",
+    "Bari Sadri",
+    "Bhadesar",
+    "Bhupalsagar"
    ],
    "roles": [
     "coverage"
@@ -58,7 +68,10 @@
    "state": "Jharkhand",
    "district": "Ranchi",
    "tehsils": [
-    "Bero"
+    "Bero",
+    "Angara",
+    "Bundu",
+    "Chanho"
    ],
    "roles": [
     "coverage"
@@ -69,7 +82,9 @@
    "district": "Mandla",
    "tehsils": [
     "Bichhiya",
-    "Niwas"
+    "Niwas",
+    "Mandla",
+    "Nainpur"
    ],
    "roles": [
     "coverage"
@@ -79,7 +94,10 @@
    "state": "Madhya Pradesh",
    "district": "Chhatarpur",
    "tehsils": [
-    "Bijawar"
+    "Bijawar",
+    "Baramalehara",
+    "Gaurihar",
+    "Loundi"
    ],
    "roles": [
     "coverage"
@@ -89,7 +107,10 @@
    "state": "Jharkhand",
    "district": "Gumla",
    "tehsils": [
-    "Chainpur"
+    "Chainpur",
+    "Albert Ekka (Jari)",
+    "Basia",
+    "Bishnpuri"
    ],
    "roles": [
     "coverage"
@@ -99,7 +120,10 @@
    "state": "Maharashtra",
    "district": "Yavatmal",
    "tehsils": [
-    "Ghatanji"
+    "Ghatanji",
+    "Arni",
+    "Darwha",
+    "Digras"
    ],
    "roles": [
     "coverage"
@@ -110,7 +134,9 @@
    "district": "Udaipur",
    "tehsils": [
     "Girwa",
-    "Gogunda"
+    "Gogunda",
+    "Kotra",
+    "Lasadiya"
    ],
    "roles": [
     "coverage"
@@ -130,7 +156,8 @@
    "state": "Maharashtra",
    "district": "Palghar",
    "tehsils": [
-    "Jawhar"
+    "Jawhar",
+    "Mokhada"
    ],
    "roles": [
     "coverage"
@@ -140,7 +167,10 @@
    "state": "Gujarat",
    "district": "Mahisagar",
    "tehsils": [
-    "Kadana"
+    "Kadana",
+    "Khanpur",
+    "Santrampur",
+    "Virpur"
    ],
    "roles": [
     "coverage"
@@ -151,7 +181,8 @@
    "district": "Karauli",
    "tehsils": [
     "Karauli",
-    "Sapotra"
+    "Sapotra",
+    "Mandrail"
    ],
    "roles": [
     "coverage"
@@ -161,7 +192,9 @@
    "state": "Rajasthan",
    "district": "Bhilwara",
    "tehsils": [
-    "Karera"
+    "Karera",
+    "Mandal",
+    "Mandalgarh"
    ],
    "roles": [
     "coverage"
@@ -181,7 +214,10 @@
    "state": "Odisha",
    "district": "Keonjhar (Kendujhar)",
    "tehsils": [
-    "Keonjhar (Kendujhar)"
+    "Keonjhar (Kendujhar)",
+    "Anandapur",
+    "Badbil",
+    "Champua"
    ],
    "roles": [
     "coverage"
@@ -191,7 +227,9 @@
    "state": "Andhra Pradesh",
    "district": "Vizianagaram",
    "tehsils": [
-    "Kurupam"
+    "Kurupam",
+    "Pachipenta",
+    "Parvatipuram"
    ],
    "roles": [
     "coverage"
@@ -201,7 +239,8 @@
    "state": "Uttar Pradesh",
    "district": "Chitrakoot",
    "tehsils": [
-    "Mau"
+    "Mau",
+    "Karwi"
    ],
    "roles": [
     "coverage"
@@ -211,7 +250,10 @@
    "state": "Odisha",
    "district": "Koraput",
    "tehsils": [
-    "Nandapur"
+    "Nandapur",
+    "Bariguma",
+    "Jaypur",
+    "Koraput"
    ],
    "roles": [
     "coverage"
@@ -251,17 +293,8 @@
    "state": "Tamil Nadu",
    "district": "Tuticorin",
    "tehsils": [
-    "Vilattikulam"
-   ],
-   "roles": [
-    "coverage"
-   ]
-  },
-  {
-   "state": "Uttar Pradesh",
-   "district": "Ballia",
-   "tehsils": [
-    "Bairia"
+    "Vilattikulam",
+    "Ettaiyapuram"
    ],
    "roles": [
     "coverage"

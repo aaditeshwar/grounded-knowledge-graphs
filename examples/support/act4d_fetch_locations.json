@@ -1,7 +1,17 @@
 {
- "note": "Tehsils to fetch on the act4d SEFT deployment so the KG's core-seft cache has real data for the places the example questions name, and stand-ins across contexts for other places. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Use: python -m seft.cli fetch --locations <this file> (add --only to limit datasets). Fetch tier1 first.",
- "roles": {
-  "coverage": "Fetched to extend the cache; scored with the published pools, never used to compute them."
+ "note": "Tehsils to fetch on the act4d SEFT deployment, so the KG's core-seft cache has real data for the places the example questions name and stand-ins across India's common landscape contexts. Names as CoRE Stack's get_active_locations spelt them in SEFT's snapshot of 27 November 2026 (config/groundtruth/active_locations.json); check against the live list. Fetch in order: tier1, tier2, tier3. Usage: python -m seft.cli fetch --locations <file>.",
+ "already_cached": {
+  "Pune, Maharashtra": [
+   "Baramati",
+   "Bhor",
+   "Daund"
+  ],
+  "Godda, Jharkhand": [
+   "Basantrai",
+   "Mahagama",
+   "Pathargama",
+   "Sundarpahari"
+  ]
  },
  "tier1": [
   {
@@ -27,8 +37,23 @@
    "roles": [
     "coverage"
    ],
-   "why": "n3, p2, p3, p6, e1, e6: every tehsil, since p6 compares tehsils",
-   "basin": "Godavari (upper; Malegaon, Baglan, Nandgaon, Deola, Kalwan drain to the Tapi via the Girna)"
+   "why": "Seven examples; P6 compares every tehsil. Western and northern tehsils drain to the Tapi (Girna)",
+   "basin": "Godavari"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Pune",
+   "tehsils": [
+    "Ambegaon",
+    "Junnar",
+    "Indapur",
+    "Haveli"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Adds to the cached Baramati, Bhor, Daund: Western Ghats edge, Ujani backwater irrigation, peri-urban Haveli",
+   "basin": "Krishna"
   },
   {
    "state": "Rajasthan",
@@ -39,8 +64,32 @@
    "roles": [
     "coverage"
    ],
-   "why": "o2, p7, e5: the only active Barmer tehsil; arid alluvium",
+   "why": "O2, P7, E5: the only active Barmer tehsil",
    "basin": "Luni"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Jaisalmer",
+   "tehsils": [
+    "Jaisalmer"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Thar desert next to Barmer",
+   "basin": "Thar"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Bikaner",
+   "tehsils": [
+    "Kolayat"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Thar desert with Indira Gandhi canal nearby",
+   "basin": "Thar"
   },
   {
    "state": "Maharashtra",
@@ -48,12 +97,13 @@
    "tehsils": [
     "Atpadi",
     "Walwa",
-    "Tasgaon"
+    "Tasgaon",
+    "Kawthe-Mahankal"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "o3, o5, p1: drought-prone (Atpadi) next to canal-irrigated sugarcane (Walwa)",
+   "why": "Drought-prone east next to canal-irrigated sugarcane",
    "basin": "Krishna"
   },
   {
@@ -61,12 +111,13 @@
    "district": "Satara",
    "tehsils": [
     "Mahabaleshwar",
-    "Koregaon"
+    "Koregaon",
+    "Satara"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "Krishna headwaters (very high rainfall) and the rain shadow below",
+   "why": "Krishna headwaters and the rain shadow below",
    "basin": "Krishna"
   },
   {
@@ -74,24 +125,40 @@
    "district": "Raichur",
    "tehsils": [
     "Mudgal",
-    "Sindhnur"
+    "Sindhnur",
+    "Devadurga"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "Tungabhadra canal command (Sindhnur) and rainfed (Mudgal, ground truth)",
+   "why": "Tungabhadra canal command and rainfed",
+   "basin": "Krishna"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Bagalkot",
+   "tehsils": [
+    "Hungund"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Almatti backwaters",
    "basin": "Krishna"
   },
   {
    "state": "Maharashtra",
    "district": "Hingoli",
    "tehsils": [
-    "Kalamnuri"
+    "Kalamnuri",
+    "Anudha",
+    "Basmat",
+    "Hingoli"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "o3, p5, e3: Marathwada, ground truth",
+   "why": "Marathwada",
    "basin": "Godavari"
   },
   {
@@ -99,12 +166,28 @@
    "district": "Parbhani",
    "tehsils": [
     "Pathari",
-    "Jintur"
+    "Jintur",
+    "Gangakhed",
+    "Purna"
    ],
    "roles": [
     "coverage"
    ],
    "why": "Marathwada black soils near the Godavari",
+   "basin": "Godavari"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Jalna",
+   "tehsils": [
+    "Ambad",
+    "Jalna",
+    "Partur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Marathwada, Jayakwadi area",
    "basin": "Godavari"
   },
   {
@@ -116,8 +199,32 @@
    "roles": [
     "coverage"
    ],
-   "why": "Indravati sub-basin: forested, humid, for e3 (forest and recharge)",
+   "why": "Indravati sub-basin, forested (E3)",
    "basin": "Godavari"
+  },
+  {
+   "state": "Chhattisgarh",
+   "district": "Dakshin Bastar Dantewada",
+   "tehsils": [
+    "Dantewada"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Bastar forest",
+   "basin": "Godavari"
+  },
+  {
+   "state": "Chhattisgarh",
+   "district": "Uttar Bastar Kanker",
+   "tehsils": [
+    "Bhanupratappur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Bastar forest",
+   "basin": "Mahanadi"
   },
   {
    "state": "Karnataka",
@@ -129,7 +236,7 @@
    "roles": [
     "coverage"
    ],
-   "why": "n7: Cauvery canal command (KRS); Maddur is ground truth",
+   "why": "KRS canal command (N7); both active tehsils",
    "basin": "Cauvery"
   },
   {
@@ -141,56 +248,90 @@
    "roles": [
     "coverage"
    ],
-   "why": "Cauvery delta, coastal",
+   "why": "Cauvery delta",
+   "basin": "Cauvery"
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Tiruppur",
+   "tehsils": [
+    "Udumalaippettai"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Amaravathi sub-basin",
    "basin": "Cauvery"
   },
   {
    "state": "Karnataka",
    "district": "Kolar",
    "tehsils": [
-    "Mulbagal"
+    "Mulbagal",
+    "Kolar"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "e7 and k1: Deccan hard rock, tank cascades, over-extraction; ground truth",
+   "why": "Deccan hard rock, tank cascades, over-extraction",
+   "basin": "Ponnaiyar-Palar"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Chik Ballapur",
+   "tehsils": [
+    "Chintamani"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Same plateau, no perennial river",
    "basin": "Ponnaiyar-Palar"
   },
   {
    "state": "Andhra Pradesh",
    "district": "Ananthapur",
    "tehsils": [
-    "Talupula"
+    "Talupula",
+    "Raptadu",
+    "Tanakal",
+    "Nallacheruvu"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "e7: the driest part of the Deccan",
+   "why": "The driest part of the Deccan",
    "basin": "Pennar"
   }
  ],
- "tier2_groundtruth": [
+ "tier2": [
   {
    "state": "Tamil Nadu",
    "district": "Virudhunagar",
    "tehsils": [
-    "Aruppukkottai"
+    "Aruppukkottai",
+    "Kariyapatti",
+    "Rajapalaiyam",
+    "Thiruchuli"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Aruppukkottai labelled"
   },
   {
    "state": "Maharashtra",
    "district": "Bid",
    "tehsils": [
-    "Ashti"
+    "Ashti",
+    "Ambejogai",
+    "Bid",
+    "Dharur"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Ashti labelled"
   },
   {
    "state": "Rajasthan",
@@ -201,97 +342,117 @@
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Asnawar labelled"
   },
   {
    "state": "West Bengal",
    "district": "Bankura",
    "tehsils": [
-    "Bankura"
+    "Bankura",
+    "Khatra"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Bankura labelled"
   },
   {
    "state": "Rajasthan",
    "district": "Chittaurgarh",
    "tehsils": [
-    "Begun"
+    "Begun",
+    "Bari Sadri",
+    "Bhadesar",
+    "Bhupalsagar"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Begun labelled"
   },
   {
    "state": "Jharkhand",
    "district": "Ranchi",
    "tehsils": [
-    "Bero"
+    "Bero",
+    "Angara",
+    "Bundu",
+    "Chanho"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Bero labelled"
   },
   {
    "state": "Madhya Pradesh",
    "district": "Mandla",
    "tehsils": [
     "Bichhiya",
-    "Niwas"
+    "Niwas",
+    "Mandla",
+    "Nainpur"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Bichhiya, Niwas labelled"
   },
   {
    "state": "Madhya Pradesh",
    "district": "Chhatarpur",
    "tehsils": [
-    "Bijawar"
+    "Bijawar",
+    "Baramalehara",
+    "Gaurihar",
+    "Loundi"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Bijawar labelled"
   },
   {
    "state": "Jharkhand",
    "district": "Gumla",
    "tehsils": [
-    "Chainpur"
+    "Chainpur",
+    "Albert Ekka (Jari)",
+    "Basia",
+    "Bishnpuri"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Chainpur labelled"
   },
   {
    "state": "Maharashtra",
    "district": "Yavatmal",
    "tehsils": [
-    "Ghatanji"
+    "Ghatanji",
+    "Arni",
+    "Darwha",
+    "Digras"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Ghatanji labelled"
   },
   {
    "state": "Rajasthan",
    "district": "Udaipur",
    "tehsils": [
     "Girwa",
-    "Gogunda"
+    "Gogunda",
+    "Kotra",
+    "Lasadiya"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Girwa, Gogunda labelled"
   },
   {
    "state": "Madhya Pradesh",
@@ -302,52 +463,59 @@
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Jatara labelled"
   },
   {
    "state": "Maharashtra",
    "district": "Palghar",
    "tehsils": [
-    "Jawhar"
+    "Jawhar",
+    "Mokhada"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Jawhar labelled"
   },
   {
    "state": "Gujarat",
    "district": "Mahisagar",
    "tehsils": [
-    "Kadana"
+    "Kadana",
+    "Khanpur",
+    "Santrampur",
+    "Virpur"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Kadana labelled"
   },
   {
    "state": "Rajasthan",
    "district": "Karauli",
    "tehsils": [
     "Karauli",
-    "Sapotra"
+    "Sapotra",
+    "Mandrail"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Karauli, Sapotra labelled"
   },
   {
    "state": "Rajasthan",
    "district": "Bhilwara",
    "tehsils": [
-    "Karera"
+    "Karera",
+    "Mandal",
+    "Mandalgarh"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Karera labelled"
   },
   {
    "state": "Chhattisgarh",
@@ -358,51 +526,60 @@
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Kasdol labelled"
   },
   {
    "state": "Odisha",
    "district": "Keonjhar (Kendujhar)",
    "tehsils": [
-    "Keonjhar (Kendujhar)"
+    "Keonjhar (Kendujhar)",
+    "Anandapur",
+    "Badbil",
+    "Champua"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Keonjhar (Kendujhar) labelled"
   },
   {
    "state": "Andhra Pradesh",
    "district": "Vizianagaram",
    "tehsils": [
-    "Kurupam"
+    "Kurupam",
+    "Pachipenta",
+    "Parvatipuram"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Kurupam labelled"
   },
   {
    "state": "Uttar Pradesh",
    "district": "Chitrakoot",
    "tehsils": [
-    "Mau"
+    "Mau",
+    "Karwi"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Mau labelled"
   },
   {
    "state": "Odisha",
    "district": "Koraput",
    "tehsils": [
-    "Nandapur"
+    "Nandapur",
+    "Bariguma",
+    "Jaypur",
+    "Koraput"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Nandapur labelled"
   },
   {
    "state": "Maharashtra",
@@ -413,7 +590,7 @@
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Parner labelled"
   },
   {
    "state": "Odisha",
@@ -424,7 +601,7 @@
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Pikmal labelled"
   },
   {
    "state": "Madhya Pradesh",
@@ -435,31 +612,590 @@
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Sihora labelled"
   },
   {
    "state": "Tamil Nadu",
    "district": "Tuticorin",
    "tehsils": [
-    "Vilattikulam"
+    "Vilattikulam",
+    "Ettaiyapuram"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "ground-truth tehsil: wide spread of contexts, and lets answers be checked against labels"
+   "why": "Ground-truth district: Vilattikulam labelled"
   }
  ],
- "tier2_extra": [
+ "tier3": [
   {
    "state": "Uttar Pradesh",
    "district": "Ballia",
    "tehsils": [
-    "Bairia"
+    "Bairia",
+    "Rasra",
+    "Sikandarpur",
+    "Bansdih"
    ],
    "roles": [
     "coverage"
    ],
-   "why": "Indo-Gangetic alluvium with canals: no ground-truth tehsil covers it",
+   "why": "Indo-Gangetic alluvium, canal and tubewell",
+   "basin": "Ganga"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Mau",
+   "tehsils": [
+    "Ghosi",
+    "Madhuban",
+    "Mau",
+    "Muhammadabad"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Indo-Gangetic alluvium, canal and tubewell",
+   "basin": "Ganga"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Bahraich",
+   "tehsils": [
+    "Bahraich",
+    "Nanpara"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Terai: high water table, floods",
+   "basin": "Ganga"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Balrampur",
+   "tehsils": [
+    "Balrampur",
+    "Tulsipur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Terai: high water table, floods",
+   "basin": "Ganga"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Mahoba",
+   "tehsils": [
+    "Kulpahar"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Bundelkhand hard rock, drought",
+   "basin": "Yamuna"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Jhansi",
+   "tehsils": [
+    "Jhansi"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Bundelkhand hard rock, drought",
+   "basin": "Yamuna"
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Sehore",
+   "tehsils": [
+    "Ashta",
+    "Budhni",
+    "Ichhawar",
+    "Sehore"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Malwa and Narmada black soils",
+   "basin": "Narmada"
+  },
+  {
+   "state": "Madhya Pradesh",
+   "district": "Barwani",
+   "tehsils": [
+    "Barwani",
+    "Rajpur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Satpura tribal, Narmada valley",
+   "basin": "Narmada"
+  },
+  {
+   "state": "Jharkhand",
+   "district": "West Singhbhum",
+   "tehsils": [
+    "Chaibasa",
+    "Chakradharpur",
+    "Jagannathpur",
+    "Manoharpur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Chota Nagpur plateau, forest and mining",
+   "basin": "Brahmani-Baitarani"
+  },
+  {
+   "state": "West Bengal",
+   "district": "Jhargram",
+   "tehsils": [
+    "Binpur",
+    "Jhargram"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Eastern lateritic uplands",
+   "basin": "Subarnarekha"
+  },
+  {
+   "state": "West Bengal",
+   "district": "Puruliya",
+   "tehsils": [
+    "Raghunathpur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Eastern lateritic uplands",
+   "basin": "Damodar"
+  },
+  {
+   "state": "Odisha",
+   "district": "Sambalpur",
+   "tehsils": [
+    "Kuchinda",
+    "Redhakhol",
+    "Rengali",
+    "Sambalpur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Mahanadi canal command (Hirakud)",
+   "basin": "Mahanadi"
+  },
+  {
+   "state": "West Bengal",
+   "district": "South Twenty-Four Parganas",
+   "tehsils": [
+    "Canning",
+    "Kakdwip"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Coastal delta, saline, cyclones",
+   "basin": "Ganga"
+  },
+  {
+   "state": "Odisha",
+   "district": "Kendraparha",
+   "tehsils": [
+    "Rajnagar"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Coastal delta, saline, cyclones",
+   "basin": "Brahmani-Baitarani"
+  },
+  {
+   "state": "Odisha",
+   "district": "Bhadrak",
+   "tehsils": [
+    "Chandabali"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Coastal delta, saline, cyclones",
+   "basin": "Brahmani-Baitarani"
+  },
+  {
+   "state": "Kerala",
+   "district": "Alappuzha",
+   "tehsils": [
+    "Kuttanad",
+    "Ambalapuzha"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Below-sea-level wetland farming",
+   "basin": "Kerala rivers"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Ratnagiri",
+   "tehsils": [
+    "Mandangad",
+    "Ratnagiri",
+    "Sangmeshwar"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Western Ghats humid coast, laterite",
+   "basin": "West flowing"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Sindhudurg",
+   "tehsils": [
+    "Kudal"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Western Ghats humid coast, laterite",
+   "basin": "West flowing"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Chikkamagaluru",
+   "tehsils": [
+    "Mudigere"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Western Ghats forest and plantations",
+   "basin": "Krishna"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Uttara Kannada",
+   "tehsils": [
+    "Joida"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Western Ghats forest and plantations",
+   "basin": "West flowing"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Dakshina Kannada",
+   "tehsils": [
+    "Sulya"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Western Ghats forest and plantations",
+   "basin": "West flowing"
+  },
+  {
+   "state": "Kerala",
+   "district": "Palakkad",
+   "tehsils": [
+    "Alattur",
+    "Chittur",
+    "Palakkad"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Palakkad gap, irrigated rice",
+   "basin": "Bharathapuzha"
+  },
+  {
+   "state": "Gujarat",
+   "district": "Amreli",
+   "tehsils": [
+    "Amreli",
+    "Rajula"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Saurashtra basalt, salinity ingress",
+   "basin": "Saurashtra"
+  },
+  {
+   "state": "Gujarat",
+   "district": "Bhavnagar",
+   "tehsils": [
+    "Bhavnagar",
+    "Ghogha Mahal",
+    "Mahuva"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Saurashtra basalt, salinity ingress",
+   "basin": "Saurashtra"
+  },
+  {
+   "state": "Gujarat",
+   "district": "Banas Kantha",
+   "tehsils": [
+    "Amrirgadh",
+    "Danta",
+    "Palanpur",
+    "Vadgam"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "North Gujarat alluvium, deep over-extraction",
+   "basin": "Banas"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Sirohi",
+   "tehsils": [
+    "Abu Road",
+    "Pindwara"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Aravalli hills, tribal",
+   "basin": "Banas"
+  },
+  {
+   "state": "Rajasthan",
+   "district": "Banswara",
+   "tehsils": [
+    "Banswara",
+    "Garhi",
+    "Ghatol",
+    "Sajjangarh"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Aravalli hills, tribal",
+   "basin": "Mahi-Sabarmati"
+  },
+  {
+   "state": "Telangana",
+   "district": "Sangareddy",
+   "tehsils": [
+    "Jharasangam",
+    "Nyalkal",
+    "Zaheerabad"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Telangana hard rock, borewells",
+   "basin": "Godavari and Krishna"
+  },
+  {
+   "state": "Telangana",
+   "district": "Vikarabad",
+   "tehsils": [
+    "Bomraspet",
+    "Doma",
+    "Doulatabad"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Telangana hard rock, borewells",
+   "basin": "Krishna"
+  },
+  {
+   "state": "Andhra Pradesh",
+   "district": "Kurnool",
+   "tehsils": [
+    "Chippagiri",
+    "Maddikera",
+    "Orvakal",
+    "Pattikonda"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Rayalaseema, drought",
+   "basin": "Krishna and Pennar"
+  },
+  {
+   "state": "Andhra Pradesh",
+   "district": "Y S R Kadapa",
+   "tehsils": [
+    "Duvvur",
+    "Vempalli"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Rayalaseema, drought",
+   "basin": "Pennar"
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Ramanathapuram",
+   "tehsils": [
+    "Kamudi",
+    "Paramakkudi",
+    "Tiruvadanai"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Southern tank systems",
+   "basin": "Vaigai"
+  },
+  {
+   "state": "Tamil Nadu",
+   "district": "Madurai",
+   "tehsils": [
+    "Peraiyur",
+    "Tirumangalam",
+    "Vadipatti"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Southern tank systems",
+   "basin": "Vaigai"
+  },
+  {
+   "state": "Maharashtra",
+   "district": "Washim",
+   "tehsils": [
+    "Karanja-Lad",
+    "Mangurlpir",
+    "Manora",
+    "Washim"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Vidarbha rainfed cotton",
+   "basin": "Godavari and Tapi"
+  },
+  {
+   "state": "Himachal Pradesh",
+   "district": "Kullu",
+   "tehsils": [
+    "Banjar",
+    "Kullu",
+    "Manali",
+    "Sainj"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Western Himalaya",
+   "basin": "Beas"
+  },
+  {
+   "state": "Himachal Pradesh",
+   "district": "Kangra",
+   "tehsils": [
+    "Palampur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Western Himalaya",
+   "basin": "Beas"
+  },
+  {
+   "state": "Meghalaya",
+   "district": "Ri-Bhoi",
+   "tehsils": [
+    "Ribhoi"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "North-east hills, shifting cultivation",
+   "basin": "Brahmaputra"
+  },
+  {
+   "state": "Meghalaya",
+   "district": "East Khasi Hills",
+   "tehsils": [
+    "East Khasi Hills"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "North-east hills, shifting cultivation",
+   "basin": "Brahmaputra"
+  },
+  {
+   "state": "Nagaland",
+   "district": "Mokokchung",
+   "tehsils": [
+    "Mokokchung"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "North-east hills, shifting cultivation",
+   "basin": "Brahmaputra"
+  },
+  {
+   "state": "Assam",
+   "district": "Golaghat",
+   "tehsils": [
+    "Morangi Circle"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Brahmaputra and Barak floodplains",
+   "basin": "Brahmaputra"
+  },
+  {
+   "state": "Assam",
+   "district": "Cachar",
+   "tehsils": [
+    "Lakhipur"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Brahmaputra and Barak floodplains",
+   "basin": "Barak"
+  },
+  {
+   "state": "Karnataka",
+   "district": "Bengaluru Urban",
+   "tehsils": [
+    "Anekal",
+    "Bengaluru South"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Peri-urban: land-use change",
+   "basin": "Ponnaiyar-Palar"
+  },
+  {
+   "state": "Uttar Pradesh",
+   "district": "Lucknow",
+   "tehsils": [
+    "Lucknow"
+   ],
+   "roles": [
+    "coverage"
+   ],
+   "why": "Peri-urban: land-use change",
    "basin": "Ganga"
   }
  ]
