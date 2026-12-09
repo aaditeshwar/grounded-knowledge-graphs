@@ -65,6 +65,8 @@ Questions such as O2, O3, O4, P5 and E2 ask which places are stressed. Today the
 
 The first `mws_table()` call takes about 10 s ("computing mws for cached tehsils (not computed)"). A generate, check and repair loop runs scripts several times. Persist the computed tables per knowledge version so that later loads take well under a second.
 
+*Done:* results and district tables are saved under `computed/` and reused while their stamps hold (core-seft 0.5.5); `python -m seft.cli update` (or `Session.update()`) brings every cached district up to date after a pack, code or cache change.
+
 ## Not for core-seft
 
 These stay in the experiment code (`kg_assist.py`), not the library:

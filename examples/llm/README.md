@@ -86,6 +86,8 @@ On a site that serves the repository as static files under a prefix (`https://ac
 SERVE_PORT=8090 python examples/llm/serve.py          # on the server, from the repository root (.env as usual)
 ```
 
+After a SEFT pull that changes its knowledge pack or code, or after fetching new tehsils, run `python -m seft.cli update` in the SEFT checkout (with the same `CORE_SEFT_DATA`) before restarting the server; otherwise the first live question recomputes every cached district.
+
 nginx:
 
 ```nginx

@@ -76,6 +76,15 @@ python examples/llm/serve.py
 # open http://127.0.0.1:8080/browser/#live
 ```
 
+**Keep the core-seft results up to date.** `coredata` reads SEFT's saved results (`CORE_SEFT_DATA/computed/`). When they are stale (a new knowledge pack or SEFT code, newly fetched tehsils), the first question recomputes every cached district before it can be routed, which can take minutes. After any such change, run this in the SEFT checkout before (re)starting `serve.py`:
+
+```sh
+python -m seft.cli update --check    # what is stale and why
+python -m seft.cli update            # bring every cached district up to date (only stale parts are computed)
+```
+
+It uses `CORE_SEFT_DATA` (else SEFT's `data/`), so it updates the cache this repository reads.
+
 The browser reads the folders above directly. A published copy is at <https://claude.ai/artifact/XpduBJ1sAMAmeUw5QuGZG7>.
 
 ## Status
