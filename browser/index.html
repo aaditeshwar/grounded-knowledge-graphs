@@ -173,6 +173,12 @@ span.kgid.kgc-concept{border-bottom-color:var(--stock)}span.kgid.kgc-edge{border
 .mflow button:hover{border-color:var(--fg)}
 .mflow .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .mflow b{font-size:15px}.mflow span.d{font-size:13px;line-height:1.45;color:var(--muted)}
+.rwrap{max-width:1100px;padding:22px max(3vw,18px) 60px;margin:0 auto}
+.rcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 26px}
+.rcard{border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.rcard h3{margin:0;font-size:17px}.rcard p{margin:0;color:var(--muted)}.rcard .rlinks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rcard.down{border-color:var(--accent)}.rlinks a{color:var(--accent);font-weight:600;text-decoration:none}.rlinks a:hover{text-decoration:underline}
+@media(max-width:900px){.rcards{grid-template-columns:minmax(0,1fr)}}
 .mcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:1100px;margin:6px 0 10px}
 .mcard{border:1px solid var(--line);border-radius:10px;padding:12px}
 .mcard .big{font-size:26px;font-weight:700;line-height:1.1}.mcard .sub{margin:4px 0 0}
@@ -233,6 +239,7 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
   <a href="#live" data-v="live">Live chat</a>
   <a href="#data" data-v="data">Data</a>
   <a href="#methodology" data-v="methodology">Methodology</a>
+  <a href="#report" data-v="report">Report</a>
  </nav>
 </header>
 
@@ -290,6 +297,24 @@ table.llmq td.mono{font-size:11.5px;overflow-wrap:anywhere}
  <div class="jtree" id="spec-tree"></div>
 </div></div>
 </section>
+<section class="view" id="v-report"><div class="rwrap">
+<h2>Report and documents</h2>
+<p class="sub">The written record of the knowledge graph: the technical report, the presentation, and the two documents it grew from. GitHub links work for everyone; claude.ai links open the editable originals, which work only for people they are shared with.</p>
+<div class="rcards">
+<div class="rcard"><h3>Technical report</h3><p>Motivation, use cases, the framework and DPSIR, the schema with examples, KGLens, the LLM loop, code checks and repair, evaluation, future work; the full next-steps plan as an appendix.</p>
+<div class="rlinks"><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/report/technical-report.pdf" target="_blank" rel="noopener">PDF</a><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/report/technical-report.md" target="_blank" rel="noopener">Markdown</a><a href="https://claude.ai/artifact/NPKfWmPUCat9tk8psRdgrP" target="_blank" rel="noopener">Editable doc (claude.ai)</a></div></div>
+<div class="rcard"><h3>Presentation</h3><p>44 slides: motivation, use cases and research areas, the schema and DPSIR, the transformation from SEFT, KGLens, the LLM loop, results, and next steps.</p>
+<div class="rlinks"><a href="https://claude.ai/artifact/VT466Ztn985XUz4ryAFiyx" target="_blank" rel="noopener">Slides (claude.ai)</a><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/report/presentation.pdf" target="_blank" rel="noopener">PDF</a></div></div>
+<div class="rcard"><h3>Canonical schema v0.1</h3><p>Concept and edge kinds, contexts, indicators, evidence and the JSON files the graph is stored in.</p>
+<div class="rlinks"><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/schema-v0.1.pdf" target="_blank" rel="noopener">PDF</a><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/schema-v0.1.md" target="_blank" rel="noopener">Markdown</a></div></div>
+<div class="rcard"><h3>Research area v1.1</h3><p>Grounded knowledge graphs for landscape diagnosis and what-if analysis: the research areas and helper problems around the graph.</p>
+<div class="rlinks"><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/research-area-v1.1.pdf" target="_blank" rel="noopener">PDF</a><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/research-area-v1.1.md" target="_blank" rel="noopener">Markdown</a></div></div>
+<div class="rcard"><h3>Plan for next steps</h3><p>Domain review of both graphs, SEFT taking its causal graphs from the KG, schema 0.2, observations, hidden concepts, what-if, simulators and explanations.</p>
+<div class="rlinks"><a href="https://github.com/aaditeshwar/grounded-knowledge-graphs/blob/live-chat/docs/plan-next-steps.md" target="_blank" rel="noopener">Markdown</a><a href="#methodology">Methodology tab</a></div></div>
+<div class="rcard down"><h3>Downstream: SEFT</h3><p>SEFT takes its causal graphs from this KG and owns what is calibrated on ground truth: signals, thresholds, rules and the atlas.</p>
+<div class="rlinks"><a href="https://act4d.iitd.ac.in/seft/web/index.html?atlas=ws" target="_blank" rel="noopener">SEFT Watershed Systems Atlas</a></div></div>
+</div>
+</div></section>
 <section class="view" id="v-methodology"><div class="mwrap"><nav class="mnav" id="mnav" aria-label="Methodology sections"></nav><article class="mbody" id="methodology"><p class="sub">Loading the methodology…</p></article></div></section>
 
 <script>
@@ -1688,7 +1713,7 @@ if (!location.hash) history.replaceState(null, '', '#live');
 function route() {
  const v = (location.hash || '#live').slice(1);
  const sub = ['indicators','instances','spec'].includes(v) ? v : null;   // old addresses open the Data tab's part
- const name = (v === 'llm' ? 'codegen' : sub ? 'data' : v === 'changelog' || v.startsWith('methodology') ? 'methodology' : ['mws','waterbody','rules','codegen','live','data'].includes(v) ? v : 'live');
+ const name = (v === 'llm' ? 'codegen' : sub ? 'data' : v === 'changelog' || v.startsWith('methodology') ? 'methodology' : ['mws','waterbody','rules','codegen','live','data','report'].includes(v) ? v : 'live');
  if (name === 'methodology') D.methPart = v === 'changelog' ? 'changelog' : (v.split('/')[1] || D.methPart || 'overview');
  if (sub) D.dataPart = sub;
  if (name === 'data') showDataPart(D.dataPart || 'indicators');
@@ -1712,6 +1737,7 @@ async function load() {
  D.files = {};
  views.live = window.__liveChat || LiveChatView($('#v-live'));
  views.methodology = {render() {}, resize() {}};
+ views.report = {render() {}, resize() {}};
  ['v-mws','v-waterbody','v-rules'].forEach(id => { $( '#' + id).innerHTML = '<div class="msg">Graph files are loading in the background. Live chat is usable now.</div>'; });
  route();
  // Two layouts: the published artifact serves everything under data/; the GitHub repository keeps the
